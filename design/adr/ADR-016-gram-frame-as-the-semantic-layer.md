@@ -1,7 +1,7 @@
 ---
 id: ADR-016
 title: gram-frame Is the Semantic Layer for Reading Gram
-status: proposed
+status: accepted
 rfcs: [RFC-007]
 created: 2026-12-02
 ---
