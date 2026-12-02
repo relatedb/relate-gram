@@ -16,8 +16,6 @@ Reading a gram file for Relate takes two steps. The syntax tree from `tree-sitte
 
 A trial in gram-frame's repository (its SPIKE-001) wrote relate-gram's rejection policy over gram-frame with no `tree-sitter` code and ran it against the 81 cases in `conformance/reject/`. With 0.1.2 and again with 0.1.3, all 64 cases a file alone decides match on code, line, column and byte offset. The 17 others need Relate itself: ten tag and embedding rules, five database reload cases, and two cases of input that is not a file (invalid UTF-8, a load inside a transaction). Two things the trial did not test are the load, export and fix behavior and the performance threshold of SC-006 (a 10,000-element file loads in under 10 seconds).
 
-That leaves a decision on how relate-gram adopts gram-frame and what stays out.
-
 ## 2. Decision
 
 ### 2.1 What gram-frame reads and what stays in relate-gram
