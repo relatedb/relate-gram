@@ -16,7 +16,7 @@ Reading a gram file for Relate takes two steps. The syntax tree from `tree-sitte
 
 A trial in gram-frame's repository (its SPIKE-001) wrote relate-gram's rejection policy over gram-frame with no `tree-sitter` code and ran it against the 81 cases in `conformance/reject/`. With 0.1.2, all 64 cases a file alone decides match on code, line, column and byte offset. The 17 others need Relate itself: ten tag and embedding rules, five database reload cases, and two cases of input that is not a file (invalid UTF-8, a load inside a transaction). Two things the trial did not test are the load, export and fix behavior and the performance threshold of SC-006 (a 10,000-element file loads in under 10 seconds).
 
-RFC-007 sets out the direction and the alternatives. This ADR decides how relate-gram adopts it, which of RFC-007's open questions are settled here, and what stays out.
+What remains is how relate-gram adopts gram-frame, which of the open questions in RFC-007 that settles, and what stays out.
 
 ## 2. Decision
 
@@ -24,9 +24,10 @@ RFC-007 sets out the direction and the alternatives. This ADR decides how relate
 
 gram-frame performs the semantic step for check, load and fix: reading bytes into a frame with diagnostics and provenance. relate-gram keeps three things:
 
-- **Relate's rules.** The strictness rule and every Relate-specific code (`rel.*`, `value.*`, `construct.*`, `key.*`, `file.kind`, and the `id.*` codes below) are a Relate profile over the frame: a pass over the frame and its provenance that returns relate-gram's own diagnostics. gram-frame's built-in `property-graph` profile is not used, because it rejects paths (`pg.unsupported-class`) and treats an unresolved node reference as an error, while relate-gram accepts multi-hop paths as shorthand and reports a reference-only node as a warning (`id.reference-only`, ADR-001).
+- **Relate's rules.** The strictness rule (reject anything that does not map directly to Cypher) and every Relate-specific code (`rel.*`, `value.*`, `construct.*`, `key.*`, `file.kind`, and the `id.*` codes below) are a Relate profile over the frame: a pass over the frame and its provenance that returns relate-gram's own diagnostics. gram-frame's built-in `property-graph` profile is not used, because it rejects paths (`pg.unsupported-class`) and treats an unresolved node reference as an error, while relate-gram accepts multi-hop paths as shorthand and reports a reference-only node as a warning (`id.reference-only`, ADR-001).
+- **The report's cap.** relate-gram applies `max_diagnostics` and counts the total over gram-frame's diagnostics, as `syntax.rs` does today (ADR-007 2.2).
 - **Input handling that is not gram.** Checking that input is valid UTF-8 (`input.encoding`), refusing a load inside a transaction, and the database checks of a reload (`match.*`, ADR-001, RFC-003).
-- **The load plan and the exporter.** The checked frame is mapped to the list of nodes and relationships the loader already executes, with properties in source order taken from provenance. Export is unchanged: it renders values as text and does not read gram.
+- **The load plan and the exporter.** The checked frame is mapped to the load plan, the list of nodes and relationships the loader already executes, with properties in source order taken from provenance. Export is unchanged: it renders values as text and does not read gram.
 
 ### 2.2 Diagnostic codes and positions do not change
 
@@ -45,13 +46,15 @@ A gram-frame `invalid-value` diagnostic (a value `gram-value` rejects) is not ma
 
 `value.array-mixed` is reported at the first element whose kind differs, taken from the per-element spans of a top-level array. A syntax error or a missing token stops the check, as it does now (ADR-007 2.2): no value is read from a malformed tree.
 
-The conformance collection (ADR-015) is the check of this section: every case passes unedited. A case whose expected position would change is a defect in the adoption, not an edit to the case, unless the change is listed in the specification with its reason.
+The conformance collection (ADR-015) is the check of this section: every case passes unedited. A case whose expected position would change is a defect in the adoption, not an edit to the case. A position that cannot be kept is changed only by amending this ADR, with the case and the reason.
+
+The guard of ADR-007 2.4, that an unread node kind is an error naming it (`construct.unsupported`), is not given by gram-frame: its lowering has no diagnostic for an unknown kind, and the Relate profile sees the frame, not the tree. Until gram-frame offers one, a test in the corpus run fails when the grammar produces a node kind outside a list kept in the tests, so a grammar bump cannot add a construct unnoticed. The upstream request is in 4.
 
 ### 2.3 The fixer moves second
 
 `fix.rs` stays on the `tree-sitter` tree in the first stage, so `tree-sitter` and `tree-sitter-gram` remain direct dependencies and ADR-007 2.1 applies to it. The first stage replaces `syntax.rs`, `values.rs` and `plan.rs` and must pass all 206 cases, with the 55 fix cases as the guard that the fixer is unaffected.
 
-The fixer moves to provenance in a later stage, after the first stage has merged, if the following hold: the arrow brackets (`Arrow.brackets`), tag spans (`tag_span`) and array element spans (`array_items`) that gram-frame 0.1.1 added give the byte positions the fixes edit at, and the check that never puts a `// relate-gram:` comment line inside a multi-line string can be made from provenance. That check needs the span of every multi-line string in the file. gram-frame records top-level property values and the elements of array values, but not the entries of a map value (gram allows a property value to be a map whose entries are scalars or arrays; maps do not nest in maps). relate-gram rejects map values (`value.map`), so the gap matters only in a file with a map, a multi-line string inside it, and another error on the line where that string ends. The later stage is decided when it is reached: either gram-frame records map entry spans, or the fixer scans the text of a rejected map itself, or the fixer keeps its tree walk. Which is chosen is not decided here.
+The fixer moves to provenance in a later stage, after the first stage has merged, if the following hold: the arrow brackets (`Arrow.brackets`), tag spans (`tag_span`) and array element spans (`array_items`) that gram-frame 0.1.1 added give the byte positions the fixes edit at, and the check that never puts a `// relate-gram:` comment line inside a multi-line string can be made from provenance. That check needs the span of every multi-line string in the file. gram-frame records top-level property values and the elements of array values, but not the entries of a map value (gram allows a property value to be a map whose entries are scalars or arrays; maps do not nest in maps). relate-gram rejects map values (`value.map`), so the gap matters only in a file with a map, a multi-line string inside it, and another error on the line where that string ends. The later stage is decided when it is reached: either gram-frame records map entry spans, or the fixer scans the text of a rejected map itself, or the fixer keeps its tree walk. The preferred order is to ask gram-frame to record map entry spans, since that closes the gap for every consumer, and to keep the fixer's own tree walk as the fallback; the choice is made when the stage is reached.
 
 ### 2.4 Versions
 
@@ -74,7 +77,7 @@ On acceptance:
 - `CLAUDE.md` (its Purpose and Parser bullets) and `docs/supported-gram.md` (if it names the parser) are updated in the same change as the code.
 - RFC-005 5.5 describes the gram-frame design as "not yet a decision"; its wording is updated.
 
-### 2.7 What this ADR does not decide
+### 2.7 Left open
 
 How Python and TypeScript implementations reach a semantic layer (bindings, a port tested against gram-frame's corpus, or neither) stays open (RFC-007 7.6) and belongs with RFC-005.
 
@@ -86,20 +89,23 @@ How Python and TypeScript implementations reach a semantic layer (bindings, a po
 
 3.3. **Move the front half and the fixer in one change.** Rejected: the fixer's provenance needs are only partly confirmed (2.3), and a single change would put 55 fix cases at risk behind an unproven dependency. Two stages isolate the risk and let the first merge without the fixer.
 
-3.4. **Put the Relate profile in gram-frame.** Rejected: the policy encodes what Relate accepts, and would then move with gram-frame's releases (RFC-007 6.4).
+3.4. **Move the fixer first.** The fixer's provenance needs are the least confirmed part. Rejected: the front half is most of the code and is the part the trial evidences; the fixer stage comes after it can be tested against a working front half.
 
-3.5. **Depend on a version range or a git revision of gram-frame.** Rejected: a 0.x library has already changed its public fields and its reported columns between patch releases, and the collection fixes positions to the byte. An exact pin makes each change visible.
+3.5. **Put the Relate profile in gram-frame.** Rejected: the policy encodes what Relate accepts, and would then move with gram-frame's releases (RFC-007 6.4).
 
-3.6. **Wait for gram-frame 1.0.** Rejected: the first stage is the cheapest way to find what gram-frame still lacks, and an exact pin contains the risk (RFC-007 6.5).
+3.6. **Depend on a version range or a git revision of gram-frame.** Rejected: a 0.x library has already changed its public fields and its reported columns between patch releases, and the collection fixes positions to the byte. An exact pin makes each change visible.
+
+3.7. **Wait for gram-frame 1.0.** Rejected: the first stage is the cheapest way to find what gram-frame still lacks, and an exact pin contains the risk (RFC-007 6.5).
 
 ## 4. Consequences
 
-- About 1,240 lines (`syntax.rs`, `values.rs`, `plan.rs`) are replaced by the Relate profile and a mapping of the frame to the load plan. The saving is not the point; the semantic rules of gram are stated and tested in one place, which every consumer shares.
+- About 1,240 lines (`syntax.rs`, `values.rs`, `plan.rs`) are replaced by the Relate profile and a mapping of the frame to the load plan. The semantic rules of gram are stated and tested in one place, shared by every consumer.
 - relate-gram gains a dependency on a 0.x library maintained by the gram ecosystem. A defect there is outside relate-gram's control (2.4), and every bump needs a full run.
 - `tree-sitter` stays a dependency until the fixer moves; the build still needs a C compiler (ADR-007).
 - Positions stay as they are, a requirement checked by the existing collection, not by new cases. The performance threshold (SC-006) and the load, export and fix behavior are untested over gram-frame and are what the first stage's tests establish. If any fails, 3.1 is the fallback.
 - gram-frame's `Frame` and provenance allocate more per element than relate-gram's own plan. The first stage measures the cost against SC-006 and `cargo bench --bench load_export` before merge.
 - A defect of the case reader in the last stage could hide the same defect in the loader (both would read through gram-frame); the independent checks in 2.5 limit that.
+- Upstream requests to gram-frame, each with a failing case: a diagnostic for a syntax node kind the lowering does not read (2.2), and provenance for the entries of a map value (2.3).
 - Follow-up work: a specification (Spec Kit, `specs/007-…`) and tasks for the first stage; the later fixer stage and the runner stage each get their own decision when reached, starting from the two questions in 2.3; the pointer in ADR-007 and the RFC-005 wording update.
 
 ## 5. Related
