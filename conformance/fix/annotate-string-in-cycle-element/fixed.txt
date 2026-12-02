@@ -1,0 +1,5 @@
+// relate-gram: error[id.kind-conflict]: `r` was first used as a node and cannot be used as the other kind
+// relate-gram: error[id.kind-conflict]: `r` was first used as a node and cannot be used as the other kind
+(r)-[r:R {s: ```
+text
+```}]->(r)

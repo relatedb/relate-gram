@@ -1,0 +1,4 @@
+// relate-gram: error[key.duplicate]: the key `k` is repeated in one record
+(a {s: ```
+text
+```, k: 1, k: 2})
