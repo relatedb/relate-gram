@@ -62,7 +62,7 @@ With gram-frame 0.1.2 the trial reproduces every expected position of the cases 
 
 ### 5.3 The fixer
 
-`fix.rs` finds arrow brackets, the tag inside a tagged string, and elements of a mixed array by walking the syntax tree, and it avoids editing inside a multi-line string. gram-frame 0.1.1 records the arrow brackets, the tag span and array element spans as provenance, which covers most of that walk. It does not record values nested inside maps, so provenance alone cannot say whether a position inside a nested map lies in a multi-line string, which the check that places a `// relate-gram:` comment needs (the trial's own conclusion names this gap). Whether the rest of the fixer's reads are covered is untested. Two orders are candidates: move the fixer in the same change, or leave the fixer on the syntax tree first and move it later.
+`fix.rs` finds arrow brackets, the tag inside a tagged string, and elements of a mixed array by walking the syntax tree, and it avoids editing inside a multi-line string. gram-frame 0.1.1 records the arrow brackets, the tag span and array element spans as provenance, which covers most of that walk. It records the span of each top-level property value and of each element of an array value, but not of the entries inside a map value (gram allows a property value to be a map whose entries are scalars or arrays; maps do not nest in maps). The fixer needs to know every multi-line string in the file, so that a comment line is never placed inside one, and a string inside a map-valued property is the one case provenance does not locate (gram-frame's own documents call this "nested in maps"). relate-gram rejects map values (`value.map`), so the case arises only in a file that contains a map, with a multi-line string inside it and another error on the line where that string ends. Whether the rest of the fixer's reads are covered is untested. Two orders are candidates: move the fixer in the same change, or leave the fixer on the syntax tree first and move it later.
 
 ### 5.4 Staging and the conformance collection
 
@@ -94,7 +94,7 @@ The conformance collection and its two flag passes are the check for each stage:
 
 7.2. Does relate-gram keep its own tree-sitter-gram pin, or take whatever gram-frame pins? ADR-007 requires deliberate bumps together with the corpus tests.
 
-7.3. Does the fixer move with the front half or later (5.3)? That depends on whether provenance covers the multi-line string check, which today it does not for nested maps, and the exact edit positions the 55 fix cases fix.
+7.3. Does the fixer move with the front half or later (5.3)? That depends on whether provenance covers the multi-line string check, which today it does not for strings inside a map value, and the exact edit positions the 55 fix cases fix.
 
 7.4. Should relate-gram's conformance collection and gram-frame's corpus (same intent, different case format) stay separate, or should one reference the other?
 
