@@ -94,3 +94,34 @@ fn the_cap_applies_to_the_combined_errors_and_the_total_counts_all() {
         .collect();
     assert_eq!(lines, [2, 4], "the first errors in source order");
 }
+
+fn conflict_at(input: &[u8]) -> (usize, usize, usize) {
+    let report = check(input, &LoadSettings::default());
+    let d = report
+        .diagnostics
+        .iter()
+        .find(|d| d.code == code::ID_KIND_CONFLICT)
+        .expect("a kind conflict");
+    let s = d.span.unwrap();
+    (s.line, s.column, s.end - s.start)
+}
+
+#[test]
+fn a_kind_conflict_on_a_left_arrow_is_reported_at_the_endpoint_written() {
+    // `r` is a relationship, then written as the right-hand node of a left arrow.
+    assert_eq!(conflict_at(b"(a)-[r:S]->(b)\n(a)<-[:S]-(r)"), (2, 12, 1));
+}
+
+#[test]
+fn a_kind_conflict_covers_a_quoted_endpoint_whole() {
+    assert_eq!(conflict_at(b"(a)-[r:S]->(b)\n(a)-[:S]->(`r`)"), (2, 12, 3));
+}
+
+#[test]
+fn a_bare_reference_before_a_definition_keeps_first_appearance_order() {
+    let (_db, mut conn) = common::fresh_db();
+    relate_gram::load(&mut conn, b"(a)\n(b:B)\n(a:A)", &LoadSettings::default()).unwrap();
+    let rows = common::run(&mut conn, "MATCH (n) RETURN labels(n)[0] ORDER BY id(n)");
+    let got: Vec<String> = rows.iter().map(|r| common::fmt_value(&r[0])).collect();
+    assert_eq!(got, ["\"A\"", "\"B\""]);
+}

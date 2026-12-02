@@ -221,16 +221,80 @@ fn reference_start(text: &str, start: usize, end: usize) -> usize {
     }
 }
 
-/// The position of the identifier of a bare node reference `(id)` that ends at `end`.
-fn reference_end_start(text: &str, id: &str, end: usize) -> usize {
-    let mut at = end;
-    if text[..at].ends_with(')') {
-        at -= 1;
+/// The identifier written after the `(` at `open`: its source range (quotes included) and its
+/// decoded text. `None` when no identifier follows.
+fn node_identifier(
+    text: &str,
+    open: usize,
+    end: usize,
+) -> Option<(std::ops::Range<usize>, String)> {
+    let b = text.as_bytes();
+    if open >= end || b[open] != b'(' {
+        return None;
     }
-    while at > 0 && text.as_bytes()[at - 1].is_ascii_whitespace() {
-        at -= 1;
+    let start = skip_trivia(text, open + 1, end);
+    if start >= end {
+        return None;
     }
-    at.saturating_sub(id.len())
+    if b[start] == b'`' {
+        let mut at = start + 1;
+        let mut id = String::new();
+        while at < end {
+            match b[at] {
+                b'`' => return Some((start..at + 1, id)),
+                b'\\' if at + 1 < end => {
+                    let c = text[at + 1..].chars().next()?;
+                    id.push(c);
+                    at += 1 + c.len_utf8();
+                }
+                _ => {
+                    let c = text[at..].chars().next()?;
+                    id.push(c);
+                    at += c.len_utf8();
+                }
+            }
+        }
+        return None;
+    }
+    let stop = text[start..end]
+        .find(|c: char| c.is_ascii_whitespace() || "()[]{}:|,\"'`".contains(c))
+        .map_or(end, |n| start + n);
+    (stop > start).then(|| (start..stop, text[start..stop].to_string()))
+}
+
+/// Where each identifier is first written as the start of a node `(id ...`, outside comments and
+/// strings. gram-frame folds a bare `(a)` into a later definition of `a`, so a node's first
+/// appearance in the file can come before its row's own text.
+fn first_mentions(text: &str) -> HashMap<String, usize> {
+    let b = text.as_bytes();
+    let end = text.len();
+    let mut seen: HashMap<String, usize> = HashMap::new();
+    let mut at = 0;
+    while at < end {
+        match b[at] {
+            b'/' if text[at..].starts_with("//") => {
+                at += text[at..].find('\n').map_or(end - at, |n| n + 1);
+            }
+            b'/' if text[at..].starts_with("/*") => {
+                at += text[at + 2..].find("*/").map_or(end - at, |n| n + 4);
+            }
+            q @ (b'"' | b'\'' | b'`') => {
+                at += 1;
+                while at < end && b[at] != q {
+                    at += if b[at] == b'\\' { 2 } else { 1 };
+                }
+                at += 1;
+            }
+            b'(' => {
+                if let Some((range, id)) = node_identifier(text, at, end) {
+                    seen.entry(id).or_insert(range.start);
+                }
+                at += 1;
+            }
+            _ => at += 1,
+        }
+    }
+    seen
 }
 
 fn abbreviate(text: &str) -> String {
@@ -724,6 +788,16 @@ impl Profile<'_> {
             }
         }
 
+        // A bare `(a)` before the definition of `a` is not a row of its own.
+        let mentions = first_mentions(self.src.text);
+        for h in 1..n {
+            if let Some(at) = rows[h].id.as_ref().and_then(|id| mentions.get(id)) {
+                if (*at, 0) < appears[h] {
+                    appears[h] = (*at, 0);
+                }
+            }
+        }
+
         let mut plan = LoadPlan::default();
         let mut extra: Vec<Diagnostic> = Vec::new();
         let mut node_index: HashMap<Handle, usize> = HashMap::new();
@@ -828,18 +902,29 @@ impl Profile<'_> {
                 continue;
             }
             let id = member.id.clone().unwrap_or_default();
-            let used = if side == 0 {
-                reference_start(self.src.text, prov.span.start, prov.span.end)
+            // Members run source to target, so a left arrow writes the target first.
+            let written_left = (side == 0) != (arrow.direction == Direction::Backward);
+            let open = if written_left {
+                prov.span.start
             } else {
-                reference_end_start(self.src.text, &id, prov.span.end)
+                skip_trivia(self.src.text, arrow.span.end, prov.span.end)
             };
-            let defined_at = mp.id_span.as_ref().map_or(mp.span.start, |s| s.start);
-            let (at, first) = if defined_at < used {
-                (used, defined_at)
+            let used = node_identifier(self.src.text, open, prov.span.end)
+                .map(|(r, _)| r)
+                .unwrap_or_else(|| {
+                    let at = reference_start(self.src.text, prov.span.start, prov.span.end);
+                    at..at + id.len().max(1)
+                });
+            let defined = mp
+                .id_span
+                .clone()
+                .unwrap_or(mp.span.start..mp.span.start + id.len().max(1));
+            let first_is_rel = defined.start < used.start;
+            let (at, first) = if first_is_rel {
+                (used, defined)
             } else {
-                (defined_at, used)
+                (defined, used)
             };
-            let first_is_rel = defined_at < used;
             let was = if first_is_rel {
                 "a relationship"
             } else {
@@ -848,13 +933,10 @@ impl Profile<'_> {
             extra.push(
                 Diagnostic::error(
                     code::ID_KIND_CONFLICT,
-                    self.src.span(&(at..at + id.len().max(1))),
+                    self.src.span(&at),
                     format!("`{id}` was first used as {was} and cannot be used as the other kind"),
                 )
-                .with_related(
-                    "first used here",
-                    self.src.span(&(first..first + id.len().max(1))),
-                ),
+                .with_related("first used here", self.src.span(&first)),
             );
         }
 
