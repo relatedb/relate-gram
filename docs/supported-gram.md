@@ -42,6 +42,8 @@ Run `relate-gram check FILE` to find every problem in a file at once.
 
 Tags are lower case and matched exactly; any other tag (`md`, `Date`) is dropped and reported as
 before. A recognized tag with content that does not follow its form is an error, never a plain string.
+A tagged string whose tag the reader cannot lower at all (a tag spelled `true`, for example) is a
+`construct.unsupported` error at the value, where it was a dropped tag before the reader changed (ADR-016).
 
 The forms are the known tags of [gram-value](https://github.com/gram-data/gram-value) (ADR-012), narrowed for Relate:
 a time or datetime needs an offset (Relate would otherwise assume UTC without saying so), and a point needs one of

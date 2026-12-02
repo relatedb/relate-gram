@@ -4,10 +4,9 @@
 use crate::diagnostics::Span;
 use crate::diagnostics::{code, Diagnostic};
 use crate::names::cypher_name;
-use crate::plan::{node_identity, rel_identity, LoadPlan, PlannedNode, PlannedRel};
+use crate::profile::{node_identity, rel_identity, LoadPlan, Lowered, PlannedNode, PlannedRel};
 use crate::settings::LoadSettings;
 use crate::typed::Tag;
-use crate::values::Lowered;
 use gram_value::Value as GramValue;
 use relate::{Connection, Value};
 use std::collections::{BTreeMap, HashMap};

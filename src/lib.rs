@@ -8,14 +8,14 @@
 pub mod diagnostics;
 pub mod export;
 pub mod fix;
+pub(crate) mod fix_tree;
 pub(crate) mod load;
 pub mod names;
-pub mod plan;
+pub(crate) mod profile;
+pub(crate) mod read;
 pub mod render;
 pub mod settings;
-pub mod syntax;
 pub mod typed;
-pub mod values;
 
 use diagnostics::{code, Diagnostic};
 pub use export::{export, ExportFailure};
@@ -85,20 +85,19 @@ impl CheckReport {
 /// Parse and plan `source` as a load would, without a database. It finds every
 /// error a load finds except those that depend on what a database holds (`match.*`).
 pub fn check(source: &[u8], settings: &LoadSettings) -> CheckReport {
-    let syn = match syntax::parse(source, settings.max_diagnostics) {
-        Ok(s) => s,
+    let plan = match read::read(source, settings) {
+        Ok(p) => p,
         Err(f) => {
             return CheckReport {
                 diagnostics: f.diagnostics,
             }
         }
     };
-    let plan = plan::build(&syn, settings);
     let mut diagnostics = plan.diagnostics.clone();
     diagnostics.extend(
         plan.nodes
             .iter()
-            .filter_map(plan::PlannedNode::reference_only_warning),
+            .filter_map(profile::PlannedNode::reference_only_warning),
     );
     diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
     CheckReport { diagnostics }
@@ -119,11 +118,10 @@ pub fn load(
             settings.max_diagnostics,
         ));
     }
-    let syn = syntax::parse(source, settings.max_diagnostics).map_err(|f| LoadFailure {
+    let plan = read::read(source, settings).map_err(|f| LoadFailure {
         diagnostics: f.diagnostics,
         total: f.total,
     })?;
-    let plan = plan::build(&syn, settings);
     if plan.has_errors() {
         return Err(LoadFailure::new(plan.diagnostics, settings.max_diagnostics));
     }
@@ -138,12 +136,12 @@ pub fn load(
     let anonymous = plan
         .nodes
         .iter()
-        .filter(|n| plan::node_identity(n, settings).is_none())
+        .filter(|n| profile::node_identity(n, settings).is_none())
         .count()
         + plan
             .rels
             .iter()
-            .filter(|r| plan::rel_identity(r, settings).is_none())
+            .filter(|r| profile::rel_identity(r, settings).is_none())
             .count();
     if anonymous > 0 {
         diagnostics.push(Diagnostic::warning_without_span(
@@ -173,7 +171,27 @@ pub fn load(
 /// Test hooks. Not part of the public API.
 #[doc(hidden)]
 pub mod __test_support {
-    pub use crate::syntax::{parse, Syntax, SyntaxFailure};
+    /// Read bytes as a load would, up to the point where the file is known to be readable: the
+    /// check of ADR-007 section 2.2, now made by gram-frame (ADR-016).
+    pub fn parse(input: &[u8], max_diagnostics: usize) -> Result<(), SyntaxFailure> {
+        let settings = crate::settings::LoadSettings {
+            max_diagnostics,
+            ..Default::default()
+        };
+        crate::read::read(input, &settings)
+            .map(|_| ())
+            .map_err(|m| SyntaxFailure {
+                diagnostics: m.diagnostics,
+                total: m.total,
+            })
+    }
+
+    /// The diagnostics of a file that could not be read: up to the cap, with the total found.
+    #[derive(Debug)]
+    pub struct SyntaxFailure {
+        pub diagnostics: Vec<crate::diagnostics::Diagnostic>,
+        pub total: usize,
+    }
     /// The conversion of an embedding's elements, for the conformance runner (spec 006).
     pub use crate::typed::elements::{narrow, widen};
 }

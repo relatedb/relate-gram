@@ -5,9 +5,9 @@
 //! never has more errors than the input.
 
 use crate::diagnostics::{code, Diagnostic};
+use crate::fix_tree::{self, Syntax};
 use crate::names;
 use crate::settings::LoadSettings;
-use crate::syntax::{self, Syntax};
 use tree_sitter::Node;
 
 /// The most rounds of check, fix and re-check (ADR-010 section 2.3).
@@ -140,12 +140,11 @@ pub fn fix(
     let mut rounds = 0;
     for _ in 0..MAX_ROUNDS {
         // A file with a syntax error is not fixed: its other errors are not known yet.
-        let Ok(syn) = syntax::parse(&text, settings.max_diagnostics) else {
+        let Some(syn) = fix_tree::parse(&text) else {
             break;
         };
-        let plan = crate::plan::build(&syn, settings);
-        let fixes: Vec<Fix> = plan
-            .diagnostics
+        let found = crate::check(&text, settings).diagnostics;
+        let fixes: Vec<Fix> = found
             .iter()
             .filter(|d| d.is_error())
             .filter_map(|d| propose(&syn, d, options))
@@ -185,7 +184,7 @@ pub fn fix(
     }
     let mut annotations_added = 0;
     if options.annotate {
-        if let Some((annotated, n)) = annotate(&text, &remaining, settings) {
+        if let Some((annotated, n)) = annotate(&text, &remaining) {
             // Markers are comments, so the errors are the same ones; keep them only if so.
             let again = crate::check(&annotated, settings).diagnostics;
             if errors_of(&again) == after {
@@ -237,11 +236,7 @@ pub fn strip_annotations(text: &[u8]) -> (Vec<u8>, usize) {
 
 /// Insert a marker line above the line of each error. A line inside a multi-line
 /// string is never split: the marker goes above the line where the string starts.
-fn annotate(
-    text: &[u8],
-    diags: &[Diagnostic],
-    settings: &LoadSettings,
-) -> Option<(Vec<u8>, usize)> {
+fn annotate(text: &[u8], diags: &[Diagnostic]) -> Option<(Vec<u8>, usize)> {
     let errors: Vec<&Diagnostic> = diags
         .iter()
         .filter(|d| d.is_error() && d.span.is_some())
@@ -249,7 +244,7 @@ fn annotate(
     if errors.is_empty() {
         return None;
     }
-    let syn = syntax::parse(text, settings.max_diagnostics).ok();
+    let syn = fix_tree::parse(text);
     let bom_len = if text.starts_with(&[0xEF, 0xBB, 0xBF]) {
         3
     } else {
@@ -377,7 +372,7 @@ fn as_decimal(text: &str) -> Option<String> {
 }
 
 /// Propose a fix for `d`, or `None` if it has none (or needs an option that was not given).
-pub fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Option<Fix> {
+pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Option<Fix> {
     let span = d.span?;
     let node = syn.node_at(&span)?;
     let base = syn.base();
