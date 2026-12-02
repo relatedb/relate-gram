@@ -100,3 +100,4 @@ On acceptance, the Rust Constraints section of the constitution changes from "Th
 - RFCs: RFC-001, RFC-002. Resolves RFC-001 7.10 for comments (they are not kept). On RFC-001 7.14, exports do not use `gram-codec`'s serializer; whether they match `pato fmt` stays open.
 - SPIKE-003 records the parser behavior this decision rests on.
 - ADR-006 builds its value rules on the nodes this ADR reads.
+- ADR-016 moves the reading of 2.2 to 2.4 to gram-frame with a Relate profile, with the behavior of 2.2 and 2.4 unchanged. Section 2.1 holds for `fix.rs` until the fixer moves.

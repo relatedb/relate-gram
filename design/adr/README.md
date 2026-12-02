@@ -73,4 +73,4 @@ Use `/adr-review` before moving a draft to `accepted`.
 | [ADR-013](ADR-013-gram-value-as-the-value-model.md) | gram-value Is the Value Model for Load and Export | accepted | RFC-002 |
 | [ADR-014](ADR-014-embedding-tag-carries-vectors.md) | The embedding Tag Carries Relate Vectors | accepted | RFC-002 |
 | [ADR-015](ADR-015-conformance-collection.md) | A Language-Neutral Conformance Collection | accepted | RFC-005 |
-| [ADR-016](ADR-016-gram-frame-as-the-semantic-layer.md) | gram-frame Is the Semantic Layer for Reading Gram | proposed | RFC-007 |
+| [ADR-016](ADR-016-gram-frame-as-the-semantic-layer.md) | gram-frame Is the Semantic Layer for Reading Gram | accepted | RFC-007 |

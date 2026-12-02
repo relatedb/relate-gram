@@ -24,8 +24,10 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 - Second phase: one Relate database holds several graphs, distinguished by named graphs, with membership recorded per element (RFC-003). Elements keep their `@id`, which
   round-trips to gram by becoming the element identifier. Also: managed multi-graph load, and merging
   graphs within one named graph.
-- Parser: `tree-sitter` with `tree-sitter-gram` 0.7.0, read directly, not through `gram-codec` (ADR-007, which also
-  ignores all comments in data files); tree-sitter-gram's corpus is the conformance reference.
+- Parser: `tree-sitter-gram` 0.7.0 is read directly, not through `gram-codec` (ADR-007, which also ignores all comments in
+  data files); tree-sitter-gram's corpus is the conformance reference. From ADR-016 (accepted), `gram-frame` (pinned
+  `=0.1.3`) is the semantic layer that reads it, with a Relate profile; the migration is staged, and until stage 1
+  merges the crate's own `syntax.rs`, `values.rs` and `plan.rs` do that work.
 
 - **Export IDs:** modes `auto` (default), `generate`, `property`. `auto` uses `@id` if present, else a configured
   id-property if present and unique, else a sequential ID (`n0…` for nodes, `r0…` for relationships, deterministic
