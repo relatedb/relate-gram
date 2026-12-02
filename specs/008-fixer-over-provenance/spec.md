@@ -48,7 +48,7 @@ A person whose file has an error on or after the first line of a multi-line stri
 
 ### User Story 3 - The library no longer builds a grammar (Priority: P2)
 
-A maintainer finds that relate-gram's library depends on `gram-frame` and no longer on `tree-sitter` or `tree-sitter-gram`, so a build of the library needs no C compiler for the grammar. The corpus and grammar-guard tests keep the grammar as a test-only dependency.
+A maintainer finds that relate-gram's library depends on `gram-frame` and no longer on `tree-sitter` or `tree-sitter-gram`, so the library names the grammar nowhere in its own code or manifest. (The grammar is still compiled, as a dependency of `gram-frame`, so the C compiler stays a build requirement.) The corpus and grammar-guard tests keep the grammar as a test-only dependency.
 
 **Why this priority**: it is the purpose of moving the fixer (ADR-016 section 2.3, and the dependency note of section 4).
 

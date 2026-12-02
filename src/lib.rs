@@ -8,7 +8,7 @@
 pub mod diagnostics;
 pub mod export;
 pub mod fix;
-pub(crate) mod fix_tree;
+pub(crate) mod fix_frame;
 pub(crate) mod load;
 pub mod names;
 pub(crate) mod profile;

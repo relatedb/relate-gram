@@ -45,7 +45,7 @@ Provenance gives every position the fixes edit at. It misses the strings of drop
 
 Three ways forward:
 
-- **A. Keep the tree walk.** The fixer stays on `tree-sitter`; both grammar dependencies and the C compiler stay.
+- **A. Keep the tree walk.** The fixer stays on `tree-sitter`; both grammar dependencies stay in relate-gram's manifest.
 - **B. Provenance, plus a small scan for fenced strings.** A lexical scan finds fences outside comments and quoted strings, as `first_mentions` in `src/profile.rs` already does for comments and strings. It covers all strings, kept or dropped, and could replace the provenance lookup for this check. `tree-sitter` and `tree-sitter-gram` leave the library; `tests/corpus.rs` keeps the grammar as a dev-dependency. The scan is relate-gram's own definition of "fenced string", to be tested against the dropped-element cases and the conformance collection.
 - **C. Ask gram-frame to keep provenance for dropped rows**, or to list string spans. Correct, but waits on a release.
 

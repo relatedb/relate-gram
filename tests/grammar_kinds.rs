@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-/// The kinds gram-frame 0.1.3 reads to build rows, properties, values, arrows, labels or provenance.
+/// The kinds gram-frame 0.1.4 reads to build rows, properties, values, arrows, labels or provenance.
 const READ: &[&str] = &[
     "annotated_pattern",
     "annotations",
