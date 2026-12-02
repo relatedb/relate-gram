@@ -86,7 +86,7 @@ A reader of the constitution, ADR-007, `CLAUDE.md` and the docs finds the parser
 - A file with CRLF line endings keeps its line ending in the inserted comment lines.
 - A multi-line string whose text contains `//` or a fence-like backtick sequence is one string, however many lines.
 - A diagnostic on the first line of a statement that begins inside a string (the closing fence line) moves the comment above the string's first line, and repeatedly when strings nest in successive statements on one line.
-- An array element with a tag has no tag span in provenance; the tag is taken from the element's own text (SPIKE-008 section 4).
+- An array element with a tag has no tag span in provenance; the tag is read from the element's own text only when it is exact (a symbol before the backtick, or after the fence and before a line break). Otherwise the tag stays unfixed and marked (SPIKE-008 section 4).
 - A relationship written without brackets and one written with an empty `[ ]` insert the type at different positions, as today.
 - A file with no errors is returned unchanged, as today.
 

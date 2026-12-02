@@ -1,5 +1,5 @@
 // relate-gram: error[id.kind-conflict]: `r` was first used as a node and cannot be used as the other kind
-// relate-gram: error[id.kind-conflict]: `r` was first used as a node and cannot be used as the other kind
+// relate-gram: error[value.octal]: the octal literal `010` is ambiguous; write the value in decimal or hexadecimal
 (r)-[r:R {s: ```
 text
-```}]->(r)
+```}]->(b) (c {o: 010})

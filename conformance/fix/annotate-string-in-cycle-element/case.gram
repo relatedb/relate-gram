@@ -1,4 +1,4 @@
-/** A marker goes above the statement when the errors are on the line that closes a string in an element gram-frame drops (a containment cycle). */
+/** A marker goes above the statement when an error is on the line that closes a string in an element gram-frame drops (a containment cycle). */
 {requires: [], settings: {annotate: true}}
-(:Remaining {code: "id.kind-conflict", line: 3, column: 6, offset: 219})
-(:Remaining {code: "id.kind-conflict", line: 3, column: 6, offset: 219})
+(:Remaining {code: "id.kind-conflict", line: 3, column: 6, offset: 228})
+(:Remaining {code: "value.octal", line: 5, column: 19, offset: 263})

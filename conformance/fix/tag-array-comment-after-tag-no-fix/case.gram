@@ -1,0 +1,3 @@
+/** A tag that a comment follows, before the string, is not read exactly, so it is left unfixed and marked. */
+{requires: [], settings: {tags: "error"}}
+(:Remaining {code: "value.tag", line: 1, column: 9, offset: 8})
