@@ -1,9 +1,9 @@
 ---
 id: RFC-007
 title: gram-frame as the Semantic Layer
-status: draft
+status: accepted
 created: 2026-12-02
-adrs: []
+adrs: [ADR-016]
 ---
 
 # RFC-007: gram-frame as the Semantic Layer
@@ -104,4 +104,4 @@ The conformance collection and its two flag passes are the check for each stage:
 
 ## 8. ADRs
 
-_(populated automatically as `/adr-create` links ADRs to this RFC)_
+- ADR-016: gram-frame Is the Semantic Layer for Reading Gram. Resolves 7.1, 7.2, 7.4 and 7.5, and 7.3 in part; 7.6 stays open.
