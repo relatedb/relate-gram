@@ -45,5 +45,5 @@ Format: `- [x] T### [P?] [US?] Description with path`. All tasks are done on bra
 
 - **Test-first deviation (Constitution VI).** The collection and contract tests were the failing tests during the work (four conformance cases and three contract tests failed until the profile's arrow-direction handling was fixed). `tests/frame_mapping.rs` and `tests/grammar_kinds.rs` were written after the code; each was checked by mutation (removing a mapping arm, or a kind from a list, makes it fail).
 - **Behavior difference.** A tag that gram-value rejects (spelled like `true`) is a `construct.unsupported` error at the value, where it was a `value.tag-dropped` warning (research finding 2). To raise upstream with gram-frame.
-- **Benchmark.** `benches/load_export.rs:75` panics in its typed section on `main` too; not part of this stage.
+- **Benchmark.** `benches/load_export.rs` panicked in its typed section on `main` too: it wrote points as WKT, which the `point` tag rejects. Fixed (research finding 7).
 - **Version.** The crate version bump is made at release, not here.

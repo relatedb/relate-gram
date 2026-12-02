@@ -8,7 +8,7 @@ Findings from building the stage, each decided against ADR-016.
 4. **Endpoints run from source to target.** For a left arrow gram-frame lists the target first; the profile keeps that order, and uses the arrow's direction only to find which node was written first.
 5. **Node order.** Rows are not in order of first appearance (a node referenced before its definition sits at the definition). The plan orders nodes by their first appearance, from the hops that name them.
 6. **A relationship that names itself as an endpoint is dropped by gram-frame** with a `containment-cycle`; the profile reports it as `id.kind-conflict` with the first use at the hop's left end.
-7. **The benchmark `benches/load_export.rs` panics in its typed section** on `main` as well (a `point` tag with an invalid form, 1-based line 1). It is unrelated to this change and is left alone; the numbers before that section are compared.
+7. **The benchmark panic was a bug in the benchmark.** `benches/load_export.rs` wrote points as WKT (`SRID=7203;POINT(x y)`); the `point` tag takes `SRID=n;x y`, so the loader correctly reported `value.tag-content`. Fixed in the benchmark; typed load of 10,000 elements takes 226 ms and export 135 ms. It was on `main` too, from the typed-tags work.
 
 ## Timings
 
