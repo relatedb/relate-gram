@@ -40,7 +40,7 @@ A person who writes a case sees the same rules applied to it: the header record 
 
 1. **Given** each `case.gram` in the collection, **When** its header is read, **Then** the doc comment, `requires`, `settings` and the case's expected results equal the old reader's (ADR-015 section 2.2).
 2. **Given** each `expected.gram`, **When** it is read, **Then** the nodes, relationships, labels, properties and `@id`s equal the old reader's, with integers and decimals kept apart and tagged strings, arrays and symbols read as before.
-3. **Given** an `expected.gram` that breaches a rule of section 2.3 (a path, a forward reference, an annotation, a header record, a map value, a node defined twice), **When** it is read, **Then** the case fails with the message it has today.
+3. **Given** an `expected.gram` that breaches a rule of section 2.3 (a path, a forward reference, an annotation, a header record with properties, a map value, a node defined twice with content), **When** it is read, **Then** the case fails with the message it has today. Two forms gram-frame cannot tell apart are the exception: a bare `(a)` before `(a:N)`, and an empty `{}` header (research items 2 and 6).
 4. **Given** a property value on the expected side, **When** it is reduced to a `gram_value::Value` for comparison, **Then** the canonical text equals today's, for every value kind the table of ADR-015 section 2.3 lists.
 
 ---
@@ -95,13 +95,13 @@ A reader of the constitution, ADR-015, `CLAUDE.md`, `conformance/README.md` and 
 ### Functional Requirements
 
 - **FR-001**: The runner MUST read `case.gram` and `expected.gram` through `gram-frame` (ADR-016 section 2.5), and MUST NOT depend on `relateby-gram` or `relateby-pattern` after the stage.
-- **FR-002**: Every case in both passes MUST give the verdict it gives on `main`; nothing under `conformance/` MUST change, and the known-failures list MUST NOT grow (ADR-015).
+- **FR-002**: Every case in both passes MUST give the verdict it gives on `main`; nothing under `conformance/` MUST change (apart from the README), and the known-failures list MUST NOT grow (ADR-015). The one reader behavior that differs is on input no case contains: gram-frame does not see a bare `(a)` before `(a:N)` as a second definition, nor an empty `{}` header, so `expected.gram` accepts both (research items 2 and 6).
 - **FR-003**: The rules for reading `expected.gram` (ADR-015 section 2.3) MUST be enforced on gram-frame's output with the same failures and messages.
 - **FR-004**: The reduction of an expected-side property value to a `gram_value::Value` MUST give the same canonical text as today for every value kind.
 - **FR-005**: `gram lint --strict` over the case files and the vocabulary, and the `tree-sitter-gram` corpus run, MUST remain, and CI MUST still require the lint (ADR-016 section 2.5).
 - **FR-006**: The constitution's Rust Constraints, ADR-015's pointer, `CLAUDE.md` and `conformance/README.md` MUST be updated as User Story 4 says, and the constitution's version raised.
 - **FR-007**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `scripts/check-public-api.sh` MUST pass.
-- **FR-008**: A property of gram-frame the runner needs and the pinned version lacks MUST be reported upstream with a failing case, and the runner MUST NOT keep its own scan (as FR-008 of spec 008).
+- **FR-008**: A property of gram-frame the runner needs and the pinned version lacks MUST be written up for gram-frame with an example, and the runner MUST NOT keep its own scan (as FR-008 of spec 008). The two such properties (every appearance of an identifier; whether a header record was written) are drafted in `design/notes/2026-12-03-gram-frame-presence-facts.md`; filing them is the owner's decision, so until then their two checks are the documented limits above.
 
 ### Key Entities
 

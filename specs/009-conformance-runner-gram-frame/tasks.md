@@ -14,4 +14,4 @@
 ## Notes
 
 - **Version** bump is made at release.
-- **Not filed:** an ask for gram-frame to record every appearance of an identifier, which would restore the "defined more than once" check for a bare `(a)` before `(a:N)` (research 2).
+- **Not filed:** two asks for gram-frame, drafted in `design/notes/2026-12-03-gram-frame-presence-facts.md`: every appearance of an identifier (restores "defined more than once" for a bare `(a)` before `(a:N)`), and whether a header record was written (restores the header rule for `{}`). See research items 2 and 6.

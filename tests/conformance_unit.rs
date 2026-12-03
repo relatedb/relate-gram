@@ -510,6 +510,15 @@ mod expected_rules {
     }
 
     #[test]
+    fn an_empty_header_record_reads_as_no_header() {
+        // gram-frame keeps no record that a header was written when it holds nothing, so `{}` is
+        // not told from no header and is not refused (spec 009 research, item 6). A header with a
+        // property is still refused, by the `header` rule above.
+        let g = read("{}\n(a:N)\n").unwrap();
+        assert_eq!(g.nodes, [":N {@id: a}"]);
+    }
+
+    #[test]
     fn a_relationship_with_its_own_identifier_has_an_id() {
         let g = read("(a)\n(b)\n(a)-[r:R]->(b)\n").unwrap();
         assert_eq!(g.relationships, ["({@id: a}) -[R {@id: r}]-> ({@id: b})"]);
