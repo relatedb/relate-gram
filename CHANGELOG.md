@@ -7,6 +7,10 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Internal
+
+- `gram-frame` is pinned `=0.1.7` (ADR-016 2.4); no change in what loads, exports or is fixed.
+
 ## [0.4.0] - 2026-12-03
 
 Gram is read through `gram-frame`. A minor version: the library's parser modules are gone, and one input that
