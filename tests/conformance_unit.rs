@@ -493,29 +493,15 @@ mod expected_rules {
         breaks("(a)-[:R]->(b)\n(a)\n(b)\n", "forward reference");
         breaks("@k(1) (a)\n", "annotation");
         breaks("(a {m: {x: 1}})\n", "map");
+        breaks("(a)\n(a:N)\n", "defined more than once");
+        breaks("(a:N)\n(a)\n", "defined more than once");
         breaks("(a:M)\n(a:N)\n", "defined more than once");
+        breaks("{}\n(a)\n", "header");
         breaks("(a)\n(a)-[:R]->(b)\n", "not defined");
         breaks("(a)\n(a:N)-[:R]->(b)\n", "identifier alone");
         breaks("(a)\n(b)\n(c)\n[s | a, b, c]\n", "at most two");
         breaks("{kind: \"x\"}\n(a)\n", "header");
         breaks("(a)\n(b)\n(:N)-[:R]->(b)\n", "identifier alone");
-    }
-
-    #[test]
-    fn a_bare_reference_before_the_definition_reads_as_one_definition() {
-        // gram-frame resolves the bare `(a)` as a reference to the node defined next, and keeps no
-        // record of the earlier mention, so the reader sees one node (spec 009 research, item 2).
-        let g = read("(a)\n(a:N)\n").unwrap();
-        assert_eq!(g.nodes, [":N {@id: a}"]);
-    }
-
-    #[test]
-    fn an_empty_header_record_reads_as_no_header() {
-        // gram-frame keeps no record that a header was written when it holds nothing, so `{}` is
-        // not told from no header and is not refused (spec 009 research, item 6). A header with a
-        // property is still refused, by the `header` rule above.
-        let g = read("{}\n(a:N)\n").unwrap();
-        assert_eq!(g.nodes, [":N {@id: a}"]);
     }
 
     #[test]

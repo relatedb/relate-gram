@@ -34,6 +34,19 @@ fn contains(outer: &Range<usize>, inner: &Range<usize>) -> bool {
     outer != inner && outer.start <= inner.start && inner.end <= outer.end
 }
 
+/// A reference: the identifier of the row and nothing else.
+fn bare(low: &Lowering, h: Handle) -> Pat {
+    let row = &low.frame.rows()[h as usize];
+    Pat {
+        value: Subject {
+            identity: row.id.clone().unwrap_or_default(),
+            labels: BTreeSet::new(),
+            properties: Map::default(),
+        },
+        elements: Vec::new(),
+    }
+}
+
 fn build(low: &Lowering, h: Handle, parent: Option<&Range<usize>>) -> Pat {
     let row = &low.frame.rows()[h as usize];
     let span = &low.provenance.rows()[h as usize].span;
@@ -89,8 +102,11 @@ pub fn parse_gram_with_header(text: &str) -> Result<(Option<Map>, Vec<Pat>), Str
         return Err(message(d));
     }
     let rows = low.provenance.rows();
-    let header = &low.frame.rows()[0].props;
-    let header = (!header.is_empty()).then(|| header.clone());
+    // A header written as `{}` is still a header: provenance says whether one was written.
+    let header = rows[0]
+        .record_span
+        .is_some()
+        .then(|| low.frame.rows()[0].props.clone());
     let mut top: Vec<Handle> = (1..rows.len() as Handle)
         .filter(|i| {
             let span = &rows[*i as usize].span;
@@ -98,6 +114,19 @@ pub fn parse_gram_with_header(text: &str) -> Result<(Option<Map>, Vec<Pat>), Str
         })
         .collect();
     top.sort_by_key(|i| (rows[*i as usize].span.start, *i));
-    let patterns = top.iter().map(|h| build(&low, *h, None)).collect();
-    Ok((header, patterns))
+    let all: Vec<Range<usize>> = rows.iter().map(|r| r.span.clone()).collect();
+    let mut patterns: Vec<(usize, Pat)> = Vec::new();
+    for h in &top {
+        let row = &rows[*h as usize];
+        patterns.push((row.span.start, build(&low, *h, None)));
+        // Every other appearance of the identifier written at top level is a pattern of its own (a
+        // bare `(a)` before or after the definition), so that "defined once" can be checked.
+        for m in row.mentions.iter().filter(|m| **m != row.span) {
+            if !all.iter().skip(1).any(|s| contains(s, m)) {
+                patterns.push((m.start, bare(&low, *h)));
+            }
+        }
+    }
+    patterns.sort_by_key(|(start, _)| *start);
+    Ok((header, patterns.into_iter().map(|(_, p)| p).collect()))
 }

@@ -22,7 +22,7 @@ relate = { version = "~1.0", default-features = false }
 thiserror = "2"
 gram-value = "0.2"
 # The semantic layer that reads gram (ADR-016): exact pin while it is 0.x (ADR-016 section 2.4).
-gram-frame = "=0.1.5"
+gram-frame = "=0.1.6"
 
 [dev-dependencies]
 # The corpus and the grammar node-kind guard read the grammar (ADR-007 section 2.6, ADR-016 section 2.2);

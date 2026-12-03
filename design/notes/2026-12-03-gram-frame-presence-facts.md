@@ -1,6 +1,6 @@
 # gram-frame asks: two facts about what the author wrote
 
-A draft for the gram-frame repository, to be filed by its owner. It comes from review of relate-gram PR 25 (the conformance runner over gram-frame). Nothing has been filed.
+The text of two issues filed on the gram-frame repository, [#8](https://github.com/gram-data/gram-frame/issues/8) (every appearance of an identifier) and [#9](https://github.com/gram-data/gram-frame/issues/9) (whether a header record was written). They come from review of relate-gram PR 25 (the conformance runner over gram-frame). gram-frame 0.1.6 added `RowProvenance.mentions` and `record_span`, and the runner uses them.
 
 ## What a consumer needs
 
