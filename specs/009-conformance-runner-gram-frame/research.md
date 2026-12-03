@@ -1,0 +1,11 @@
+# Research: The Conformance Runner over gram-frame (Stage 3)
+
+Findings made while implementing spec 009; ADR-016 section 2.5 decides the move.
+
+1. **The readers agree on the whole collection.** Before the old reader went, a differential test read all 250 `.gram` files under `conformance/` (case files, expected graphs, the vocabulary, capabilities and known failures) through `relateby-gram` and through the new reader and compared the header record, every subject (identifier, labels, properties with value kinds) and the nesting. All 250 were equal (SC-002). The test was throwaway and is not kept.
+2. **One rule of `expected.gram` is weaker.** gram-frame resolves a bare `(a)` as a reference and keeps no record of the mention, so `(a)` followed by `(a:N)` reads as one definition, where the old reader saw two top-level patterns and failed with "defined more than once". Two definitions with content (`(a:M)` then `(a:N)`) still fail, from gram-frame's duplicate-definition diagnostic. No `expected.gram` in the collection is affected. The unit test of the rule now uses `(a:M)`/`(a:N)` and a new test records the accepted form. Keeping the old check would need every appearance of an identifier; that is an ask for gram-frame (FR-008), not a scan in the runner, and it is not filed.
+3. **Top-level patterns are rebuilt from spans.** gram-frame returns rows, not patterns. `tests/conformance/gramread.rs` treats a row as top-level when no other row's span holds it, a member as inline when it lies inside its parent's span, and anything else as a reference. This reproduces the path, annotation, forward-reference, "identifier alone" and "at most two" rules with their old messages.
+4. **Range and measurement values are refused by the reader.** gram-frame rejects them as invalid values, so they never reach the expected graph; a map is read and refused by the value table. The unit test accepts either refusal.
+5. **A symbol value is a string.** gram-frame reads `k: abc` as `String("abc")`, as the old runner mapped `VSymbol`.
+6. **The header is row 0.** An empty record `{}` and no record both give an empty map, so "no header" is an empty header. The collection has no case file with `{}`.
+7. **Dependencies.** `cargo tree --all-targets` lists no `relateby-gram`, `relateby-pattern`, `pattern-core` or `gram-codec`.

@@ -73,7 +73,7 @@ Integer vectors cannot be written in gram; `export/value-integer-vector` covers 
 
 `vocabulary.gram` lists the labels and capability names a case may use; the collection checks fail on
 any other. `capabilities.gram` gives the probe for each capability: a Cypher statement that must
-succeed, an explicit transaction, a property of the runner's gram reader, or an operation the
+succeed, an explicit transaction, a property of the runner's gram reader (the Rust runner reads gram through `gram-frame`), or an operation the
 implementation declares. A requirement may be negated with `!`. The 16-bit probe depends on Relate's
 process-wide `RELATE_PREVIEW=float16-coordinate-types`, so a run has two passes. A declared file,
 `declared-capabilities.gram`, may only remove a capability: `(:Capability {name, supported: false,

@@ -1,6 +1,6 @@
 //! A case: `case.gram` and the files beside it (ADR-015 section 2.2).
-use gram_codec::parse_gram_with_header;
-use pattern_core::Value;
+use super::gramread::parse_gram_with_header;
+use gram_value::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -166,34 +166,31 @@ const COUNTS_KEYS: [&str; 8] = [
 
 fn text_of(v: &Value) -> Option<String> {
     match v {
-        Value::VString(s) | Value::VSymbol(s) => Some(s.clone()),
+        Value::String(s) => Some(s.clone()),
         _ => None,
     }
 }
 
 fn setting_of(v: &Value) -> Option<Setting> {
     match v {
-        Value::VString(s) | Value::VSymbol(s) => Some(Setting::Str(s.clone())),
-        Value::VInteger(i) => Some(Setting::Int(*i)),
-        Value::VBoolean(b) => Some(Setting::Bool(*b)),
+        Value::String(s) => Some(Setting::Str(s.clone())),
+        Value::Integer(i) => Some(Setting::Int(*i)),
+        Value::Boolean(b) => Some(Setting::Bool(*b)),
         _ => None,
     }
 }
 
-fn int_prop(
-    props: &std::collections::HashMap<String, Value>,
-    key: &str,
-) -> Result<Option<usize>, String> {
+fn int_prop(props: &Map, key: &str) -> Result<Option<usize>, String> {
     match props.get(key) {
         None => Ok(None),
-        Some(Value::VInteger(i)) if *i >= 0 => Ok(Some(*i as usize)),
+        Some(Value::Integer(i)) if *i >= 0 => Ok(Some(*i as usize)),
         Some(other) => Err(format!(
             "`{key}` must be a non-negative integer, found {other:?}"
         )),
     }
 }
 
-fn diag_of(label: &str, props: &std::collections::HashMap<String, Value>) -> Result<Diag, String> {
+fn diag_of(label: &str, props: &Map) -> Result<Diag, String> {
     let code = props
         .get("code")
         .and_then(text_of)
@@ -212,7 +209,7 @@ fn diag_of(label: &str, props: &std::collections::HashMap<String, Value>) -> Res
             ))
         }
     };
-    for k in props.keys() {
+    for (k, _) in props.iter() {
         if !["code", "line", "column", "offset"].contains(&k.as_str()) {
             return Err(format!("{label} has an unknown key `{k}`"));
         }
@@ -230,9 +227,9 @@ pub fn parse_case(kind: Kind, id: &str, text: &str) -> Result<Case, String> {
     let mut requires = None;
     let mut settings = BTreeMap::new();
     let mut transaction = false;
-    for (k, v) in &header {
+    for (k, v) in header.iter() {
         match (k.as_str(), v) {
-            ("requires", Value::VArray(items)) => {
+            ("requires", Value::Array(items)) => {
                 requires = Some(
                     items
                         .iter()
@@ -242,8 +239,8 @@ pub fn parse_case(kind: Kind, id: &str, text: &str) -> Result<Case, String> {
                         .collect::<Result<Vec<_>, _>>()?,
                 );
             }
-            ("settings", Value::VMap(m)) => {
-                for (sk, sv) in m {
+            ("settings", Value::Map(m)) => {
+                for (sk, sv) in m.iter() {
                     let s = setting_of(sv).ok_or_else(|| {
                         fail(format!(
                             "setting `{sk}` must be a string, integer or boolean"
@@ -252,7 +249,7 @@ pub fn parse_case(kind: Kind, id: &str, text: &str) -> Result<Case, String> {
                     settings.insert(sk.clone(), s);
                 }
             }
-            ("transaction", Value::VBoolean(b)) => transaction = *b,
+            ("transaction", Value::Boolean(b)) => transaction = *b,
             (other, _) => return Err(fail(format!("unknown or ill-typed header key `{other}`"))),
         }
     }
@@ -277,12 +274,12 @@ pub fn parse_case(kind: Kind, id: &str, text: &str) -> Result<Case, String> {
             "Remaining" => Expectation::Remaining(diag_of("Remaining", props).map_err(fail)?),
             "Counts" => {
                 let mut m = BTreeMap::new();
-                for (k, v) in props {
+                for (k, v) in props.iter() {
                     if !COUNTS_KEYS.contains(&k.as_str()) {
                         return Err(fail(format!("Counts has an unknown key `{k}`")));
                     }
                     match v {
-                        Value::VInteger(i) => {
+                        Value::Integer(i) => {
                             m.insert(k.clone(), *i);
                         }
                         other => {
@@ -300,7 +297,7 @@ pub fn parse_case(kind: Kind, id: &str, text: &str) -> Result<Case, String> {
                     .and_then(text_of)
                     .ok_or_else(|| fail("Applied needs a `code`".into()))?;
                 let count = match props.get("count") {
-                    Some(Value::VInteger(i)) => *i,
+                    Some(Value::Integer(i)) => *i,
                     _ => return Err(fail("Applied needs an integer `count`".into())),
                 };
                 Expectation::Applied { code, count }

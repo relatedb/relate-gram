@@ -29,7 +29,7 @@ ADR-0429/0431 upstream). It may be brought in-house later.
   semantic layer that reads it: `src/read.rs` handles the input and `src/profile.rs` is the Relate profile that
   builds the load plan (stage 1, spec 007); the fixer reads gram-frame provenance through `src/fix_frame.rs`
   (stage 2, spec 008), so `tree-sitter` and `tree-sitter-gram` are dev-dependencies (the corpus and the grammar
-  node-kind guard). The conformance runner still reads case files with `relateby-gram`.
+  node-kind guard). The conformance runner reads case files through `gram-frame` too (`tests/conformance/gramread.rs`, stage 3, spec 009); its independent checks are `gram lint --strict` and the corpus run.
 
 - **Export IDs:** modes `auto` (default), `generate`, `property`. `auto` uses `@id` if present, else a configured
   id-property if present and unique, else a sequential ID (`n0…` for nodes, `r0…` for relationships, deterministic

@@ -6,11 +6,10 @@
 //! - no paths, forward references, annotations, header record or map values;
 //! - an identifier is the element's `@id`, unless the case names an identity property for that kind,
 //!   in which case it is only a handle and the property is written in the record.
+use super::gramread::{parse_gram_with_header, Pat, Subject};
 use super::graph::{node_line, relationship_line, Graph};
 use super::value::expected_value;
-use gram_codec::parse_gram_with_header;
 use gram_value::Value;
-use pattern_core::{Pattern, Subject};
 use std::collections::{BTreeMap, HashMap};
 
 /// Which kinds of element take their identity from a named property (the case's settings).
@@ -26,14 +25,14 @@ fn props_of(
     as_id: bool,
 ) -> Result<BTreeMap<String, Value>, String> {
     let mut out = BTreeMap::new();
-    for (k, v) in &s.properties {
+    for (k, v) in s.properties.iter() {
         out.insert(
             k.clone(),
             expected_value(v).map_err(|e| format!("property `{k}`: {e}"))?,
         );
     }
-    if as_id && id_property.is_none() && !s.identity.0.is_empty() {
-        out.insert("@id".to_string(), Value::string(s.identity.0.clone()));
+    if as_id && id_property.is_none() && !s.identity.is_empty() {
+        out.insert("@id".to_string(), Value::string(s.identity.clone()));
     }
     Ok(out)
 }
@@ -42,9 +41,9 @@ fn labels_of(s: &Subject) -> Vec<String> {
     s.labels.iter().cloned().collect()
 }
 
-fn is_reference(p: &Pattern<Subject>) -> bool {
+fn is_reference(p: &Pat) -> bool {
     p.elements.is_empty()
-        && !p.value.identity.0.is_empty()
+        && !p.value.identity.is_empty()
         && p.value.labels.is_empty()
         && p.value.properties.is_empty()
 }
@@ -67,15 +66,15 @@ pub fn read_expected(text: &str, identity: &Identity) -> Result<Graph, String> {
             0 => {
                 let s = &p.value;
                 let line = node_line(&labels_of(s), &props_of(s, &identity.node_property, true)?)?;
-                if !s.identity.0.is_empty()
-                    && defined.insert(s.identity.0.clone(), line.clone()).is_some()
+                if !s.identity.is_empty()
+                    && defined.insert(s.identity.clone(), line.clone()).is_some()
                 {
-                    return Err(format!("`{}` is defined more than once", s.identity.0));
+                    return Err(format!("`{}` is defined more than once", s.identity));
                 }
-                if later_defined.contains(&s.identity.0) {
+                if later_defined.contains(&s.identity) {
                     return Err(format!(
                         "`{}` is a forward reference: define a node before a relationship uses it",
-                        s.identity.0
+                        s.identity
                     ));
                 }
                 nodes.push(line);
@@ -95,20 +94,20 @@ pub fn read_expected(text: &str, identity: &Identity) -> Result<Graph, String> {
                     }
                 }
                 let (start, stop) = match (
-                    defined.get(&a.value.identity.0),
-                    defined.get(&b.value.identity.0),
+                    defined.get(&a.value.identity),
+                    defined.get(&b.value.identity),
                 ) {
                     (Some(x), Some(y)) => (x.clone(), y.clone()),
                     _ => {
                         for end in [a, b] {
-                            if !defined.contains_key(&end.value.identity.0) {
-                                later_defined.push(end.value.identity.0.clone());
+                            if !defined.contains_key(&end.value.identity) {
+                                later_defined.push(end.value.identity.clone());
                             }
                         }
-                        let missing = if !defined.contains_key(&a.value.identity.0) {
-                            &a.value.identity.0
+                        let missing = if !defined.contains_key(&a.value.identity) {
+                            &a.value.identity
                         } else {
-                            &b.value.identity.0
+                            &b.value.identity
                         };
                         return Err(format!(
                             "the end `{missing}` is not defined before the relationship (a forward reference, or not defined at top level)"

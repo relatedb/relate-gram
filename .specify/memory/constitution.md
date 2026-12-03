@@ -60,7 +60,7 @@ Rationale: the behavior is defined by contracts and error reporting, which tests
 
 ## Rust Constraints
 
-- The crate MUST depend on `relate` for the engine and on `gram-frame` for reading gram; for the known tags, on `gram-value` (ADR-012); and, in tests only, on `tree-sitter` and `tree-sitter-gram` (the corpus and the grammar node-kind guard) and on a gram reader to read the conformance collection (ADR-007, ADR-015, ADR-016); any other parser requires an ADR.
+- The crate MUST depend on `relate` for the engine and on `gram-frame` for reading gram; for the known tags, on `gram-value` (ADR-012); and, in tests only, on `tree-sitter` and `tree-sitter-gram` (the corpus and the grammar node-kind guard) (ADR-007, ADR-016); any other parser requires an ADR. The conformance collection is read through `gram-frame` (ADR-015, ADR-016).
 - The Rust toolchain MUST be pinned in the repository and bumped deliberately.
 - `unsafe` code MUST NOT be added without an ADR.
 - Formatting and lint checks (`cargo fmt`, `cargo clippy`) MUST pass before merge.
@@ -82,4 +82,4 @@ or materially expanding guidance, PATCH for clarifications. Every plan and pull 
 verify compliance with the principles above, and any deviation MUST be justified in writing.
 Runtime guidance for agents lives in `CLAUDE.md`.
 
-**Version**: 2.5.0 | **Ratified**: 2026-11-06 | **Last Amended**: 2026-12-02
+**Version**: 2.6.0 | **Ratified**: 2026-11-06 | **Last Amended**: 2026-12-03

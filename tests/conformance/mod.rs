@@ -11,6 +11,7 @@ pub mod expect;
 pub mod expected;
 pub mod export;
 pub mod fix;
+pub mod gramread;
 pub mod graph;
 pub mod load;
 pub mod reject;

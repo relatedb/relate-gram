@@ -1,12 +1,11 @@
 //! The value table of ADR-015 section 2.3: both sides of a graph comparison reduce a property
 //! value to a `gram_value::Value`, and the canonical text of that value is what is compared.
 //!
-//! The expected side maps the pattern-rs reader's values. The database side maps the pair
+//! The expected side reads the values gram-frame returns. The database side maps the pair
 //! (`valueType()`, `toString()`) of a stored property, with lists and points read element by
 //! element (spec 006 research R3). Neither side uses the exporter.
 use gram_value::tags::{interpret_tag, Embedding, EmbeddingDtype};
 use gram_value::Value;
-use pattern_core::Value as PV;
 
 fn strip_not_null(t: &str) -> &str {
     t.strip_suffix(" NOT NULL").unwrap_or(t)
@@ -27,23 +26,25 @@ fn tagged(tag: &str, text: &str) -> Result<Value, String> {
 }
 
 /// The expected side: a value read from `expected.gram`.
-pub fn expected_value(v: &PV) -> Result<Value, String> {
+pub fn expected_value(v: &Value) -> Result<Value, String> {
     match v {
-        PV::VInteger(i) => Ok(Value::integer(*i)),
-        PV::VDecimal(f) => Value::decimal(*f).map_err(|d| d.message),
-        PV::VBoolean(b) => Ok(Value::boolean(*b)),
-        PV::VString(s) | PV::VSymbol(s) => Ok(Value::string(s.clone())),
-        PV::VTaggedString { tag, content } => tagged(tag, content),
-        PV::VArray(items) => {
+        Value::Integer(_)
+        | Value::BigInteger(_)
+        | Value::Decimal(_)
+        | Value::BigDecimal(_)
+        | Value::Boolean(_)
+        | Value::String(_) => Ok(v.clone()),
+        Value::Tagged(t) => tagged(t.tag(), t.content()),
+        Value::Array(items) => {
             let converted = items
                 .iter()
                 .map(expected_value)
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(Value::array(converted))
         }
-        PV::VMap(_) => Err("an expected graph holds no map value".into()),
-        PV::VRange(_) => Err("an expected graph holds no range value".into()),
-        PV::VMeasurement { .. } => Err("an expected graph holds no measurement value".into()),
+        Value::Map(_) => Err("an expected graph holds no map value".into()),
+        Value::Range(_) => Err("an expected graph holds no range value".into()),
+        Value::Measurement(_) => Err("an expected graph holds no measurement value".into()),
     }
 }
 

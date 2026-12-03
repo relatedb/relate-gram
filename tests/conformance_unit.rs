@@ -215,8 +215,8 @@ fn an_unknown_setting_or_a_wrong_type_fails() {
 // --- T008: the value table and graph lines -------------------------------------------------
 
 mod value_table {
+    use super::conformance::gramread::parse_gram_with_header;
     use super::conformance::{graph, value};
-    use gram_codec::parse_gram_with_header;
 
     fn db() -> (relate::Database, relate::Connection) {
         let db = relate::Database::open(":memory:").unwrap();
@@ -227,7 +227,7 @@ mod value_table {
     /// The canonical text of the one property `v` of the gram text `(a {v: <gram>})`.
     fn expected_text(gram: &str) -> String {
         let (_, patterns) = parse_gram_with_header(&format!("(a {{v: {gram}}})")).unwrap();
-        let v = &patterns[0].value.properties["v"];
+        let v = patterns[0].value.properties.get("v").unwrap();
         value::expected_value(v).unwrap().to_text().unwrap()
     }
 
@@ -356,11 +356,15 @@ mod value_table {
     #[test]
     fn a_map_range_or_measurement_in_an_expected_graph_is_an_error() {
         for gram in ["{k: 1}", "1..5", "5kg"] {
-            let (_, p) = parse_gram_with_header(&format!("(a {{v: {gram}}})")).unwrap();
-            assert!(
-                value::expected_value(&p[0].value.properties["v"]).is_err(),
-                "{gram}"
-            );
+            // gram-frame reads a map and rejects a range or a measurement itself: either way the
+            // value never reaches the expected graph.
+            let refused = match parse_gram_with_header(&format!("(a {{v: {gram}}})")) {
+                Err(_) => true,
+                Ok((_, p)) => {
+                    value::expected_value(p[0].value.properties.get("v").unwrap()).is_err()
+                }
+            };
+            assert!(refused, "{gram}");
         }
     }
 }
@@ -489,12 +493,20 @@ mod expected_rules {
         breaks("(a)-[:R]->(b)\n(a)\n(b)\n", "forward reference");
         breaks("@k(1) (a)\n", "annotation");
         breaks("(a {m: {x: 1}})\n", "map");
-        breaks("(a)\n(a:N)\n", "defined more than once");
+        breaks("(a:M)\n(a:N)\n", "defined more than once");
         breaks("(a)\n(a)-[:R]->(b)\n", "not defined");
         breaks("(a)\n(a:N)-[:R]->(b)\n", "identifier alone");
         breaks("(a)\n(b)\n(c)\n[s | a, b, c]\n", "at most two");
         breaks("{kind: \"x\"}\n(a)\n", "header");
         breaks("(a)\n(b)\n(:N)-[:R]->(b)\n", "identifier alone");
+    }
+
+    #[test]
+    fn a_bare_reference_before_the_definition_reads_as_one_definition() {
+        // gram-frame resolves the bare `(a)` as a reference to the node defined next, and keeps no
+        // record of the earlier mention, so the reader sees one node (spec 009 research, item 2).
+        let g = read("(a)\n(a:N)\n").unwrap();
+        assert_eq!(g.nodes, [":N {@id: a}"]);
     }
 
     #[test]
