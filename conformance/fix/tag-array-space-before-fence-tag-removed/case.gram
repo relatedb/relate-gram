@@ -1,0 +1,3 @@
+/** A fence tag with a space before it is removed and the space stays. */
+{requires: [], settings: {tags: "error"}}
+(:Applied {code: "value.tag", count: 1})

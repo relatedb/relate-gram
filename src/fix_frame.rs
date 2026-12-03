@@ -91,8 +91,8 @@ impl Reading {
             let mut found: Vec<(Range<usize>, Range<usize>)> = Vec::new();
             let mut items = |items: &[ItemProvenance]| {
                 for it in items.iter().filter(|it| it.node_kind == "tagged_string") {
-                    if let Some(tag) = item_tag(&self.text, &it.span) {
-                        found.push((it.span.clone(), tag));
+                    if let Some(tag) = &it.tag_span {
+                        found.push((it.span.clone(), tag.clone()));
                     }
                 }
             };
@@ -139,28 +139,4 @@ impl Reading {
             ArrayAt::Entry(i, j) => &props[i].map_entries[j].array_items,
         })
     }
-}
-
-/// A character of a tag: what a gram symbol is made of.
-fn tag_char(c: char) -> bool {
-    c.is_alphanumeric() || matches!(c, '_' | '.' | '-' | '@')
-}
-
-/// The tag of a tagged array element, when it can be read exactly from the element's text: the
-/// symbol right before the opening backtick (``tag`text` ``), or the symbol right after the opening
-/// fence and before a line break (```` ```tag ````). gram-frame lists no tag span for an array
-/// element, so a form with anything else beside the tag (a space or a comment between the tag and
-/// the string, a comment after a fence tag) is left unread, and the tag stays unfixed.
-fn item_tag(text: &str, span: &Range<usize>) -> Option<Range<usize>> {
-    let s = &text[span.clone()];
-    let fence = s.bytes().take_while(|b| *b == b'`').count();
-    let (from, rest, ends) = match fence {
-        0 => (span.start, s, '`'),
-        n if n >= 3 => (span.start + n, &s[n..], '\n'),
-        _ => return None,
-    };
-    let len = rest.find(|c: char| !tag_char(c))?;
-    let next = rest[len..].chars().next()?;
-    let closes = next == ends || (ends == '\n' && next == '\r');
-    (len > 0 && closes).then(|| from..from + len)
 }

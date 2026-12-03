@@ -1,6 +1,6 @@
 # gram-frame ask: the tag span of a tagged array element
 
-The text of an issue filed on the gram-frame repository as [gram-data/gram-frame#7](https://github.com/gram-data/gram-frame/issues/7). It comes from review of relate-gram PR 24 (the fixer over provenance). Until gram-frame lists the tag span, the fixer reads an array element's tag from the text and leaves unfixed the forms it cannot read exactly.
+The text of an issue filed on the gram-frame repository as [gram-data/gram-frame#7](https://github.com/gram-data/gram-frame/issues/7). It comes from review of relate-gram PR 24 (the fixer over provenance). gram-frame 0.1.5 added the span, and the fixer uses it.
 
 **Title:** `ItemProvenance` has no tag span for a tagged array element
 

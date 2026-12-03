@@ -86,7 +86,7 @@ A reader of the constitution, ADR-007, `CLAUDE.md` and the docs finds the parser
 - A file with CRLF line endings keeps its line ending in the inserted comment lines.
 - A multi-line string whose text contains `//` or a fence-like backtick sequence is one string, however many lines.
 - A diagnostic on the first line of a statement that begins inside a string (the closing fence line) moves the comment above the string's first line, and repeatedly when strings nest in successive statements on one line.
-- An array element with a tag has no tag span in provenance; the tag is read from the element's own text only when it is exact (a symbol before the backtick, or after the fence and before a line break). Otherwise the tag stays unfixed and marked (SPIKE-008 section 4).
+- An array element with a tag has its tag span in provenance since gram-frame 0.1.5 (gram-frame#7); the tag is removed and a comment or space beside it stays (SPIKE-008 section 4).
 - A relationship written without brackets and one written with an empty `[ ]` insert the type at different positions, as today.
 - A file with no errors is returned unchanged, as today.
 
@@ -98,7 +98,7 @@ A reader of the constitution, ADR-007, `CLAUDE.md` and the docs finds the parser
 - **FR-002**: Every fix and annotation MUST be at the byte position and have the text it has today; all 206 cases and the Rust-only tests MUST pass with unedited expectations.
 - **FR-003**: A comment line MUST NOT start inside a multi-line string, in a kept or dropped element; cases for a duplicate key, an invalid value, a second definition and a containment cycle MUST be added to the conformance collection (ADR-015 form).
 - **FR-004**: A file with a syntax error MUST behave as today.
-- **FR-005**: `gram-frame` MUST be pinned `=0.1.4`, which is already in `Cargo.toml` on this branch; `tree-sitter` and `tree-sitter-gram` MUST move to dev-dependencies and `src/fix_tree.rs` MUST be removed (ADR-016 section 2.4).
+- **FR-005**: `gram-frame` MUST be pinned `=0.1.5` (`=0.1.4` until the array element tag span); `tree-sitter` and `tree-sitter-gram` MUST move to dev-dependencies and `src/fix_tree.rs` MUST be removed (ADR-016 section 2.4).
 - **FR-006**: The constitution's Rust Constraints, ADR-007 section 2.1's pointer, `CLAUDE.md` and the docs MUST be updated as User Story 4 says, and the constitution's version raised.
 - **FR-007**: `scripts/check-public-api.sh`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, the performance test and the benchmark MUST pass; the fixer's timing on a large file MUST be recorded before and after.
 - **FR-008**: A property of provenance the fixer needs and gram-frame 0.1.4 lacks MUST be reported upstream with a failing case, and the fixer MUST NOT keep its own scan (ADR-016 section 2.3).
