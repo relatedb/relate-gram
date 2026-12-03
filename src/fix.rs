@@ -1,14 +1,14 @@
 //! Fixing rejected gram files (ADR-010).
 //!
 //! A fix is a set of edits to the source text. Fixes are proposed from a
-//! diagnostic and the syntax tree, applied in rounds, and verified: the result
+//! diagnostic and the provenance of the file (ADR-016 section 2.3), applied in rounds, and verified: the result
 //! never has more errors than the input.
 
 use crate::diagnostics::{code, Diagnostic};
-use crate::fix_tree::{self, Syntax};
+use crate::fix_frame::{self, Reading};
 use crate::names;
 use crate::settings::LoadSettings;
-use tree_sitter::Node;
+use gram_frame::Direction as ArrowDirection;
 
 /// The most rounds of check, fix and re-check (ADR-010 section 2.3).
 const MAX_ROUNDS: usize = 10;
@@ -140,14 +140,14 @@ pub fn fix(
     let mut rounds = 0;
     for _ in 0..MAX_ROUNDS {
         // A file with a syntax error is not fixed: its other errors are not known yet.
-        let Some(syn) = fix_tree::parse(&text) else {
+        let Some(read) = fix_frame::parse(&text) else {
             break;
         };
         let found = crate::check(&text, settings).diagnostics;
         let fixes: Vec<Fix> = found
             .iter()
             .filter(|d| d.is_error())
-            .filter_map(|d| propose(&syn, d, options))
+            .filter_map(|d| propose(&read, d, options))
             .collect();
         if fixes.is_empty() {
             break;
@@ -244,7 +244,7 @@ fn annotate(text: &[u8], diags: &[Diagnostic]) -> Option<(Vec<u8>, usize)> {
     if errors.is_empty() {
         return None;
     }
-    let syn = fix_tree::parse(text);
+    let read = fix_frame::parse(text);
     let bom_len = if text.starts_with(&[0xEF, 0xBB, 0xBF]) {
         3
     } else {
@@ -255,22 +255,12 @@ fn annotate(text: &[u8], diags: &[Diagnostic]) -> Option<(Vec<u8>, usize)> {
     } else {
         "\n"
     };
-    // The byte ranges of strings that span lines: a marker line must not start inside one.
-    let mut strings: Vec<(usize, usize)> = Vec::new();
-    if let Some(syn) = &syn {
-        fn walk(n: Node<'_>, base: usize, out: &mut Vec<(usize, usize)>) {
-            if matches!(n.kind(), "string_literal" | "tagged_string")
-                && n.start_position().row != n.end_position().row
-            {
-                out.push((n.start_byte() + base, n.end_byte() + base));
-            }
-            let mut c = n.walk();
-            for child in n.children(&mut c) {
-                walk(child, base, out);
-            }
-        }
-        walk(syn.root(), syn.base(), &mut strings);
-    }
+    // The byte ranges of strings that span lines: a marker line must not start inside one. A file
+    // with a syntax error has none listed, as it is not fixed.
+    let strings: Vec<(usize, usize)> = read
+        .iter()
+        .flat_map(|r| r.string_spans().iter().map(|s| (s.start, s.end)))
+        .collect();
     let line_start_of = |at: usize| {
         text[..at]
             .iter()
@@ -315,44 +305,6 @@ fn annotate(text: &[u8], diags: &[Diagnostic]) -> Option<(Vec<u8>, usize)> {
     Some((out, inserts.len()))
 }
 
-/// The arrow node that contains `node`, if any.
-fn arrow_of(node: Node<'_>) -> Option<Node<'_>> {
-    let mut n = Some(node);
-    while let Some(x) = n {
-        if x.kind().ends_with("_arrow") {
-            return Some(x);
-        }
-        n = x.parent();
-    }
-    None
-}
-
-fn ancestor<'a>(node: Node<'a>, kind: &str) -> Option<Node<'a>> {
-    let mut n = Some(node);
-    while let Some(x) = n {
-        if x.kind() == kind {
-            return Some(x);
-        }
-        n = x.parent();
-    }
-    None
-}
-
-/// The byte offsets, in the stripped text, of the `[` and `]` of an arrow.
-fn brackets(arrow: Node<'_>) -> Option<(usize, usize)> {
-    let mut open = None;
-    let mut close = None;
-    let mut cursor = arrow.walk();
-    for child in arrow.children(&mut cursor) {
-        match child.kind() {
-            "[" if open.is_none() => open = Some(child.start_byte()),
-            "]" => close = Some(child.end_byte()),
-            _ => {}
-        }
-    }
-    Some((open?, close?))
-}
-
 /// An integer literal as the text of the same value written as a decimal, if a
 /// 64-bit float holds it exactly.
 fn as_decimal(text: &str) -> Option<String> {
@@ -372,11 +324,9 @@ fn as_decimal(text: &str) -> Option<String> {
 }
 
 /// Propose a fix for `d`, or `None` if it has none (or needs an option that was not given).
-pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Option<Fix> {
+pub(crate) fn propose(read: &Reading, d: &Diagnostic, options: &FixOptions) -> Option<Fix> {
     let span = d.span?;
-    let node = syn.node_at(&span)?;
-    let base = syn.base();
-    let abs = |n: usize| n + base;
+    let source = read.source();
     let edit = |start: usize, end: usize, replacement: String| Edit {
         start,
         end,
@@ -386,40 +336,30 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
     match d.code {
         code::REL_NO_TYPE => {
             let ty = names::name(options.rel_type.as_deref()?);
-            let arrow = arrow_of(node)?;
-            let text = syn.text(arrow);
-            let edits = match brackets(arrow) {
+            let (row, arrow) = read.arrow_at(&span)?;
+            let edits = match &arrow.brackets {
                 None => {
-                    let new = match arrow.kind() {
-                        "right_arrow" => format!("-[:{ty}]->"),
-                        "left_arrow" => format!("<-[:{ty}]-"),
+                    let new = match arrow.direction {
+                        ArrowDirection::Forward => format!("-[:{ty}]->"),
+                        ArrowDirection::Backward => format!("<-[:{ty}]-"),
                         _ => return None,
                     };
-                    vec![edit(abs(arrow.start_byte()), abs(arrow.end_byte()), new)]
+                    vec![edit(arrow.span.start, arrow.span.end, new)]
                 }
-                Some((open, _)) => match arrow.child_by_field_name("identifier") {
-                    Some(id) => vec![edit(
-                        abs(id.end_byte()),
-                        abs(id.end_byte()),
-                        format!(":{ty}"),
-                    )],
+                Some(brackets) => match &row.id_span {
+                    Some(id) => vec![edit(id.end, id.end, format!(":{ty}"))],
                     None => {
-                        let next = syn
-                            .source()
-                            .as_bytes()
-                            .get(open + 1)
-                            .copied()
-                            .unwrap_or(b']');
+                        let at = brackets.start + 1;
+                        let next = source.as_bytes().get(at).copied().unwrap_or(b']');
                         let pad = if next.is_ascii_whitespace() || next == b']' {
                             ""
                         } else {
                             " "
                         };
-                        vec![edit(abs(open + 1), abs(open + 1), format!(":{ty}{pad}"))]
+                        vec![edit(at, at, format!(":{ty}{pad}"))]
                     }
                 },
             };
-            let _ = text;
             Some(Fix {
                 code: d.code,
                 description: format!(
@@ -431,9 +371,9 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
         }
         code::REL_UNDIRECTED | code::REL_BIDIRECTIONAL => {
             let dir = options.direction?;
-            let arrow = arrow_of(node)?;
-            let (start, end) = (abs(arrow.start_byte()), abs(arrow.end_byte()));
-            let text = syn.text(arrow);
+            let (_, arrow) = read.arrow_at(&span)?;
+            let (start, end) = (arrow.span.start, arrow.span.end);
+            let text = &source[start..end];
             let (new, what) = if d.code == code::REL_UNDIRECTED {
                 match dir {
                     Direction::Right => (format!("{text}>"), "point the arrow right"),
@@ -455,14 +395,14 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
             })
         }
         code::REL_ARROW_FAMILY => {
-            let arrow = arrow_of(node)?;
-            let text = syn.text(arrow);
+            let (_, arrow) = read.arrow_at(&span)?;
+            let text = &source[arrow.span.clone()];
             let thin = |s: &str| s.replace(['=', '~'], "-");
-            let new = match brackets(arrow) {
+            let new = match &arrow.brackets {
                 None => thin(text),
-                Some((open, close)) => {
-                    let rel_open = open - arrow.start_byte();
-                    let rel_close = close - arrow.start_byte();
+                Some(brackets) => {
+                    let rel_open = brackets.start - arrow.span.start;
+                    let rel_close = brackets.end - arrow.span.start;
                     format!(
                         "{}{}{}",
                         thin(&text[..rel_open]),
@@ -474,7 +414,7 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
             Some(Fix {
                 code: d.code,
                 description: "write a thin arrow".to_string(),
-                edits: vec![edit(abs(arrow.start_byte()), abs(arrow.end_byte()), new)],
+                edits: vec![edit(arrow.span.start, arrow.span.end, new)],
             })
         }
         code::CONSTRUCT_DOUBLE_COLON => Some(Fix {
@@ -484,7 +424,7 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
         }),
         code::VALUE_OCTAL => {
             let reading = options.octal?;
-            let text = syn.text(node);
+            let text = &source[span.start..span.end];
             let v = match reading {
                 OctalAs::Decimal => text.parse::<i64>().ok()?,
                 OctalAs::Octal => i64::from_str_radix(text, 8).ok()?,
@@ -496,17 +436,14 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
             })
         }
         code::VALUE_ARRAY_MIXED => {
-            let array = ancestor(node, "array")?;
             let mut edits = Vec::new();
-            let mut cursor = array.walk();
             let mut saw_decimal = false;
-            for el in array.named_children(&mut cursor) {
-                match el.kind() {
-                    "comment" | "doc_comment" => {}
+            for el in read.array_at(&span)? {
+                match el.node_kind.as_str() {
                     "decimal" => saw_decimal = true,
                     "integer" | "hexadecimal" => {
-                        let new = as_decimal(syn.text(el))?;
-                        edits.push(edit(abs(el.start_byte()), abs(el.end_byte()), new));
+                        let new = as_decimal(&source[el.span.clone()])?;
+                        edits.push(edit(el.span.start, el.span.end, new));
                     }
                     _ => return None,
                 }
@@ -521,16 +458,11 @@ pub(crate) fn propose(syn: &Syntax, d: &Diagnostic, options: &FixOptions) -> Opt
             })
         }
         code::VALUE_TAG => {
-            let tagged = ancestor(node, "tagged_string")?;
-            let tag = tagged.child_by_field_name("tag")?;
+            let tag = read.tag_at(&span)?;
             Some(Fix {
                 code: d.code,
-                description: format!("remove the tag {}", syn.text(tag)),
-                edits: vec![edit(
-                    abs(tag.start_byte()),
-                    abs(tag.end_byte()),
-                    String::new(),
-                )],
+                description: format!("remove the tag {}", &source[tag.clone()]),
+                edits: vec![edit(tag.start, tag.end, String::new())],
             })
         }
         _ => None,

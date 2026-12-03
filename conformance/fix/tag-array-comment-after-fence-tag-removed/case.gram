@@ -1,0 +1,3 @@
+/** A fence tag that a comment follows is removed and the comment stays. */
+{requires: [], settings: {tags: "error"}}
+(:Applied {code: "value.tag", count: 1})

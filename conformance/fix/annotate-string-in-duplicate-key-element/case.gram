@@ -1,0 +1,3 @@
+/** A marker goes above the statement when the error is on the line that closes a string in an element gram-frame drops (a repeated key). */
+{requires: [], settings: {annotate: true}}
+(:Remaining {code: "key.duplicate", line: 4, column: 12, offset: 103})

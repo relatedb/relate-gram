@@ -1,0 +1,4 @@
+/** A marker goes above the statement when the error is on the line that closes a string in an element gram-frame drops (a value it rejects). */
+{requires: [], settings: {annotate: true}}
+
+(:Remaining {code: "construct.unsupported", line: 4, column: 9, offset: 113})

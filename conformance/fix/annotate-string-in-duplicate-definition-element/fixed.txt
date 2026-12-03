@@ -1,0 +1,6 @@
+(a:A)
+// relate-gram: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`
+// relate-gram: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`
+(a:B {s: ```
+text
+```}) (x:X) (x:Y)

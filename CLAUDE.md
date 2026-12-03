@@ -25,10 +25,11 @@ ADR-0429/0431 upstream). It may be brought in-house later.
   round-trips to gram by becoming the element identifier. Also: managed multi-graph load, and merging
   graphs within one named graph.
 - Parser: `tree-sitter-gram` 0.7.0 is read directly, not through `gram-codec` (ADR-007, which also ignores all comments in
-  data files); tree-sitter-gram's corpus is the conformance reference. `gram-frame` (pinned `=0.1.3`, ADR-016) is the
+  data files); tree-sitter-gram's corpus is the conformance reference. `gram-frame` (pinned `=0.1.5`, ADR-016) is the
   semantic layer that reads it: `src/read.rs` handles the input and `src/profile.rs` is the Relate profile that
-  builds the load plan (stage 1, spec 007). The fixer still reads the tree-sitter tree (`src/fix_tree.rs`) until
-  its own stage; the conformance runner still reads case files with `relateby-gram`.
+  builds the load plan (stage 1, spec 007); the fixer reads gram-frame provenance through `src/fix_frame.rs`
+  (stage 2, spec 008), so `tree-sitter` and `tree-sitter-gram` are dev-dependencies (the corpus and the grammar
+  node-kind guard). The conformance runner still reads case files with `relateby-gram`.
 
 - **Export IDs:** modes `auto` (default), `generate`, `property`. `auto` uses `@id` if present, else a configured
   id-property if present and unique, else a sequential ID (`n0…` for nodes, `r0…` for relationships, deterministic

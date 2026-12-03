@@ -1,0 +1,3 @@
+/** A tag that a comment follows, before the string, is removed and the comment stays. */
+{requires: [], settings: {tags: "error"}}
+(:Applied {code: "value.tag", count: 1})
