@@ -7,7 +7,7 @@
 #[path = "conformance/mod.rs"]
 mod conformance;
 
-use conformance::checks::{check_collection, has_gram_tool};
+use conformance::checks::{check_collection, has_gram_frame_tool, has_gram_tool};
 use conformance::collection::root;
 use relate_gram::diagnostics::code;
 use std::path::{Path, PathBuf};
@@ -100,6 +100,29 @@ fn a_lint_error_in_a_case_file_fails() {
     assert!(
         got.iter()
             .any(|p| p.contains("lint") && p.contains("key-reserved")),
+        "{got:?}"
+    );
+}
+
+#[test]
+fn a_frame_error_in_a_case_file_fails() {
+    if !has_gram_frame_tool() {
+        eprintln!("skipped: the `gram-frame` tool is not installed (cargo install gram-frame-cli --locked --version 0.1.6)");
+        assert!(
+            !require_lint(),
+            "CONFORMANCE_REQUIRE_LINT is set but `gram-frame` is missing"
+        );
+        return;
+    }
+    let base = copy("frame");
+    // Gram that lints cleanly but that gram-frame flags: a relationship end that is never defined.
+    let broken = base.join("conformance/reject/key-reserved/case.gram");
+    std::fs::write(&broken, "{requires: []}\n(a)-[:R]->(b)\n").unwrap();
+    let got = check_collection(&base.join("conformance"), true, &[]);
+    let _ = std::fs::remove_dir_all(&base);
+    assert!(
+        got.iter()
+            .any(|p| p.contains("frame") && p.contains("key-reserved")),
         "{got:?}"
     );
 }

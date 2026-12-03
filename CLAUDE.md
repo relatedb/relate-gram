@@ -72,8 +72,9 @@ table in `docs/supported-gram.md`.
   `main.rs` (`tests/contract/`, `tests/positions/`, `tests/roundtrip/`); add a `mod` line when adding a test file.
 - The conformance collection (ADR-015, spec 006) is `conformance/`: `reject`, `load`, `export` and `fix` cases, read by
   `tests/conformance.rs` (16-bit flag unset) and `tests/conformance16.rs` (flag set); `tests/conformance_checks.rs` checks the
-  collection itself and needs the `gram` tool (`cargo install gram-data --locked --version 0.7.0`, and
-  `CONFORMANCE_REQUIRE_LINT=1` to fail without it). A new rejection, load, export or fix example is a case, not a fixture;
+  collection itself and needs the `gram` tool (`cargo install gram-data --locked --version 0.7.0`) and the `gram-frame`
+  tool (`cargo install gram-frame-cli --locked --version 0.1.6`, the library's pin), and `CONFORMANCE_REQUIRE_LINT=1` to
+  fail without them. A new rejection, load, export or fix example is a case, not a fixture;
   `conformance/README.md` has the form and the list of tests that stay in Rust.
 - `cargo test --release --test perf -- --ignored --nocapture` checks SC-006; `cargo bench --bench load_export` prints timings.
 - `scripts/check-public-api.sh` checks that only Relate's public items are used (Constitution V).

@@ -90,8 +90,9 @@ CONFORMANCE_REQUIRE_LINT=1 cargo test --test conformance_checks
 
 Each results file has one `(:Result {case, status, version})` per case; `status` is `passed`,
 `failed`, `skipped` or `not-applicable`. Together the two files cover every case. The checks need the
-`gram` tool for the lint step (`cargo install gram-data --locked --version 0.7.0`); without it the lint
-is skipped unless `CONFORMANCE_REQUIRE_LINT=1`.
+`gram` tool for the lint step (`cargo install gram-data --locked --version 0.7.0`) and the `gram-frame`
+tool for a second strict check of the same files (`cargo install gram-frame-cli --locked --version 0.1.6`);
+without a tool its step is skipped unless `CONFORMANCE_REQUIRE_LINT=1`.
 
 ## Tests that stay in Rust
 

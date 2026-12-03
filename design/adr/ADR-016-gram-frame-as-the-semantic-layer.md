@@ -68,7 +68,7 @@ SPIKE-008 tested it. The brackets, tag spans, array element spans and identifier
 
 The conformance runner (ADR-015) moves from `relateby-gram` to gram-frame for reading `case.gram` and `expected.gram` in a last stage, after the first, so that the stages are independent. At the end the dev-dependencies on `relateby-gram` and `relateby-pattern` are removed. The independent checks of the case files remain `gram lint --strict`, run on `case.gram`, `expected.gram` and the vocabulary, and the `tree-sitter-gram` corpus run.
 
-relate-gram's collection and gram-frame's `conformance/` corpus stay separate. They test different things: gram-frame's cases state the semantic rules in frame and diagnostic terms, relate-gram's state what Relate accepts, loads, exports and fixes. Neither is copied into the other. A later step may run `gram-frame check --strict` over the files of the collection in CI beside `gram lint --strict`.
+relate-gram's collection and gram-frame's `conformance/` corpus stay separate. They test different things: gram-frame's cases state the semantic rules in frame and diagnostic terms, relate-gram's state what Relate accepts, loads, exports and fixes. Neither is copied into the other. The collection's checks run `gram-frame check --strict` over the same files beside `gram lint --strict` (CI installs the `gram-frame-cli` version the library pins).
 
 ### 2.6 Constitution and earlier decisions
 

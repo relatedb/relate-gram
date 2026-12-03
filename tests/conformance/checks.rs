@@ -9,11 +9,19 @@ use std::process::Command;
 
 const KINDS: [&str; 4] = ["reject", "load", "export", "fix"];
 
-pub fn has_gram_tool() -> bool {
-    Command::new("gram")
+fn has_tool(program: &str) -> bool {
+    Command::new(program)
         .arg("--version")
         .output()
         .is_ok_and(|o| o.status.success())
+}
+
+pub fn has_gram_tool() -> bool {
+    has_tool("gram")
+}
+
+pub fn has_gram_frame_tool() -> bool {
+    has_tool("gram-frame")
 }
 
 fn text(v: &Value) -> Option<String> {
@@ -49,17 +57,37 @@ fn short(root: &Path, p: &Path) -> String {
     p.strip_prefix(root).unwrap_or(p).display().to_string()
 }
 
-/// `gram lint --strict` over the case and expected-graph files and the collection's own gram files.
-fn lint(root: &Path, require: bool, problems: &mut Vec<String>) {
-    if !has_gram_tool() {
-        if require {
-            problems.push(
-                "lint: the `gram` tool is missing (cargo install gram-data --locked --version 0.7.0)"
-                    .into(),
-            );
-        }
-        return;
-    }
+/// A strict checker of gram files that the collection must pass: `program args... files`.
+struct Checker {
+    program: &'static str,
+    args: &'static [&'static str],
+    /// The prefix of a problem, and the verb of the file that fails.
+    label: &'static str,
+    fails: &'static str,
+    install: &'static str,
+}
+
+/// The independent checks of ADR-015 section 2.2 and ADR-016 section 2.5. gram-frame's version is the
+/// library's pin (ADR-016 section 2.4).
+const CHECKERS: [Checker; 2] = [
+    Checker {
+        program: "gram",
+        args: &["lint", "--strict"],
+        label: "lint",
+        fails: "does not lint strictly",
+        install: "cargo install gram-data --locked --version 0.7.0",
+    },
+    Checker {
+        program: "gram-frame",
+        args: &["check", "--strict"],
+        label: "frame",
+        fails: "does not check strictly with gram-frame",
+        install: "cargo install gram-frame-cli --locked --version 0.1.6",
+    },
+];
+
+/// The case and expected-graph files and the collection's own gram files.
+fn gram_files(root: &Path) -> Vec<PathBuf> {
     let mut files = case_files(root);
     files_named(root, "expected.gram", &mut files);
     for top in [
@@ -71,35 +99,44 @@ fn lint(root: &Path, require: bool, problems: &mut Vec<String>) {
             files.push(root.join(top));
         }
     }
-    for chunk in files.chunks(100) {
-        let out = Command::new("gram")
-            .args(["lint", "--strict"])
-            .args(chunk)
-            .output();
-        match out {
-            Ok(o) if o.status.success() => {}
-            Ok(o) => {
-                // name each file that fails, so the message points at it
-                for f in chunk {
-                    let one = Command::new("gram")
-                        .args(["lint", "--strict"])
-                        .arg(f)
-                        .output();
-                    if one.is_ok_and(|r| !r.status.success()) {
-                        problems.push(format!("lint: {} does not lint strictly", short(root, f)));
+    files
+}
+
+/// Run each strict checker over the collection's gram files. With `require`, a missing tool is a
+/// problem; without it that checker is skipped.
+fn strict_checks(root: &Path, require: bool, problems: &mut Vec<String>) {
+    let files = gram_files(root);
+    for c in &CHECKERS {
+        if !has_tool(c.program) {
+            if require {
+                problems.push(format!(
+                    "{}: the `{}` tool is missing ({})",
+                    c.label, c.program, c.install
+                ));
+            }
+            continue;
+        }
+        for chunk in files.chunks(100) {
+            let out = Command::new(c.program).args(c.args).args(chunk).output();
+            match out {
+                Ok(o) if o.status.success() => {}
+                Ok(o) => {
+                    // name each file that fails, so the message points at it
+                    let before = problems.len();
+                    for f in chunk {
+                        let one = Command::new(c.program).args(c.args).arg(f).output();
+                        if one.is_ok_and(|r| !r.status.success()) {
+                            problems.push(format!("{}: {} {}", c.label, short(root, f), c.fails));
+                        }
+                    }
+                    if problems.len() == before {
+                        let text = String::from_utf8_lossy(&o.stdout);
+                        let first = text.lines().next().unwrap_or("failed");
+                        problems.push(format!("{}: {first}", c.label));
                     }
                 }
-                if problems.iter().all(|p| !p.starts_with("lint:")) {
-                    problems.push(format!(
-                        "lint: {}",
-                        String::from_utf8_lossy(&o.stdout)
-                            .lines()
-                            .next()
-                            .unwrap_or("failed")
-                    ));
-                }
+                Err(e) => problems.push(format!("{}: {e}", c.label)),
             }
-            Err(e) => problems.push(format!("lint: {e}")),
         }
     }
 }
@@ -270,11 +307,11 @@ fn exceptions(root: &Path) -> BTreeMap<String, String> {
     out
 }
 
-/// Run every check over the collection at `root`. With `require_lint`, a missing `gram` tool is a
-/// problem; without it the lint is skipped.
+/// Run every check over the collection at `root`. With `require_lint`, a missing `gram` or
+/// `gram-frame` tool is a problem; without it that check is skipped.
 pub fn check_collection(root: &Path, require_lint: bool, codes: &[&str]) -> Vec<String> {
     let mut problems = Vec::new();
-    lint(root, require_lint, &mut problems);
+    strict_checks(root, require_lint, &mut problems);
     let (labels, caps) = vocabulary(root, &mut problems);
     let seen = case_names(root, &labels, &caps, &mut problems);
     versions(root, &mut problems);
