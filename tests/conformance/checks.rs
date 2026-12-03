@@ -1,8 +1,8 @@
 //! Checks of the collection itself (ADR-015 section 2.8): lint, vocabulary, versions, identifier
 //! uniqueness, the attributes that keep byte strings intact, and the coverage of diagnostic codes.
 //! Each returns problems as text; an empty list means the collection is sound.
-use gram_codec::parse_gram_with_header;
-use pattern_core::Value;
+use super::gramread::parse_gram_with_header;
+use gram_value::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -18,7 +18,7 @@ pub fn has_gram_tool() -> bool {
 
 fn text(v: &Value) -> Option<String> {
     match v {
-        Value::VString(s) | Value::VSymbol(s) => Some(s.clone()),
+        Value::String(s) => Some(s.clone()),
         _ => None,
     }
 }
@@ -170,7 +170,7 @@ fn case_names(
                 }
             }
         }
-        if let Some(Value::VArray(items)) = header.and_then(|h| h.get("requires").cloned()) {
+        if let Some(Value::Array(items)) = header.and_then(|h| h.get("requires").cloned()) {
             for i in &items {
                 if let Some(n) = text(i) {
                     let bare = n.strip_prefix('!').unwrap_or(&n);

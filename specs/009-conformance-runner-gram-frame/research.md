@@ -1,0 +1,11 @@
+# Research: The Conformance Runner over gram-frame (Stage 3)
+
+Findings made while implementing spec 009; ADR-016 section 2.5 decides the move.
+
+1. **The readers agree on the whole collection.** Before the old reader went, a differential test read all 250 `.gram` files under `conformance/` (case files, expected graphs, the vocabulary, capabilities and known failures) through `relateby-gram` and through the new reader and compared the header record, every subject (identifier, labels, properties with value kinds) and the nesting. All 250 were equal (SC-002). The test was throwaway and is not kept.
+2. **A bare mention before a definition needed a gram-frame fact.** gram-frame 0.1.5 resolves a bare `(a)` as a reference and kept no record of it, so `(a)` followed by `(a:N)` read as one definition where the old reader failed with "defined more than once". gram-frame 0.1.6 lists every appearance of a row's identifier (`RowProvenance.mentions`, gram-frame#8); the reader emits a bare pattern for each top-level mention beside the definition, and the rule is restored with its test unedited.
+3. **Top-level patterns are rebuilt from spans.** gram-frame returns rows, not patterns. `tests/conformance/gramread.rs` treats a row as top-level when no other row's span holds it, a member as inline when it lies inside its parent's span, and anything else as a reference. This reproduces the path, annotation, forward-reference, "identifier alone" and "at most two" rules with their old messages.
+4. **Range and measurement values are refused by the reader.** gram-frame rejects them as invalid values, so they never reach the expected graph; a map is read and refused by the value table. The unit test accepts either refusal.
+5. **A symbol value is a string.** gram-frame reads `k: abc` as `String("abc")`, as the old runner mapped `VSymbol`.
+6. **The header is row 0.** An empty record `{}` and no record both give an empty map, and 0.1.5 did not say whether a record was written. gram-frame 0.1.6 gives the frame row's `record_span` (gram-frame#9), so `{}` before the nodes of an `expected.gram` is refused as a header again; a unit test covers it.
+7. **Dependencies.** `cargo tree --all-targets` lists no `relateby-gram`, `relateby-pattern`, `pattern-core` or `gram-codec`.

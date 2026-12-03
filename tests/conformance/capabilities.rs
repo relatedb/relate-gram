@@ -2,19 +2,19 @@
 //! `conformance/capabilities.gram` and run at start-up; a declared file may only remove one.
 use super::case::{Case, Kind};
 use super::db;
-use gram_codec::parse_gram_with_header;
-use pattern_core::Value;
+use super::gramread::parse_gram_with_header;
+use gram_value::{Map, Value};
 use std::collections::BTreeSet;
 
 fn text_of(v: &Value) -> Option<String> {
     match v {
-        Value::VString(s) | Value::VSymbol(s) => Some(s.clone()),
+        Value::String(s) => Some(s.clone()),
         _ => None,
     }
 }
 
 /// The `Capability` nodes of a file: name and properties.
-fn nodes(text: &str) -> Result<Vec<std::collections::HashMap<String, Value>>, String> {
+fn nodes(text: &str) -> Result<Vec<Map>, String> {
     let (_, patterns) = parse_gram_with_header(text).map_err(|e| e.to_string())?;
     Ok(patterns
         .iter()
@@ -71,18 +71,18 @@ pub fn apply_declared(
             .and_then(text_of)
             .ok_or("a Capability needs a `name`")?;
         match props.get("supported") {
-            Some(Value::VBoolean(false)) => {
+            Some(Value::Boolean(false)) => {
                 if props.get("reason").and_then(text_of).is_none() {
                     return Err(format!("removing `{name}` needs a `reason`"));
                 }
                 out.remove(&name);
             }
-            Some(Value::VBoolean(true)) if !present.contains(&name) => {
+            Some(Value::Boolean(true)) if !present.contains(&name) => {
                 return Err(format!(
                     "`{name}` cannot be added by a declared file: only a probe can find it"
                 ));
             }
-            Some(Value::VBoolean(true)) => {}
+            Some(Value::Boolean(true)) => {}
             _ => {
                 return Err(format!(
                     "capability `{name}` needs `supported: true` or `false`"

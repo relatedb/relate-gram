@@ -1,6 +1,6 @@
 //! Statuses, known failures and the results file (ADR-015 section 2.6).
-use gram_codec::parse_gram_with_header;
-use pattern_core::Value;
+use super::gramread::parse_gram_with_header;
+use gram_value::Value;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,7 +32,7 @@ pub fn known_failures(text: &str) -> Result<BTreeMap<String, Known>, String> {
     let mut out = BTreeMap::new();
     for p in &patterns {
         let get = |k: &str| match p.value.properties.get(k) {
-            Some(Value::VString(s)) | Some(Value::VSymbol(s)) => Ok(s.clone()),
+            Some(Value::String(s)) => Ok(s.clone()),
             _ => Err(format!("a KnownFailure needs a `{k}`")),
         };
         out.insert(get("case")?, (get("reason")?, get("issue")?));
