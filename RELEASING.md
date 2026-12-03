@@ -3,7 +3,7 @@
 ## Launch day
 
 Done: Relate and this repository are public, and this crate builds against the published Relate 1.0.1.
-Releases 0.1.0, 0.2.0 and 0.3.0 followed the steps below.
+Releases 0.1.0, 0.2.0, 0.3.0 and 0.4.0 followed the steps below.
 
 ## A release (binaries on GitHub)
 

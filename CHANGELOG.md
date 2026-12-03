@@ -7,6 +7,36 @@ command line or the library interface.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+Gram is read through `gram-frame`. A minor version: the library's parser modules are gone, and one input that
+loaded with a warning is now an error. Everything else a file can say is read as before.
+
+### Changed
+
+- The loader, `check` and the fixer read gram through `gram-frame` (ADR-016), pinned `=0.1.6`, instead of the
+  crate's own syntax, value and plan layers over `tree-sitter`. Accepted input, diagnostic codes, messages,
+  positions and exported text are unchanged across the 214 conformance cases and the test suite.
+- A tagged string whose tag the reader cannot lower at all (a tag spelled `true`, for example) is a
+  `construct.unsupported` error at the value; it used to load with the tag dropped and a warning.
+- The fixer never places its `// relate-gram:` comment line inside a multi-line string, including a string in an
+  element that `gram-frame` drops (a duplicate key, an invalid value, a second definition, a containment cycle). It
+  removes a tag on an array element exactly, keeping a comment or a space beside it.
+- Node order and the position of a relationship-kind conflict follow the first appearance and the end written,
+  also for a left arrow and a quoted identifier.
+
+### Removed
+
+- Library users: the public modules `syntax`, `values` and `plan` are removed. `check`, `load`, `export`, `fix`,
+  `diagnostics`, `settings`, `names`, `render` and `typed` remain.
+
+### Internal
+
+- `tree-sitter` and `tree-sitter-gram` are test-only dependencies (the corpus and a grammar node-kind guard); the
+  C grammar is still compiled for `gram-frame`, so a C compiler is still needed to build. `relateby-gram` and
+  `relateby-pattern` are no longer dependencies: the conformance runner reads its case files through
+  `gram-frame` too.
+
 ## [0.3.0] - 2026-11-15
 
 Vectors: the `embedding` tag carries Relate's float vectors through gram. A minor version: a tag that used to be
