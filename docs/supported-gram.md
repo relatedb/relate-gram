@@ -83,6 +83,7 @@ holds one fails and names it, and says that `embedding` carries float vectors on
 | `(a)<-->(b)`, `(a)<-[:T]->(b)` | `rel.bidirectional` | Pick a direction, or write two relationships |
 | `(a)==>(b)`, `(a)~~>(b)` | `rel.arrow-family` | Use a thin arrow: `(a)-[:T]->(b)` |
 | `[x \| (a), (b)]` | `construct.subject-pattern` | Write the nodes and relationships separately |
+| A pattern nested more than 256 levels deep | `construct.unsupported` | Flatten the document; nesting is pattern notation, which is not loaded anyway |
 | `@desc("x") (a)` | `construct.annotation` | Remove the annotation; put the information in a property |
 | `(a::Label)`, `{k:: 1}` | `construct.double-colon` | Use a single colon |
 | `{r: 1..5}` | `value.range` | Store the bounds as two properties (`low: 1, high: 5`) |

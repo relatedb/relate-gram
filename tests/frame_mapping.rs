@@ -11,8 +11,8 @@ use relate_gram::diagnostics::code;
 use relate_gram::settings::LoadSettings;
 
 /// What relate-gram reports for each gram-frame code, and an input that triggers it.
-fn mapping(c: Code) -> (&'static str, &'static [u8]) {
-    match c {
+fn mapping(c: Code) -> (&'static str, Vec<u8>) {
+    let (code, input): (&'static str, &[u8]) = match c {
         Code::SyntaxError => (code::PARSE_ERROR, b"(a)) (b)"),
         Code::MissingToken => (code::PARSE_MISSING, b"(a {k: })"),
         Code::DuplicateKey => (code::KEY_DUPLICATE, b"(a {k: 1, k: 2})"),
@@ -26,7 +26,15 @@ fn mapping(c: Code) -> (&'static str, &'static [u8]) {
         // A value gram-value rejects drops its element in gram-frame; relate-gram never accepts
         // it silently.
         Code::InvalidValue => (code::CONSTRUCT_UNSUPPORTED, b"(a {t: ```true\nx\n```})"),
-    }
+        // gram-frame refuses a pattern nested past 256 levels; the input is built below.
+        Code::NestingTooDeep => {
+            return (
+                code::CONSTRUCT_UNSUPPORTED,
+                format!("{}(c){}", "[ | ".repeat(257), " ]".repeat(257)).into_bytes(),
+            )
+        }
+    };
+    (code, input.to_vec())
 }
 
 #[test]
@@ -41,14 +49,15 @@ fn every_frame_code_is_listed() {
         Code::UnresolvedMember,
         Code::UnresolvedReference,
         Code::InvalidValue,
+        Code::NestingTooDeep,
     ] {
         let (want, input) = mapping(c);
-        let report = check(input, &LoadSettings::default());
+        let report = check(&input, &LoadSettings::default());
         let got: Vec<&str> = report.diagnostics.iter().map(|d| d.code).collect();
         assert!(
             got.contains(&want),
             "gram-frame code `{c}` should be reported as `{want}`, got {got:?} for {:?}",
-            String::from_utf8_lossy(input)
+            String::from_utf8_lossy(&input)
         );
     }
 }

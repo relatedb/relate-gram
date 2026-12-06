@@ -1173,6 +1173,13 @@ impl Profile<'_> {
                     "subject patterns are not supported",
                 )),
                 FrameCode::InvalidValue => mapped_invalid.push(d.span.clone()),
+                // gram-frame drops a pattern nested past its limit with every element that holds it
+                // (gram-frame ADR-010); the load never goes on without them.
+                FrameCode::NestingTooDeep => self.diags.push(Diagnostic::error(
+                    code::CONSTRUCT_UNSUPPORTED,
+                    self.src.span(&at),
+                    "patterns nested this deeply are not supported; flatten the document",
+                )),
                 // Syntax errors are handled before the profile runs; a reference-only node is
                 // found from the rows, with Relate's own notion of a definition.
                 FrameCode::SyntaxError

@@ -9,7 +9,11 @@ command line or the library interface.
 
 ### Internal
 
-- `gram-frame` is pinned `=0.1.7` (ADR-016 2.4); no change in what loads, exports or is fixed.
+- `gram-frame` is pinned `=0.1.8` (ADR-016 2.4).
+
+### Changed
+
+- A pattern nested more than 256 levels deep is an error (`construct.unsupported`) instead of a stack overflow risk; gram-frame refuses it (gram-frame ADR-010) and the profile reports it.
 
 ## [0.4.0] - 2026-12-03
 

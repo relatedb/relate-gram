@@ -27,7 +27,7 @@ jobs:
       # is the one in conformance/GRAMMAR_VERSION.
       - run: cargo install gram-data --locked --version 0.7.0
       # The same files are checked with gram-frame (ADR-016 section 2.5); the version is the library's pin.
-      - run: cargo install gram-frame-cli --locked --version 0.1.7
+      - run: cargo install gram-frame-cli --locked --version 0.1.8
       - run: cargo test
         env:
           CONFORMANCE_REQUIRE_LINT: "1"

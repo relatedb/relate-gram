@@ -82,7 +82,7 @@ const CHECKERS: [Checker; 2] = [
         args: &["check", "--strict"],
         label: "frame",
         fails: "does not check strictly with gram-frame",
-        install: "cargo install gram-frame-cli --locked --version 0.1.7",
+        install: "cargo install gram-frame-cli --locked --version 0.1.8",
     },
 ];
 
