@@ -13,7 +13,7 @@ command line or the library interface.
 
 ### Changed
 
-- A pattern nested more than 256 levels deep is an error (`construct.unsupported`) instead of a stack overflow risk; gram-frame refuses it (gram-frame ADR-010) and the profile reports it.
+- A pattern nested more than 256 levels deep is an error (`construct.unsupported`). The limit is gram-frame's (its ADR-010): patterns compose by reference, so deep nesting is not idiomatic, and it is hard on WebAssembly hosts. The profile reports the refusal; the limit can be raised in gram-frame if a real need appears.
 
 ## [0.4.0] - 2026-12-03
 
