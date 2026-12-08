@@ -2,6 +2,7 @@
 id: ADR-017
 title: The Python Package
 status: accepted
+amended: 2026-12-08
 rfcs: [RFC-005]
 created: 2026-12-08
 ---
@@ -42,6 +43,12 @@ When the binding returns provenance, the package pins that version of `gram-fram
 
 The package versions independently of the Rust crate. Its README and the results file state the collection version it passes, and a collection change that adds or changes a case is a behavior change that both implementations must follow before they claim that version.
 
+### 2.7 Amendment (2026-12-08): a lexical scan stands in for provenance the frame does not expose
+
+Writing the profile showed that the missing provenance is more than positions. From rows and diagnostics alone the frame cannot show the arrow form, so `(a)--(b)`, `(a)<-->(b)` and `(a)==>(b)` cannot be rejected; it cannot show `::`, which `(a::L)` and `{k:: 1}` need; it reads the octal `010` as 8, a silent change of value; and it cannot tell a subject pattern from a two-hop relationship. A package that accepted those would break the strictness rule, which is the tool's reason to exist. With the scan off, 10 of 108 checked cases differ in the codes they report and 66 more in position only.
+
+The package therefore carries `scan.py`, a lexical pass over the text that finds arrows, subject patterns, annotations, `::`, octals, node mentions and record entries, behind the module switch `profile.USE_SOURCE_SCAN`, on by default. It is a stopgap, not a reader: it supplies only what the frame lacks, and when gram-data/gram-frame#21 lands the scan and every use of it are deleted and the pin is bumped (section 2.5). Section 3.3 still holds for everything else: values, labels, identity and structure come from the frame. The known-failures list for position-dependent cases (section 2.4) is therefore empty for the cases the scan covers, and the switch off reproduces the pure-frame behaviour for measuring what #21 removes.
+
 ## 3. Alternatives Considered
 
 3.1. **Wrap the `relate-gram` command.** Rejected: the command opens its own database, which Relate refuses while the program holds a connection, and it cannot use an in-memory database.
@@ -59,7 +66,7 @@ The package versions independently of the Rust crate. Its README and the results
 ## 4. Consequences
 
 - The profile, loader and exporter exist twice, in Rust and in Python, about 2,700 lines in Rust today; the collection is what keeps them in agreement. TypeScript, which follows, will be a third copy of the same logic over `@gram-data/frame` and `@relate/relate`, and a shared structure here lowers its cost.
-- Until gram-data/gram-frame#21 lands the package fails the cases that name a position of relate-gram's own rejection and cannot fix a file; the number of such cases is counted when the runner exists.
+- Until gram-data/gram-frame#21 lands the package carries a lexical scan for what the frame does not expose (section 2.7), which can misread text that the real grammar reads differently, and it cannot fix a file.
 - The package depends on three compiled packages (`gram-frame`, `gram-value`, `relate-db`) that publish prebuilt wheels; it adds none of its own.
 - A release process for PyPI joins `RELEASING.md`.
 - RFC-005 questions 7.6 (independent versions) and 7.7 (`check`, `load`, `export` and `normalize` first, then `fix`) are answered here; the browser (7.2) and 16-bit vectors without environment access (7.1) stay open.
