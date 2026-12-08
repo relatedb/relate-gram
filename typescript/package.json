@@ -1,9 +1,10 @@
 {
-  "name": "relate-gram",
+  "name": "@relate/contrib-gram",
   "version": "0.1.0",
   "description": "Load and export gram notation with the Relate graph database from Node.js",
   "type": "module",
   "license": "Apache-2.0",
+  "publishConfig": { "access": "public" },
   "engines": { "node": ">=22.18" },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

@@ -8,7 +8,7 @@ npm test
 
 ```ts
 import { Database } from "@relate/relate";
-import { init } from "relate-gram";
+import { init } from "@relate/contrib-gram";
 
 const gram = await init();
 const conn = Database.open(":memory:").connect();

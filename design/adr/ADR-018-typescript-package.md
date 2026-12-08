@@ -20,7 +20,7 @@ Everything ADR-017 decided about the Python package applies by the same reasonin
 
 ### 2.1 A package in this repository, named `relate-gram`
 
-The package lives under `typescript/` and publishes on npm as `relate-gram` (the name is free; a scope such as `@relate` is the owners' to grant). It is ES modules with type declarations, needs Node 22.18 or later (the range of `@gram-data/frame`), depends on `@gram-data/frame` (exact pin while it is 0.x, the rule of ADR-016 section 2.4) and `@gram-data/value`, and has `@relate/relate` as a peer dependency, so the program's own copy of the client and the package share one engine. It has no compiled code of its own.
+The package lives under `typescript/` and publishes on npm as `@relate/contrib-gram` in the `@relate` organization; `contrib` marks it as a contributed package outside the primary distribution (`@relate/relate`, `@relate/relate-wasm`). The unscoped name `relate-gram` was the first choice and was not used. It is ES modules with type declarations, needs Node 22.18 or later (the range of `@gram-data/frame`), depends on `@gram-data/frame` (exact pin while it is 0.x, the rule of ADR-016 section 2.4) and `@gram-data/value`, and has `@relate/relate` as a peer dependency, so the program's own copy of the client and the package share one engine. It has no compiled code of its own.
 
 ### 2.2 The same operations, synchronous over the held connection
 

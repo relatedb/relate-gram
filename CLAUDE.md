@@ -38,7 +38,7 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 
 - **Python package** (ADR-017, spec 010 and 011): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `normalize`, `fix` over a `relate-db` connection), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel and its provenance (`lower_with_provenance`, pinned `==0.1.9`).
 
-- **TypeScript package** (ADR-018, spec 012): `typescript/` is the `relate-gram` package for Node (`check`, `load`, `export`, `normalize`, synchronous over a `@relate/relate` connection; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.9`).
+- **TypeScript package** (ADR-018, spec 012): `typescript/` is the `@relate/contrib-gram` package for Node (a contributed package, outside the primary distribution) (`check`, `load`, `export`, `normalize`, synchronous over a `@relate/relate` connection; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.9`).
 
 ## Reference repos (local, read-mostly)
 
