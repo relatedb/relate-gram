@@ -12,9 +12,9 @@ created: 2026-12-08
 
 A server-side JavaScript program that holds a Relate connection (`Database.open(":memory:").connect()` from `@relate/relate`) cannot load a gram file into it today. Web frameworks that render from a graph at build time or per request (an Astro site, a Next.js route or server component) are the programs that want to: they already hold the connection and want gram as the source and the export format. The Python package (ADR-017) answers the same need for Python; this ADR decides the TypeScript counterpart.
 
-The pieces exist. `@gram-data/frame` 0.1.8 is the gram-frame library compiled to WebAssembly (Node 22.18 or later, ES modules, type declarations); it returns the frame and diagnostics exactly as the Python wheel does, and has the same gap: no provenance (gram-data/gram-frame#21). `@gram-data/value` 0.2.0 holds the property values. `@relate/relate` 1.5.0 is Relate's Node.js client over the engine's C interface: `query` is synchronous (`queryAsync` runs on a worker thread), parameters bind from plain values, `bigint` and typed classes, and `begin`, `commit` and `rollback` bound an explicit transaction. It has no accessor for transaction state, but `begin()` inside a transaction throws "already in a transaction". It is a native module with no browser build, so a package built on it runs in Node, not in a page or an edge runtime; the browser (RFC-005 7.2) is a separate question.
+The pieces exist. `@gram-data/frame` 0.1.9 is the gram-frame library compiled to WebAssembly (Node 22.18 or later, ES modules, type declarations). Besides `lower`, it offers `lowerWithProvenance`, which returns the frame, the diagnostics (with `focusSpan`, `related` and `dropped`) and the provenance: spans for rows, keys, values, tags and arrays, the arrow's family and direction, and each key's separator (gram-data/gram-frame#21, shipped in 0.1.9). `@gram-data/value` 0.2.0 holds the property values. `@relate/relate` 1.5.0 is Relate's Node.js client over the engine's C interface: `query` is synchronous (`queryAsync` runs on a worker thread), parameters bind from plain values, `bigint` and typed classes, and `begin`, `commit` and `rollback` bound an explicit transaction. It has no accessor for transaction state, but `begin()` inside a transaction throws "already in a transaction". It is a native module with no browser build, so a package built on it runs in Node, not in a page or an edge runtime; the browser (RFC-005 7.2) is a separate question.
 
-Everything ADR-017 decided about the Python package applies by the same reasoning: the behavior is the Rust library's, the collection of ADR-015 is the contract, and the profile, loader and exporter are written again in the host language over the frame. The Python package is the nearer reference than the Rust crate, because it already adapts the profile to a frame without provenance, including the lexical scan of ADR-017 section 2.7.
+Everything ADR-017 decided about the Python package applies by the same reasoning: the behavior is the Rust library's, the collection of ADR-015 is the contract, and the profile, loader and exporter are written again in the host language over the frame. The Python package is the nearer reference than the Rust crate, because it is already written over a frame in a host language and tested by the collection. It is moving from the stopgap of ADR-017 section 2.7 (a lexical scan, written while the binding had no provenance) to the provenance of 0.1.9, so the TypeScript package starts on provenance and has no scan.
 
 ## 2. Decision
 
@@ -26,9 +26,9 @@ The package lives under `typescript/` and publishes on npm as `relate-gram` (the
 
 The first release offers `check`, `load`, `export` and `normalize` with the semantics, settings, report and diagnostics of the Rust library and the Python package, and `fix` and a command line tool later. `load` and `export` take the connection the program holds and are synchronous, as the client's `query` is; only loading the WebAssembly module is asynchronous, once, in an `init()` that returns the object with the operations. `load` runs in one transaction and is refused inside an open one: it begins with `begin()`, and the client's "already in a transaction" error becomes `load.in-transaction`, so no private accessor is needed.
 
-### 2.3 The profile is written in TypeScript over the frame, with the same stopgap
+### 2.3 The profile is written in TypeScript over the frame and its provenance
 
-The profile, loader and exporter are ported from the Python package (which is ported from the Rust crate), with the nine typed tags of ADR-011 and the `embedding` tag as a client vector (ADR-014). Until the binding carries provenance, the same lexical scan stands in for what the frame does not expose (arrow forms, `::`, octal literals, subject patterns; ADR-017 section 2.7), behind a switch, and is deleted with the pin bump that brings provenance.
+The profile, loader and exporter are ported from the Rust crate, with the Python package as a second reference, with the nine typed tags of ADR-011 and the `embedding` tag as a client vector (ADR-014). The profile reads provenance as the Rust profile does (arrow form, key separator, value node kind, spans), so rejections carry the positions of the collection's cases, and no lexical scan is written. The fixer reads the same provenance and joins in a later release (section 2.2).
 
 ### 2.4 It runs the collection
 
@@ -50,12 +50,12 @@ Independent of the crate and of the Python package; the README and the results f
 
 3.5. **Asynchronous operations.** Not chosen: the client's `query` is synchronous and in-process, and a synchronous `load` keeps the transaction one unbroken sequence. A caller who must not block runs it in a worker.
 
-3.6. **Wait for provenance.** Rejected, as in ADR-017 section 3.5.
+3.6. **Start before provenance, with a lexical scan.** Rejected: it was the Python package's stopgap (ADR-017 section 2.7), and 0.1.9 makes it unnecessary.
 
 ## 4. Consequences
 
 - The profile, loader and exporter now exist three times (Rust, Python, TypeScript); the collection keeps them in agreement, and a change to behavior is a case first.
-- The lexical scan is written a second time and deleted a second time when gram-data/gram-frame#21 lands.
+- The package pins `@gram-data/frame` exactly at a release that has `lowerWithProvenance` (0.1.9 or later), and a bump is a deliberate change with the suite rerun (ADR-016 section 2.4).
 - The package runs only in Node 22.18 or later on a platform `@relate/relate` supports; Astro and Next.js use it server-side (build, API route, server component) and not in an edge runtime.
 - A release process for npm joins `RELEASING.md`.
 - RFC-005 questions 7.6 and 7.7 are answered for TypeScript as for Python (ADR-017); 7.2 (the browser) and 7.1 (16-bit vectors without environment access) stay open.
@@ -63,4 +63,4 @@ Independent of the crate and of the Python package; the README and the results f
 ## 5. Related
 
 - RFCs: RFC-005
-- ADR-015 (the collection), ADR-016 (gram-frame), ADR-017 (the Python package), SPIKE-009, gram-data/gram-frame#21
+- ADR-015 (the collection), ADR-016 (gram-frame), ADR-017 (the Python package), SPIKE-009, gram-data/gram-frame#21 (shipped in 0.1.9)
