@@ -1,0 +1,17 @@
+== The change, as a reviewer sees it in a pull request
+--- team.gram
++++ team.gram
+@@ -3 +3 @@
+-(alan:Person {name: Alan, role: designer})
++(alan:Person {name: Alan, role: "design lead"})
+@@ -5 +5 @@
+-(gram:Project {name: Gram, status: active})
++(gram:Project {name: Gram, status: shipped})
+@@ -9,0 +10 @@
++(grace)-[r3:WORKS_ON {since: date`2026-01-12`}]->(gram)
+
+== normalize: hand-written text in canonical form
+(a:Person {name: Ada, role: x})
+(b:Person {name: Bo})
+
+(a)-[r0:KNOWS]->(b)

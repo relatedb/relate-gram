@@ -43,7 +43,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install ./python pytest
+      # relate-db 1.6.0 dropped 16-bit vectors and the preview flag, stores mixed lists differently and returns dates
+      # before year 1, which the shared collection (written for 1.5) does not yet expect; CI stays on 1.5 until the
+      # collection is updated for 1.6 (a separate change).
+      - run: pip install ./python pytest "relate-db>=1.5,<1.6"
       - run: pytest python/tests
   typescript:
     # The TypeScript package (ADR-018): the collection runs in both passes of the 16-bit flag
@@ -63,6 +66,29 @@ jobs:
         working-directory: typescript
       - run: npm test
         working-directory: typescript
+  demos:
+    # demos/ (spec-free examples of the workflows): each demo's output must equal its expected.txt.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: cargo build --release
+      - run: pip install ./python
+      - run: npm install && npm run build
+        working-directory: typescript
+      - run: npm install
+        working-directory: demos/01-content-graph/node
+      - run: demos/run.sh
   perf:
     if: github.event_name == 'workflow_dispatch' && inputs.perf
     runs-on: ubuntu-latest

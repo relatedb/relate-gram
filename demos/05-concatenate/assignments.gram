@@ -1,0 +1,3 @@
+(ada)-[:WORKS_ON]->(relate)
+(grace)-[:WORKS_ON]->(relate)
+(alan)-[:WORKS_ON]->(gram)

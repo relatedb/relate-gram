@@ -1,0 +1,7 @@
+// A file as people really write it: untyped and undirected relationships, and a leading-zero number.
+(ada:Person {name: "Ada", floor: 010})
+(grace:Person {name: "Grace"})
+(alan:Person {name: "Alan"})
+(ada)-->(grace)
+(grace)--(alan)
+(alan)-[:KNOWS]->(ada)
