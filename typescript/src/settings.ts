@@ -25,3 +25,22 @@ export interface ExportSettings {
 }
 
 export const DEFAULT_MAX_DIAGNOSTICS = 100;
+
+/** A `LoadSettings` with every default filled in. */
+export interface ResolvedLoadSettings {
+  nodeIdProperty: string | null;
+  relationshipIdProperty: string | null;
+  tags: TagPolicy;
+  maxDiagnostics: number;
+  fileName: string | null;
+}
+
+export function resolveLoadSettings(s: LoadSettings = {}): ResolvedLoadSettings {
+  return {
+    nodeIdProperty: s.nodeIdProperty ?? null,
+    relationshipIdProperty: s.relationshipIdProperty ?? null,
+    tags: s.tags ?? "warn",
+    maxDiagnostics: s.maxDiagnostics ?? DEFAULT_MAX_DIAGNOSTICS,
+    fileName: s.fileName ?? null,
+  };
+}

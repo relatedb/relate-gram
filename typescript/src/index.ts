@@ -1,9 +1,11 @@
 /**
- * The public interface of the package. STUB: every operation throws "not implemented" until
- * spec 012 tasks T006 onward fill it in; the conformance runner is written against this shape.
+ * The public interface of the package. `check` is implemented (spec 012 T006-T008); `load`, `export` and
+ * `normalize` throw "not implemented" until their tasks; the conformance runner is written against this shape.
  */
 
+import { init as initFrame } from "@gram-data/frame";
 import type { Connection } from "@relate/relate";
+import { check } from "./check.ts";
 import type { CheckReport, LoadReport } from "./report.ts";
 import type { ExportSettings, LoadSettings } from "./settings.ts";
 
@@ -28,10 +30,11 @@ function notImplemented(name: string): never {
   throw new Error(`not implemented: ${name}`);
 }
 
-/** Load the WebAssembly once and return the operations. */
+/** Load the WebAssembly once and return the operations. The operations themselves are synchronous. */
 export async function init(): Promise<RelateGram> {
+  const frame = await initFrame();
   return {
-    check: () => notImplemented("check"),
+    check: (text, settings) => check(frame, text, settings),
     load: () => notImplemented("load"),
     export: () => notImplemented("export"),
     normalize: () => notImplemented("normalize"),
