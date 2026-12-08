@@ -1,0 +1,2 @@
+/** A list of points of different coordinate systems is written as an array of tagged strings. Relate before 1.6 stores it; later releases refuse it. */
+{requires: ["points", "mixed-point-lists"]}

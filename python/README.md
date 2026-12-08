@@ -33,4 +33,4 @@ pytest python/tests
 CONFORMANCE_REPORT_ONLY=1 pytest python/tests/test_conformance.py   # a summary, and python/conformance-results.gram
 ```
 
-Result today: every `check`, `load`, `export`, `reject` and `fix` case passes or is skipped by name. The one known failure, with its reason, is in `python/tests/known-failures.gram`: `load/typed-date`, because `relate-db`'s Python driver cannot return a date before year 1.
+Result today: every `check`, `load`, `export`, `reject` and `fix` case passes or is skipped by name. There are no known failures (`python/tests/known-failures.gram`). Cases that need something the installed Relate lacks (16-bit vectors, which `relate-db` 1.6 dropped, or a date before year 1, which the driver of 1.5 cannot return) are not applicable; the probes of the collection decide.

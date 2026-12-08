@@ -1,0 +1,3 @@
+/** a date before the common era (ADR-011 section 2.2); some clients cannot return one, so the case needs the capability */
+{requires: ["temporal-values", "date-before-year-1"]}
+(:Counts {nodesCreated: 1, relationshipsCreated: 0})

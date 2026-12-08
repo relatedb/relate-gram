@@ -15,6 +15,7 @@ import { runExport } from "./export.ts";
 import { CaseFileError } from "./gramread.ts";
 import { runLoad } from "./load.ts";
 import { runReject } from "./reject.ts";
+import { Database } from "@relate/relate";
 import { decide, knownFailures, merge, resultsText, STATUSES, type Status } from "./results.ts";
 
 export const PASSES: Record<string, string | null> = { "flag-unset": null, "flag-set": "float16-coordinate-types" };
@@ -151,6 +152,17 @@ export function summary(rows: [string, Status][]): string {
   return `conformance: ${rows.length} cases` + STATUSES.map((s) => `, ${counts[s]} ${s}`).join("");
 }
 
+/** Whether the installed Relate accepts the value set in `RELATE_PREVIEW` (it is read at the first connection). */
+function engineKnowsFlag(): boolean {
+  try {
+    Database.open(":memory:").connect();
+    return true;
+  } catch (e) {
+    if (String(e).includes("unknown preview feature")) return false;
+    throw e;
+  }
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const get = (flag: string) => args[args.indexOf(flag) + 1];
@@ -163,7 +175,15 @@ function main(): void {
   // The flag is process-wide and read at the first connection: set it before any is made.
   delete process.env.RELATE_PREVIEW;
   const flag = PASSES[name];
-  if (flag) process.env.RELATE_PREVIEW = flag;
+  if (flag) {
+    process.env.RELATE_PREVIEW = flag;
+    if (!engineKnowsFlag()) {
+      // A Relate release without the preview (1.6 dropped 16-bit vectors) refuses to connect with it set. This pass
+      // then runs without it: the `vector-16-bit` probe finds the capability absent, and the cases that need it are
+      // not applicable.
+      delete process.env.RELATE_PREVIEW;
+    }
+  }
   runPass().then(
     (r) => writeFileSync(out, JSON.stringify(r)),
     (e) => {

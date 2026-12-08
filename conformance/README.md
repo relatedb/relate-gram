@@ -23,6 +23,8 @@ parsed; `.gitattributes` keeps a checkout from changing their line endings. `exp
 after a load: nodes defined once at the top level, single-hop relationships whose ends are named by an
 identifier and defined earlier. A `reject` case without `start.cypher` uses `conformance/start.cypher`.
 
+Relate releases differ in what they store (1.6 has no 16-bit vectors, refuses lists of points in different coordinate systems or of mixed temporal kinds, and returns dates before year 1), so such cases require a capability (`vector-16-bit`, `mixed-point-lists`, `mixed-temporal-lists`, `date-before-year-1`) that the probe of the runner decides, and a runner on a Relate without the preview flag runs the flag-set pass without it.
+
 Details beyond ADR-015, found while converting the Rust tests:
 
 - A `reject` case whose errors include a `match.*` code, or that requires `!vector-16-bit`, is not

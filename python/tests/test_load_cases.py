@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from conformance import collection, db, graph
+from conformance import capabilities, collection, db, graph, suite
 from conformance import load as load_runner
 from conformance import reject as reject_runner
 from conformance.case import Kind, read_case
@@ -24,11 +24,9 @@ def _cases(kind: Kind):
 
 
 def _applicable(case) -> bool:
-    # 16-bit embeddings need Relate's preview flag, set for the process before its first connection.
-    flag = "float16-coordinate-types" in os.environ.get("RELATE_PREVIEW", "")
-    needs = "vector-16-bit" in case.requires
-    refused = "!vector-16-bit" in case.requires
-    return (flag or not needs) and not (flag and refused)
+    # The capabilities of this process's Relate and driver (16-bit vectors need the preview flag, which the process
+    # sets before its first connection, and later Relate releases have none).
+    return capabilities.applicable(case.requires, suite.probed_capabilities())
 
 
 LOAD = _cases(Kind.LOAD)
@@ -39,12 +37,8 @@ REJECT = _cases(Kind.REJECT)
 def test_load_case(case_id, path):
     case = read_case(path, Kind.LOAD, case_id)
     if not _applicable(case):
-        pytest.skip("needs the float16 preview flag")
+        pytest.skip("the case needs a capability this Relate lacks")
     outcome = load_runner.run_load(case)
-    if case_id == "typed-date" and outcome == "the export failed: load.database-error":
-        # The load and the graph match; the export of a BCE date fails in relate-db's Python driver
-        # ("year must be in 1..9999"), which is export.py's reading, not the loader's.
-        pytest.xfail("relate-db cannot return a date before year 1 to Python")
     assert outcome is None
 
 
@@ -52,7 +46,7 @@ def test_load_case(case_id, path):
 def test_reject_case_leaves_database_unchanged(case_id, path):
     case = read_case(path, Kind.REJECT, case_id)
     if not _applicable(case):
-        pytest.skip("needs the float16 preview flag")
+        pytest.skip("the case needs a capability this Relate lacks")
     # Here only the codes and the unchanged database count; positions are checked by test_check_reject_codes.
     d = case.dir
     text = (d / "input.txt").read_bytes() if (d / "input.txt").exists() else (d / "input.bin").read_bytes()

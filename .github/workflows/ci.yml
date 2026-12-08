@@ -43,10 +43,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      # relate-db 1.6.0 dropped 16-bit vectors and the preview flag, stores mixed lists differently and returns dates
-      # before year 1, which the shared collection (written for 1.5) does not yet expect; CI stays on 1.5 until the
-      # collection is updated for 1.6 (a separate change).
-      - run: pip install ./python pytest "relate-db>=1.5,<1.6"
+      - run: pip install ./python pytest
       - run: pytest python/tests
   typescript:
     # The TypeScript package (ADR-018): the collection runs in both passes of the 16-bit flag

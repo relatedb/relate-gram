@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Runs on `relate-db` 1.5 and 1.6 (1.6 dropped 16-bit vectors and the preview flag, stores mixed lists differently, and returns dates before year 1). The conformance runner decides by the collection's capability probes; the one known failure (`load/typed-date`) is gone, because that case is split by capability. No change to the package itself.
+
 ## [0.2.0] - 2026-12-08
 
 - `fix(text, options)` over gram-frame provenance (ADR-010, ADR-017 section 2.7); all 63 `fix` cases pass.

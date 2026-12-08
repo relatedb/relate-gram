@@ -7,6 +7,10 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Conformance
+
+- Collection 0.1.1: Relate 1.6 stores no mixed lists, no 16-bit vectors and returns dates before year 1, so the cases that depend on those are gated by new capabilities (`mixed-point-lists`, `mixed-temporal-lists`, `date-before-year-1`): `load/typed-lists` and `export/typed-lists` keep one coordinate system per list, and `load/typed-lists-mixed-points`, `export/typed-lists-mixed-points` and `load/typed-date-before-year-1` carry the rest. No library change.
+
 ### Internal
 
 - `gram-frame` is pinned `=0.1.9` (ADR-016 2.4); the suite and the conformance collection pass unchanged.

@@ -112,4 +112,4 @@ def test_every_collection_case_reads():
         for id_, d in collection.cases(kind):
             read_case(d, kind, id_)
             n += 1
-    assert n == 215
+    assert n == 218
