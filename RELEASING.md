@@ -45,3 +45,12 @@ The package in `python/` versions independently of the crate (ADR-017 section 2.
 4. Upload with `twine upload python/dist/*` (a published version cannot be replaced, only yanked), then tag `python-vX.Y.Z`.
 5. When gram-frame changes, bump the exact pin in `python/pyproject.toml` (ADR-017 section 2.5), rerun the suite in both flag passes, and list the change in the changelog.
 
+## Publishing the TypeScript package to npm
+
+The package in `typescript/` versions independently of the crate and of the Python package (ADR-018 section 2.5). Its `package.json` has the version.
+
+1. Set the version in `typescript/package.json` and describe the change in `typescript/CHANGELOG.md`.
+2. Run `npm install && npm test` in `typescript/` on Node 22.18 and on the current LTS, and check that the collection version in `conformance/VERSION` is the one `typescript/README.md` states.
+3. Run `npm pack` in `typescript/` (it builds `dist/` first) and check the file list.
+4. Publish with `npm publish` (a published version cannot be replaced, only deprecated), then tag `typescript-vX.Y.Z`.
+5. When gram-frame changes, bump the exact pin of `@gram-data/frame` in `typescript/package.json` (ADR-018 section 2.1), rerun the suite in both flag passes, and list the change in the changelog.

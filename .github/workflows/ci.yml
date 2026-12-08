@@ -45,6 +45,24 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install ./python pytest
       - run: pytest python/tests
+  typescript:
+    # The TypeScript package (ADR-018): the collection runs in both passes of the 16-bit flag
+    # (test/conformance.test.ts starts a child process for each).
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["22.18", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm install
+        working-directory: typescript
+      - run: npx tsc --noEmit -p .
+        working-directory: typescript
+      - run: npm test
+        working-directory: typescript
   perf:
     if: github.event_name == 'workflow_dispatch' && inputs.perf
     runs-on: ubuntu-latest
