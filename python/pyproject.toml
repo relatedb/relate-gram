@@ -11,7 +11,7 @@ license = "Apache-2.0"
 requires-python = ">=3.10"
 authors = [{ name = "The Relate Authors" }]
 keywords = ["gram", "graph", "cypher", "relate", "import"]
-dependencies = ["gram-frame==0.1.8", "gram-value>=0.2", "relate-db>=1.5,<2"]
+dependencies = ["gram-frame==0.1.9", "gram-value>=0.2", "relate-db>=1.5,<2"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
