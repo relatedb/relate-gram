@@ -41,9 +41,8 @@ The package in `python/` versions independently of the crate (ADR-017 section 2.
 
 1. Set the version in `python/pyproject.toml` and `python/src/relate_gram/__init__.py`, and describe the change in `python/CHANGELOG.md`.
 2. Run `pytest python/tests` in a clean virtual environment (`pip install ./python pytest`), and check that the collection version in `conformance/VERSION` is the one `python/README.md` states.
-3. Build with `python -m build python` (needs `pip install build`), then check the files in `python/dist/` with `twine check`.
-4. Upload with `twine upload python/dist/*` (a published version cannot be replaced, only yanked), then tag `python-vX.Y.Z`.
-5. When gram-frame changes, bump the exact pin in `python/pyproject.toml` (ADR-017 section 2.5), rerun the suite in both flag passes, and list the change in the changelog.
+3. Merge to `main`, then push the tag `python-vX.Y.Z` (an annotated tag on `main`). The workflow `.github/workflows/release-python.yml` checks that the tag matches the version, runs the tests, builds, runs `twine check` and publishes to PyPI with trusted publishing (OIDC); no token is stored (a published version cannot be replaced, only yanked). The trusted publisher is set once on pypi.org (project settings, or a pending publisher for the first upload: owner `relatedb`, repository `relate-gram`, workflow `release-python.yml`, environment `pypi`), and the repository needs an environment named `pypi`.
+4. When gram-frame changes, bump the exact pin in `python/pyproject.toml` (ADR-017 section 2.5), rerun the suite in both flag passes, and list the change in the changelog.
 
 ## Publishing the TypeScript package to npm
 

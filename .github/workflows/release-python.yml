@@ -1,0 +1,45 @@
+name: Release Python package
+
+# Publishes relate-gram to PyPI when a tag python-vX.Y.Z is pushed (RELEASING.md).
+# Authentication is PyPI trusted publishing (OIDC): no token is stored. The trusted publisher
+# is configured on pypi.org for this repository, this workflow file and the environment `pypi`.
+on:
+  push:
+    tags: ["python-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: The tag matches the package version
+        run: |
+          v=$(python -c "import tomllib;print(tomllib.load(open('python/pyproject.toml','rb'))['project']['version'])")
+          test "${GITHUB_REF_NAME}" = "python-v${v}" || { echo "tag ${GITHUB_REF_NAME} does not match version ${v}"; exit 1; }
+      - run: pip install ./python pytest build twine
+      - run: pytest python/tests
+      - run: python -m build python
+      - run: twine check python/dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: python/dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
