@@ -1,0 +1,2 @@
+{title: "A file with a header record"}
+(zed:Person {name: "Zed"})

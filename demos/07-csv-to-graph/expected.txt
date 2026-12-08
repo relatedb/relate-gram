@@ -1,0 +1,33 @@
+== 1. Rows become nodes (a column is a property); a join table becomes relationships
+(p1:Person {name: "Ada", born: 1815})
+(p2:Person {name: "Grace", born: 1906})
+(p3:Person {name: "Alan", born: 1912})
+(j10:Project {name: "Relate"})
+(j11:Project {name: "Gram"})
+(p1)-[:WORKS_ON {since: date`2025-03-01`}]->(j10)
+(p2)-[:WORKS_ON {since: date`2025-06-15`}]->(j10)
+(p3)-[:WORKS_ON {since: date`2025-09-01`}]->(j11)
+checked 1 file(s): 0 error(s), 0 warning(s)
+graph.gram: 5 node(s) and 3 relationship(s) created, 0 and 0 updated
+(p1:Person {born: 1815, name: Ada})
+(p2:Person {born: 1906, name: Grace})
+(p3:Person {born: 1912, name: Alan})
+(j10:Project {name: Relate})
+
+== 2. Real CSV: a comma and a quote inside a field break the naive conversion, and check says where
+(p4:Person {name: ""Hopper", born:  G."})
+(p5:Person {name: ""Ada ""the Countess"""", born: 1815})
+(p6:Person {name: "Bo", born: unknown})
+error[parse.error]: syntax error
+ --> tricky.gram:1:13
+  |
+1 | (p4:Person {name: ""Hopper", born:  G."})
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[parse.error]: syntax error
+ --> tricky.gram:2:13
+  |
+2 | (p5:Person {name: ""Ada ""the Countess"""", born: 1815})
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+checked 1 file(s): 2 error(s), 0 warning(s)

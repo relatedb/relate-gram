@@ -1,0 +1,40 @@
+== 1. A JSON object, renamed to .gram, is a gram file with a header record
+warning[file.record-not-stored]: the record's properties are not stored: name, born, fields, active, score
+ --> person.gram:1:1
+  |
+1 | {"name": "Ada", "born": 1815, "fields": ["mathematics", "poetry"], "active": true, "score": 1.5}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+checked 1 file(s): 0 error(s), 1 warning(s)
+
+== 2. Wrap each line of a JSON Lines file in a node: one object, one node
+(:Person {"name": "Ada", "born": 1815, "fields": ["mathematics"]})
+(:Person {"name": "Grace", "born": 1906, "fields": ["computing", "navy"]})
+(:Person {"name": "Alan", "born": 1912, "active": true})
+warning[load.anonymous]: 3 element(s) were loaded without an identifier
+
+people.gram: 3 node(s) and 0 relationship(s) created, 0 and 0 updated
+(n0:Person {born: 1815, fields: [mathematics], name: Ada})
+(n1:Person {born: 1906, fields: [computing, navy], name: Grace})
+(n2:Person {active: true, born: 1912, name: Alan})
+
+== 3. JSON that is not shallow: what check says about each line
+(:Person {"name": "Ada", "born": 1815})
+(:Person {"name": "Grace", "active": null})
+(:Person {"name": "Alan", "score": 1e3})
+(:Person {"name": "Bo", "address": {"city": "London"}})
+error[parse.error]: syntax error
+ --> messy.gram:3:38
+  |
+3 | (:Person {"name": "Alan", "score": 1e3})
+  |                                      ^
+
+checked 1 file(s): 1 error(s), 0 warning(s)
+(the syntax error hides the rest; take line 3 out, and the next is shown)
+error[value.map]: a nested map has no Cypher type; write its entries as separate properties
+checked 1 file(s): 1 error(s), 0 warning(s)
+
+null is not an error, though: it is a bare word, so it loads as the string "null"
+warning[load.anonymous]: 1 element(s) were loaded without an identifier
+
+(n0:Person {active: null, name: Grace})

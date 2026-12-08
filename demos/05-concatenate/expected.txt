@@ -1,0 +1,59 @@
+== 1. Three files, one graph: cat them and check the result
+checked 1 file(s): 0 error(s), 0 warning(s)
+warning[load.anonymous]: 3 element(s) were loaded without an identifier
+
+all.gram: 5 node(s) and 3 relationship(s) created, 0 and 0 updated
+
+== 2. The same graph, loaded as three files in order
+people.gram: 3 node(s) and 0 relationship(s) created, 0 and 0 updated
+projects.gram: 2 node(s) and 0 relationship(s) created, 0 and 0 updated
+warning[load.anonymous]: 3 element(s) were loaded without an identifier
+
+assignments.gram: 0 node(s) and 3 relationship(s) created, 0 and 0 updated
+the two databases export identically
+
+== 3. A reference to an element defined later makes a placeholder, which the definition then fills
+warning[id.reference-only]: `ada` is referenced but never defined; an empty node was created
+ --> assignments.gram:1:1
+  |
+1 | (ada)-[:WORKS_ON]->(relate)
+  | ^^^^^
+
+warning[id.reference-only]: `relate` is referenced but never defined; an empty node was created
+ --> assignments.gram:1:20
+  |
+1 | (ada)-[:WORKS_ON]->(relate)
+  |                    ^^^^^^^^
+
+warning[id.reference-only]: `grace` is referenced but never defined; an empty node was created
+ --> assignments.gram:2:1
+  |
+2 | (grace)-[:WORKS_ON]->(relate)
+  | ^^^^^^^
+
+warning[id.reference-only]: `alan` is referenced but never defined; an empty node was created
+ --> assignments.gram:3:1
+  |
+3 | (alan)-[:WORKS_ON]->(gram)
+  | ^^^^^^
+
+warning[id.reference-only]: `gram` is referenced but never defined; an empty node was created
+ --> assignments.gram:3:21
+  |
+3 | (alan)-[:WORKS_ON]->(gram)
+  |                     ^^^^^^
+
+warning[load.anonymous]: 3 element(s) were loaded without an identifier
+
+assignments.gram: 5 node(s) and 3 relationship(s) created, 0 and 0 updated
+people.gram: 0 node(s) and 0 relationship(s) created, 3 and 0 updated
+projects.gram: 0 node(s) and 0 relationship(s) created, 2 and 0 updated
+
+== 4. A file with a header record cannot be concatenated: only one record per file
+error[parse.error]: syntax error
+ --> two-records.gram:1:1
+  |
+1 | {title: "A file with a header record"}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+checked 1 file(s): 1 error(s), 0 warning(s)

@@ -1,0 +1,31 @@
+== Accepted values: the Relate type and what export writes back
+kind                    gram                                                Relate type             export
+integer                 42                                                  INTEGER                 42
+hexadecimal integer     0x1F                                                INTEGER                 31
+float                   1.0                                                 FLOAT                   1.0
+float, long             0.30000000000000004                                 FLOAT                   0.30000000000000004
+string                  "Ada"                                               STRING                  Ada
+bare word (a string)    Ada                                                 STRING                  Ada
+boolean                 true                                                BOOLEAN                 true
+array of integers       [1, 2, 3]                                           LIST<INTEGER NOT NULL>  [1, 2, 3]
+empty array             []                                                  LIST<NOTHING>           []
+date                    date`2024-01-15`                                    DATE                    date`2024-01-15`
+datetime                datetime`2024-01-15T10:30:00+01:00[Europe/Paris]`   ZONED DATETIME          datetime`2024-01-15T10:30:00+01:00[Europe/Paris]`
+duration                duration`P1Y2M3DT4H`                                DURATION                duration`P1Y2M3DT4H`
+point                   point`SRID=4326;4.9 52.4`                           POINT                   point`SRID=4326;4.9 52.4`
+uuid                    uuid`123e4567-e89b-12d3-a456-426614174000`          UUID                    uuid`123e4567-e89b-12d3-a456-426614174000`
+unknown tag (dropped)   md`# hello`                                         STRING                  "# hello"  (value.tag-dropped)
+
+== Rejected values: gram has them, Cypher does not
+integer beyond 64 bits: 9223372036854775808
+    value.integer-range: the integer `9223372036854775808` does not fit in 64 bits
+exponent notation: 1e3
+    parse.error: syntax error
+array of mixed kinds: [1, "a"]
+    value.array-mixed: an array holds one kind of value; found a string after integer value(s)
+range: 1..5
+    value.range: the range `1..5` has no Cypher type; write the bounds as separate properties
+measurement: 5kg
+    value.measurement: the measurement `5kg` has no Cypher type; write it as a number and a unit property
+nested map: {x: 1}
+    value.map: a nested map has no Cypher type; write its entries as separate properties

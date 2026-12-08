@@ -1,0 +1,3 @@
+(ada:Person {name: "Ada"})
+(grace:Person {name: "Grace"})
+(alan:Person {name: "Alan"})
