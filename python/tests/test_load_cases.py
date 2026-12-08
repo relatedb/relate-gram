@@ -53,8 +53,7 @@ def test_reject_case_leaves_database_unchanged(case_id, path):
     case = read_case(path, Kind.REJECT, case_id)
     if not _applicable(case):
         pytest.skip("needs the float16 preview flag")
-    # Positions are the profile's concern (see POSITION_DEPENDENT); here only the codes and the
-    # unchanged database count.
+    # Here only the codes and the unchanged database count; positions are checked by test_check_reject_codes.
     d = case.dir
     text = (d / "input.txt").read_bytes() if (d / "input.txt").exists() else (d / "input.bin").read_bytes()
     sc = d / "start.cypher"

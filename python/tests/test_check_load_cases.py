@@ -3,7 +3,6 @@ case lists that a check can find (those that are not `load.*`), at their positio
 
 from __future__ import annotations
 
-from scan_modes import scan_mode  # noqa: F401
 import re
 from pathlib import Path
 
@@ -34,16 +33,13 @@ def _settings(text: str) -> LoadSettings:
 
 @pytest.mark.skipif(not CASES, reason="conformance/load is not present")
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.name)
-def test_load_case_checks_clean(case: Path, scan_mode):
+def test_load_case_checks_clean(case: Path):
     text = (case / "case.gram").read_text()
     report = check((case / "input.txt").read_bytes(), _settings(text))
     errors = [str(d) for d in report.diagnostics if d.is_error()]
     assert errors == []
     if (case / "start.cypher").exists():
         return  # a load against stored data reports reference-only nodes only when it creates them
-    if not scan_mode:  # positions need the scan; the codes do not
-        assert {d.code for d in report.diagnostics} == {w[0] for w in _warnings(text)}
-        return
     got = {
         (d.code, d.span.line, d.span.column, d.span.start)
         for d in report.diagnostics

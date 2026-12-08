@@ -36,7 +36,7 @@ ADR-0429/0431 upstream). It may be brought in-house later.
   order). If the id-property is missing on some elements or not unique, export errors and lists the offenders (no silent
   fallback). The property stays in the exported record. Non-symbol identifiers are quoted automatically.
 
-- **Python package** (ADR-017, spec 010): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `normalize` over a `relate-db` connection), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel; a lexical scan (`scan.py`, ADR-017 2.7) stands in for provenance until gram-data/gram-frame#21 lands. No `fix` yet.
+- **Python package** (ADR-017, spec 010 and 011): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `normalize`, `fix` over a `relate-db` connection), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel and its provenance (`lower_with_provenance`, pinned `==0.1.9`).
 
 Still open: design constraints for the TypeScript package.
 

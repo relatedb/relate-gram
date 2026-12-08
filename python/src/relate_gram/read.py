@@ -43,10 +43,10 @@ def read(source: "bytes | str", settings: LoadSettings | None = None) -> LoadPla
             1,
         ) from None
 
-    rows, fdiags = gram_frame.lower(text)
+    rows, fdiags, provenance = gram_frame.lower_with_provenance(text)
     syntax: list[Diagnostic] = []
     for d in fdiags:
-        fcode, start, end = d[0], d[2], d[3]
+        fcode, start, end = d.code, d.start, d.end
         span = index.span(max(start - base, 0), max(end - base, 0))
         if fcode == "syntax-error":
             syntax.append(Diagnostic.error(code.PARSE_ERROR, span, "syntax error"))
@@ -57,4 +57,4 @@ def read(source: "bytes | str", settings: LoadSettings | None = None) -> LoadPla
         total = len(syntax)
         raise Malformed(syntax[: settings.max_diagnostics], total)
 
-    return build(rows, fdiags, Source(data), settings)
+    return build(rows, fdiags, provenance, Source(data), settings)

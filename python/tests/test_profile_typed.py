@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from scan_modes import scan_mode  # noqa: F401
 import math
 
 import pytest
