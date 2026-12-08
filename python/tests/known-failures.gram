@@ -1,0 +1,2 @@
+/** Cases the Python package fails today, each with a reason and an issue (ADR-015 section 2.6, ADR-017 section 2.4). */
+{kind: "known-failures"}

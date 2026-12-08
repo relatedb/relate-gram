@@ -1,0 +1,28 @@
+"""`check`: parse and plan a file as a load would, without a database (ports `check` in src/lib.rs)."""
+
+from __future__ import annotations
+
+import math
+
+from .report import CheckReport
+from .read import Malformed, read
+from .settings import LoadSettings
+
+
+def check(source: "bytes | str", settings: LoadSettings | None = None) -> CheckReport:
+    """Find every error a load finds except those that depend on what a database holds (`match.*`).
+
+    Diagnostics are in source order, those without a position last.
+    """
+    settings = settings or LoadSettings()
+    try:
+        plan = read(source, settings)
+    except Malformed as f:
+        return CheckReport(list(f.diagnostics))
+    diagnostics = list(plan.diagnostics)
+    for n in plan.nodes:
+        w = n.reference_only_warning()
+        if w is not None:
+            diagnostics.append(w)
+    diagnostics.sort(key=lambda d: d.span.start if d.span is not None else math.inf)
+    return CheckReport(diagnostics)
