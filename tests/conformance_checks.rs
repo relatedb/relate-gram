@@ -107,7 +107,7 @@ fn a_lint_error_in_a_case_file_fails() {
 #[test]
 fn a_frame_error_in_a_case_file_fails() {
     if !has_gram_frame_tool() {
-        eprintln!("skipped: the `gram-frame` tool is not installed (cargo install gram-frame-cli --locked --version 0.1.8)");
+        eprintln!("skipped: the `gram-frame` tool is not installed (cargo install gram-frame-cli --locked --version 0.1.9)");
         assert!(
             !require_lint(),
             "CONFORMANCE_REQUIRE_LINT is set but `gram-frame` is missing"

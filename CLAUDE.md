@@ -25,7 +25,7 @@ ADR-0429/0431 upstream). It may be brought in-house later.
   round-trips to gram by becoming the element identifier. Also: managed multi-graph load, and merging
   graphs within one named graph.
 - Parser: `tree-sitter-gram` 0.7.0 is read directly, not through `gram-codec` (ADR-007, which also ignores all comments in
-  data files); tree-sitter-gram's corpus is the conformance reference. `gram-frame` (pinned `=0.1.8`, ADR-016) is the
+  data files); tree-sitter-gram's corpus is the conformance reference. `gram-frame` (pinned `=0.1.9`, ADR-016) is the
   semantic layer that reads it: `src/read.rs` handles the input and `src/profile.rs` is the Relate profile that
   builds the load plan (stage 1, spec 007); the fixer reads gram-frame provenance through `src/fix_frame.rs`
   (stage 2, spec 008), so `tree-sitter` and `tree-sitter-gram` are dev-dependencies (the corpus and the grammar
@@ -75,7 +75,7 @@ table in `docs/supported-gram.md`.
 - The conformance collection (ADR-015, spec 006) is `conformance/`: `reject`, `load`, `export` and `fix` cases, read by
   `tests/conformance.rs` (16-bit flag unset) and `tests/conformance16.rs` (flag set); `tests/conformance_checks.rs` checks the
   collection itself and needs the `gram` tool (`cargo install gram-data --locked --version 0.7.0`) and the `gram-frame`
-  tool (`cargo install gram-frame-cli --locked --version 0.1.8`, the library's pin), and `CONFORMANCE_REQUIRE_LINT=1` to
+  tool (`cargo install gram-frame-cli --locked --version 0.1.9`, the library's pin), and `CONFORMANCE_REQUIRE_LINT=1` to
   fail without them. A new rejection, load, export or fix example is a case, not a fixture;
   `conformance/README.md` has the form and the list of tests that stay in Rust.
 - `cargo test --release --test perf -- --ignored --nocapture` checks SC-006; `cargo bench --bench load_export` prints timings.
