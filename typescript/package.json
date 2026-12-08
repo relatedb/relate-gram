@@ -4,6 +4,7 @@
   "description": "Load and export gram notation with the Relate graph database from Node.js",
   "type": "module",
   "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/relatedb/relate-gram.git", "directory": "typescript" },
   "publishConfig": { "access": "public" },
   "engines": { "node": ">=22.18" },
   "main": "./dist/index.js",
