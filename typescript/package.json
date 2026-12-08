@@ -1,0 +1,27 @@
+{
+  "name": "relate-gram",
+  "version": "0.1.0",
+  "description": "Load and export gram notation with the Relate graph database from Node.js",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.18" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "CHANGELOG.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@gram-data/frame": "0.1.9",
+    "@gram-data/value": "^0.2.0"
+  },
+  "peerDependencies": { "@relate/relate": "^1.5.0" },
+  "devDependencies": {
+    "@relate/relate": "^1.5.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
