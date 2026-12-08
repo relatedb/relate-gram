@@ -10,7 +10,7 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 
 ## Scope (decided in the kickoff conversation)
 
-- Gram graph notation only: nodes, relationships, paths, and the top-level record. No annotations, no pattern notation.
+- Gram graph notation only: nodes, relationships, paths, and the top-level record. Annotations load only through the opt-in `annotations` extension (ADR-019, RFC-008); pattern notation stays out.
 - **Strictness rule:** reject anything that does not map directly to Cypher, with a located error. Property values are
   string, integer, float, boolean and homogeneous arrays of scalars; no nested maps, ranges or
   measurements. A tagged string with one of nine tags (`date`, `time`, `localtime`, `datetime`, `localdatetime`,

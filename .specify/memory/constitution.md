@@ -12,12 +12,15 @@ Rationale: decisions about identity, namespaces and value mapping are expensive 
 one authoritative record keeps specifications and code from drifting apart.
 
 ### II. Strict Subset, Loud Failures
-The loader MUST accept only gram constructs that map directly to Cypher's property graph model.
-Every other construct MUST be a load error that reports its position in the source file. Nothing
-is dropped or approximated silently. The documented exceptions are an unrecognized tag on a
-tagged string, whose tag is dropped, and the properties of a file's top-level record while nothing
-stores them; the loader MUST report each. Comments are not graph data; a loader ignores them, and
-that is not a drop.
+The loader MUST accept only gram constructs that map directly to Cypher's property graph model,
+or that map by the documented mapping of an extension the caller names (ADR-019). With no extension
+named, the strict subset is all that loads. Every other construct MUST be a load error that reports
+its position in the source file, and an error that an extension would resolve names it. Nothing is
+dropped or approximated silently, and the report lists what each extension accepted. The documented
+exceptions are an unrecognized tag on a tagged string, whose tag is dropped, and the properties of a
+file's top-level record while nothing stores them; the loader MUST report each. Comments are not
+graph data; a loader ignores them unless an extension that reads them is named, and that is not a
+drop.
 
 Rationale: a loaded database that differs from its source without notice cannot be trusted.
 
@@ -82,4 +85,4 @@ or materially expanding guidance, PATCH for clarifications. Every plan and pull 
 verify compliance with the principles above, and any deviation MUST be justified in writing.
 Runtime guidance for agents lives in `CLAUDE.md`.
 
-**Version**: 2.6.0 | **Ratified**: 2026-11-06 | **Last Amended**: 2026-12-03
+**Version**: 2.7.0 | **Ratified**: 2026-11-06 | **Last Amended**: 2026-12-08

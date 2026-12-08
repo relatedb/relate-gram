@@ -1,7 +1,7 @@
 ---
 id: ADR-019
 title: The annotations Extension
-status: proposed
+status: accepted
 rfcs: [RFC-008]
 created: 2026-12-08
 ---
@@ -45,7 +45,7 @@ An annotation is one relationship whose type is `@` followed by its label, or th
 
 The annotation's record becomes its relationship's properties, with values mapped as in ADR-006 and ADR-013. An annotation's identifier is kept as its `@id` and follows the rules of relationship identity: the same `@id` in the database is the same annotation and is updated, with the checks on type and endpoints of ADR-001 2.7. An annotation with no identifier is never matched on reload, as for any anonymous relationship (ADR-001 2.5), so loading the file again adds it again. The existing warning `load.anonymous` counts them with the other anonymous elements.
 
-The reserved names are the key `@annotates`, joining `@id` (ADR-001 2.8 gains it when this ADR is accepted). No relationship type is reserved. A relationship whose type starts with `@` is an ordinary relationship to the loader, so a self-loop written ``(n)-[:`@X`]->(n)`` and the annotation `[:X | n]` store the same relationship, type, endpoints and properties included.
+The reserved names are the key `@annotates`, joining `@id` (ADR-001 2.8 gains it). No relationship type is reserved. A relationship whose type starts with `@` is an ordinary relationship to the loader, so a self-loop written ``(n)-[:`@X`]->(n)`` and the annotation `[:X | n]` store the same relationship, type, endpoints and properties included.
 
 ### 2.4 Reading a stored relationship, and integrity checks
 
@@ -78,7 +78,7 @@ The load report lists the annotations written, split into those on nodes and tho
 
 ### 2.8 Amendments
 
-Constitution principle II is amended when this decision is accepted, as ADR-004 amended principle III. The loader accepts only constructs that map directly to Cypher's property graph model, or that map by the documented mapping of an extension the caller names; nothing is dropped or approximated silently, and the report lists what each extension accepted. The sentence that a loader ignores comments applies to the default profile; the gramdoc ADR extends it to documentation comments. The key `@annotates` is added to the reserved keys of ADR-001 2.8, and the graph-membership keys that RFC-003's second phase will add must not use the same name.
+Constitution principle II is amended when this decision is accepted, as ADR-004 amended principle III. The loader accepts only constructs that map directly to Cypher's property graph model, or that map by the documented mapping of an extension the caller names; nothing is dropped or approximated silently, and the report lists what each extension accepted. The sentence that a loader ignores comments now reads "unless an extension that reads them is named"; the gramdoc ADR decides which extension that is. The change adds a named, opt-in path to principle II and leaves its default untouched, so the constitution's version becomes 2.7.0 when this ADR is accepted, and its last-amended date is that day. The key `@annotates` is added to the reserved keys of ADR-001 2.8, and the graph-membership keys that RFC-003's second phase will add must not use the same name.
 
 ## 3. Alternatives Considered
 
