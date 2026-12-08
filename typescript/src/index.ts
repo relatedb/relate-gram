@@ -1,11 +1,12 @@
 /**
- * The public interface of the package. `check` is implemented (spec 012 T006-T008); `load`, `export` and
+ * The public interface of the package. `check` and `load` are implemented (spec 012 T006-T011); `export` and
  * `normalize` throw "not implemented" until their tasks; the conformance runner is written against this shape.
  */
 
 import { init as initFrame } from "@gram-data/frame";
 import type { Connection } from "@relate/relate";
 import { check } from "./check.ts";
+import { load } from "./load.ts";
 import type { CheckReport, LoadReport } from "./report.ts";
 import type { ExportSettings, LoadSettings } from "./settings.ts";
 
@@ -35,7 +36,7 @@ export async function init(): Promise<RelateGram> {
   const frame = await initFrame();
   return {
     check: (text, settings) => check(frame, text, settings),
-    load: () => notImplemented("load"),
+    load: (conn, text, settings) => load(frame, conn, text, settings),
     export: () => notImplemented("export"),
     normalize: () => notImplemented("normalize"),
   };

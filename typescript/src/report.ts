@@ -43,6 +43,13 @@ export class LoadFailure extends Error {
     this.diagnostics = diagnostics;
     this.total = total;
   }
+
+  /** Errors first (capped, with `total` their number), then warnings (capped). */
+  static capped(diagnostics: Diagnostic[], maxDiagnostics: number): LoadFailure {
+    const errors = diagnostics.filter((d) => d.isError());
+    const warnings = diagnostics.filter((d) => !d.isError());
+    return new LoadFailure([...errors.slice(0, maxDiagnostics), ...warnings.slice(0, maxDiagnostics)], errors.length);
+  }
 }
 
 /** A failed export, with the errors found. */
