@@ -51,13 +51,20 @@ def read_all(path: Path, default: str = "") -> str:
     return path.read_text(encoding="utf-8") if path.exists() else default
 
 
-def run_pass() -> dict:
-    """Run every case once in this process. The result is JSON-able: statuses and failure messages."""
+def probed_capabilities() -> set[str]:
+    """The capabilities of this process's Relate and driver: the probes of the collection, then the declared files."""
     root = collection.root()
     present = capabilities.probe((root / "capabilities.gram").read_text(encoding="utf-8"))
     for declared in (root / "declared-capabilities.gram", OWN_DECLARED):
         if declared.exists():
             present = capabilities.apply_declared(present, declared.read_text(encoding="utf-8"))
+    return present
+
+
+def run_pass() -> dict:
+    """Run every case once in this process. The result is JSON-able: statuses and failure messages."""
+    root = collection.root()
+    present = probed_capabilities()
     known = known_failures((root / "known-failures.gram").read_text(encoding="utf-8"))
     if OWN_KNOWN_FAILURES.exists():
         known.update(known_failures(OWN_KNOWN_FAILURES.read_text(encoding="utf-8")))
@@ -146,6 +153,19 @@ def summary(rows: list[tuple[str, Status]]) -> str:
     return line
 
 
+def _engine_knows_flag() -> bool:
+    """Whether the installed Relate accepts the value set in `RELATE_PREVIEW` (it is read at the first connection)."""
+    import relate
+
+    try:
+        relate.connect(":memory:").close()
+        return True
+    except Exception as e:  # noqa: BLE001
+        if "unknown preview feature" in str(e):
+            return False
+        raise
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pass", dest="pass_name", choices=sorted(PASSES), required=True)
@@ -155,6 +175,11 @@ def main() -> None:
     os.environ.pop("RELATE_PREVIEW", None)
     if PASSES[args.pass_name]:
         os.environ["RELATE_PREVIEW"] = PASSES[args.pass_name]
+        if not _engine_knows_flag():
+            # A Relate release without the preview (relate-db 1.6 dropped 16-bit vectors) refuses to connect with it
+            # set. This pass then runs without it: the `vector-16-bit` probe finds the capability absent, and the
+            # cases that need it are not applicable.
+            os.environ.pop("RELATE_PREVIEW")
     result = run_pass()
     Path(args.out).write_text(json.dumps(result), encoding="utf-8")
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Tested on `@relate/relate` 1.5 and 1.6 (1.6 dropped 16-bit vectors and the preview flag); the conformance runner decides by the collection's capability probes. No change to the package itself.
+
 ## [0.1.1] - 2026-12-08
 
 - Published from CI with npm trusted publishing and provenance; no change to the code.

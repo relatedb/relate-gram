@@ -6,10 +6,13 @@
 {kind: "capabilities"}
 (:Capability {name: "explicit-transactions", how: "transaction"})
 (:Capability {name: "temporal-values", how: "cypher", probe: "RETURN date('2024-01-01')"})
+(:Capability {name: "date-before-year-1", how: "cypher", probe: "RETURN date('-0044-03-15')"})
 (:Capability {name: "points", how: "cypher", probe: "RETURN point({x: 1.0, y: 2.0, srid: 7203})"})
 (:Capability {name: "uuids", how: "cypher", probe: "RETURN uuid('123e4567-e89b-12d3-a456-426614174000')"})
 (:Capability {name: "vectors", how: "cypher", probe: "RETURN vector([1.0], 1, FLOAT32)"})
 (:Capability {name: "vector-16-bit", how: "cypher", probe: "RETURN vector([1.0], 1, FLOAT16)"})
+(:Capability {name: "mixed-point-lists", how: "cypher", probe: "CREATE (:P {ps: [point({x: 1.0, y: 2.0}), point({x: 1.0, y: 2.0, z: 3.0})]})"})
+(:Capability {name: "mixed-temporal-lists", how: "cypher", probe: "CREATE (:T {xs: [date('2024-01-01'), datetime('2024-01-01T00:00:00Z')]})"})
 (:Capability {name: "numeric-kinds", how: "reader"})
 (:Capability {name: "check", how: "declared"})
 (:Capability {name: "load", how: "declared"})

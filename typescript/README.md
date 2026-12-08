@@ -27,7 +27,7 @@ Requires Node 22.18 or later. `@relate/relate` is a peer dependency (install it 
 
 ## Conformance
 
-The package runs the language-neutral collection in `conformance/` (ADR-015), in both passes of the 16-bit flag. Collection version: see `conformance/VERSION` (0.1.0 at this release). Run it with:
+The package runs the language-neutral collection in `conformance/` (ADR-015), in both passes of the 16-bit flag. Collection version: see `conformance/VERSION` (0.1.1 at this change). Run it with:
 
 ```bash
 cd typescript

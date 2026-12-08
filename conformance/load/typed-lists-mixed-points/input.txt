@@ -1,0 +1,2 @@
+// a list of points with different coordinate systems: one tag per array
+(a {places: [point`SRID=4326;1.0 2.0`, point`SRID=9157;1.0 2.0 3.0`]})

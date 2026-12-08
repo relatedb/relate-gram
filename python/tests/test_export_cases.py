@@ -15,6 +15,7 @@ import gram_value
 import pytest
 import relate
 
+from conformance import capabilities, suite
 from relate_gram.export import ExportFailure, export
 from relate_gram.settings import ExportSettings, IdentityMode
 
@@ -77,10 +78,10 @@ def case_dirs():
 def test_export_case(directory: Path):
     header, expected_codes = read_case(directory)
     settings = export_settings(header.get("settings", {}))
-    # Cases that need the 16-bit preview are skipped, not failed: this package opens no preview features.
+    # A case whose capabilities this process's Relate lacks (16-bit vectors, mixed lists) is skipped, not failed.
     start = (directory / "start.cypher").read_text(encoding="utf-8")
-    if "FLOAT16" in start:
-        pytest.skip("16-bit vectors need RELATE_PREVIEW=float16-coordinate-types (RFC-005 7.1)")
+    if not capabilities.applicable(list(header.get("requires", [])), suite.probed_capabilities()) or "FLOAT16" in start:
+        pytest.skip("the case needs a capability this Relate lacks")
     conn = relate.connect(":memory:")
     try:
         apply_start(conn, start)

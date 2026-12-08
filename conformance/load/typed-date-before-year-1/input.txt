@@ -1,0 +1,2 @@
+// a date before the common era
+(a:Person {bc: date`-0044-03-15`})

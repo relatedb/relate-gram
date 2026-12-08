@@ -83,7 +83,11 @@ def test_config_errors():
 
 
 def test_sixteen_bit_vectors_when_the_preview_is_open():
-    conn = relate.connect(":memory:", preview="float16-coordinate-types")
+    try:
+        conn = relate.connect(":memory:", preview="float16-coordinate-types")
+        conn.cursor().execute("RETURN vector([1.0], 1, FLOAT16)")
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"this relate-db has no 16-bit vectors: {e}")
     conn.cursor().execute("CREATE ({a: vector([1.0, -2.0], 2, FLOAT16), b: vector([1.0, -2.0], 2, BFLOAT16)})")
     text = export(conn)
     # an f16 and a bf16 payload of (1, -2), after the header the writer produces

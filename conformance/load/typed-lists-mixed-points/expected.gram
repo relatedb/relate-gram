@@ -1,0 +1,1 @@
+(a {places: [point`SRID=4326;1 2`, point`SRID=9157;1 2 3`]})
