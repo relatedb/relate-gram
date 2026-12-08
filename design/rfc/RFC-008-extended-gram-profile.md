@@ -3,7 +3,7 @@ id: RFC-008
 title: Extended Gram Constructs as Opt-in Extensions
 status: draft
 created: 2026-12-08
-adrs: []
+adrs: [ADR-019]
 ---
 
 # RFC-008: Extended Gram Constructs as Opt-in Extensions
@@ -61,7 +61,7 @@ The gramdoc proposal states the idea behind annotations: meaning attaches from o
 
 3.4. Referential integrity is enforced by the database wherever the mapping allows it. Any reference the database cannot enforce is named, narrow and checked on load and export.
 
-3.5. The reserved vocabulary (the relationship type, label and property keys that the extensions write) is a closed list documented in one place, and is rejected as user input when the extension that writes it is off.
+3.5. The reserved vocabulary (the property keys, and any relationship type, that the extensions write) is a closed list documented in one place, and a name that no valid use needs is rejected as user input.
 
 ## 4. Non-Goals
 
@@ -108,14 +108,14 @@ The caller turns extensions on, not the file. A file that needs one and loads wi
 
 An arity-2 pattern whose member is a relationship is a relationship of a relationship. It has no mapping and is rejected. A pattern with several labels keeps the existing one-type rule.
 
-### 5.3 Annotations as reserved relationships
+### 5.3 Annotations as `@`-typed relationships
 
-The leading candidate is that an annotation becomes one relationship of a reserved type, written by the loader. Its endpoints are those of the annotated element:
+The leading candidate is that an annotation becomes one relationship whose type is `@` followed by its label, or the bare `@` when it has none, in the manner of a component attached to an entity. Its endpoints are those of the annotated element:
 
 - **On a node:** a self-relationship on that node. `DETACH DELETE` of the node removes its annotations with it.
 - **On a relationship:** a relationship between the same two nodes, in the same direction. It carries a reserved property, provisionally `annotates`, holding the identifier of the annotated relationship. The annotated relationship must have an identifier; annotating an anonymous relationship is a located error. Endpoints alone cannot name the target when several relationships join the same two nodes.
 
-The annotation's record becomes the relationship's properties; stacked `@k` annotations merge into one record, as the notation defines. An identifier on the annotation (`@@me:...`) is kept as its `@id`. A relationship has one type, so the annotation's labels are stored in a reserved property and the type is the reserved one. Ordinary self-loops of other types are unaffected unless 7.2 decides otherwise.
+The annotation's record becomes the relationship's properties; stacked `@k` annotations merge into one record, as the notation defines. An identifier on the annotation (`@@me:...`) is kept as its `@id`. An annotation has at most one label, which becomes the type, so a relationship's one-type rule holds; an annotation with several labels is rejected. A relationship whose type starts with `@` is an ordinary relationship to the loader, so a self-loop of such a type and the annotation of the same name store the same graph.
 
 Annotations are separate records, not merged into the annotated element's properties, because two contexts over one element (`[:French {name: "nom"} | Person]` over a `Person` that already has `name`) would collide.
 
@@ -135,7 +135,7 @@ Export has two forms to choose between (7.6). A doc comment with no following el
 
 ### 5.5 Cross-cutting concerns
 
-- **Reserved vocabulary.** The relationship type, the label, and the property keys (the annotation link, the annotation's labels, the flattened gramdoc keys) live in one reserved namespace, in the same family as the reserved graph names of RFC-003 (`@@` for graph metadata and `@_` for the catch-all graph). With the extension that writes them off, a file or database that uses them is reported.
+- **Reserved vocabulary.** The property keys (the annotation link, the flattened gramdoc keys) live in one reserved namespace, in the same family as the reserved graph names of RFC-003 (`@@` for graph metadata and `@_` for the catch-all graph). With the extension that writes them off, a file or database that uses them is reported.
 - **Conformance.** The conformance collection (RFC-005) gets cases for each extension, with the extension set recorded per case, as capabilities are today.
 - **All three packages.** The Rust crate, the Python package and the TypeScript package take the same extension names, and the conformance collection is the contract.
 - **Provenance.** Locating an annotation or a doc comment in a diagnostic needs the semantic layer to expose it (RFC-007, 7.11).
@@ -165,15 +165,15 @@ Export has two forms to choose between (7.6). A doc comment with no following el
 
 ## 7. Open Questions
 
-7.1. What are the reserved relationship type, label and property keys called, and where does the namespace sit relative to the reserved graph names of RFC-003?
+7.1. What are the reserved property keys called, and where does the namespace sit relative to the reserved graph names of RFC-003? (ADR-019 proposes `@annotates` for annotations.)
 
-7.2. May a user self-loop coexist with annotation self-relationships, or is the whole self-relationship space reserved when an extension is on?
+7.2. Is a self-loop of an `@` type a node annotation by shape, whoever wrote it? ADR-019 proposes yes, since the stored graph is identical.
 
 7.3. What happens to nested annotation patterns: always rejected, or chained by pointing the inner annotation at the outer one with `annotates`?
 
-7.4. What does export do when a database holds reserved relationships and the extension is off: error, export them as plain relationships, or skip them with a report?
+7.4. What does export do when a database holds annotations and the extension is off? ADR-019 proposes plain quoted relationships for node annotations and an error for relationship annotations, whose link key cannot be written in a file.
 
-7.5. Are an annotation's labels one array property, or does the single-label case get its own key?
+7.5. Is at most one label per annotation enough, given that gram allows several? ADR-019 proposes it, with the label as the type.
 
 7.6. Does export regenerate gramdoc as a comment, or write the canonical annotation? The first round-trips author intent and fixes the comment's layout; the second is simpler and moves comments out of the file.
 
@@ -193,4 +193,4 @@ Export has two forms to choose between (7.6). A doc comment with no following el
 
 ## 8. ADRs
 
-_(none yet)_
+- [ADR-019](../adr/ADR-019-annotations-extension.md): The annotations Extension
