@@ -1,0 +1,3 @@
+/** What the TypeScript package does not offer (ADR-015 section 2.6): a declared file may only remove a capability. */
+{kind: "declared-capabilities"}
+(:Capability {name: "fix", supported: false, reason: "the TypeScript package offers check, load, export and normalize; the fixer is held for later (ADR-018 section 2.2)"})
