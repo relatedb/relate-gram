@@ -1,7 +1,7 @@
 ---
 id: ADR-018
 title: The TypeScript Package
-status: proposed
+status: accepted
 rfcs: [RFC-005]
 created: 2026-12-08
 ---
