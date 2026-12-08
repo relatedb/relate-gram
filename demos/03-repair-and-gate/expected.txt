@@ -1,0 +1,76 @@
+== 1. The gate: check fails the build and says where
+error[value.octal]: the octal literal `010` is ambiguous; write the value in decimal or hexadecimal
+ --> broken.gram:2:34
+  |
+2 | (ada:Person {name: "Ada", floor: 010})
+  |                                  ^^^
+
+error[rel.no-type]: a relationship needs a type; write one, for example `-[:KNOWS]->`
+ --> broken.gram:5:6
+  |
+5 | (ada)-->(grace)
+  |      ^^^
+
+error[rel.undirected]: an undirected arrow has no direction in Cypher; write a right or left arrow
+ --> broken.gram:6:8
+  |
+6 | (grace)--(alan)
+  |        ^^
+
+checked 1 file(s): 3 error(s), 0 warning(s)
+exit status: 1
+
+== 2. fix with no choices only marks what a person must decide
+broken.gram: no fix applies
+marked 3 error(s) with `// relate-gram:` comments (remove them with --no-annotate)
+wrote marked.gram
+error[value.octal]: the octal literal `010` is ambiguous; write the value in decimal or hexadecimal
+ --> marked.gram:3:34
+  |
+3 | (ada:Person {name: "Ada", floor: 010})
+  |                                  ^^^
+
+error[rel.no-type]: a relationship needs a type; write one, for example `-[:KNOWS]->`
+ --> marked.gram:7:6
+  |
+7 | (ada)-->(grace)
+  |      ^^^
+
+error[rel.undirected]: an undirected arrow has no direction in Cypher; write a right or left arrow
+ --> marked.gram:9:8
+  |
+9 | (grace)--(alan)
+  |        ^^
+
+hint: 1 error(s) of value.octal can be fixed with --octal decimal|octal
+hint: 1 error(s) of rel.no-type can be fixed with --rel-type NAME
+hint: 1 error(s) of rel.undirected can be fixed with --direction right|left
+marked.gram: 3 error(s) remain
+// A file as people really write it: untyped and undirected relationships, and a leading-zero number.
+// relate-gram: error[value.octal]: the octal literal `010` is ambiguous; write the value in decimal or hexadecimal
+(ada:Person {name: "Ada", floor: 010})
+(grace:Person {name: "Grace"})
+(alan:Person {name: "Alan"})
+// relate-gram: error[rel.no-type]: a relationship needs a type; write one, for example `-[:KNOWS]->`
+(ada)-->(grace)
+// relate-gram: error[rel.undirected]: an undirected arrow has no direction in Cypher; write a right or left arrow
+(grace)--(alan)
+(alan)-[:KNOWS]->(ada)
+
+== 3. fix with the choices (a type, a direction, how to read 010) repairs the file
+broken.gram: applied 4 fix(es) in 2 round(s):
+  1 x value.octal: write the octal literal 010 as 10
+  2 x rel.no-type: insert the relationship type KNOWS
+  1 x rel.undirected: point the arrow right
+wrote fixed.gram
+// A file as people really write it: untyped and undirected relationships, and a leading-zero number.
+(ada:Person {name: "Ada", floor: 10})
+(grace:Person {name: "Grace"})
+(alan:Person {name: "Alan"})
+(ada)-[:KNOWS]->(grace)
+(grace)-[:KNOWS]->(alan)
+(alan)-[:KNOWS]->(ada)
+
+== 4. The gate passes
+checked 1 file(s): 0 error(s), 0 warning(s)
+exit status: 0

@@ -1,0 +1,13 @@
+// The team's projects and who works on them. This file is the source of truth: it lives in git,
+// changes arrive as pull requests, and a reload applies them to the database.
+
+(ada:Person {name: "Ada", role: "engineer"})
+(grace:Person {name: "Grace", role: "engineer"})
+(alan:Person {name: "Alan", role: "designer"})
+
+(relate:Project {name: "Relate", status: "active"})
+(gram:Project {name: "Gram", status: "active"})
+
+(ada)-[:WORKS_ON {since: date`2025-03-01`}]->(relate)
+(grace)-[:WORKS_ON {since: date`2025-06-15`}]->(relate)
+(alan)-[:WORKS_ON {since: date`2025-09-01`}]->(gram)

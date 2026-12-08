@@ -40,6 +40,8 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 
 - **TypeScript package** (ADR-018, spec 012): `typescript/` is the `@relate/contrib-gram` package for Node (a contributed package, outside the primary distribution) (`check`, `load`, `export`, `normalize`, synchronous over a `@relate/relate` connection; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.9`).
 
+- **Demos** (`demos/`): three runnable workflows (a graph as source data in Python and Node, edit-and-review in git, a repair and CI gate), each with an `expected.txt`; `demos/run.sh` checks them and CI runs it. A change to output formats or diagnostics may change an `expected.txt`.
+
 ## Reference repos (local, read-mostly)
 
 - `/Users/abk/Developer/neo4j-labs/cypherlite`: a local checkout of Relate (the upstream is now `relatedb/relate`). Its `AGENTS.md` and `extensions/` show the extension contract.

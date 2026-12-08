@@ -28,7 +28,7 @@ target/release/relate-gram export --db ./people              # write it back out
 target/release/relate-gram fix people.gram --rel-type KNOWS  # correct what can be corrected, into people.fixed.gram
 ```
 
-The [five-minute quickstart](docs/quickstart.md) walks through this, and
+Runnable [demos](demos/) show the workflows gram is for (a graph as source data in Python and Node, review in git, a CI gate), and the [five-minute quickstart](docs/quickstart.md) walks through this, and
 [what is supported, and why](docs/supported-gram.md) lists every construct that is rejected, its error
 code, and what to write instead. `relate-gram --help` lists the commands and options.
 

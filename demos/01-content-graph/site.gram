@@ -1,0 +1,32 @@
+// A small content graph for a site: authors, tags, posts, and links between posts.
+// Identifiers (ada, p_intro, ...) let lines refer to each other and let a reload match
+// what is already stored.
+
+(ada:Author {name: "Ada Lovelace"})
+(grace:Author {name: "Grace Hopper"})
+
+(t_graphs:Tag {slug: "graphs"})
+(t_gram:Tag {slug: "gram"})
+(t_cypher:Tag {slug: "cypher"})
+
+(p_intro:Post {slug: "hello-gram", title: "Hello, gram", published: date`2026-01-05`})
+(p_cypher:Post {slug: "queries-for-free", title: "Queries for free", published: date`2026-02-11`})
+(p_model:Post {slug: "model-your-site", title: "Model your site as a graph", published: date`2026-02-20`})
+(p_draft:Post {slug: "loose-ends", title: "Loose ends", published: date`2026-03-02`})
+
+(p_intro)-[:WRITTEN_BY {role: "author"}]->(ada)
+(p_cypher)-[:WRITTEN_BY {role: "author"}]->(grace)
+(p_model)-[:WRITTEN_BY {role: "author"}]->(ada)
+(p_draft)-[:WRITTEN_BY {role: "author"}]->(grace)
+
+(p_intro)-[:TAGGED]->(t_gram)
+(p_intro)-[:TAGGED]->(t_graphs)
+(p_cypher)-[:TAGGED]->(t_cypher)
+(p_cypher)-[:TAGGED]->(t_graphs)
+(p_model)-[:TAGGED]->(t_graphs)
+(p_model)-[:TAGGED]->(t_gram)
+(p_draft)-[:TAGGED]->(t_cypher)
+
+(p_cypher)-[:LINKS_TO]->(p_intro)
+(p_model)-[:LINKS_TO]->(p_intro)
+(p_model)-[:LINKS_TO]->(p_cypher)
