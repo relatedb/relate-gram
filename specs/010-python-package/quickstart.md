@@ -14,7 +14,7 @@ conn = relate.connect(":memory:")
 report = load(conn, "(a:Person {name: \"Ada\"})-[:KNOWS]->(b:Person {name: \"Bo\"})", LoadSettings())
 print(report.counts.nodes_created)    # 2
 print(export(conn))                   # the database as gram
-print(check("(a)-->(b)").diagnostics) # rel.no-type
+print([d.code for d in check("(a)-->(b)").diagnostics if d.is_error()])  # ['rel.no-type']
 ```
 
 Expected: the load creates two nodes and one relationship in one transaction; `check` reports `rel.no-type`.

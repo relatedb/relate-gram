@@ -5,7 +5,20 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      perf:
+      python:
+    # The Python package (ADR-017): the collection runs in both passes of the 16-bit flag
+    # (tests/test_conformance.py starts a child interpreter for each).
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install ./python pytest
+      - run: pytest python/tests
         description: "Run the ignored performance test (SC-006)"
         type: boolean
         default: false

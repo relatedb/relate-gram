@@ -34,3 +34,14 @@ workflow checks this). A published version cannot be replaced, only yanked. Afte
 When a new Relate minor version is released, re-run the tests and the performance check, then widen the
 `~1.0` requirement in `Cargo.toml` deliberately. `gram-frame` is pinned exactly while it is 0.x; a bump reruns
 the whole suite, the conformance collection and the performance check (ADR-016 section 2.4).
+
+## Publishing the Python package to PyPI
+
+The package in `python/` versions independently of the crate (ADR-017 section 2.6). Its `pyproject.toml` has the version.
+
+1. Set the version in `python/pyproject.toml` and `python/src/relate_gram/__init__.py`, and describe the change in `python/CHANGELOG.md`.
+2. Run `pytest python/tests` in a clean virtual environment (`pip install ./python pytest`), and check that the collection version in `conformance/VERSION` is the one `python/README.md` states.
+3. Build with `python -m build python` (needs `pip install build`), then check the files in `python/dist/` with `twine check`.
+4. Upload with `twine upload python/dist/*` (a published version cannot be replaced, only yanked), then tag `python-vX.Y.Z`.
+5. When gram-frame changes, bump the exact pin in `python/pyproject.toml` (ADR-017 section 2.5), rerun the suite in both flag passes, and list the change in the changelog.
+
