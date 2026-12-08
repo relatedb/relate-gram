@@ -1,7 +1,7 @@
 ---
 id: ADR-017
 title: The Python Package
-status: proposed
+status: accepted
 rfcs: [RFC-005]
 created: 2026-12-08
 ---

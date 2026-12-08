@@ -133,9 +133,9 @@ Write the shared cases first (5.2), then build native packages (5.3.3), Python f
 
 7.5. In what form is a case written, and how is a loaded graph or a database's contents compared? The Rust tests compare database dumps and golden strings, and the form must express both. Resolved by ADR-015 (proposed; open until it is accepted).
 
-7.6. Answered for Python by ADR-017 (proposed): independent versions, each stating the collection version it passes. Do the implementations share version numbers with the Rust library, or version independently against the behavior they pass?
+7.6. Answered for Python by ADR-017: independent versions, each stating the collection version it passes. Do the implementations share version numbers with the Rust library, or version independently against the behavior they pass?
 
-7.7. Answered for Python by ADR-017 (proposed): `check`, `load`, `export` and `normalize`, then `fix`. Which operations does each implementation offer first: `check`, `load`, `export`, `normalize`, `fix`, a command-line tool?
+7.7. Answered for Python by ADR-017: `check`, `load`, `export` and `normalize`, then `fix`. Which operations does each implementation offer first: `check`, `load`, `export`, `normalize`, `fix`, a command-line tool?
 
 7.8. What would a spike of the split at the statement boundary (5.3.5), with a frame at the boundary, have to show: the number of round trips for a scan and an export, whether the planner can run where every language can call it, and how much of the planner a frame removes?
 
@@ -144,6 +144,6 @@ Write the shared cases first (5.2), then build native packages (5.3.3), Python f
 ## 8. ADRs
 
 - ADR-015: A Language-Neutral Conformance Collection (resolves questions 7.4 and 7.5)
-- ADR-017: The Python Package (proposed; answers 7.6 and 7.7)
+- ADR-017: The Python Package (accepted; answers 7.6 and 7.7)
 
 _(populated automatically as `/adr-create` links ADRs to this RFC)_
