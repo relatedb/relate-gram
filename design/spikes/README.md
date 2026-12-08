@@ -62,3 +62,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-006](SPIKE-006-pattern-rs-readers/SPIKE.md) | Reading Gram with the pattern-rs Libraries | done | RFC-005 |
 | [SPIKE-007](SPIKE-007-typed-syntax-prototype/SPIKE.md) | A Typed Syntax Layer over tree-sitter-gram with gram-value Values | done | RFC-005 |
 | [SPIKE-008](SPIKE-008-fixer-over-provenance/SPIKE.md) | The Fixer over gram-frame Provenance | done | RFC-007 |
+| [SPIKE-009](SPIKE-009-ports-on-gram-frame-bindings/SPIKE.md) | Python and Node Ports on the gram-frame Bindings | done | RFC-005 |
