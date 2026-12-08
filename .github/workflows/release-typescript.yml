@@ -1,0 +1,35 @@
+name: Release TypeScript package
+
+# Publishes @relate/contrib-gram to npm when a tag typescript-vX.Y.Z is pushed (RELEASING.md).
+# Authentication is npm trusted publishing (OIDC): no token is stored. The trusted publisher
+# is configured on npmjs.com for this repository and this workflow file.
+on:
+  push:
+    tags: ["typescript-v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - name: The tag matches the package version
+        working-directory: typescript
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "${GITHUB_REF_NAME}" = "typescript-v${v}" || { echo "tag ${GITHUB_REF_NAME} does not match version ${v}"; exit 1; }
+      - run: npm ci
+        working-directory: typescript
+      - run: npx tsc --noEmit -p .
+        working-directory: typescript
+      - run: npm test
+        working-directory: typescript
+      - run: npm publish --provenance --access public
+        working-directory: typescript
