@@ -108,10 +108,8 @@ def _run(cur: Any, cypher: str, params: dict[str, Any] | None = None) -> list[li
             cur.execute(cypher)
         else:
             cur.execute(cypher, params)
-        try:
-            return [list(r.values()) if isinstance(r, dict) else list(r) for r in cur.fetchall()]
-        except Exception:  # a statement that returns no rows
-            return []
+        # fetchall() returns [] for a statement with no result rows; any error is a real failure.
+        return [list(r.values()) if isinstance(r, dict) else list(r) for r in cur.fetchall()]
     except Exception as e:
         raise _Errors([_db_error(e)]) from None
 

@@ -56,7 +56,8 @@ def test_lists():
 def test_points():
     p = value.database_point(4326, 1.5, 2.0, None)
     assert p == value.expected_value(gv.tagged("point", "SRID=4326;1.5 2").value)
-    assert "SRID=4979" in text(value.database_point(4979, 1.0, 2.0, 3.0)) or True
+    p3 = value.database_point(4979, 1.0, 2.0, 3.0)
+    assert p3 == value.expected_value(gv.tagged("point", "SRID=4979;1 2 3").value)
 
 
 @pytest.mark.parametrize("kind, dtype", [("FLOAT32", "f32"), ("FLOAT", "f64"), ("FLOAT16", "f16"), ("BFLOAT16", "bf16")])

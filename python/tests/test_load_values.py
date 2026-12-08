@@ -39,3 +39,29 @@ def test_failed_load_rolls_back_everything():
     cur = conn.cursor()
     cur.execute("MATCH (n) RETURN count(n) AS c")
     assert cur.fetchall() == [{"c": 2}]
+
+
+def test_failure_after_a_write_rolls_back_the_earlier_writes(monkeypatch):
+    """The nodes are created first; the statement that creates the relationship then fails."""
+    import importlib
+
+    module = importlib.import_module("relate_gram.load")
+    real = module._run
+
+    def failing(cur, cypher, params=None):
+        if "MATCH (a) WHERE id(a)" in cypher:  # the relationship write, after both node writes
+            raise RuntimeError("the engine refused the statement")
+        return real(cur, cypher, params)
+
+    monkeypatch.setattr(module, "_run", failing)
+    conn = relate.connect(":memory:")
+    before = conn.autocommit
+    with pytest.raises(LoadFailure) as info:
+        load(conn, b"(a:A)-[:R]->(b:B)")
+    assert [d.code for d in info.value.diagnostics] == ["load.database-error"]
+    monkeypatch.setattr(module, "_run", real)
+    cur = conn.cursor()
+    cur.execute("MATCH (n) RETURN count(n) AS c")
+    assert cur.fetchall() == [{"c": 0}]  # the node writes were rolled back
+    assert conn.autocommit == before  # restored
+
