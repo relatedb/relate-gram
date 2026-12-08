@@ -3,7 +3,7 @@ id: RFC-005
 title: relate-gram in Other Languages
 status: review
 created: 2026-11-15
-adrs: [ADR-015, ADR-017]
+adrs: [ADR-015, ADR-017, ADR-018]
 ---
 
 # RFC-005: relate-gram in Other Languages
@@ -145,5 +145,6 @@ Write the shared cases first (5.2), then build native packages (5.3.3), Python f
 
 - ADR-015: A Language-Neutral Conformance Collection (resolves questions 7.4 and 7.5)
 - ADR-017: The Python Package (accepted; answers 7.6 and 7.7)
+- ADR-018: The TypeScript Package (proposed; answers 7.6 and 7.7 for TypeScript)
 
 _(populated automatically as `/adr-create` links ADRs to this RFC)_

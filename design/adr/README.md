@@ -75,3 +75,4 @@ Use `/adr-review` before moving a draft to `accepted`.
 | [ADR-015](ADR-015-conformance-collection.md) | A Language-Neutral Conformance Collection | accepted | RFC-005 |
 | [ADR-016](ADR-016-gram-frame-as-the-semantic-layer.md) | gram-frame Is the Semantic Layer for Reading Gram | accepted | RFC-007 |
 | [ADR-017](ADR-017-python-package.md) | The Python Package | accepted | RFC-005 |
+| [ADR-018](ADR-018-typescript-package.md) | The TypeScript Package | proposed | RFC-005 |
