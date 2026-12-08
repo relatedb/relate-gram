@@ -2,17 +2,19 @@
 
 from .check import check
 from .diagnostics import Diagnostic, LineIndex, Span
+from .fix import Direction, Edit, Fix, FixFailure, FixOptions, FixResult, OctalAs, fix
 from .export import ExportFailure, export, normalize
 from .load import load
 from .report import CheckReport, LoadCounts, LoadFailure, LoadReport
 from .settings import ExportSettings, IdentityMode, LoadSettings, TagPolicy
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "check",
     "load",
     "export",
+    "fix",
     "normalize",
     "CheckReport",
     "LoadReport",
@@ -26,4 +28,11 @@ __all__ = [
     "Diagnostic",
     "LineIndex",
     "Span",
+    "FixOptions",
+    "FixResult",
+    "FixFailure",
+    "Fix",
+    "Edit",
+    "Direction",
+    "OctalAs",
 ]

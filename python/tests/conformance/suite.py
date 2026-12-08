@@ -17,7 +17,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import capabilities, collection, export, load, reject
+from . import capabilities, collection, export, fix, load, reject
 from .case import ALL_KINDS, Case, Kind, read_case
 from .results import Status, decide, known_failures, merge, results_text
 
@@ -38,7 +38,7 @@ def run_case(case: Case) -> str | None:
             return load.run_load(case)
         if case.kind is Kind.EXPORT:
             return export.run_export(case)
-        return "fix is not supported by this package"
+        return fix.run_fix(case)
     except (ImportError, NotImplementedError) as e:
         return f"package: {type(e).__name__}: {e}"
     except Exception as e:

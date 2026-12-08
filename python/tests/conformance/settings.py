@@ -61,3 +61,35 @@ def export_settings(s: Settings):
             raise CaseFileError(f"setting `identity` is `auto`, `generate` or `property`, found `{i}`")
         kwargs["identity"] = IdentityMode(i)
     return ExportSettings(**kwargs)
+
+
+FIX_KEYS = ("relType", "direction", "octal", "annotate")
+
+
+def split_fix(s: Settings) -> tuple[Settings, Settings]:
+    """The keys the fixer reads, and the rest (a key only the loader reads, as `tags`, is passed on to
+    the loader settings the fixer checks the text with)."""
+    return {k: v for k, v in s.items() if k in FIX_KEYS}, {k: v for k, v in s.items() if k not in FIX_KEYS}
+
+
+def fix_options(s: Settings):
+    from relate_gram import Direction, FixOptions, OctalAs
+
+    _check_keys(s, FIX_KEYS, "a fix")
+    kwargs: dict = {"rel_type": _string(s, "relType")}
+    d = _string(s, "direction")
+    if d is not None:
+        if d not in ("right", "left"):
+            raise CaseFileError(f"setting `direction` is `right` or `left`, found `{d}`")
+        kwargs["direction"] = Direction(d)
+    o = _string(s, "octal")
+    if o is not None:
+        if o not in ("decimal", "octal"):
+            raise CaseFileError(f"setting `octal` is `decimal` or `octal`, found `{o}`")
+        kwargs["octal"] = OctalAs(o)
+    if "annotate" in s:
+        a = s["annotate"]
+        if not isinstance(a, bool):
+            raise CaseFileError(f"setting `annotate` must be a boolean, found {a!r}")
+        kwargs["annotate"] = a
+    return FixOptions(**kwargs)
