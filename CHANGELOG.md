@@ -9,7 +9,7 @@ command line or the library interface.
 
 ### Internal
 
-- `gram-frame` is pinned `=0.1.8` (ADR-016 2.4).
+- `gram-frame` is pinned `=0.1.9` (ADR-016 2.4); the suite and the conformance collection pass unchanged.
 
 ### Changed
 

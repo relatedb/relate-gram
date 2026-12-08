@@ -321,9 +321,9 @@ dependencies = [
 
 [[package]]
 name = "gram-frame"
-version = "0.1.8"
+version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c2a04ca52aab64140aa892f047504d92cf1833dbbec55b3d3768ac3c09ff2a1"
+checksum = "ac074345b7daa90471479dd787c2b29bbfd93e2fa515e99fe0374bd6d5725006"
 dependencies = [
  "gram-value",
  "tree-sitter",
