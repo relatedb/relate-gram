@@ -71,3 +71,4 @@ Use `/rfc-review` before moving a draft to `review`/`accepted`.
 | [RFC-005](RFC-005-other-language-implementations.md) | relate-gram in Other Languages | review | ADR-015, ADR-017, ADR-018 |
 | [RFC-006](RFC-006-relate-result-graphs-and-gram.md) | Relate Result Graphs and Gram | draft | |
 | [RFC-007](RFC-007-gram-frame-as-the-semantic-layer.md) | gram-frame as the Semantic Layer | accepted | ADR-016 |
+| [RFC-008](RFC-008-extended-gram-profile.md) | Extended Gram Constructs as Opt-in Extensions | draft | |
