@@ -52,5 +52,5 @@ The package in `typescript/` versions independently of the crate and of the Pyth
 1. Set the version in `typescript/package.json` and describe the change in `typescript/CHANGELOG.md`.
 2. Run `npm install && npm test` in `typescript/` on Node 22.18 and on the current LTS, and check that the collection version in `conformance/VERSION` is the one `typescript/README.md` states.
 3. Run `npm pack` in `typescript/` (it builds `dist/` first) and check the file list.
-4. Publish with `npm publish` (a published version cannot be replaced, only deprecated), then tag `typescript-vX.Y.Z`.
+4. Publish with `npm publish` (the package is `@relate/contrib-gram`; `publishConfig` makes it public; it needs an account in the `@relate` organization) (a published version cannot be replaced, only deprecated), then tag `typescript-vX.Y.Z`.
 5. When gram-frame changes, bump the exact pin of `@gram-data/frame` in `typescript/package.json` (ADR-018 section 2.1), rerun the suite in both flag passes, and list the change in the changelog.

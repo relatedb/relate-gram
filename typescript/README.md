@@ -1,10 +1,10 @@
-# relate-gram for Node.js
+# @relate/contrib-gram for Node.js
 
 Load [gram](https://github.com/gram-data/tree-sitter-gram) files into a [Relate](https://relatedb.ai/) database you already hold, and write a database back out as gram. It is the TypeScript counterpart of the Rust crate `relate-gram` and the Python package, with the same rules (a strict subset of gram that maps directly to Cypher) and the same located errors.
 
 ```ts
 import { Database } from "@relate/relate";
-import { init } from "relate-gram";
+import { init } from "@relate/contrib-gram";
 
 const gram = await init();                          // loads the WebAssembly once
 const conn = Database.open(":memory:").connect();   // or a database on disk
@@ -20,6 +20,8 @@ console.log(gram.check("(a)-->(b)").diagnostics.filter((d) => d.isError()).map((
 - `normalize(text)` returns the text a load and an export of it would give.
 
 What is accepted and rejected is in the repository's `docs/supported-gram.md`; the decision for this package is ADR-018.
+
+A contributed package (`contrib`), outside the primary Relate distribution (`@relate/relate`, `@relate/relate-wasm`).
 
 Requires Node 22.18 or later. `@relate/relate` is a peer dependency (install it in your project); it is a native module, so the package runs in Node (build, API route, server component) and not in a browser or an edge runtime. Run it in a worker if a load must not block.
 
