@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from scan_modes import scan_mode  # noqa: F401
 import gram_value
 import pytest
 
@@ -32,20 +31,14 @@ def test_syntax_errors_are_capped_with_a_total():
     assert len(e.value.diagnostics) == 2 and e.value.total == 5
 
 
-def test_byte_order_mark_is_counted_in_offsets(scan_mode):
+def test_byte_order_mark_is_counted_in_offsets():
     ds = check("\ufeff(a)-->(b)\n").diagnostics
     d = [d for d in ds if d.is_error()][0]
-    if not scan_mode:
-        assert d.code == "rel.no-type" and d.span is None
-        return
     assert (d.code, d.span.line, d.span.column, d.span.start) == ("rel.no-type", 1, 4, 6)
 
 
-def test_crlf_columns_count_bytes(scan_mode):
+def test_crlf_columns_count_bytes():
     ds = [d for d in check("(a)-->(b)\r\n(c)-->(d)\r\n").diagnostics if d.is_error()]
-    if not scan_mode:
-        assert [(d.code, d.span) for d in ds] == [("rel.no-type", None)] * 2
-        return
     assert [(d.span.line, d.span.column, d.span.start) for d in ds] == [(1, 4, 3), (2, 4, 14)]
 
 
@@ -86,9 +79,7 @@ def test_reference_only_node_is_not_defined():
     assert p.nodes[0].reference_only_warning() is None
 
 
-def test_empty_record_is_a_definition(scan_mode):
-    if not scan_mode:
-        pytest.skip("`(a {})` and `(a)` are one frame row")
+def test_empty_record_is_a_definition():
     p = plan("(a {})")
     assert p.nodes[0].defined
 
@@ -116,7 +107,7 @@ def test_values_are_typed_gram_values():
     assert props["w"].value == gram_value.StringValue("bare")
     assert props["d"].value == gram_value.TaggedValue("date", "2024-01-15")
     assert props["t"].value == gram_value.TaggedValue("time", "17:35:00Z")  # normal content
-    assert [k for k, v in p.nodes[0].props if v.is_typed()] == ["d", "ds", "t"]
+    assert [k for k, v in p.nodes[0].props if v.is_typed()] == ["d", "t", "ds"]
     assert props["e"].value == gram_value.ArrayValue(())
 
 
@@ -132,9 +123,7 @@ def test_long_decimal_is_the_nearest_float_with_a_warning():
     assert isinstance(dict(p.nodes[0].props)["n"].value, gram_value.DecimalValue)
 
 
-def test_value_positions_come_from_the_text(scan_mode):
-    if not scan_mode:
-        pytest.skip("value spans need provenance")
+def test_value_positions_come_from_provenance():
     p = plan('(a {x: [1, 2], y: "s"})')
     x = dict(p.nodes[0].props)["x"]
     assert (x.span.column, len(x.items)) == (8, 2)
@@ -152,12 +141,34 @@ def test_counts_default_to_zero():
     assert LoadCounts() == LoadCounts(0, 0, 0, 0, 0, 0, 0)
 
 
-def test_position_dependent_list_is_documented():
-    assert profile.POSITION_DEPENDENT and all(len(x) == 2 for x in profile.POSITION_DEPENDENT)
+def test_properties_are_in_the_order_the_author_wrote_them():
+    p = plan("(a {z: 1, b: 2, m: 3})")
+    assert [k for k, _ in p.nodes[0].props] == ["z", "b", "m"]
 
 
-def test_without_the_scan_the_frame_alone_still_finds_what_it_can(monkeypatch):
-    monkeypatch.setattr(profile, "USE_SOURCE_SCAN", False)
-    assert check('(a {x: [1, "a"], r: 1..2})').diagnostics[0].code in ("value.array-mixed", "value.range")
+def test_a_node_first_mentioned_as_a_reference_comes_first():
+    p = plan("(b)\n(a:A)-[:K]->(b:B)")
+    assert [n.key for n in p.nodes] == ["b", "a"]
+    assert [n.defined for n in p.nodes] == [True, True]  # the row is the definition, placed by first mention
+
+
+def test_duplicate_definition_names_the_first_and_the_kind():
+    (d,) = [d for d in check("(a:L)\n(a:M)").diagnostics if d.is_error()]
+    assert (d.code, d.span.line, d.span.column) == ("id.duplicate-definition", 2, 2)
+    assert "node" in d.message and [(lab, s.line) for lab, s in d.related] == [("first defined here", 1)]
+    (d,) = [d for d in check("[r:K]\n(a)-[r:K]->(b)").diagnostics if d.is_error() and d.code != "construct.subject-pattern"]
+    assert "relationship" in d.message
+
+
+def test_endpoint_conflict_is_at_the_repeated_identifier_with_the_first():
+    (d,) = [d for d in check("(a)-[r:R]->(b)\n(a)-[r]->(c)").diagnostics if d.is_error()]
+    assert (d.code, d.span.line, d.span.column) == ("id.endpoints-differ", 2, 6)
+    assert [(lab, s.line) for lab, s in d.related] == [("first defined here", 1)]
+
+
+def test_kind_conflict_from_an_endpoint_names_the_first_use():
+    (d,) = [d for d in check("(a)-[r:R]->(b)\n(r)-[:Q]->(b)").diagnostics if d.is_error()]
+    assert (d.code, d.span.line, d.span.column) == ("id.kind-conflict", 2, 2)
+    assert [(lab, s.line, s.column) for lab, s in d.related] == [("first used here", 1, 6)]
     assert [d.code for d in check("(a {k: 1, k: 2})").diagnostics] == ["key.duplicate"]
     assert [d.code for d in check('@d("x") (a)').diagnostics if d.is_error()] == ["construct.annotation"]

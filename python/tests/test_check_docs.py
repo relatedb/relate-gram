@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from scan_modes import scan_mode  # noqa: F401
 import pytest
 
 from relate_gram.check import check
@@ -50,14 +49,8 @@ REJECTED = [
 ]
 
 
-#: Rejections the frame alone cannot see (arrow form, `::`, octal, 2-member subject pattern).
-NEEDS_SCAN = {"rel.undirected", "rel.bidirectional", "rel.arrow-family", "construct.double-colon", "value.octal"}
-
-
 @pytest.mark.parametrize("text,expected", REJECTED)
-def test_rejected(text, expected, scan_mode):
-    if not scan_mode and (expected in NEEDS_SCAN or text.startswith("[x |")):
-        pytest.skip("needs gram-frame provenance (gram-data/gram-frame#21)")
+def test_rejected(text, expected):
     assert errors(text) == [expected]
 
 
@@ -97,11 +90,8 @@ def test_unrecognized_tag_is_a_warning_or_an_error():
     assert [d.code for d in r.diagnostics] == ["value.tag"]
 
 
-def test_reference_only_warning(scan_mode):
+def test_reference_only_warning():
     r = check("(a)-[:K]->(b)\n(a:A)")
-    if not scan_mode:
-        assert [(d.code, d.span) for d in r.diagnostics] == [("id.reference-only", None)]
-        return
     assert [(d.code, d.span.line, d.span.column) for d in r.diagnostics] == [("id.reference-only", 1, 11)]
 
 
@@ -123,9 +113,7 @@ def test_identity_property():
     assert sorted(d.code for d in r.diagnostics) == ["id.duplicate-definition", "id.property-missing"]
 
 
-def test_errors_inside_a_construct_are_not_reported_twice(scan_mode):
-    if not scan_mode:
-        pytest.skip("constructs inside constructs need provenance")
+def test_errors_inside_a_construct_are_not_reported_twice():
     assert errors("[g | (a)-->(b)]") == ["construct.subject-pattern"]
     assert errors('@d("x") (a)--(b)') == ["construct.annotation"]
 

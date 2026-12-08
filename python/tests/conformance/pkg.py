@@ -1,7 +1,7 @@
 """The package under test, reached lazily so that a missing piece fails one case, not the runner.
 
-The runner calls exactly: check, load, export, normalize, LoadSettings, ExportSettings from
-`relate_gram`, and the exception classes LoadFailure and ExportFailure.
+The runner calls exactly: check, load, export, normalize, fix, FixOptions, Direction, OctalAs, LoadSettings,
+ExportSettings from `relate_gram`, and the exception classes LoadFailure and ExportFailure.
 """
 
 from __future__ import annotations
@@ -35,6 +35,14 @@ def load():
 
 def export():
     return _get("export", "relate_gram")
+
+
+def fix():
+    return _get("fix", "relate_gram")
+
+
+def fix_failure():
+    return _get("FixFailure", "relate_gram", "relate_gram.fix")
 
 
 def load_failure():
