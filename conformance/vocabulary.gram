@@ -24,3 +24,4 @@
 (:Capability {name: "load"})
 (:Capability {name: "export"})
 (:Capability {name: "fix"})
+(:Capability {name: "annotations"})

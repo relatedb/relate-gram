@@ -49,6 +49,7 @@ def _skipped(errors: list[tuple], text: str) -> bool:
     return (
         any(e[0].startswith("match.") for e in errors)
         or "!vector-16-bit" in text
+        or '"annotations"' in text
         or "transaction: true" in text
         or not errors
     )

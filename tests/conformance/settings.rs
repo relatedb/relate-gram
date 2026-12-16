@@ -2,7 +2,7 @@
 //! absent key means the library's default, an unknown or ill-typed key fails.
 use super::case::Setting;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
-use relate_gram::settings::{ExportSettings, IdentityMode, LoadSettings, TagPolicy};
+use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings, TagPolicy};
 use std::collections::BTreeMap;
 
 type Settings = BTreeMap<String, Setting>;
@@ -13,6 +13,14 @@ fn string(s: &Settings, key: &str) -> Result<Option<String>, String> {
         Some(Setting::Str(v)) => Ok(Some(v.clone())),
         Some(other) => Err(format!("setting `{key}` must be a string, found {other:?}")),
     }
+}
+
+/// The `extensions` setting: extension names in one string, separated by commas (ADR-019
+/// section 2.1); absent means none.
+fn extensions(s: &Settings) -> Result<Extensions, String> {
+    let names = string(s, "extensions")?.unwrap_or_default();
+    Extensions::from_names(names.split(',').map(str::trim).filter(|n| !n.is_empty()))
+        .map_err(|d| d.message)
 }
 
 fn check_keys(s: &Settings, allowed: &[&str], operation: &str) -> Result<(), String> {
@@ -33,6 +41,7 @@ pub fn load_settings(s: &Settings) -> Result<LoadSettings, String> {
             "tags",
             "maxDiagnostics",
             "fileName",
+            "extensions",
         ],
         "a load",
     )?;
@@ -40,6 +49,7 @@ pub fn load_settings(s: &Settings) -> Result<LoadSettings, String> {
         node_id_property: string(s, "nodeIdProperty")?,
         relationship_id_property: string(s, "relationshipIdProperty")?,
         file_name: string(s, "fileName")?,
+        extensions: extensions(s)?,
         ..LoadSettings::default()
     };
     if let Some(t) = string(s, "tags")? {
@@ -68,12 +78,18 @@ pub fn load_settings(s: &Settings) -> Result<LoadSettings, String> {
 pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
     check_keys(
         s,
-        &["identity", "nodeIdProperty", "relationshipIdProperty"],
+        &[
+            "identity",
+            "nodeIdProperty",
+            "relationshipIdProperty",
+            "extensions",
+        ],
         "an export",
     )?;
     let mut out = ExportSettings {
         node_id_property: string(s, "nodeIdProperty")?,
         relationship_id_property: string(s, "relationshipIdProperty")?,
+        extensions: extensions(s)?,
         ..ExportSettings::default()
     };
     if let Some(i) = string(s, "identity")? {

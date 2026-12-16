@@ -4,7 +4,9 @@
 use crate::diagnostics::Span;
 use crate::diagnostics::{code, Diagnostic};
 use crate::names::cypher_name;
-use crate::profile::{node_identity, rel_identity, LoadPlan, Lowered, PlannedNode, PlannedRel};
+use crate::profile::{
+    node_identity, rel_identity, Annotates, LoadPlan, Lowered, PlannedNode, PlannedRel,
+};
 use crate::settings::LoadSettings;
 use crate::typed::Tag;
 use gram_value::Value as GramValue;
@@ -52,11 +54,20 @@ fn map_value(map: BTreeMap<String, Value>) -> Value {
 }
 
 /// The properties to write for an element. `identity` is the gram identifier to
-/// store as `@id`, or `None` when identity comes from a property.
-fn props_value(identity: Option<&str>, props: &[(String, Lowered)]) -> Result<Value, Diagnostic> {
+/// store as `@id`, or `None` when identity comes from a property. `annotates` is set for the
+/// relationship that stores an annotation, which carries `@of` when its target is a
+/// relationship (ADR-019 section 2.3).
+fn props_value(
+    identity: Option<&str>,
+    props: &[(String, Lowered)],
+    annotates: Option<&Annotates>,
+) -> Result<Value, Diagnostic> {
     let mut map: BTreeMap<String, Value> = BTreeMap::new();
     if let Some(id) = identity {
         map.insert("@id".to_string(), Value::String(Arc::from(id)));
+    }
+    if let Some(Annotates::Relationship(target)) = annotates {
+        map.insert("@of".to_string(), Value::String(Arc::from(target.as_str())));
     }
     for (k, v) in props.iter().filter(|(_, v)| !v.is_typed()) {
         map.insert(k.clone(), to_value(&v.value)?);
@@ -116,6 +127,8 @@ struct StoredRel {
 struct IdentityTable {
     nodes: HashMap<String, Vec<i64>>,
     rels: HashMap<String, Vec<StoredRel>>,
+    /// Stored annotations with no identity, by type, endpoints and `@of` (ADR-019 section 2.3).
+    anonymous_annotations: HashMap<(String, i64, i64, Option<String>), Vec<i64>>,
 }
 
 fn scan(conn: &mut Connection, settings: &LoadSettings) -> Result<IdentityTable, Diagnostic> {
@@ -129,7 +142,7 @@ fn scan(conn: &mut Connection, settings: &LoadSettings) -> Result<IdentityTable,
         cypher_name(node_prop).map_err(|_| db_error("the identity property contains a NUL"))?
     );
     let rel_q = format!(
-        "MATCH (a)-[r]->(b) RETURN id(r), r.{}, type(r), id(a), id(b)",
+        "MATCH (a)-[r]->(b) RETURN id(r), r.{}, type(r), id(a), id(b), r.`@of`",
         cypher_name(rel_prop).map_err(|_| db_error("the identity property contains a NUL"))?
     );
     let mut table = IdentityTable::default();
@@ -139,9 +152,6 @@ fn scan(conn: &mut Connection, settings: &LoadSettings) -> Result<IdentityTable,
         }
     }
     for row in conn.query(&rel_q).map_err(db_error)?.rows {
-        let Some(text) = stored_text(&row[1]) else {
-            continue;
-        };
         let (Some(id), Some(start), Some(end)) =
             (int_value(&row[0]), int_value(&row[3]), int_value(&row[4]))
         else {
@@ -150,6 +160,16 @@ fn scan(conn: &mut Connection, settings: &LoadSettings) -> Result<IdentityTable,
         let ty = match &row[2] {
             Value::String(s) => s.to_string(),
             _ => continue,
+        };
+        let Some(text) = stored_text(&row[1]) else {
+            if ty.starts_with('@') {
+                table
+                    .anonymous_annotations
+                    .entry((ty, start, end, stored_text(&row[5])))
+                    .or_default()
+                    .push(id);
+            }
+            continue;
         };
         table
             .rels
@@ -211,7 +231,31 @@ fn resolve(
     let mut rel: Vec<Option<i64>> = Vec::with_capacity(plan.rels.len());
     for r in &plan.rels {
         let Some(text) = rel_identity(r, settings) else {
-            rel.push(None);
+            // An annotation with no identity is the stored one of the same type on the same
+            // target, if there is one (ADR-019 section 2.3).
+            let stored = match (&r.annotation, node[r.start], node[r.end]) {
+                (Some(_), Some(start), Some(end)) => {
+                    let (ty, _, _, of) = r.anonymous_key();
+                    table.anonymous_annotations.get(&(ty, start, end, of))
+                }
+                _ => None,
+            };
+            match stored.map(Vec::as_slice) {
+                None => rel.push(None),
+                Some([one]) => rel.push(Some(*one)),
+                Some(many) => {
+                    errors.push(Diagnostic::error(
+                        code::MATCH_DB_DUPLICATE,
+                        r.span,
+                        format!(
+                            "{} stored annotations of this type have no identity on this target: ids {}",
+                            many.len(),
+                            join_ids(many)
+                        ),
+                    ));
+                    rel.push(None);
+                }
+            }
             continue;
         };
         match table.rels.get(&text).map(Vec::as_slice) {
@@ -255,6 +299,25 @@ fn resolve(
                     ),
                 ));
                 rel.push(None);
+            }
+        }
+    }
+    // A relationship annotation names its target by identity: the file or the database holds it
+    // (ADR-019 section 2.4).
+    let in_file: std::collections::HashSet<String> = plan
+        .rels
+        .iter()
+        .filter(|r| r.annotation.is_none())
+        .filter_map(|r| rel_identity(r, settings))
+        .collect();
+    for r in &plan.rels {
+        if let Some(Annotates::Relationship(target)) = &r.annotation {
+            if !in_file.contains(target) && !table.rels.contains_key(target) {
+                errors.push(Diagnostic::error(
+                    code::ANNOTATION_MISSING_TARGET,
+                    r.span,
+                    format!("the annotated relationship `{target}` is in neither the file nor the database"),
+                ));
             }
         }
     }
@@ -627,7 +690,7 @@ fn write_plan(
                 row.insert("i".to_string(), Value::Int(k as i64));
                 row.insert(
                     "props".to_string(),
-                    props_value(node_stored_id(n, settings), &n.props)?,
+                    props_value(node_stored_id(n, settings), &n.props, None)?,
                 );
                 Ok(map_value(row))
             })
@@ -664,7 +727,7 @@ fn write_plan(
                 let n = &plan.nodes[k];
                 let mut row = BTreeMap::new();
                 row.insert("id".to_string(), Value::Int(ids[k]));
-                row.insert("props".to_string(), props_value(None, &n.props)?);
+                row.insert("props".to_string(), props_value(None, &n.props, None)?);
                 Ok(map_value(row))
             })
             .collect::<Result<Vec<Value>, Diagnostic>>()?;
@@ -706,7 +769,10 @@ fn write_plan(
                 let r = &plan.rels[k];
                 let mut row = BTreeMap::new();
                 row.insert("id".to_string(), Value::Int(res.rel[k].unwrap_or_default()));
-                row.insert("props".to_string(), props_value(None, &r.props)?);
+                row.insert(
+                    "props".to_string(),
+                    props_value(None, &r.props, r.annotation.as_ref())?,
+                );
                 Ok(map_value(row))
             })
             .collect::<Result<Vec<Value>, Diagnostic>>()?;
@@ -742,7 +808,7 @@ fn write_plan(
                 row.insert("e".to_string(), Value::Int(ids[r.end]));
                 row.insert(
                     "props".to_string(),
-                    props_value(rel_stored_id(r, settings), &r.props)?,
+                    props_value(rel_stored_id(r, settings), &r.props, r.annotation.as_ref())?,
                 );
                 Ok(map_value(row))
             })

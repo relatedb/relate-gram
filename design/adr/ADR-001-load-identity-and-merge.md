@@ -10,6 +10,8 @@ created: 2026-11-06
 
 > The amendments of 2026-11-08 (identifiers kept as `@id`, matching against the database, identity from a property) took effect on 2026-11-08, when ADR-004 (which amends Constitution III) was accepted.
 >
+> Amended 2026-12-08: §2.8 gains the reserved key `@of` (first named `@annotates`, renamed 2026-12-16), written by the loader for annotations of relationships (ADR-019).
+>
 > Amended 2026-11-08 after SPIKE-001: §2.7 and §2.10 now say how the loader matches against the database, and alternatives 3.19 and 3.20 record the options the spike rejected.
 
 ## 1. Context
@@ -86,7 +88,7 @@ A load either completes or leaves the database unchanged: all errors found while
 
 ### 2.8 The reserved `@` key prefix
 
-A property key that starts with `@` is reserved for identity metadata. In the first phase, a record containing such a key, on a node, a relationship or the top-level record (the properties record that may open a gram file), is a load error that reports the key and its position. `@id` holds an element's identifier (2.7) and is written only by the loader; any other key starting with `@` stays reserved for later decisions. Because a plain symbol cannot start with `@`, such a key can only appear in a gram file in quoted form.
+A property key that starts with `@` is reserved for identity metadata. In the first phase, a record containing such a key, on a node, a relationship or the top-level record (the properties record that may open a gram file), is a load error that reports the key and its position. `@id` holds an element's identifier (2.7) and is written only by the loader; so is `@of`, which links an annotation of a relationship to its target (ADR-019); any other key starting with `@` stays reserved for later decisions. Because a plain symbol cannot start with `@`, such a key can only appear in a gram file in quoted form.
 
 ### 2.9 Determinism
 

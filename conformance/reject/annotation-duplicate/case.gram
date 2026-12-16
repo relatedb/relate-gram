@@ -1,0 +1,3 @@
+/** Two annotations of one type on one target, neither with an identifier, are one annotation to the loader, so the file is refused (ADR-019 section 2.3). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Error {code: "annotation.duplicate", line: 4, column: 1, offset: 78})

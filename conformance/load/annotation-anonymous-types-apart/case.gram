@@ -1,0 +1,3 @@
+/** Anonymous annotations of different types on one target are separate; the same type on a relationship target is matched by the target (ADR-019 section 2.3). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 0, relationshipsCreated: 1, relationshipsUpdated: 3})

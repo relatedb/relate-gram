@@ -1,0 +1,3 @@
+/** An annotation can be loaded for a relationship the database already holds, by restating the relationship (ADR-019 section 2.4). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 0, relationshipsCreated: 1, relationshipsUpdated: 1, annotationsOnRelationships: 1})

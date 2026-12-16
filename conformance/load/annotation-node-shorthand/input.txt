@@ -1,0 +1,4 @@
+// Annotations of a node in the @ spelling.
+(a {n: 1})
+@k1(42) @k2("x") (a)
+@@m:Memo @w(true) (a)

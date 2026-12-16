@@ -34,6 +34,10 @@ pub struct LoadCounts {
     /// Nodes created only because they were referenced (ADR-001 section 2.3).
     pub reference_only_nodes: usize,
     pub tags_dropped: usize,
+    /// Annotations of the file stored on nodes, written or updated (ADR-019 section 2.7).
+    pub annotations_on_nodes: usize,
+    /// Annotations of the file stored on relationships.
+    pub annotations_on_relationships: usize,
 }
 
 /// A successful load: warnings and counts.
@@ -141,7 +145,7 @@ pub fn load(
         + plan
             .rels
             .iter()
-            .filter(|r| profile::rel_identity(r, settings).is_none())
+            .filter(|r| r.annotation.is_none() && profile::rel_identity(r, settings).is_none())
             .count();
     if anonymous > 0 {
         diagnostics.push(Diagnostic::warning_without_span(
@@ -160,6 +164,16 @@ pub fn load(
         tags_dropped: diagnostics
             .iter()
             .filter(|d| d.code == code::VALUE_TAG_DROPPED)
+            .count(),
+        annotations_on_nodes: plan
+            .rels
+            .iter()
+            .filter(|r| r.annotation == Some(profile::Annotates::Node))
+            .count(),
+        annotations_on_relationships: plan
+            .rels
+            .iter()
+            .filter(|r| matches!(r.annotation, Some(profile::Annotates::Relationship(_))))
             .count(),
     };
     Ok(LoadReport {

@@ -1,0 +1,5 @@
+// A relationship annotation under an identity property.
+(a:N)
+(b:N)
+(a)-[r:KNOWS {rid: "k1"}]->(b)
+[n:Doc {rid: "d1"} | r]

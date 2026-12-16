@@ -414,6 +414,19 @@ fn record_text(
             ));
             continue;
         }
+        if key == "@of" {
+            // Only a relationship annotation carries it, and it reaches here only when the
+            // `annotations` extension is off (ADR-019 section 2.6).
+            errors.push(Diagnostic::error_without_span(
+                code::EXPORT_KEY_RESERVED,
+                format!(
+                    "{} is a relationship annotation (it has the property `@of`); name the \
+                     `annotations` extension to export it (`--extension annotations`)",
+                    kind.label(id)
+                ),
+            ));
+            continue;
+        }
         if key.starts_with('@') {
             errors.push(Diagnostic::error_without_span(
                 code::EXPORT_KEY_RESERVED,
@@ -517,6 +530,112 @@ fn derive_identity(
     }
 }
 
+/// What a stored relationship is, to an export with the `annotations` extension on (ADR-019
+/// section 2.4).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Role {
+    Ordinary,
+    /// An `@` self-loop with no `@of`: it annotates its node.
+    NodeAnnotation,
+    /// A relationship that carries `@of`: the index of the relationship it annotates.
+    RelationshipAnnotation(usize),
+}
+
+/// The text a stored `@id` or identity property gives a relationship, if it is usable.
+fn stored_identity(r: &ExRel, property: Option<&str>) -> Vec<String> {
+    let mut out = Vec::new();
+    for key in ["@id"].into_iter().chain(property) {
+        if let Some(Ok(text)) = r.props.get(key).map(identity_text) {
+            if !out.contains(&text) {
+                out.push(text);
+            }
+        }
+    }
+    out
+}
+
+/// Classify every relationship, and check each `@of` against the relationships it names.
+/// With the extension off every relationship is ordinary; a relationship annotation then fails in
+/// `record_text`.
+fn classify(rels: &[ExRel], settings: &ExportSettings, errors: &mut Vec<Diagnostic>) -> Vec<Role> {
+    let mut roles = vec![Role::Ordinary; rels.len()];
+    if !settings.extensions.annotations() {
+        return roles;
+    }
+    let property = settings.relationship_id_property.as_deref();
+    let mut by_identity: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, r) in rels.iter().enumerate() {
+        for text in stored_identity(r, property) {
+            by_identity.entry(text).or_default().push(i);
+        }
+    }
+    let hint = match property {
+        Some(p) => format!("matched by `@id` or `{p}`"),
+        None => "matched by `@id`; if the load used a relationship identity property, set \
+                 `relationship_id_property` for the export"
+            .to_string(),
+    };
+    for (i, r) in rels.iter().enumerate() {
+        let who = Kind::Relationship.label(r.id);
+        let is_annotation_type = r.ty.starts_with('@');
+        match r.props.get("@of") {
+            Some(value) => {
+                if !is_annotation_type {
+                    errors.push(Diagnostic::error_without_span(
+                        code::ANNOTATION_INVALID,
+                        format!(
+                            "{who} has `@of` but its type `{}` does not start with `@`",
+                            r.ty
+                        ),
+                    ));
+                    continue;
+                }
+                let Ok(target) = identity_text(value) else {
+                    errors.push(Diagnostic::error_without_span(
+                        code::ANNOTATION_INVALID,
+                        format!("{who} has an `@of` that is not a string or an integer"),
+                    ));
+                    continue;
+                };
+                let found: Vec<usize> = by_identity
+                    .get(&target)
+                    .map(|v| v.iter().copied().filter(|&t| t != i).collect())
+                    .unwrap_or_default();
+                match found.as_slice() {
+                    [t] => {
+                        let t = *t;
+                        if (rels[t].start, rels[t].end) == (r.start, r.end) {
+                            roles[i] = Role::RelationshipAnnotation(t);
+                        } else {
+                            errors.push(Diagnostic::error_without_span(
+                                code::ANNOTATION_INVALID,
+                                format!(
+                                    "{who} annotates `{target}` but joins different nodes than {}",
+                                    Kind::Relationship.label(rels[t].id)
+                                ),
+                            ));
+                        }
+                    }
+                    [] => errors.push(Diagnostic::error_without_span(
+                        code::ANNOTATION_MISSING_TARGET,
+                        format!("{who} annotates `{target}`, which names no relationship ({hint})"),
+                    )),
+                    many => errors.push(Diagnostic::error_without_span(
+                        code::ANNOTATION_MISSING_TARGET,
+                        format!(
+                            "{who} annotates `{target}`, which names {} relationships ({hint})",
+                            many.len()
+                        ),
+                    )),
+                }
+            }
+            None if is_annotation_type && r.start == r.end => roles[i] = Role::NodeAnnotation,
+            None => {}
+        }
+    }
+    roles
+}
+
 /// A failed export. No text was produced.
 #[derive(Clone, Debug, thiserror::Error)]
 #[error("the export failed with {total} error(s)")]
@@ -572,6 +691,7 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
     let graph = read_graph(conn);
     let _ = conn.rollback();
     let (nodes, rels) = graph.map_err(|e| ExportFailure::new(vec![e]))?;
+    let roles = classify(&rels, settings, &mut errors);
 
     // Records first (they find every value problem), then identifiers.
     let node_records: Vec<String> = nodes
@@ -580,7 +700,17 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
         .collect();
     let rel_records: Vec<String> = rels
         .iter()
-        .map(|r| record_text(Kind::Relationship, r.id, &r.props, &r.temporal, &mut errors))
+        .map(|r| {
+            // `@of` is the link of a relationship annotation, never part of its record;
+            // a link that fails its check is reported by `classify`.
+            if settings.extensions.annotations() && r.props.contains_key("@of") {
+                let mut props = r.props.clone();
+                props.remove("@of");
+                record_text(Kind::Relationship, r.id, &props, &r.temporal, &mut errors)
+            } else {
+                record_text(Kind::Relationship, r.id, &r.props, &r.temporal, &mut errors)
+            }
+        })
         .collect();
 
     let node_ident: Vec<Option<String>> = nodes
@@ -665,14 +795,22 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
             return candidate;
         }
     };
-    let (mut nc, mut rc) = (0usize, 0usize);
+    let (mut nc, mut rc, mut ac) = (0usize, 0usize, 0usize);
     let node_names: Vec<String> = node_ident
         .into_iter()
         .map(|t| t.unwrap_or_else(|| next("n", &mut nc)))
         .collect();
+    // Annotations get their own generated names, so turning the extension on never renames
+    // an ordinary relationship.
     let rel_names: Vec<String> = rel_ident
         .into_iter()
-        .map(|t| t.unwrap_or_else(|| next("r", &mut rc)))
+        .zip(&roles)
+        .map(|(t, role)| {
+            t.unwrap_or_else(|| match role {
+                Role::Ordinary => next("r", &mut rc),
+                _ => next("a", &mut ac),
+            })
+        })
         .collect();
     let by_id: HashMap<i64, &str> = nodes
         .iter()
@@ -694,10 +832,15 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
         }
         out.push_str(")\n");
     }
-    if !nodes.is_empty() && !rels.is_empty() {
+    if !nodes.is_empty() && roles.contains(&Role::Ordinary) {
         out.push('\n');
     }
-    for ((r, ident), record) in rels.iter().zip(&rel_names).zip(&rel_records) {
+    for (i, r) in rels
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| roles[*i] == Role::Ordinary)
+    {
+        let (ident, record) = (&rel_names[i], &rel_records[i]);
         let start = by_id.get(&r.start).copied().unwrap_or_default();
         let end = by_id.get(&r.end).copied().unwrap_or_default();
         out.push_str(&format!(
@@ -711,6 +854,35 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
             out.push_str(record);
         }
         out.push_str(&format!("]->({})\n", names::identifier(end)));
+    }
+
+    // The annotations come last, in the order of Relate's internal ids (ADR-019 section 2.5).
+    let mut wrote_annotation = false;
+    for (i, role) in roles.iter().enumerate() {
+        let target = match role {
+            Role::Ordinary => continue,
+            Role::NodeAnnotation => {
+                format!(
+                    "({})",
+                    names::identifier(by_id.get(&rels[i].start).copied().unwrap_or_default())
+                )
+            }
+            Role::RelationshipAnnotation(t) => names::identifier(&rel_names[*t]),
+        };
+        if !wrote_annotation && !out.is_empty() {
+            out.push('\n');
+        }
+        wrote_annotation = true;
+        out.push_str(&format!("[{}", names::identifier(&rel_names[i])));
+        if let Some(label) = rels[i].ty.strip_prefix('@').filter(|l| !l.is_empty()) {
+            out.push(':');
+            out.push_str(&names::name(label));
+        }
+        if !rel_records[i].is_empty() {
+            out.push(' ');
+            out.push_str(&rel_records[i]);
+        }
+        out.push_str(&format!(" | {target}]\n"));
     }
     Ok(out)
 }

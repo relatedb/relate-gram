@@ -1,0 +1,2 @@
+// An annotation of a path.
+@k(1) (a)-[:R]->(b)-[:S]->(c)

@@ -1,0 +1,6 @@
+// Annotations of a relationship: in place, and by its identifier.
+(a:N)
+(b:N)
+(a)-[r:KNOWS {since: 2020}]->(b)
+@@c:Context @source("census") (a)-[q:LIKES]->(b)
+[note:Doc {text: "hello"} | r]

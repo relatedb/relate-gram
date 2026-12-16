@@ -186,6 +186,14 @@ pub mod code {
     pub const EXPORT_VALUE: &str = "export.value";
     pub const EXPORT_KEY_RESERVED: &str = "export.key-reserved";
     pub const EXPORT_IN_TRANSACTION: &str = "export.in-transaction";
+    pub const EXTENSION_UNKNOWN: &str = "extension.unknown";
+    pub const ANNOTATION_LABELS: &str = "annotation.labels";
+    pub const ANNOTATION_NESTED: &str = "annotation.nested";
+    pub const ANNOTATION_TARGET: &str = "annotation.target";
+    pub const ANNOTATION_ANONYMOUS_TARGET: &str = "annotation.anonymous-target";
+    pub const ANNOTATION_MISSING_TARGET: &str = "annotation.missing-target";
+    pub const ANNOTATION_INVALID: &str = "annotation.invalid";
+    pub const ANNOTATION_DUPLICATE: &str = "annotation.duplicate";
 
     /// Every code, for tests that check coverage.
     pub const ALL: &[&str] = &[
@@ -236,6 +244,14 @@ pub mod code {
         EXPORT_VALUE,
         EXPORT_KEY_RESERVED,
         EXPORT_IN_TRANSACTION,
+        EXTENSION_UNKNOWN,
+        ANNOTATION_LABELS,
+        ANNOTATION_NESTED,
+        ANNOTATION_TARGET,
+        ANNOTATION_ANONYMOUS_TARGET,
+        ANNOTATION_MISSING_TARGET,
+        ANNOTATION_INVALID,
+        ANNOTATION_DUPLICATE,
     ];
 }
 

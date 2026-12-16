@@ -10,7 +10,7 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 
 ## Scope (decided in the kickoff conversation)
 
-- Gram graph notation only: nodes, relationships, paths, and the top-level record. No annotations, no pattern notation.
+- Gram graph notation only: nodes, relationships, paths, and the top-level record. Annotations load only through the opt-in `annotations` extension (ADR-019, RFC-008); pattern notation stays out.
 - **Strictness rule:** reject anything that does not map directly to Cypher, with a located error. Property values are
   string, integer, float, boolean and homogeneous arrays of scalars; no nested maps, ranges or
   measurements. A tagged string with one of nine tags (`date`, `time`, `localtime`, `datetime`, `localdatetime`,
@@ -65,7 +65,7 @@ from `.claude/skills/`.
 
 ## Command
 
-`relate-gram check|load|export|normalize|fix` (ADR-009 and ADR-010, `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
+`relate-gram check|load|export|normalize|fix` (ADR-009 and ADR-010; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
 `docs/`: `quickstart.md` and `supported-gram.md`. When a rejection rule or a diagnostic code changes, update the
 table in `docs/supported-gram.md`.
 

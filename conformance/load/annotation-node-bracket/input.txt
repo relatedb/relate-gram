@@ -1,0 +1,6 @@
+// Annotations of a node in the bracket spelling.
+(a:Person {name: "Ada"})
+(b:N)
+[me:Thinks {k: 42} | (a)]
+[plain | (b)]
+[:Tagged {t: [1, 2]} | (a)]

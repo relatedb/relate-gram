@@ -1,0 +1,3 @@
+/** An annotation may name a node or a relationship defined later in the file (ADR-019 section 2.2). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 2, relationshipsCreated: 3, annotationsOnNodes: 1, annotationsOnRelationships: 1})

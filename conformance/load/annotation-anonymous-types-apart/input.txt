@@ -1,0 +1,7 @@
+// Two types on a node, one type on a relationship.
+(a:N)
+(b:N)
+(a)-[r:R]->(b)
+[:Memo {w: 2} | (a)]
+[:Note {w: 1} | (a)]
+[:Memo {w: 5} | r]

@@ -23,6 +23,7 @@ test("reject cases agree on codes and positions (no database)", async () => {
       want.length === 0 ||
       want.some((e) => e.code.startsWith("match.")) ||
       c.requires.includes("!vector-16-bit") ||
+      c.requires.includes("annotations") ||
       c.transaction
     ) {
       continue;

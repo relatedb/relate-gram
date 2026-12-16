@@ -58,7 +58,7 @@ def relationship_line(ty: str, props: dict[str, gv.Value], start: str, end: str)
 
 
 def _is_generated(id_: str) -> bool:
-    return len(id_) > 1 and id_[0] in "nr" and id_[1:].isascii() and id_[1:].isdigit()
+    return len(id_) > 1 and id_[0] in "nra" and id_[1:].isascii() and id_[1:].isdigit()
 
 
 def _float(v) -> float:
@@ -121,7 +121,7 @@ def properties(conn, entity: str, id_: int, strip_generated: bool) -> dict[str, 
 
 
 def dump_database(conn, strip_generated: bool = False) -> Graph:
-    """Read the whole database as lines. With `strip_generated`, an `@id` like `n0` or `r0` is left out,
+    """Read the whole database as lines. With `strip_generated`, an `@id` like `n0`, `r0` or `a0` is left out,
     so a reload of an export equals the original (ADR-015 section 2.3)."""
     lines: dict[int, str] = {}
     for id_, labels in query(conn, "MATCH (e) RETURN id(e), labels(e) ORDER BY id(e)"):

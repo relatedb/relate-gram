@@ -75,7 +75,9 @@ pub fn relationship_line(
 
 fn is_generated(id: &str) -> bool {
     let mut cs = id.chars();
-    matches!(cs.next(), Some('n') | Some('r')) && id.len() > 1 && cs.all(|c| c.is_ascii_digit())
+    matches!(cs.next(), Some('n') | Some('r') | Some('a'))
+        && id.len() > 1
+        && cs.all(|c| c.is_ascii_digit())
 }
 
 fn text_of(v: &RV) -> Result<String, String> {
@@ -211,7 +213,7 @@ pub fn properties(
     Ok(out)
 }
 
-/// Read the whole database as lines. With `strip_generated`, an `@id` of the form `n0` or `r0` is
+/// Read the whole database as lines. With `strip_generated`, an `@id` of the form `n0`, `r0` or `a0` is
 /// left out, so a reload of an export equals the original (ADR-015 section 2.3).
 pub fn dump_database(conn: &mut Connection, strip_generated: bool) -> Result<Graph, String> {
     let rows = conn

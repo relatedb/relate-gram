@@ -1,0 +1,3 @@
+/** A key that starts with @ is rejected in an annotation as everywhere (ADR-001 section 2.8). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Error {code: "key.reserved", line: 3, column: 5, offset: 51})

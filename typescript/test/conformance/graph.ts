@@ -53,7 +53,7 @@ export function relationshipLine(ty: string, props: ReadonlyMap<string, Value>, 
 }
 
 function isGenerated(id: string): boolean {
-  return id.length > 1 && (id[0] === "n" || id[0] === "r") && /^[0-9]+$/.test(id.slice(1));
+  return id.length > 1 && (id[0] === "n" || id[0] === "r" || id[0] === "a") && /^[0-9]+$/.test(id.slice(1));
 }
 
 function float(v: unknown): number {
@@ -112,7 +112,7 @@ export function properties(conn: Connection, entity: string, id: Id, stripGenera
 }
 
 /**
- * Read the whole database as lines. With `stripGenerated`, an `@id` like `n0` or `r0` is left out, so a
+ * Read the whole database as lines. With `stripGenerated`, an `@id` like `n0`, `r0` or `a0` is left out, so a
  * reload of an export equals the original (ADR-015 section 2.3).
  */
 export function dumpDatabase(conn: Connection, stripGenerated = false): Graph {

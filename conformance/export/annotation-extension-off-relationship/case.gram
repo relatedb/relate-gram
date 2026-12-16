@@ -1,0 +1,3 @@
+/** With the extension off, an export that holds a relationship annotation fails and names the extension (ADR-019 section 2.6). */
+{requires: []}
+(:Error {code: "export.key-reserved"})

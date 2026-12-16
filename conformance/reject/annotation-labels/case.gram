@@ -1,0 +1,3 @@
+/** An annotation has at most one label (ADR-019 section 2.2). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Error {code: "annotation.labels", line: 3, column: 8, offset: 45})

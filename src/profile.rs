@@ -10,8 +10,8 @@ use crate::diagnostics::{code, Diagnostic, LineIndex, Span};
 use crate::settings::{LoadSettings, TagPolicy};
 use crate::typed::Tag;
 use gram_frame::{
-    ArrowFamily, Code as FrameCode, Direction, Frame, Handle, ItemProvenance, LabelSep, Lowering,
-    PropProvenance, Row, RowProvenance, Spelling,
+    classify, ArrowFamily, Code as FrameCode, Direction, Frame, GraphClass, Handle, ItemProvenance,
+    LabelSep, Lowering, PropProvenance, Row, RowProvenance, Spelling,
 };
 use gram_value::Value as GramValue;
 use std::collections::HashMap;
@@ -77,6 +77,15 @@ impl PlannedNode {
     }
 }
 
+/// What an annotation relationship annotates (ADR-019 section 2.3).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Annotates {
+    /// A node: the relationship is a self-loop on it.
+    Node,
+    /// A relationship: the text of its identity, stored as `@of`.
+    Relationship(String),
+}
+
 #[derive(Clone, Debug)]
 pub struct PlannedRel {
     pub key: Option<String>,
@@ -88,6 +97,28 @@ pub struct PlannedRel {
     pub props: Vec<(String, Lowered)>,
     pub span: Span,
     pub defined: bool,
+    /// Set for a relationship that stores an annotation (ADR-019 section 2.3).
+    pub annotation: Option<Annotates>,
+}
+
+/// What matches an annotation that has no identity: its type, its endpoints and, for an
+/// annotation of a relationship, the identity of its target (ADR-019 section 2.3).
+pub type AnonymousKey = (String, usize, usize, Option<String>);
+
+impl PlannedRel {
+    /// The key of an annotation relationship; for other relationships, an empty-type key.
+    pub fn anonymous_key(&self) -> AnonymousKey {
+        let of = match &self.annotation {
+            Some(Annotates::Relationship(t)) => Some(t.clone()),
+            _ => None,
+        };
+        (
+            self.rel_type.clone().unwrap_or_default(),
+            self.start,
+            self.end,
+            of,
+        )
+    }
 }
 
 #[derive(Debug, Default)]
@@ -320,11 +351,21 @@ fn kind_message(kind: &str) -> String {
     format!("relate-gram loads only kind '{SUPPORTED_KIND}'; this file is kind '{kind}'")
 }
 
+/// What the annotation pass reads from the planning of nodes and relationships.
+struct AnnotationContext<'a> {
+    rows: &'a [Row],
+    skipped: &'a [bool],
+    node_index: &'a HashMap<Handle, usize>,
+    rel_index: &'a HashMap<Handle, usize>,
+}
+
 struct Profile<'a> {
     src: &'a Source<'a>,
     low: &'a Lowering,
     settings: &'a LoadSettings,
     diags: Vec<Diagnostic>,
+    /// The planned relationship of each frame row, for the annotations that name one.
+    rel_index: HashMap<Handle, usize>,
 }
 
 /// Apply the Relate profile to a lowered file and list what the loader writes.
@@ -334,6 +375,7 @@ pub(crate) fn build(low: &Lowering, src: &Source<'_>, settings: &LoadSettings) -
         low,
         settings,
         diags: Vec::new(),
+        rel_index: HashMap::new(),
     };
     p.check_file_name();
     let constructs = p.constructs();
@@ -380,18 +422,32 @@ impl Profile<'_> {
     /// Annotations and subject patterns, outermost only (ADR-007 section 2.4, ADR-016 section 2.2).
     fn constructs(&mut self) -> Vec<Construct> {
         let mut all: Vec<Construct> = Vec::new();
+        let classes = classify(self.frame());
+        let annotations_on = self.settings.extensions.annotations();
         for (i, _) in self.frame().rows().iter().enumerate().skip(1) {
             let prov = self.prov(i as Handle);
+            // With the extension on, a row of one member is an annotation, read in `annotations`.
+            let is_annotation = classes[i] == GraphClass::Annotation;
+            if annotations_on && is_annotation {
+                continue;
+            }
             match prov.spelling {
                 Spelling::Bracket => all.push(Construct {
                     range: prov.span.clone(),
                     code: code::CONSTRUCT_SUBJECT_PATTERN,
-                    message: "subject patterns are not supported",
+                    message: if is_annotation {
+                        "subject patterns are not supported; a pattern with one member is an \
+                         annotation, which the `annotations` extension accepts \
+                         (`--extension annotations`)"
+                    } else {
+                        "subject patterns are not supported"
+                    },
                 }),
                 Spelling::AnnotationShorthand => all.push(Construct {
                     range: prov.span.clone(),
                     code: code::CONSTRUCT_ANNOTATION,
-                    message: "annotations are not supported",
+                    message: "annotations are not supported; the `annotations` extension \
+                              accepts them (`--extension annotations`)",
                 }),
                 _ => {}
             }
@@ -845,6 +901,16 @@ impl Profile<'_> {
                 &mut extra,
             );
         }
+        if self.settings.extensions.annotations() {
+            let rel_index = std::mem::take(&mut self.rel_index);
+            let ctx = AnnotationContext {
+                rows: &rows,
+                skipped: &skipped,
+                node_index: &node_index,
+                rel_index: &rel_index,
+            };
+            self.annotations(&ctx, constructs, &mut plan, &mut extra);
+        }
 
         self.check_identity_properties(&mut plan);
         for r in &plan.rels {
@@ -1006,7 +1072,144 @@ impl Profile<'_> {
             props,
             span,
             defined: !labels.is_empty() || has_record,
+            annotation: None,
         });
+        self.rel_index.insert(h, plan.rels.len() - 1);
+    }
+
+    /// The annotations of the file, as relationships (ADR-019 sections 2.2 and 2.3): each is read
+    /// from a frame row of class annotation, either spelling, after every relationship is planned
+    /// so that a relationship annotation finds its target.
+    fn annotations(
+        &mut self,
+        ctx: &AnnotationContext<'_>,
+        constructs: &[Construct],
+        plan: &mut LoadPlan,
+        extra: &mut Vec<Diagnostic>,
+    ) {
+        let classes = classify(self.frame());
+        let n = ctx.rows.len();
+        let mut rows: Vec<usize> = (1..n)
+            .filter(|&h| {
+                !ctx.skipped[h]
+                    && classes[h] == GraphClass::Annotation
+                    && matches!(
+                        self.prov(h as Handle).spelling,
+                        Spelling::Bracket | Spelling::AnnotationShorthand
+                    )
+            })
+            .collect();
+        rows.sort_by_key(|&h| self.prov(h as Handle).span.start);
+        let mut anonymous: HashMap<AnonymousKey, Span> = HashMap::new();
+        for h in rows {
+            let row = &ctx.rows[h];
+            let prov = self.prov(h as Handle).clone();
+            let span = self.src.span(&prov.span);
+            if row.labels.len() > 1 {
+                let first = prov.label_spans.get(1).map_or(prov.span.start, |s| s.start);
+                let last = prov.label_spans.last().map_or(prov.span.end, |s| s.end);
+                extra.push(Diagnostic::error(
+                    code::ANNOTATION_LABELS,
+                    self.src.span(&(first..last)),
+                    format!(
+                        "an annotation has at most one label; this one has {}: {}",
+                        row.labels.len(),
+                        row.labels.join(", ")
+                    ),
+                ));
+                continue;
+            }
+            for (sep, sp) in prov.label_seps.iter().zip(&prov.label_sep_spans) {
+                if *sep == LabelSep::Double {
+                    self.double_colon(constructs, sp);
+                }
+            }
+            let Some(&member) = row.members.first() else {
+                continue;
+            };
+            let m = member as usize;
+            let (start, end, annotates) = match classes.get(m) {
+                Some(GraphClass::Annotation) => {
+                    let inner = self.src.span(&self.prov(member).span);
+                    extra.push(
+                        Diagnostic::error(
+                            code::ANNOTATION_NESTED,
+                            span,
+                            "an annotation of an annotation is not supported; annotate a node or a relationship",
+                        )
+                        .with_related("the inner annotation", inner),
+                    );
+                    continue;
+                }
+                Some(GraphClass::Node) => match ctx.node_index.get(&member) {
+                    Some(&node) => (node, node, Annotates::Node),
+                    None => continue,
+                },
+                Some(GraphClass::Relationship) => {
+                    let Some(&t) = ctx.rel_index.get(&member) else {
+                        continue;
+                    };
+                    let target = &plan.rels[t];
+                    match rel_identity(target, self.settings) {
+                        Some(identity) => {
+                            (target.start, target.end, Annotates::Relationship(identity))
+                        }
+                        None => {
+                            extra.push(
+                                Diagnostic::error(
+                                    code::ANNOTATION_ANONYMOUS_TARGET,
+                                    span,
+                                    "an annotation of a relationship needs the relationship to have an identifier, \
+                                     so that the annotation can name it; write `[id:Type]` or give it the identity property",
+                                )
+                                .with_related("the relationship", target.span),
+                            );
+                            continue;
+                        }
+                    }
+                }
+                _ => {
+                    extra.push(Diagnostic::error(
+                        code::ANNOTATION_TARGET,
+                        span,
+                        "an annotation targets one node or one relationship, not a path or a pattern of several members",
+                    ));
+                    continue;
+                }
+            };
+            let props = self.convert_props(h as Handle, row, constructs);
+            let rel = PlannedRel {
+                key: row.id.clone(),
+                rel_type: Some(match row.labels.first() {
+                    Some(label) => format!("@{label}"),
+                    None => "@".to_string(),
+                }),
+                start,
+                end,
+                props,
+                span,
+                defined: true,
+                annotation: Some(annotates),
+            };
+            // An annotation without an identity is matched by its target and type, so a file
+            // may hold one such annotation of a type per target (ADR-019 section 2.3).
+            if rel_identity(&rel, self.settings).is_none() {
+                let key = rel.anonymous_key();
+                if let Some(first) = anonymous.get(&key) {
+                    extra.push(
+                        Diagnostic::error(
+                            code::ANNOTATION_DUPLICATE,
+                            span,
+                            "an annotation without an identifier is matched by its target and type, so there can be only one of this type here; give each an identifier, or merge them",
+                        )
+                        .with_related("the first one", *first),
+                    );
+                    continue;
+                }
+                anonymous.insert(key, span);
+            }
+            plan.rels.push(rel);
+        }
     }
 
     /// With an identity property configured: a definition without a usable value
@@ -1046,7 +1249,8 @@ impl Profile<'_> {
         if let Some(p) = settings.relationship_id_property.clone() {
             let mut first: HashMap<String, Span> = HashMap::new();
             for r in &plan.rels {
-                if !r.defined {
+                // An annotation without the property is matched by target and type instead.
+                if !r.defined || (r.annotation.is_some() && rel_identity(r, settings).is_none()) {
                     continue;
                 }
                 match rel_identity(r, settings) {

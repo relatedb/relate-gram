@@ -1,0 +1,3 @@
+/** An annotation targets one node or one relationship, not a path (ADR-019 section 2.2). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Error {code: "annotation.target", line: 2, column: 1, offset: 28})

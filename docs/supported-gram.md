@@ -73,6 +73,36 @@ and passes the file.
 A vector of an integer kind (`INTEGER8` to `INTEGER64`) cannot be written in gram: exporting a database that
 holds one fails and names it, and says that `embedding` carries float vectors only.
 
+## Extensions
+
+An extension accepts a construct that the strict subset rejects, by a documented mapping to the property graph. Extensions are off unless you name them (`--extension NAME`, repeatable, on `check`, `load`, `export` and `normalize`; `fix` takes none), and with none named nothing above changes. The library takes the same names in `LoadSettings::extensions` and `ExportSettings::extensions`. An unknown name is `extension.unknown` and lists the known ones. The decision is ADR-019.
+
+### `annotations`
+
+> Experimental: the mapping may change after feedback on the first release.
+
+An annotation (`@k(42) (n)`, `@@id:Label @k(42) (n)`, or the bracket spelling `[id:Label {k: 42} | (n)]`) decorates one node or one relationship. Several `@` annotations in a row merge into one. With the extension on, each loads as one relationship:
+
+| Annotation of | Stored as |
+|---|---|
+| a node | a self-loop on the node, typed `@` followed by its label (`@Doc`), or `@` when it has none; its record is the relationship's properties and its identifier is its `@id` |
+| a relationship | a relationship between the same two nodes, typed the same way, that also carries `@of`, the identity of the annotated relationship (its `@id`, or the value of the relationship identity property); the annotated relationship needs an identifier |
+
+An annotation with no identifier is matched on reload by its target and type, so loading the file again updates it. Two such annotations of one type on one target are the error `annotation.duplicate`. An annotation has at most one label. The target may be defined later in the file, and may be a relationship that the database already holds if the file restates it. `export` writes annotations last, in the bracket spelling (`[id:Label {k: v} | target]`), and checks every `@of` link: a link that names no relationship, or one that joins other nodes, fails the export and lists the offenders. A self-loop of an `@` type that you made in Cypher exports as an annotation too. With the extension off, such a self-loop exports as an ordinary relationship whose type is quoted, and an export that holds a relationship annotation fails and names the extension.
+
+In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Untyped patterns see annotations as relationships; exclude them with `WHERE NOT type(r) STARTS WITH '@'`.
+
+| You wrote | Error code | Write instead |
+|---|---|---|
+| `[x:A:B \| (n)]` | `annotation.labels` | Keep one label |
+| two annotations of one type on one target, neither with an identifier | `annotation.duplicate` | Give each an identifier, or merge them |
+| `[x \| [y \| (n)]]` | `annotation.nested` | Annotate a node or a relationship; nesting is not supported |
+| `@k(1) (a)-[:R]->(b)-[:S]->(c)` | `annotation.target` | Annotate one node or one relationship |
+| `@k(1) (a)-[:R]->(b)` | `annotation.anonymous-target` | Give the relationship an identifier: `(a)-[r:R]->(b)` |
+| a relationship annotation whose target is in neither the file nor the database, or an export whose `@of` names no relationship | `annotation.missing-target` | Restate the relationship; on export, set `relationship_id_property` if the load used one |
+| `@of` on a relationship that is not an `@` type, or that joins other nodes than its target | `annotation.invalid` | Repair the data in Cypher |
+| `--extension gramdoc` | `extension.unknown` | Use a known extension name |
+
 ## Rejected, and what to write instead
 
 | You wrote | Error code | Write instead |
@@ -84,7 +114,7 @@ holds one fails and names it, and says that `embedding` carries float vectors on
 | `(a)==>(b)`, `(a)~~>(b)` | `rel.arrow-family` | Use a thin arrow: `(a)-[:T]->(b)` |
 | `[x \| (a), (b)]` | `construct.subject-pattern` | Write the nodes and relationships separately |
 | A pattern nested more than 256 levels deep | `construct.unsupported` | Flatten the document; nesting is pattern notation, which is not loaded anyway |
-| `@desc("x") (a)` | `construct.annotation` | Remove the annotation; put the information in a property |
+| `@desc("x") (a)` | `construct.annotation` | Remove the annotation and put the information in a property, or name the `annotations` extension (see Extensions below) |
 | `(a::Label)`, `{k:: 1}` | `construct.double-colon` | Use a single colon |
 | `{r: 1..5}` | `value.range` | Store the bounds as two properties (`low: 1, high: 5`) |
 | `{h: 168cm}`, `{w: 3.5kg}` | `value.measurement` | Store a number and a unit (`height: 168, unit: "cm"`) |

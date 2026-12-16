@@ -1,0 +1,4 @@
+// An annotation before the elements it annotates.
+[n1:Doc {k: 1} | (a)]
+[n2:Doc {k: 2} | r]
+(a {x: 1})-[r:R]->(b {x: 2})

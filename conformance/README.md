@@ -33,6 +33,11 @@ Details beyond ADR-015, found while converting the Rust tests:
 - Cypher in `start.cypher` has no `\r`, `\b` or `\f` string escapes (Relate keeps the backslash); use
   `\u000D`, `\u0008` and `\u000c`.
 - Annotation cases carry the marker text, message included, in `fixed.txt`.
+- The `extensions` setting (ADR-019 section 2.1) is one string of extension names separated by commas,
+  for a load or an export; a case that sets it requires the capability named for the extension
+  (`annotations`), which an implementation declares until it offers the extension. In a `load` case the
+  `exported.txt` export and its reload use the same extensions. `Counts` takes `annotationsOnNodes` and
+  `annotationsOnRelationships`.
 
 ## Comparing graphs and values
 
@@ -116,4 +121,5 @@ without a tool its step is skipped unless `CONFORMANCE_REQUIRE_LINT=1`.
 Each diagnostic code of the library has a case, except these, each with its reason:
 
 - `construct.unsupported`: a guard against a grammar upgrade; no input of the pinned grammar reaches it, and a tree-sitter node cannot be built by hand.
+- `extension.unknown`: raised where a caller names the extensions (the command line, the settings of a case), never by a file, so a case file cannot reach it; `tests/cli.rs` and the settings unit test cover it.
 - `load.database-error`: a failure of the database itself while writing; no input makes Relate fail that way.

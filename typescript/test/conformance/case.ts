@@ -86,6 +86,8 @@ export const COUNTS_KEYS = [
   "elementsWithoutIdentifier",
   "referenceOnlyNodes",
   "tagsDropped",
+  "annotationsOnNodes",
+  "annotationsOnRelationships",
   "total",
 ];
 

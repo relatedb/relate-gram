@@ -1,0 +1,4 @@
+(a:N)
+(b:N)
+(a)-[r:KNOWS {rid: "k1"}]->(b)
+(a)-[n:`@Doc` {rid: "d1", "@of": "k1"}]->(b)

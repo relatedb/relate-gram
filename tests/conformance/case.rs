@@ -153,7 +153,7 @@ impl Case {
     }
 }
 
-const COUNTS_KEYS: [&str; 8] = [
+const COUNTS_KEYS: [&str; 10] = [
     "nodesCreated",
     "nodesUpdated",
     "relationshipsCreated",
@@ -161,6 +161,8 @@ const COUNTS_KEYS: [&str; 8] = [
     "elementsWithoutIdentifier",
     "referenceOnlyNodes",
     "tagsDropped",
+    "annotationsOnNodes",
+    "annotationsOnRelationships",
     "total",
 ];
 

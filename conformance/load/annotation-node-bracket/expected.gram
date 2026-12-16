@@ -1,0 +1,5 @@
+(a:Person {name: "Ada"})
+(b:N)
+(a)-[me:`@Thinks` {k: 42}]->(a)
+(b)-[plain:`@`]->(b)
+(a)-[:`@Tagged` {t: [1, 2]}]->(a)

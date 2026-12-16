@@ -1,0 +1,4 @@
+// An annotation of a self-loop relationship.
+(a:N)
+(a)-[r:LOOPS]->(a)
+[n:Doc {k: 1} | r]

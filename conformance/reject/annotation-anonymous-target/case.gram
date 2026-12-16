@@ -1,0 +1,3 @@
+/** An annotation of a relationship needs the relationship to have an identifier (ADR-019 section 2.3). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Error {code: "annotation.anonymous-target", line: 2, column: 1, offset: 55})

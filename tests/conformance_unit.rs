@@ -615,6 +615,8 @@ mod diagnostics_matching {
             elements_without_identifier: 4,
             reference_only_nodes: 0,
             tags_dropped: 5,
+            annotations_on_nodes: 0,
+            annotations_on_relationships: 0,
         };
         let want = |pairs: &[(&str, i64)]| {
             pairs
