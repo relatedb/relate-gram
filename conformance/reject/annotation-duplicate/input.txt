@@ -1,0 +1,4 @@
+// Two anonymous annotations of one type on one node.
+(a)
+[:Doc {k: 1} | (a)]
+[:Doc {k: 2} | (a)]

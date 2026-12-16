@@ -1,0 +1,2 @@
+/** A relationship annotation found by the identity property of the export (ADR-019 section 2.4). */
+{requires: ["annotations"], settings: {extensions: "annotations", relationshipIdProperty: "rid", identity: "property"}}

@@ -1,0 +1,3 @@
+/** Annotations of a node in the @ spelling: stacked annotations merge, and @@ adds an identifier and a label (ADR-019 sections 2.2, 2.3). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 1, relationshipsCreated: 2, annotationsOnNodes: 2, annotationsOnRelationships: 0})

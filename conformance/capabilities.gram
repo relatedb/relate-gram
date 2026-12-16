@@ -18,3 +18,4 @@
 (:Capability {name: "load", how: "declared"})
 (:Capability {name: "export", how: "declared"})
 (:Capability {name: "fix", how: "declared"})
+(:Capability {name: "annotations", how: "declared"})

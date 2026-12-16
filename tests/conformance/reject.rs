@@ -13,6 +13,8 @@ fn zero_counts() -> LoadCounts {
         elements_without_identifier: 0,
         reference_only_nodes: 0,
         tags_dropped: 0,
+        annotations_on_nodes: 0,
+        annotations_on_relationships: 0,
     }
 }
 

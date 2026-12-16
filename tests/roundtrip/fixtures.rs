@@ -114,6 +114,7 @@ fn export_by_email() -> ExportSettings {
         identity: IdentityMode::Property,
         node_id_property: Some("email".into()),
         relationship_id_property: None,
+        ..ExportSettings::default()
     }
 }
 

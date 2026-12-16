@@ -1,0 +1,3 @@
+// An anonymous annotation, loaded again with a new record.
+(a)
+[:Memo {w: 2} | (a)]

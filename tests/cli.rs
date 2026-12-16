@@ -543,3 +543,77 @@ fn fix_tags_error_removes_tags() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+// --- the annotations extension (ADR-019, spec 013) ---------------------------------
+
+const ANNOTATED: &str = "(a:N)\n(b:N)\n(a)-[r:R]->(b)\n[n:Doc {k: 1} | (a)]\n[c:Doc | r]\n";
+
+fn annotated_file(name: &str) -> PathBuf {
+    let dir = scratch(name);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("annotated.gram");
+    std::fs::write(&path, ANNOTATED).unwrap();
+    path
+}
+
+#[test]
+fn annotations_are_refused_without_the_extension_and_the_error_names_it() {
+    let path = annotated_file("ext-off");
+    let o = run(&["check", path.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o.stderr).contains("--extension annotations"));
+}
+
+#[test]
+fn check_and_normalize_take_the_extension() {
+    let path = annotated_file("ext-on");
+    let p = path.to_str().unwrap();
+    let o = run(&["check", p, "--extension", "annotations"]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+    let o = run(&["normalize", p, "--extension", "annotations"]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+    let out = text(&o.stdout);
+    assert!(out.contains("[n:Doc {k: 1} | (a)]"), "{out}");
+    assert!(out.contains("[c:Doc | r]"), "{out}");
+}
+
+#[test]
+fn load_and_export_take_the_extension_and_the_report_counts_annotations() {
+    let path = annotated_file("ext-load");
+    let db = path.parent().unwrap().join("db");
+    let d = db.to_str().unwrap();
+    let o = run(&[
+        "load",
+        path.to_str().unwrap(),
+        "--db",
+        d,
+        "--extension",
+        "annotations",
+    ]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+    assert!(text(&o.stdout).contains("1 annotation(s) of nodes and 1 of relationships"));
+    let o = run(&["export", "--db", d]);
+    assert_eq!(
+        o.status.code(),
+        Some(1),
+        "a relationship annotation needs the extension"
+    );
+    assert!(text(&o.stderr).contains("--extension annotations"));
+    let o = run(&["export", "--db", d, "--extension", "annotations"]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+}
+
+#[test]
+fn an_unknown_extension_is_a_usage_error_and_fix_takes_none() {
+    let path = annotated_file("ext-bad");
+    let p = path.to_str().unwrap();
+    let o = run(&["check", p, "--extension", "gramdoc"]);
+    assert_eq!(o.status.code(), Some(2));
+    let err = text(&o.stderr);
+    assert!(
+        err.contains("not a known extension") && err.contains("annotations"),
+        "{err}"
+    );
+    let o = run(&["fix", p, "--extension", "annotations"]);
+    assert_eq!(o.status.code(), Some(2));
+}

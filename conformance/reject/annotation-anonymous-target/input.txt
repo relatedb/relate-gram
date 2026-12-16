@@ -1,0 +1,2 @@
+// An annotation of a relationship with no identifier.
+@k(1) (a)-[:R]->(b)

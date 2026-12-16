@@ -1,0 +1,3 @@
+/** Annotations of a node in the bracket spelling, with and without a label, identifier and record (ADR-019 section 2.2). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 2, relationshipsCreated: 3, annotationsOnNodes: 3, annotationsOnRelationships: 0})

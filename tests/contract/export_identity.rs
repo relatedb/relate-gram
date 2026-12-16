@@ -8,6 +8,7 @@ fn settings(mode: IdentityMode, node: Option<&str>, rel: Option<&str>) -> Export
         identity: mode,
         node_id_property: node.map(str::to_string),
         relationship_id_property: rel.map(str::to_string),
+        ..ExportSettings::default()
     }
 }
 

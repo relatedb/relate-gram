@@ -77,11 +77,11 @@ def case_dirs():
 @pytest.mark.parametrize("directory", case_dirs(), ids=lambda p: p.name)
 def test_export_case(directory: Path):
     header, expected_codes = read_case(directory)
-    settings = export_settings(header.get("settings", {}))
     # A case whose capabilities this process's Relate lacks (16-bit vectors, mixed lists) is skipped, not failed.
     start = (directory / "start.cypher").read_text(encoding="utf-8")
     if not capabilities.applicable(list(header.get("requires", [])), suite.probed_capabilities()) or "FLOAT16" in start:
         pytest.skip("the case needs a capability this Relate lacks")
+    settings = export_settings(header.get("settings", {}))
     conn = relate.connect(":memory:")
     try:
         apply_start(conn, start)

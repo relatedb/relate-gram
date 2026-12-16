@@ -145,3 +145,35 @@ fn a_thousand_embeddings_load_and_export() {
     assert_eq!(out.matches("embedding`").count(), 1_000);
     println!("1,000 embeddings of dimension {dim}: load {load:?}, export {export:?}");
 }
+
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn ten_thousand_annotations_load_and_export_within_the_limit() {
+    let mut s = gram(10_000, 0, false);
+    for i in 0..10_000 {
+        s.push_str(&format!("[a{i}:Doc {{w: {i}}} | (n{i})]\n"));
+    }
+    let db = Database::open(":memory:").unwrap();
+    let mut conn = db.connect().unwrap();
+    let extensions = relate_gram::settings::Extensions::from_names(["annotations"]).unwrap();
+    let t = Instant::now();
+    let load = relate_gram::settings::LoadSettings {
+        extensions,
+        ..Default::default()
+    };
+    relate_gram::load(&mut conn, s.as_bytes(), &load).expect("load");
+    let loaded = t.elapsed();
+    let t = Instant::now();
+    let out = relate_gram::export(
+        &mut conn,
+        &relate_gram::settings::ExportSettings {
+            extensions,
+            ..Default::default()
+        },
+    )
+    .expect("export");
+    let exported = t.elapsed();
+    println!("10,000 nodes + 10,000 annotations: load {loaded:?}, export {exported:?}");
+    assert!(out.lines().count() >= 20_000);
+    assert!(loaded < LIMIT && exported < LIMIT);
+}

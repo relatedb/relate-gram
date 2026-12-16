@@ -1,0 +1,3 @@
+/** An annotation of a relationship is a parallel relationship that carries @of (ADR-019 section 2.3). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 2, relationshipsCreated: 4, annotationsOnNodes: 0, annotationsOnRelationships: 2})

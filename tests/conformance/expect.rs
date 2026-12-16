@@ -102,6 +102,8 @@ pub fn compare_counts(
             "elementsWithoutIdentifier" => Some(got.elements_without_identifier as i64),
             "referenceOnlyNodes" => Some(got.reference_only_nodes as i64),
             "tagsDropped" => Some(got.tags_dropped as i64),
+            "annotationsOnNodes" => Some(got.annotations_on_nodes as i64),
+            "annotationsOnRelationships" => Some(got.annotations_on_relationships as i64),
             "total" => total.map(|t| t as i64),
             _ => None,
         };

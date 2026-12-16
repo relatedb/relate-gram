@@ -1,0 +1,2 @@
+/** A relationship annotation is written against its target by identifier (ADR-019 section 2.5). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}

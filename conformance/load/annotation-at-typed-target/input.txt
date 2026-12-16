@@ -1,0 +1,5 @@
+// A relationship of an @ type, annotated.
+(a:N)
+(b:N)
+(a)-[r:`@Seen`]->(b)
+[n:Doc | r]

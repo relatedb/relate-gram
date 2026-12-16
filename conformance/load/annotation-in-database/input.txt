@@ -1,0 +1,3 @@
+// Restate a stored relationship and annotate it.
+(a)-[k:KNOWS]->(b)
+[n:Doc {k: 1} | k]

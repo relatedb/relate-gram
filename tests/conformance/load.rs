@@ -69,14 +69,27 @@ pub fn run_load_export(
         problems.push(graph::describe_difference(&expected, &got));
     }
     if let Some(want) = exported {
-        match relate_gram::export(&mut conn, &Default::default()) {
+        match relate_gram::export(
+            &mut conn,
+            &relate_gram::settings::ExportSettings {
+                extensions: load_settings.extensions,
+                ..Default::default()
+            },
+        ) {
             Err(f) => problems.push(format!("the export failed: {}", describe(&f.diagnostics))),
             Ok(out) => {
                 if out.as_bytes() != want {
                     problems.push(super::export::first_difference(want, out.as_bytes()));
                 }
                 let (_db2, mut again) = db::fresh("")?;
-                match relate_gram::load(&mut again, out.as_bytes(), &Default::default()) {
+                match relate_gram::load(
+                    &mut again,
+                    out.as_bytes(),
+                    &relate_gram::settings::LoadSettings {
+                        extensions: load_settings.extensions,
+                        ..Default::default()
+                    },
+                ) {
                     Err(f) => problems.push(format!(
                         "the export did not load: {}",
                         describe(&f.diagnostics)

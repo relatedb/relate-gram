@@ -1,0 +1,3 @@
+/** @of on a relationship whose type does not start with @ is invalid (ADR-019 section 2.4). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Error {code: "annotation.invalid"})

@@ -1,0 +1,3 @@
+/** With a relationship identity property, @of holds the target's property value (ADR-019 section 2.3). */
+{requires: ["annotations"], settings: {extensions: "annotations", relationshipIdProperty: "rid"}}
+(:Counts {nodesCreated: 2, relationshipsCreated: 2, annotationsOnNodes: 0, annotationsOnRelationships: 1})

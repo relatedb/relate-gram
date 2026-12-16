@@ -1,0 +1,3 @@
+/** An annotation of a relationship that is a self-loop is a self-loop that carries @of, so it is a relationship annotation and not a node annotation (ADR-019 section 2.4). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 1, relationshipsCreated: 2, annotationsOnNodes: 0, annotationsOnRelationships: 1})

@@ -13,6 +13,7 @@ for (const [id, dir] of collection.cases("load")) {
   test(`load/${id} checks clean`, async () => {
     const api = await pkg();
     const c = readCase(dir, "load", id);
+    if (c.requires.includes("annotations")) return; // the package follows to the annotations extension in its own spec (ADR-019)
     const settings = c.settings.nodeIdProperty !== undefined ? { nodeIdProperty: String(c.settings.nodeIdProperty) } : {};
     const report = api.check(readFileSync(join(dir, "input.txt")), settings);
     const { errors, warnings } = expect.split(report.diagnostics);

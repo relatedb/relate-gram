@@ -113,13 +113,13 @@ An arity-2 pattern whose member is a relationship is a relationship of a relatio
 The leading candidate is that an annotation becomes one relationship whose type is `@` followed by its label, or the bare `@` when it has none, in the manner of a component attached to an entity. Its endpoints are those of the annotated element:
 
 - **On a node:** a self-relationship on that node. `DETACH DELETE` of the node removes its annotations with it.
-- **On a relationship:** a relationship between the same two nodes, in the same direction. It carries a reserved property, provisionally `annotates`, holding the identifier of the annotated relationship. The annotated relationship must have an identifier; annotating an anonymous relationship is a located error. Endpoints alone cannot name the target when several relationships join the same two nodes.
+- **On a relationship:** a relationship between the same two nodes, in the same direction. It carries a reserved property, provisionally `@of`, holding the identifier of the annotated relationship. The annotated relationship must have an identifier; annotating an anonymous relationship is a located error. Endpoints alone cannot name the target when several relationships join the same two nodes.
 
 The annotation's record becomes the relationship's properties; stacked `@k` annotations merge into one record, as the notation defines. An identifier on the annotation (`@@me:...`) is kept as its `@id`. An annotation has at most one label, which becomes the type, so a relationship's one-type rule holds; an annotation with several labels is rejected. A relationship whose type starts with `@` is an ordinary relationship to the loader, so a self-loop of such a type and the annotation of the same name store the same graph.
 
 Annotations are separate records, not merged into the annotated element's properties, because two contexts over one element (`[:French {name: "nom"} | Person]` over a `Person` that already has `name`) would collide.
 
-Load and export check that every `annotates` value resolves to a relationship with that identifier between the same two nodes, and report a located error otherwise. The check covers external edits too: a user who deletes the annotated relationship in Cypher leaves an orphan, and the next export names it.
+Load and export check that every `@of` value resolves to a relationship with that identifier between the same two nodes, and report a located error otherwise. The check covers external edits too: a user who deletes the annotated relationship in Cypher leaves an orphan, and the next export names it.
 
 Nested annotation patterns (`[x | [y | n]]`, an annotation whose member is another annotation) are outside the first mapping (7.3).
 
@@ -165,11 +165,11 @@ Export has two forms to choose between (7.6). A doc comment with no following el
 
 ## 7. Open Questions
 
-7.1. What are the reserved property keys called, and where does the namespace sit relative to the reserved graph names of RFC-003? (ADR-019 proposes `@annotates` for annotations.)
+7.1. What are the reserved property keys called, and where does the namespace sit relative to the reserved graph names of RFC-003? (ADR-019 proposes `@of` for annotations.)
 
 7.2. Is a self-loop of an `@` type a node annotation by shape, whoever wrote it? ADR-019 proposes yes, since the stored graph is identical.
 
-7.3. What happens to nested annotation patterns: always rejected, or chained by pointing the inner annotation at the outer one with `annotates`?
+7.3. What happens to nested annotation patterns: always rejected, or chained by pointing the inner annotation at the outer one with `@of`?
 
 7.4. What does export do when a database holds annotations and the extension is off? ADR-019 proposes plain quoted relationships for node annotations and an error for relationship annotations, whose link key cannot be written in a file.
 

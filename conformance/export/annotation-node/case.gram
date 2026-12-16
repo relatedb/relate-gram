@@ -1,0 +1,2 @@
+/** A node annotation is written in the bracket spelling after the relationships, with a generated identifier when it has none (ADR-019 section 2.5). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}

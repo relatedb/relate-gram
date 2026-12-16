@@ -4,7 +4,7 @@ use relate::Database;
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
 use relate_gram::render::render;
-use relate_gram::settings::{ExportSettings, IdentityMode, LoadSettings, TagPolicy};
+use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings, TagPolicy};
 use std::io::{Read, Write};
 use std::process::ExitCode;
 
@@ -26,6 +26,8 @@ OPTIONS
     --db PATH                       The Relate database (a directory; created by `load`)
     --node-id-property NAME         Use a node property as identity instead of `@id`
     --relationship-id-property NAME Use a relationship property as identity
+    --extension NAME                Turn on an experimental extension (repeatable; `check`, `load`, `export`
+                                    and `normalize`): annotations
     --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --identity auto|generate|property
                                     How `export` and `normalize` choose identifiers (default auto)
@@ -65,6 +67,7 @@ struct Options {
     load: LoadSettings,
     export: ExportSettings,
     fix: FixOptions,
+    extensions: Vec<String>,
     in_place: bool,
     no_backup: bool,
     force: bool,
@@ -125,6 +128,7 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
                 o.load.relationship_id_property = Some(v.clone());
                 o.export.relationship_id_property = Some(v);
             }
+            "--extension" => o.extensions.push(value(&mut it, &arg)?),
             "--tags" => {
                 o.load.tags = match value(&mut it, &arg)?.as_str() {
                     "warn" => TagPolicy::Warn,
@@ -197,6 +201,15 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             return usage("--in-place needs a file, not standard input")
         }
         _ => {}
+    }
+    if !o.extensions.is_empty() {
+        if let Command::Fix = command {
+            return usage("fix takes no --extension; it corrects the errors of the strict subset");
+        }
+        let set = Extensions::from_names(o.extensions.iter().map(String::as_str))
+            .map_err(|d| Usage(d.message))?;
+        o.load.extensions = set;
+        o.export.extensions = set;
     }
     if o.files.iter().filter(|f| *f == "-").count() > 1 {
         return usage("standard input can be given only once");
@@ -281,6 +294,12 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                             c.nodes_updated,
                             c.relationships_updated
                         );
+                        if c.annotations_on_nodes + c.annotations_on_relationships > 0 {
+                            println!(
+                                "{name}: {} annotation(s) of nodes and {} of relationships (counted in the relationships above)",
+                                c.annotations_on_nodes, c.annotations_on_relationships
+                            );
+                        }
                     }
                     Err(f) => {
                         show(&f.diagnostics, &bytes, &name, o.quiet);

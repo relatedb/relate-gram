@@ -1,0 +1,8 @@
+(a:N)
+(b:N)
+
+(a)-[r:KNOWS {since: 2020}]->(b)
+(a)-[q:LIKES]->(b)
+
+[c:Context {source: census} | q]
+[note:Doc {text: hello} | r]

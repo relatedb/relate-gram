@@ -1,0 +1,3 @@
+// The annotation m is stored; its record changes.
+(a)
+[m:Memo {w: 2} | (a)]

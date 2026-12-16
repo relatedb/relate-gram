@@ -1,0 +1,2 @@
+/** With the extension off, a node annotation is an ordinary relationship with a quoted type (ADR-019 section 2.6). */
+{requires: []}

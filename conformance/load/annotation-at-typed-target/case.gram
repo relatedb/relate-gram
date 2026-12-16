@@ -1,0 +1,3 @@
+/** A relationship whose type starts with @ is an ordinary relationship to the loader, so it can be annotated (ADR-019 sections 2.3, 2.4). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}
+(:Counts {nodesCreated: 2, relationshipsCreated: 2, annotationsOnNodes: 0, annotationsOnRelationships: 1})

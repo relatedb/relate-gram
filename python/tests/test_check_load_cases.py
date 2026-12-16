@@ -35,6 +35,8 @@ def _settings(text: str) -> LoadSettings:
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.name)
 def test_load_case_checks_clean(case: Path):
     text = (case / "case.gram").read_text()
+    if '"annotations"' in text:
+        pytest.skip("the Python package follows to the annotations extension in its own spec (ADR-019)")
     report = check((case / "input.txt").read_bytes(), _settings(text))
     errors = [str(d) for d in report.diagnostics if d.is_error()]
     assert errors == []
