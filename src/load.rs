@@ -50,7 +50,7 @@ fn to_value(v: &GramValue) -> Result<Value, Diagnostic> {
 }
 
 fn map_value(map: BTreeMap<String, Value>) -> Value {
-    Value::Map(Arc::new(map))
+    Value::Map(Arc::new(map.into()))
 }
 
 /// The properties to write for an element. `identity` is the gram identifier to
@@ -372,11 +372,10 @@ fn write_in_transaction(
 /// Find out, before anything is written, whether the database accepts 16-bit vectors, if the plan
 /// holds any `F16` or `BF16` embedding (ADR-014 section 2.2).
 ///
-/// Relate refuses the 16-bit kinds unless `RELATE_PREVIEW=float16-coordinate-types` is set, and
-/// it decides from the statement text, so the failure of the batch statement would quote no
-/// content and point at one value of many. One probe lets the load stop with nothing written
-/// and report every affected value. The loader never sets the flag: it belongs to the caller's
-/// environment.
+/// Relate 1.7 refuses the 16-bit kinds outright (before 1.7 they needed the preview flag
+/// `RELATE_PREVIEW=float16-coordinate-types`), and it decides from the statement text, so the
+/// failure of the batch statement would quote no content and point at one value of many. One probe
+/// lets the load stop with nothing written and report every affected value.
 fn probe_sixteen_bit(conn: &mut Connection, plan: &LoadPlan) -> Result<(), Vec<Diagnostic>> {
     let affected: Vec<Span> = plan
         .nodes
@@ -399,8 +398,8 @@ fn probe_sixteen_bit(conn: &mut Connection, plan: &LoadPlan) -> Result<(), Vec<D
                 code::VALUE_TAG_CONTENT,
                 span,
                 format!(
-                    "this database does not accept 16-bit vectors ({e}); start the process with \
-                     RELATE_PREVIEW=float16-coordinate-types to load `F16` and `BF16` embeddings"
+                    "this database does not accept 16-bit vectors ({e}); Relate 1.7 no longer supports the \
+                     FLOAT16 and BFLOAT16 coordinate types, so `F16` and `BF16` embeddings cannot be loaded"
                 ),
             )
         })

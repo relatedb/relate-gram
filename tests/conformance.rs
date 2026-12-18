@@ -1,5 +1,6 @@
 //! Runs the conformance collection (ADR-015, spec 006) with Relate's 16-bit preview flag unset.
-//! `conformance16.rs` is the pass with the flag set; together they cover every case.
+//! Relate 1.7 hides the flag, so there is no pass with it set in the crate; the Python and
+//! TypeScript packages still run both passes against Relate 1.5 and 1.6.
 #![allow(dead_code)]
 
 #[path = "conformance/mod.rs"]

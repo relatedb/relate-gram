@@ -141,7 +141,7 @@ fn as_int(v: &Value) -> Option<i64> {
 
 fn as_map(v: &Value) -> Option<BTreeMap<String, Value>> {
     match v {
-        Value::Map(m) => Some((**m).clone()),
+        Value::Map(m) => Some(m.iter().map(|(k, v)| (k.clone(), v.clone())).collect()),
         _ => None,
     }
 }
@@ -342,7 +342,9 @@ fn value_text(v: &Value) -> Result<String, String> {
             }
             canonical(&GramValue::array(parts))
         }
-        Value::Vector { coord, values } => canonical(&vector_value(&format!("{coord:?}"), values)?),
+        Value::Vector { coord, coords } => {
+            canonical(&vector_value(&format!("{coord:?}"), &coords.to_f64_vec())?)
+        }
         other => canonical(&scalar_value(other)?),
     }
 }
@@ -352,7 +354,7 @@ fn value_text(v: &Value) -> Result<String, String> {
 /// `relate` does not export its vector kind type, so the kind is read from its `Debug` name; a
 /// test creates one vector of each kind, so a renamed variant fails there. An integer kind, or a
 /// name not known here, has no gram form.
-fn vector_value(kind: &str, values: &[Value]) -> Result<GramValue, String> {
+fn vector_value(kind: &str, floats: &[f64]) -> Result<GramValue, String> {
     let dtype = match kind {
         "Float16" => EmbeddingDtype::F16,
         "BFloat16" => EmbeddingDtype::BF16,
@@ -364,17 +366,7 @@ fn vector_value(kind: &str, values: &[Value]) -> Result<GramValue, String> {
             ))
         }
     };
-    let floats = values
-        .iter()
-        .map(|v| match v {
-            Value::Float(f) => Ok(*f),
-            other => Err(format!(
-                "a {kind} vector holds a {} element",
-                kind_name(other)
-            )),
-        })
-        .collect::<Result<Vec<f64>, String>>()?;
-    let bytes = crate::typed::elements::narrow(dtype, &floats);
+    let bytes = crate::typed::elements::narrow(dtype, floats);
     let embedding = Embedding::new(dtype, floats.len(), bytes).map_err(|d| d.message)?;
     Ok(embedding.to_value())
 }

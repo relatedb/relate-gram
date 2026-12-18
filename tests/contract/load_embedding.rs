@@ -41,16 +41,10 @@ fn expected_elements(content: &str) -> Vec<f64> {
 }
 
 fn vector(v: &Value) -> (String, Vec<f64>) {
-    let Value::Vector { coord, values } = v else {
+    let Value::Vector { coord, coords } = v else {
         panic!("expected a vector, got {v:?}");
     };
-    let floats = values
-        .iter()
-        .map(|x| match x {
-            Value::Float(f) => *f,
-            other => panic!("expected a float element, got {other:?}"),
-        })
-        .collect();
+    let floats = coords.to_f64_vec();
     (format!("{coord:?}"), floats)
 }
 
@@ -179,7 +173,7 @@ fn the_dimension_limit_itself_loads() {
         .to_normal_content();
     let (_db, mut c) = fresh_db();
     load_str(&mut c, &format!("(a {{e: embedding`{content}`}})")).unwrap();
-    let Value::Vector { values, .. } = node_prop(&mut c, "a", "e") else {
+    let Value::Vector { coords: values, .. } = node_prop(&mut c, "a", "e") else {
         panic!("vector");
     };
     assert_eq!(values.len(), 4096);

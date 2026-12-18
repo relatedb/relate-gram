@@ -18,7 +18,7 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.96.0
+          toolchain: 1.99.1
           components: rustfmt, clippy
       - run: scripts/check-public-api.sh
       - run: cargo fmt --check
@@ -72,7 +72,7 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.96.0
+          toolchain: 1.99.1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -95,5 +95,5 @@ jobs:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.96.0
+          toolchain: 1.99.1
       - run: cargo test --release --test perf -- --ignored

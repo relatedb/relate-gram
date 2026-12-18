@@ -50,14 +50,14 @@ fn a_list_of_one_typed_kind_is_written_as_an_array_of_tagged_strings() {
         &mut c,
         "CREATE (:L {dates: [date('2024-01-01'), date('2024-02-02')], \
          spans: [duration('P1D'), duration('PT1H')], \
-         places: [point({x: 1.0, y: 2.0}), point({x: 1.0, y: 2.0, z: 3.0})], \
+         places: [point({x: 1.0, y: 2.0}), point({x: 3.0, y: 4.0})], \
          ids: [uuid('123e4567-e89b-12d3-a456-426614174000')]})",
     );
     let text = export_str(&mut c).unwrap();
     for want in [
         "dates: [date`2024-01-01`, date`2024-02-02`]",
         "spans: [duration`P1D`, duration`PT1H`]",
-        "places: [point`SRID=7203;1 2`, point`SRID=9157;1 2 3`]",
+        "places: [point`SRID=7203;1 2`, point`SRID=7203;3 4`]",
         "ids: [uuid`123e4567-e89b-12d3-a456-426614174000`]",
     ] {
         assert!(text.contains(want), "missing {want} in:\n{text}");
@@ -70,18 +70,6 @@ fn a_list_of_one_typed_kind_is_written_as_an_array_of_tagged_strings() {
     );
 }
 
-#[test]
-fn a_list_that_mixes_temporal_kinds_fails_the_export_and_is_listed() {
-    let (_db, mut c) = fresh_db();
-    run(
-        &mut c,
-        "CREATE (:M {xs: [date('2024-01-01'), datetime('2024-01-01T00:00:00Z')]})",
-    );
-    let f = export_str(&mut c).unwrap_err();
-    assert_eq!(codes_of(&f), vec!["export.value"]);
-    assert!(
-        f.diagnostics[0].message.contains("xs"),
-        "{}",
-        f.diagnostics[0].message
-    );
-}
+// A list that mixes temporal kinds, or points of two coordinate systems, cannot be stored in
+// Relate 1.6 and later, so the export has none to refuse (the conformance cases keep one kind
+// per list).

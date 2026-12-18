@@ -12,8 +12,8 @@ Anything else is rejected with an error that says what it is and where it is.
 - **A release binary** (macOS Apple silicon and Intel, Linux x86-64): download the archive from the
   [Releases page](https://github.com/relatedb/relate-gram/releases), check it against `SHA256SUMS`, and put
   `relate-gram` on your `PATH`.
-- **From crates.io**: `cargo install relate-gram` (Rust 1.90 or later).
-- **As a library**: `cargo add relate-gram`. It works with Relate 1.0.x.
+- **From crates.io**: `cargo install relate-gram` (Rust 1.99 or later).
+- **As a library**: `cargo add relate-gram`. It works with Relate 1.7.x.
 
 ## Quick start
 
@@ -112,4 +112,4 @@ cargo test --release --test perf -- --ignored           # the 10,000-element per
 cargo bench --bench load_export
 ```
 
-Rust 1.96.0 is pinned in `rust-toolchain.toml`. `relate` is the published 1.0.x crate (`~1.0`).
+Rust 1.99.1 is pinned in `rust-toolchain.toml`. `relate` is the published 1.7.x crate (`~1.7`).
