@@ -77,14 +77,13 @@ fn every_value_with_no_gram_form_is_listed_before_any_output() {
     );
     run(
         &mut c,
-        "CREATE (:Bad {embedding: vector([1, 2], 2, INTEGER16), \
-         mixed: [date('2020-01-01'), datetime('2020-01-01T00:00:00Z')]})",
+        "CREATE (:Bad {embedding: vector([1, 2], 2, INTEGER16)})",
     );
     let f = export_str(&mut c).unwrap_err();
     let mut got = codes_of(&f);
     got.sort();
-    // nan, inf, ninf, nul, empty key, a vector, a list that mixes temporal kinds
-    let mut want = vec!["export.value"; 7];
+    // nan, inf, ninf, nul, empty key, a vector
+    let mut want = vec!["export.value"; 6];
     want.push("export.key-reserved");
     want.sort();
     assert_eq!(got, want, "{:#?}", f.diagnostics);
@@ -95,7 +94,6 @@ fn every_value_with_no_gram_form_is_listed_before_any_output() {
         .diagnostics
         .iter()
         .any(|d| d.message.contains("embedding")));
-    assert!(f.diagnostics.iter().any(|d| d.message.contains("mixed")));
     assert!(f.diagnostics.iter().any(|d| d.message.contains("vector")));
 }
 

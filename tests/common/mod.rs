@@ -1,7 +1,7 @@
 //! Shared test support: database setup, diagnostic assertions and graph comparison.
 #![allow(dead_code)]
 
-use relate::{Connection, Database, Value};
+use relate::{Connection, Database, Value, ValueMap};
 use relate_gram::diagnostics::Diagnostic;
 use std::collections::BTreeMap;
 
@@ -55,11 +55,11 @@ pub fn fmt_value(v: &Value) -> String {
     }
 }
 
-fn fmt_map(m: &BTreeMap<String, Value>) -> String {
+fn fmt_map(m: &ValueMap) -> String {
     fmt_map_with(m, true)
 }
 
-fn fmt_map_with(m: &BTreeMap<String, Value>, include_ids: bool) -> String {
+fn fmt_map_with(m: &ValueMap, include_ids: bool) -> String {
     let inner: Vec<String> = m
         .iter()
         .filter(|(k, _)| include_ids || k.as_str() != "@id")
@@ -213,7 +213,10 @@ pub fn create_node(conn: &mut Connection, labels: &str, props: Vec<(&str, Value)
         map.insert(k.to_string(), v);
     }
     let mut params = BTreeMap::new();
-    params.insert("props".to_string(), Value::Map(std::sync::Arc::new(map)));
+    params.insert(
+        "props".to_string(),
+        Value::Map(std::sync::Arc::new(map.into())),
+    );
     conn.query_with_params(&format!("CREATE (n{labels}) SET n = $props"), params)
         .unwrap_or_else(|e| panic!("create_node failed: {e}"));
 }

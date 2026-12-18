@@ -1,8 +1,8 @@
 [package]
 name = "relate-gram"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
-rust-version = "1.90"
+rust-version = "1.99"
 description = "Load gram files into Relate, export Relate databases as gram, and fix files the strict loader rejects"
 license = "Apache-2.0"
 authors = ["The Relate Authors"]
@@ -17,8 +17,8 @@ exclude = ["/external", "/specs", "/design", "/tests", "/scripts", "/benches", "
 name = "relate_gram"
 
 [dependencies]
-# Relate 1.0.x, the first public release. The parquet snapshot codec is not used here.
-relate = { version = "~1.0", default-features = false }
+# Relate 1.7.x. The parquet snapshot codec is not used here.
+relate = { version = "~1.7", default-features = false }
 thiserror = "2"
 gram-value = "0.2"
 # The semantic layer that reads gram (ADR-016): exact pin while it is 0.x (ADR-016 section 2.4).

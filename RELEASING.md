@@ -32,7 +32,7 @@ workflow checks this). A published version cannot be replaced, only yanked. Afte
 ## Dependency updates
 
 When a new Relate minor version is released, re-run the tests and the performance check, then widen the
-`~1.0` requirement in `Cargo.toml` deliberately. `gram-frame` is pinned exactly while it is 0.x; a bump reruns
+`~1.7` requirement in `Cargo.toml` deliberately. `gram-frame` is pinned exactly while it is 0.x; a bump reruns
 the whole suite, the conformance collection and the performance check (ADR-016 section 2.4).
 
 ## Publishing the Python package to PyPI

@@ -7,17 +7,31 @@ command line or the library interface.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+Relate 1.7, and the first extension. A minor version: the crate needs Relate 1.7 and Rust 1.99, the settings
+structs gain a field, and 16-bit embeddings no longer load.
+
+### Added
+
+- The opt-in `annotations` extension (ADR-019, RFC-008; experimental): `relate-gram check|load|export|normalize --extension annotations`, or `extensions` on `LoadSettings` and `ExportSettings`. An annotation (`@k(1) (n)`, `[id:Label {k: 1} | (n)]`) loads as one relationship typed `@<label>`: a self-loop on a node, a parallel relationship carrying the reserved key `@of` on a relationship. An annotation with no identifier is matched on reload by its target and type. Export writes annotations last and checks every `@of` link. New diagnostic codes `extension.unknown`, `annotation.labels`, `annotation.nested`, `annotation.target`, `annotation.anonymous-target`, `annotation.missing-target`, `annotation.invalid` and `annotation.duplicate`; the load report counts annotations. Without the extension an annotation is still an error, now naming the extension.
+
+### Changed
+
+- Requires Relate `~1.7` (was `~1.0`) and Rust 1.99 (the toolchain pin and `rust-version` follow Relate's own). The library follows Relate 1.7's `Value::Map` (`ValueMap`) and packed `Value::Vector` coordinates; load and export results are unchanged.
+- `F16` and `BF16` embeddings do not load: Relate 1.7 no longer supports the FLOAT16 and BFLOAT16 vector kinds, so the preview flag `float16-coordinate-types` is gone. The load stops before writing, with one `value.tag-content` error per value that says so. `F32` and `F64` are unchanged.
+- `RELEASING.md`, `README.md` and `docs/supported-gram.md` describe Relate 1.7.
+- A pattern nested more than 256 levels deep is an error (`construct.unsupported`). The limit is gram-frame's (its ADR-010): patterns compose by reference, so deep nesting is not idiomatic, and it is hard on WebAssembly hosts. The profile reports the refusal; the limit can be raised in gram-frame if a real need appears.
+
 ### Conformance
 
+- Collection 0.2.0 adds the `annotations` capability and the setting `extensions`; the load report counts `annotationsOnNodes` and `annotationsOnRelationships`. Generated annotation names (`a0`, `a1`, ...) count as generated identifiers when graphs are compared.
 - Collection 0.1.1: Relate 1.6 stores no mixed lists, no 16-bit vectors and returns dates before year 1, so the cases that depend on those are gated by new capabilities (`mixed-point-lists`, `mixed-temporal-lists`, `date-before-year-1`): `load/typed-lists` and `export/typed-lists` keep one coordinate system per list, and `load/typed-lists-mixed-points`, `export/typed-lists-mixed-points` and `load/typed-date-before-year-1` carry the rest. No library change.
 
 ### Internal
 
 - `gram-frame` is pinned `=0.1.9` (ADR-016 2.4); the suite and the conformance collection pass unchanged.
 
-### Changed
-
-- A pattern nested more than 256 levels deep is an error (`construct.unsupported`). The limit is gram-frame's (its ADR-010): patterns compose by reference, so deep nesting is not idiomatic, and it is hard on WebAssembly hosts. The profile reports the refusal; the limit can be raised in gram-frame if a real need appears.
 
 ## [0.4.0] - 2026-12-03
 

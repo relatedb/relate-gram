@@ -65,10 +65,10 @@ the text loads back to the same vector. Three limits are Relate's, not the tag's
 a database: a vector has at most 4096 elements, no element may be NaN or an infinity, and a property holds one
 vector, not a list of them.
 
-`F16` and `BF16` (`FLOAT16` and `BFLOAT16`) load only when the process was started with
-`RELATE_PREVIEW=float16-coordinate-types`. `relate-gram` never sets that flag. Without it, a load that holds
-such an embedding stops before writing anything and reports every one of them; `check` cannot know the flag
-and passes the file.
+`F16` and `BF16` (`FLOAT16` and `BFLOAT16`) do not load: Relate 1.7 no longer supports those two vector
+kinds (before 1.7 they needed `RELATE_PREVIEW=float16-coordinate-types`). A load that holds such an embedding
+stops before writing anything and reports every one of them; `check` cannot ask the database and passes the file.
+`F32` and `F64` are unaffected.
 
 A vector of an integer kind (`INTEGER8` to `INTEGER64`) cannot be written in gram: exporting a database that
 holds one fails and names it, and says that `embedding` carries float vectors only.
@@ -126,7 +126,7 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | ``{when: date`2024-13-45`}``, ``{t: time`10:30`}`` (no offset), ``{g: point`SRID=4326;POINT(1 2)`}`` | `value.tag-content` | Write the content in the form the tag takes (see Typed values above); the message says what is wrong |
 | ``{e: embedding`...`}`` with 4097 elements, or an element that is NaN or infinite | `value.tag-content` | Relate stores at most 4096 finite elements; the message names the dimension or the index |
 | ``{es: [embedding`...`, embedding`...`]}`` | `value.tag-content` | Write one property per vector; a list of vectors has no Relate type |
-| ``{e: embedding`...`}`` of dtype `F16` or `BF16`, in a process without the preview flag | `value.tag-content` | Start the process with `RELATE_PREVIEW=float16-coordinate-types` (found at load time, not by `check`) |
+| ``{e: embedding`...`}`` of dtype `F16` or `BF16`, | `value.tag-content` | Use `F32` or `F64`; Relate 1.7 does not support 16-bit vectors (found at load time, not by `check`) |
 | `{k: 1, k: 2}` | `key.duplicate` | Write the key once |
 | `{"": 1}` | `key.empty` | Give the property a name |
 | `{"@k": 1}` | `key.reserved` | Keys that start with `@` are written by the loader; rename it |

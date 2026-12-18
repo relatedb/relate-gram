@@ -20,16 +20,10 @@ fn create(c: &mut relate::Connection, kind: &str, xs: &[f64]) {
 
 fn read(c: &mut relate::Connection) -> (String, Vec<u64>) {
     let rows = run(c, "MATCH (n:P) RETURN n.e");
-    let Value::Vector { coord, values } = &rows[0][0] else {
+    let Value::Vector { coord, coords } = &rows[0][0] else {
         panic!("expected a vector, got {:?}", rows[0][0]);
     };
-    let bits = values
-        .iter()
-        .map(|v| match v {
-            Value::Float(f) => f.to_bits(),
-            other => panic!("{other:?}"),
-        })
-        .collect();
+    let bits = coords.to_f64_vec().iter().map(|f| f.to_bits()).collect();
     (format!("{coord:?}"), bits)
 }
 

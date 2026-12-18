@@ -1,4 +1,4 @@
-//! ADR-014 section 2.2: without Relate's preview flag a 16-bit embedding stops the load before
+//! ADR-014 section 2.2: on Relate 1.7, which refuses the 16-bit vector kinds, a 16-bit embedding stops the load before
 //! anything is written, with one error at each such value.
 mod common;
 use common::*;
@@ -44,7 +44,7 @@ fn sixteen_bit_embeddings_without_the_flag_fail_before_any_write_with_one_error_
     for d in &f.diagnostics {
         assert!(
             d.message
-                .contains("RELATE_PREVIEW=float16-coordinate-types"),
+                .contains("no longer supports the FLOAT16 and BFLOAT16"),
             "{}",
             d.message
         );
