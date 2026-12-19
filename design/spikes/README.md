@@ -67,3 +67,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-011](SPIKE-011-gram-layouts/SPIKE.md) | gram Layouts under Plain git | done | RFC-009 |
 | [SPIKE-012](SPIKE-012-union-merge/SPIKE.md) | Union Merging, a Strict Check and Tombstones | done | RFC-009 |
 | [SPIKE-013](SPIKE-013-identity-schemes/SPIKE.md) | Identity Schemes under Concurrent Creation and Renaming | done | RFC-009 |
+| [SPIKE-014](SPIKE-014-merge-driver/SPIKE.md) | A gram Merge Driver with the Merge Base | done | RFC-009 |
