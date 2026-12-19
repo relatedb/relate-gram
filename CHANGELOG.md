@@ -7,6 +7,10 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Internal
+
+- The `release` workflow now publishes the crate to crates.io as its last job, after the GitHub release; the separate `publish` workflow is gone.
+
 ## [0.5.0] - 2026-12-18
 
 Relate 1.7, and the first extension. A minor version: the crate needs Relate 1.7 and Rust 1.99, the settings

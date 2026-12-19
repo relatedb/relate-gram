@@ -94,3 +94,26 @@ jobs:
           ' CHANGELOG.md > notes.md
           gh release create "${GITHUB_REF_NAME}" dist/*.tar.gz dist/SHA256SUMS \
             --title "relate-gram ${version}" --notes-file notes.md
+
+  # Uploads the crate to crates.io last, so a failed test run leaves the GitHub release and nothing on the
+  # registry (a published version cannot be replaced, only yanked). A tag push publishes; a manual run does
+  # everything but the upload.
+  publish:
+    needs: [version, build, release]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+      - run: cargo test --locked
+      - run: cargo package --locked --list
+      - run: cargo publish --locked --dry-run
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked
