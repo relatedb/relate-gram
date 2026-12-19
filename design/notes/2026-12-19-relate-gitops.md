@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-014 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-015 done); phase 5 outlined.
 
 ## Contents
 
@@ -415,6 +415,8 @@ A third surface is a protocol between graphs.
 
 Either way, the files stay the source of truth (1.1), and a proposal is plain text that line tools can read.
 
+*SPIKE-015 measured this (4.7).* Every mechanism worked as a convention over files plus a tool, which favours a framework above the files and Relate.
+
 **Questions it raises:**
 - **Waiting.** A change outside one's graph waits for its owner, and in a swarm the owner may be gone. Unapplied proposals could escalate to the owner of the parent graph, along the delegation tree.
 - **Moving ownership.** If identity is a graph and a local identifier, moving an element to another graph changes its identity. That needs an alias record (SPIKE-013) or identifiers that do not depend on the graph.
@@ -727,8 +729,8 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | [SPIKE-012](../spikes/SPIKE-012-union-merge/SPIKE.md) | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | done |
 | [SPIKE-013](../spikes/SPIKE-013-identity-schemes/SPIKE.md) | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed, hierarchical prefixes; renames; nested splits | done |
 | [SPIKE-014](../spikes/SPIKE-014-merge-driver/SPIKE.md) | A gram-aware git merge driver with the merge base, as the optional upgrade | done |
-| SPIKE-015 | Separate graphs joined by bridges; owned graphs with proposal logs (2.8); annotations inline against an annotation graph; a short survey of prior art for bridges and proposals first | next |
-| SPIKE-016 | Opaque values: inline vectors under a line-width limit, against vectors beside the files | planned |
+| [SPIKE-015](../spikes/SPIKE-015-owned-graphs/SPIKE.md) | Separate graphs joined by bridges; owned graphs with proposal logs (2.8); annotations inline against an annotation graph; a short survey of prior art for bridges and proposals first | done |
+| SPIKE-016 | Opaque values: inline vectors under a line-width limit, against vectors beside the files | next |
 | SPIKE-017 | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | planned |
 | SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | planned |
 
@@ -897,7 +899,56 @@ A git merge driver is a program git runs to merge one kind of file, given the me
 
 This answers the tension in 3.7 and RFC-009 open questions 7.6 and 7.7 together: full definitions, the one-definition rule and a driver with the base merge by property. Sparse statements are not needed for merging, only perhaps for proposals (SPIKE-015). A single stream file is viable where the driver runs; the layout chosen should still merge well where it does not.
 
-### 4.7 Requests and follow-ups so far
+### 4.7 Owned graphs and proposals (SPIKE-015)
+
+A short survey of prior art came first (twelve systems, from Linked Data linksets and Neo4j composite databases to OpenStreetMap's versions and CODEOWNERS). Then the spike tested 2.8 as a convention over files:
+- **One file per graph.** Each graph is one file, `graphs/<g>.gram`, with one element per line.
+- **Qualified identifiers.** Every identifier is qualified by its graph (`people.ada`, which gram accepts as a plain symbol), so `cat graphs/*.gram` is the whole dataset and the strict check sees references across graphs.
+- **One writer per file**, named in an `OWNERS` file with a parent who may act for an absent owner.
+- **Proposals.** A writer creates in its own graph, and proposes any other change as a gram subject pattern in its own outbox:
+  ```
+  [b.p1:Proposal {to: hr, op: set, key: role, old: engineer, new: manager} | people.ada]
+  ```
+- **Replies.** Owners apply proposals by compare-and-set, and answer in their own outboxes:
+  ```
+  [hr.r2:Reply {status: conflict, reason: "role: base engineer, now lead, proposed manager"} | b.p1]
+  ```
+
+Series A to C were run with two ownership assignments (neither writer owns the shared data; one writer owns it all). Each ran with three ways of comparing: by property, by the element's version, and hybrid (by property for nodes, by version for relationships). Separate runs covered an absent owner, an element changing owner, a commit to another's graph, and an annotation graph.
+
+**Selected rows.** Clean and correct is out of 16; caught is out of 6 (B4 cannot occur, because identifiers carry their graph):
+
+| Setup | Clean and correct | Caught | Silent damage | False conflicts |
+| --- | --- | --- | --- | --- |
+| One shared graph in element files, strict check (SPIKE-012) | 15 | 6 of 7 | B5 | 1 |
+| … with the merge driver (SPIKE-014) | 16 | 6 of 7 | B5 | – |
+| Owned graphs, compare by property | 16 | 5 | B5 | – |
+| **Owned graphs, hybrid** | **16** | **6** | – | – |
+| Owned graphs, compare by element version | 11 | 6 | – | 5 |
+
+**What it showed:**
+- **No git conflict in any run.** Every file has one writer and outboxes only grow, so plain git, hosted merges and jj all give the same result.
+- **Hybrid compare-and-set is the first setup in the spikes with no false conflict and no silent damage.** A node is compared property by property. A relationship is compared as one versioned value, so a changed type against a new property (B5) is reported.
+- **Conflicts reach the owner with the base, current and proposed values**, one proposal at a time.
+- **The strict check still matters across graphs.** A node deleted by its owner while another writer adds a relationship to it (B3, D9) passed every owner and failed the check as a dangling reference. Ownership does not replace the check.
+- **Changes that span owners pass through broken states.** A deletion whose relationships live in another owner's bridge failed the check between the two owners' commits. So did an element handed to a new owner, until the new owner created it.
+- **Owners must be present.** An absent owner's proposals stayed pending until escalation let the parent apply them a round later.
+- **An element can change owner** with an alias at the old identifier and a `create` proposal. A proposal sent to the old owner was forwarded, and references followed the alias.
+- **Ownership is enforceable by path.** A commit touching another writer's graph failed a check of authors against `OWNERS`.
+- **Annotations fit as a graph of their own.** They need no proposal, and the check reports them as orphans when their target is deleted. Inline annotations would each be a proposal to the annotated graph's owner.
+- **The cost is steps.** Each change to a neighbour takes a proposal, a merge and an owner's commit: 33 proposals and 20 owner commits for 24 scenarios when neither writer owned the shared data.
+
+**What the survey added:**
+- **Relationships across graphs are usually forbidden.** Neo4j composite databases and SQL/PGQ forbid them, and use proxy nodes or a linking graph instead, so a bridge graph is the common answer.
+- **Broken links are found after the fact.** OpenStreetMap alone refuses to delete what is still referenced.
+- **Compare-and-set on a version is common** (OpenStreetMap, EventStoreDB).
+- **Ownership is enforced outside the data.** CODEOWNERS fails open when an owner does not exist.
+
+This answers 2.8's question of where the mechanism lives: nothing needed the database. That favours a framework above the files and Relate, with relate-gram applying proposals. It also qualifies RFC-009 7.9:
+- **Owned graphs suit** generated and partitioned data (W4, W5).
+- **One shared graph** with the strict check, or the driver, remains the better fit where many writers edit the same elements (W1).
+
+### 4.8 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -907,6 +958,7 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **The vault should be safe to commit without its generated state**, or that state should be kept out of the tree: the manifest, id counters, commit counter, and the `index.md` and `log.md` views. *Measured: SPIKE-010, every vault scenario, and 82 lines rewritten by an open with no change.*
 - **Opening a vault whose sidecar is missing should not fall back to an empty database** and write a JSON store into the vault. *Measured: SPIKE-010, Notes.*
 - **An option to mint an `@id` when an element is created** (for example a UUIDv7), so that every element made through Cypher has a stable unique identifier before it is exported. *Measured why: SPIKE-013; the scheme is still a choice.*
+- **Reading qualified identifiers (`graph.local`) as a graph and a local identifier**, when named graphs arrive (`RELATE_PREVIEW=ontology`), so that files written by graph load into named graphs. *Measured why: SPIKE-015; pending relate-gram's second phase.*
 
 **gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
 
@@ -915,7 +967,7 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Labels as a visible node in tree-sitter-gram**, so that a syntax-aware merge driver can merge them as a set. The tree-sitter versions would also have to line up: relate-gram pins 0.25, Mergiraf uses 0.27. Needed only if a Mergiraf-based driver is chosen; SPIKE-014's driver, built on its own reader, did not need it. *Measured: SPIKE-014, Notes.*
 - **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *SPIKE-011 measured the layouts it would write; the rule is pending SPIKE-016.*
 - **A rename record** (an alias from an old identifier to a new one), if identifiers derived from data are kept. *Measured as a convention: SPIKE-013, I8.*
-- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, for a proposal (2.8), and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. SPIKE-012 used a reserved label and type for tombstones and found them needed only with union merging. SPIKE-014 found sparse statements unneeded for merging. *Pending a choice of union, and SPIKE-015.*
+- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, for a proposal (2.8), and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. SPIKE-012 used a reserved label and type for tombstones and found them needed only with union merging. SPIKE-014 found sparse statements unneeded for merging. SPIKE-015 wrote proposals and replies as gram subject patterns, and named elements in other graphs with qualified identifiers (`people.ada`); both are valid gram today, so neither needs a change to the notation, only a written convention for the proposal's record keys. *Tombstones pending a choice of union; the rest measured: SPIKE-015.*
 
 **relate-gram (this repository's own follow-ups)**
 
@@ -928,8 +980,11 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **The one-definition rule** (ADR-001, ADR-004) stays under union merging: it is what reports two edits of one element. *Measured: SPIKE-012.* It needs no amendment for property-level merging, which a driver with the merge base does over full definitions. *Measured: SPIKE-014.* Proposals may still need a statement short of a definition. *Pending SPIKE-015.*
 - **A merge driver command** (for example `relate-gram merge %O %A %B %P`) built on relate-gram's reader. It would merge by element and property with the base, detect exact renames, report references to deleted nodes, name the field in each conflict, and fall back to git's line merge on unreadable input. A helper should install it into a clone's git configuration. *Measured: SPIKE-014.*
 - **Conflicts that show only the conflicting fields, where the element stood**, so that a driver's conflicts are no larger than git's. *Measured: SPIKE-014, conflict sizes.*
+- **Qualified identifiers for named graphs** (`graph.local`), so that `cat` joins graphs and the strict check covers references across them, plus a check that every alias points at a defined element. *Measured: SPIKE-015.*
+- **A proposal applier and an ownership check**, if owned graphs are chosen: read outboxes, apply by compare-and-set (by property for nodes, by version for relationships), append replies, forward through aliases; and check each commit's files against an `OWNERS` file. *Measured: SPIKE-015.*
+- **A dangling-reference report that names the owner** of the graph holding the reference, so that a deletion across graphs reaches whoever must act. *Measured: SPIKE-015, B3 and D8.*
 
-### 4.8 Ideas still to place
+### 4.9 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);

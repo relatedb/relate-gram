@@ -142,7 +142,7 @@ On the 80-element graph:
 - No layout handles deletion against a new reference (B3) or a rename against the old name (C3). Both need a semantic check after the merge.
 - Hash order and grouping relationships with their source are not worth their cost.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.7):
+**Requests and follow-ups this adds** (recorded in the note's section 4.8):
 - gram notation: **allow a trailing comma in a record**, so property-per-line files need no leading-comma style and appending a property changes one line. *Measured: syntax check; difference by inspection.*
 - relate-gram: **a canonical layout to write and check** (`export` and `normalize` with a layout option, `check` reporting layout drift), and **a splitter and joiner** between the folder and stream forms. *Pending SPIKE-012 to SPIKE-014.*
 - relate-gram: **a file-naming rule** for element files that handles unsafe characters, case-insensitive file systems and the `name.kind.gram` convention. *Measured for the kind convention (Notes); the rest by inspection.*
