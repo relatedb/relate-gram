@@ -1,0 +1,591 @@
+{
+ "n": 50000,
+ "queries": [
+  "MATCH (n) RETURN count(n)",
+  "MATCH ()-[r]->() RETURN count(r)",
+  "MATCH (a:Person {n: 25000})-[:KNOWS]->()-[:KNOWS]->(c) RETURN count(c)",
+  "MATCH (p:Person) RETURN p.city AS city, count(*) AS k ORDER BY city"
+ ],
+ "layouts": [
+  {
+   "layout": "one",
+   "bytes": 6132203,
+   "files": 1,
+   "cold": [
+    {
+     "open_ms": 1231.382,
+     "q0_ms": 0.549,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.048,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.522,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.009,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.761,
+     "wall_ms": 1263.5
+    },
+    {
+     "open_ms": 1236.201,
+     "q0_ms": 0.618,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.066,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.494,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.987,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.916,
+     "wall_ms": 1272.0
+    },
+    {
+     "open_ms": 1233.84,
+     "q0_ms": 0.818,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.055,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.584,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.967,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.935,
+     "wall_ms": 1268.6
+    }
+   ],
+   "cold_open_ms": 1233.8,
+   "answers": {
+    "q0": "[[Int(50000)]]",
+    "q1": "[[Int(50000)]]",
+    "q2": "[[Int(0)]]"
+   },
+   "warm": [
+    {
+     "open_ms": 1237.299,
+     "q0_ms": 0.656,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.052,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.749,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.019,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.888,
+     "wall_ms": 1272.7
+    },
+    {
+     "open_ms": 1255.025,
+     "q0_ms": 0.6,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.052,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.49,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.036,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.969,
+     "wall_ms": 1291.4
+    },
+    {
+     "open_ms": 1243.289,
+     "q0_ms": 0.549,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.061,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.561,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.968,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.874,
+     "wall_ms": 1278.7
+    }
+   ],
+   "warm_open_ms": 1243.3,
+   "query_ms": {
+    "q0": 0.6,
+    "q1": 0.1,
+    "q2": 8.6,
+    "q3": 1.0
+   },
+   "status_after_opens": [],
+   "external_edit": {
+    "open_ms": 1254.226,
+    "seen": "[[Int(777)]]",
+    "error": null
+   },
+   "noop_checkpoint": {
+    "checkpoint_ms": 306.365,
+    "error": null,
+    "status": []
+   },
+   "set": {
+    "open_ms": 1246.583,
+    "checkpoint_ms": 329.769,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 1,
+     "removed": 1,
+     "untracked": []
+    }
+   },
+   "create": {
+    "checkpoint_ms": 329.899,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 2,
+     "removed": 0,
+     "untracked": []
+    },
+    "new_lines": [
+     "+(new_50001:Person {n: 50000, name: \"New\"})",
+     "+(p000001)-[:KNOWS {since: 2026}]->(new_50001)"
+    ]
+   },
+   "delete": {
+    "checkpoint_ms": 334.693,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 0,
+     "removed": 1,
+     "untracked": []
+    }
+   },
+   "merge": {
+    "merged": true,
+    "open_ms": 1253.48,
+    "seen": "[[Int(10000), Int(501)], [Int(40001), Int(502)]]",
+    "error": null
+   },
+   "clone": {
+    "open_ms": 1225.094,
+    "q0": "[[Int(50000)]]",
+    "q1": "[[Int(50001)]]",
+    "error": null,
+    "status": []
+   },
+   "sidecar_bytes": 3678777
+  },
+  {
+   "layout": "parts",
+   "bytes": 6132203,
+   "files": 64,
+   "cold": [
+    {
+     "open_ms": 1229.43,
+     "q0_ms": 0.617,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.056,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.73,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.052,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.907,
+     "wall_ms": 1260.0
+    },
+    {
+     "open_ms": 1244.858,
+     "q0_ms": 0.641,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.057,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.518,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.964,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 4.056,
+     "wall_ms": 1279.8
+    },
+    {
+     "open_ms": 1236.992,
+     "q0_ms": 0.579,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.051,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.515,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.957,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.858,
+     "wall_ms": 1272.9
+    }
+   ],
+   "cold_open_ms": 1237.0,
+   "answers": {
+    "q0": "[[Int(50000)]]",
+    "q1": "[[Int(50000)]]",
+    "q2": "[[Int(0)]]"
+   },
+   "warm": [
+    {
+     "open_ms": 1236.996,
+     "q0_ms": 0.58,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.053,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.798,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.017,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 4.144,
+     "wall_ms": 1273.3
+    },
+    {
+     "open_ms": 1246.521,
+     "q0_ms": 0.579,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.051,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.77,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.904,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.99,
+     "wall_ms": 1283.1
+    },
+    {
+     "open_ms": 1257.007,
+     "q0_ms": 0.571,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.05,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.584,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.984,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 3.97,
+     "wall_ms": 1293.6
+    }
+   ],
+   "warm_open_ms": 1246.5,
+   "query_ms": {
+    "q0": 0.6,
+    "q1": 0.1,
+    "q2": 8.8,
+    "q3": 1.0
+   },
+   "status_after_opens": [],
+   "external_edit": {
+    "open_ms": 1270.272,
+    "seen": "[[Int(777)]]",
+    "error": null
+   },
+   "noop_checkpoint": {
+    "checkpoint_ms": 310.032,
+    "error": null,
+    "status": []
+   },
+   "set": {
+    "open_ms": 1264.721,
+    "checkpoint_ms": 329.378,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 1,
+     "removed": 1,
+     "untracked": []
+    }
+   },
+   "create": {
+    "checkpoint_ms": 341.166,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 1,
+     "removed": 0,
+     "untracked": [
+      "new.gram"
+     ]
+    },
+    "new_lines": [
+     "+(p000001)-[:KNOWS {since: 2026}]->(new_50001)"
+    ]
+   },
+   "delete": {
+    "checkpoint_ms": 326.716,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 0,
+     "removed": 1,
+     "untracked": []
+    }
+   },
+   "merge": {
+    "merged": true,
+    "open_ms": 1261.074,
+    "seen": "[[Int(10000), Int(501)], [Int(40001), Int(502)]]",
+    "error": null
+   },
+   "clone": {
+    "open_ms": 1232.795,
+    "q0": "[[Int(50000)]]",
+    "q1": "[[Int(50001)]]",
+    "error": null,
+    "status": []
+   },
+   "sidecar_bytes": 3685795
+  },
+  {
+   "layout": "elements",
+   "bytes": 6132203,
+   "files": 100000,
+   "cold": [
+    {
+     "open_ms": 3249.688,
+     "q0_ms": 11.656,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.094,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 12.894,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.957,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 6.394,
+     "wall_ms": 3313.9
+    },
+    {
+     "open_ms": 3154.088,
+     "q0_ms": 0.743,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.094,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 9.682,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.449,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 5.96,
+     "wall_ms": 3191.8
+    },
+    {
+     "open_ms": 3234.064,
+     "q0_ms": 0.695,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.063,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.835,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.073,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 5.745,
+     "wall_ms": 3268.0
+    }
+   ],
+   "cold_open_ms": 3234.1,
+   "answers": {
+    "q0": "[[Int(50000)]]",
+    "q1": "[[Int(50000)]]",
+    "q2": "[[Int(0)]]"
+   },
+   "warm": [
+    {
+     "open_ms": 3270.023,
+     "q0_ms": 0.622,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.099,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.79,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 0.966,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 5.886,
+     "wall_ms": 3304.7
+    },
+    {
+     "open_ms": 3238.306,
+     "q0_ms": 0.61,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.057,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 8.745,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.115,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 7.086,
+     "wall_ms": 3273.7
+    },
+    {
+     "open_ms": 3248.76,
+     "q0_ms": 0.603,
+     "q0": "[[Int(50000)]]",
+     "q1_ms": 0.057,
+     "q1": "[[Int(50000)]]",
+     "q2_ms": 9.245,
+     "q2": "[[Int(0)]]",
+     "q3_ms": 1.03,
+     "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+     "close_ms": 5.757,
+     "wall_ms": 3284.4
+    }
+   ],
+   "warm_open_ms": 3248.8,
+   "query_ms": {
+    "q0": 0.6,
+    "q1": 0.1,
+    "q2": 8.8,
+    "q3": 1.0
+   },
+   "status_after_opens": [],
+   "external_edit": {
+    "open_ms": 3405.344,
+    "seen": "[[Int(777)]]",
+    "error": null
+   },
+   "noop_checkpoint": {
+    "checkpoint_ms": 2936.499,
+    "error": null,
+    "status": []
+   },
+   "set": {
+    "open_ms": 3447.595,
+    "checkpoint_ms": 2810.788,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 1,
+     "removed": 1,
+     "untracked": []
+    }
+   },
+   "create": {
+    "checkpoint_ms": 2759.302,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 1,
+     "removed": 0,
+     "untracked": [
+      "new.gram"
+     ]
+    },
+    "new_lines": [
+     "+(p000001)-[:KNOWS {since: 2026}]->(new_50001)"
+    ]
+   },
+   "delete": {
+    "checkpoint_ms": 2549.012,
+    "error": null,
+    "diff": {
+     "files": 1,
+     "added": 0,
+     "removed": 1,
+     "untracked": []
+    }
+   },
+   "merge": {
+    "merged": true,
+    "open_ms": 2993.724,
+    "seen": "[[Int(10000), Int(501)], [Int(40001), Int(502)]]",
+    "error": null
+   },
+   "clone": {
+    "open_ms": 2874.962,
+    "q0": "[[Int(50000)]]",
+    "q1": "[[Int(50001)]]",
+    "error": null,
+    "status": []
+   },
+   "sidecar_bytes": 14752643
+  }
+ ],
+ "baselines": {
+  "mem": [
+   {
+    "read_ms": 0.958,
+    "load_ms": 2415.605,
+    "q0_ms": 0.312,
+    "q0": "[[Int(50000)]]",
+    "q1_ms": 0.07,
+    "q1": "[[Int(50000)]]",
+    "q2_ms": 10.108,
+    "q2": "[[Int(0)]]",
+    "q3_ms": 1.157,
+    "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+    "wall_ms": 2471.7
+   },
+   {
+    "read_ms": 0.969,
+    "load_ms": 2415.694,
+    "q0_ms": 0.292,
+    "q0": "[[Int(50000)]]",
+    "q1_ms": 0.059,
+    "q1": "[[Int(50000)]]",
+    "q2_ms": 9.924,
+    "q2": "[[Int(0)]]",
+    "q3_ms": 0.966,
+    "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+    "wall_ms": 2475.5
+   },
+   {
+    "read_ms": 0.932,
+    "load_ms": 2407.523,
+    "q0_ms": 0.278,
+    "q0": "[[Int(50000)]]",
+    "q1_ms": 0.063,
+    "q1": "[[Int(50000)]]",
+    "q2_ms": 9.617,
+    "q2": "[[Int(0)]]",
+    "q3_ms": 0.963,
+    "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+    "wall_ms": 2466.4
+   }
+  ],
+  "mem_load_ms": 2415.6,
+  "store_load": {
+   "load_ms": 2421.819,
+   "checkpoint_ms": 161.871,
+   "wall_ms": 2609.0
+  },
+  "store_open": [
+   {
+    "open_ms": 188.644,
+    "q0_ms": 0.444,
+    "q0": "[[Int(50000)]]",
+    "q1_ms": 0.049,
+    "q1": "[[Int(50000)]]",
+    "q2_ms": 10.258,
+    "q2": "[[Int(0)]]",
+    "q3_ms": 1.133,
+    "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+    "wall_ms": 221.8
+   },
+   {
+    "open_ms": 187.981,
+    "q0_ms": 0.462,
+    "q0": "[[Int(50000)]]",
+    "q1_ms": 0.049,
+    "q1": "[[Int(50000)]]",
+    "q2_ms": 10.444,
+    "q2": "[[Int(0)]]",
+    "q3_ms": 1.182,
+    "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+    "wall_ms": 221.9
+   },
+   {
+    "open_ms": 186.449,
+    "q0_ms": 0.464,
+    "q0": "[[Int(50000)]]",
+    "q1_ms": 0.053,
+    "q1": "[[Int(50000)]]",
+    "q2_ms": 10.245,
+    "q2": "[[Int(0)]]",
+    "q3_ms": 1.165,
+    "q3": "[[String(\"Gent\"), Int(6231)], [String(\"Graz\"), Int(6258)], [String(\"Leeds\"), Int(6155)], [String(\"Lyon\"), Int(6286)], [String(\"Malmo\"), Int(6301)], [String(\"Oslo\"), Int(6250)], [String(\"Porto\"), Int(6263)], [String(\"Turku\"), Int(6256)]]",
+    "wall_ms": 217.9
+   }
+  ],
+  "store_open_ms": 188.0
+ },
+ "transient": [
+  {
+   "cmd": [
+    "write",
+    "s17/w50k/elements"
+   ],
+   "waited_s": 0.43,
+   "layout": "elements"
+  }
+ ]
+}

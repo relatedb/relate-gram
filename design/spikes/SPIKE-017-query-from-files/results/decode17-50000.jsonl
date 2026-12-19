@@ -1,0 +1,6 @@
+one {"read_ms": 1.553, "decode_ms": 966.358, "nodes": 50000, "rels": 50000, "lower_only_ms": 930.172, "rows": 100001, "lower_per_file_parallel_ms": 912.403, "cores": 18, "rows_per_file_total": 100001}
+one {"read_ms": 0.762, "decode_ms": 954.83, "nodes": 50000, "rels": 50000, "lower_only_ms": 924.163, "rows": 100001, "lower_per_file_parallel_ms": 911.435, "cores": 18, "rows_per_file_total": 100001}
+parts {"read_ms": 4.934, "decode_ms": 969.807, "nodes": 50000, "rels": 50000, "lower_only_ms": 916.636, "rows": 100001, "lower_per_file_parallel_ms": 98.605, "cores": 18, "rows_per_file_total": 148905}
+parts {"read_ms": 4.559, "decode_ms": 1004.769, "nodes": 50000, "rels": 50000, "lower_only_ms": 952.317, "rows": 100001, "lower_per_file_parallel_ms": 109.229, "cores": 18, "rows_per_file_total": 148905}
+elements {"read_ms": 4115.314, "decode_ms": 974.973, "nodes": 50000, "rels": 50000, "lower_only_ms": 938.323, "rows": 100001, "lower_per_file_parallel_ms": 132.568, "cores": 18, "rows_per_file_total": 300000}
+elements {"read_ms": 4094.027, "decode_ms": 984.879, "nodes": 50000, "rels": 50000, "lower_only_ms": 933.32, "rows": 100001, "lower_per_file_parallel_ms": 134.29, "cores": 18, "rows_per_file_total": 300000}

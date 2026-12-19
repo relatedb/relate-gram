@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-016 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-017 done); phase 5 outlined.
 
 ## Contents
 
@@ -94,6 +94,8 @@ Each goal is something an approach can be checked against. Section 1.6 turns the
 **G7. Parallel agents.** Many agents can work on one graph at once: each takes a part, works apart, and returns changes that combine cheaply. The cost of combining grows with the size of the changes, not with the size of the graph or the number of agents. What "many" should mean comes from the survey in phase 3; the working assumption is that today's frontier of agent swarms will become ordinary.
 
 **G8. Queryable from the files.** Since the files are the truth, Relate must be able to query them without a separate import step that someone has to remember to run. At 100,000 elements, loading must be fast enough to run on every invocation, or Relate must reload only what changed.
+
+*SPIKE-017 measured this (4.9).* A gram folder codec for Relate 1.7 opened 100,000 elements in 1.2 s with no import step; a one-file change costs a full open.
 
 **G9. Full fidelity.** Everything Relate stores on nodes and relationships survives the round trip: several labels, one type per relationship, relationship properties, every supported value (the nine typed tags of ADR-011 and ADR-014 included), and several relationships of one type between the same two nodes.
 
@@ -733,8 +735,8 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | [SPIKE-014](../spikes/SPIKE-014-merge-driver/SPIKE.md) | A gram-aware git merge driver with the merge base, as the optional upgrade | done |
 | [SPIKE-015](../spikes/SPIKE-015-owned-graphs/SPIKE.md) | Separate graphs joined by bridges; owned graphs with proposal logs (2.8); annotations inline against an annotation graph; a short survey of prior art for bridges and proposals first | done |
 | [SPIKE-016](../spikes/SPIKE-016-opaque-values/SPIKE.md) | Opaque values: inline vectors under a line-width limit, against vectors beside the files | done |
-| SPIKE-017 | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | next |
-| SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | planned |
+| [SPIKE-017](../spikes/SPIKE-017-query-from-files/SPIKE.md) | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | done |
+| SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | next |
 
 SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive.
 
@@ -983,7 +985,32 @@ The spike ran series F, plus two scenarios, on 1,000 documents with 384-dimensio
 
 This bears out the project owner's view in 1.8. Embeddings computed from an element's own properties belong in a declared index, not in the files. Vectors that are the only copy of their information can stay in the files, off the readable line and with provenance. For the formatter, a line-width rule is unnecessary: no width holds a vector. What matters is opaque values last, on their own line.
 
-### 4.9 Requests and follow-ups so far
+### 4.9 Querying the files (SPIKE-017)
+
+Relate 1.7 makes its *folder codec* interface public: a plug-in that turns a folder of files into a graph when Relate opens the folder, and writes the graph back at a checkpoint. The spike wrote a minimal gram codec (about 300 lines) and timed it on 100,000 elements (50,000 nodes, 50,000 relationships, 6.1 MB), in three layouts, inside git repositories. Baselines: `relate_gram::load` into an in-memory database on every invocation, and Relate's own store.
+
+| Layout | Open | Open after an outside edit | Checkpoint after a one-property Cypher edit | Diff |
+| --- | --- | --- | --- | --- |
+| One file | 1.23 s | 1.25 s | 0.33 s | +1 −1 |
+| 64 partition files | 1.24 s | 1.27 s | 0.33 s | +1 −1 |
+| One file per element | 3.23 s | 3.41 s | 2.81 s | +1 −1 |
+| `relate_gram::load` into memory | 2.42 s | the same | — | — |
+| Relate's own store | 0.19 s | — | — | — |
+
+**What it showed:**
+- **Relate queried the files with no import step.** Queries then ran as fast as from Relate's own store (9 ms for a two-hop expansion by an unindexed property).
+- **Every open reads every file**, with or without the sidecar, so a change to one file costs a full open. Outside edits, a plain git merge and a fresh clone with no sidecar were all read correctly at the next open.
+- **Reading gram is three quarters of an open** (0.92 of 1.23 s, about 9 µs per element). Reading the 64 partition files one per thread took 0.10 s instead.
+- **One file per element is the slow layout for querying**: 2 s more per open, about 2.5 s more per checkpoint, and a sidecar four times larger. Partition files cost nothing over one file.
+- **A Cypher edit came back as a diff the size of the edit**, and a checkpoint with no change left canonical files byte for byte. But the codec writes the whole graph at every checkpoint, so a valid line that is not canonical is rewritten by the next one, and lands in an unrelated edit's diff.
+- **Elements created through Cypher need identity from the codec.** The spike's codec named new nodes from Relate's internal ids, which two clones allocate alike, and wrote new relationships without identifiers: the collisions SPIKE-013 measured.
+- **Relate leaves `.relate/`, `.relate.lock` and `.relate.writer` beside the files**, and once failed transiently with `No such file or directory`, naming no path, right after a `git commit`.
+
+Scores: R11 2 (no import step, 1.2 s per open, no reload of one file); R8 2 (byte-stable only while the files are canonical).
+
+A gram folder codec meets G8 at the target size. It would be faster by reading partition files in parallel, and Relate could make a one-file change cheap by decoding only the files whose recorded stats changed. The codec owns the canonical form and the identity of new elements, so it should keep the text of unchanged elements and mint unique keys.
+
+### 4.10 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -994,6 +1021,9 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Opening a vault whose sidecar is missing should not fall back to an empty database** and write a JSON store into the vault. *Measured: SPIKE-010, Notes.*
 - **An option to mint an `@id` when an element is created** (for example a UUIDv7), so that every element made through Cypher has a stable unique identifier before it is exported. *Measured why: SPIKE-013; the scheme is still a choice.*
 - **Reading qualified identifiers (`graph.local`) as a graph and a local identifier**, when named graphs arrive (`RELATE_PREVIEW=ontology`), so that files written by graph load into named graphs. *Measured why: SPIKE-015; pending relate-gram's second phase.*
+- **Reload only the files that changed**: let a folder codec decode one file and replace its elements, using the length, CRC and time the sidecar already records. *Measured why: SPIKE-017, where a one-file change cost a full open, 1.2 s at 100,000 elements.*
+- **Name the path in an I/O error at open and checkpoint**, and find the transient `No such file or directory` seen right after a `git commit`. *Measured: SPIKE-017, Notes.*
+- **Keep the lock files inside `.relate/`**, so that one ignore entry covers Relate's state beside a folder of files. *Measured: SPIKE-017.*
 - **Embeddings declared as an index**: the source property and the model in the schema, the vectors computed and cached outside the data and used through a similarity predicate, as 1.8 proposes. *Measured why: SPIKE-016, where it was the only layout with no false conflict and no stale vector.*
 
 **gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
@@ -1022,8 +1052,9 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **A provenance convention for stored vectors** (the model and a hash of the source text) and a check that reports stale vectors and vectors of another model. *Measured: SPIKE-016, F1, F3 and F4.*
 - **An export option that keeps vectors off the element**: left out in favour of a declared index, or written to a vector graph of their own. *Measured: SPIKE-016.*
 - **A merge rule for vectors in a merge driver**: recompute from the merged text when the model is available, otherwise report the vector as stale rather than conflict on it. *Measured: SPIKE-016, F1t.*
+- **A gram folder codec**, so that Relate queries the files directly: in-process for hosts that link relate-gram, and as a `relate-codec/1` program for Relate's command-line tool, named in a committed `relate.yaml`. It should read partition files in parallel, keep the text of elements that did not change, put new nodes in their partition, and mint unique keys for new nodes and identifiers for new relationships. *Measured: SPIKE-017; the command-line path not tested (Relate 1.6 installed).*
 
-### 4.10 Ideas still to place
+### 4.11 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);

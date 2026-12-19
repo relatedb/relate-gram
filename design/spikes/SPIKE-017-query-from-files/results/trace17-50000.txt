@@ -1,0 +1,21 @@
+== one
+gramcodec: select over 1 paths
+gramcodec: decode 1 files
+gramcodec: decode took 943.721 ms
+gramcodec: encode 1 files
+gramcodec: encode took 78.745 ms
+{"open_ms": 1231.793, "checkpoint_ms": 303.973, "close_ms": 4.077}
+== parts
+gramcodec: select over 65 paths
+gramcodec: decode 65 files
+gramcodec: decode took 957.067 ms
+gramcodec: encode 65 files
+gramcodec: encode took 81.138 ms
+{"open_ms": 1244.076, "checkpoint_ms": 302.73, "close_ms": 4.195}
+== elements
+gramcodec: select over 100000 paths
+gramcodec: decode 100000 files
+gramcodec: decode took 1015.081 ms
+gramcodec: encode 100000 files
+gramcodec: encode took 104.298 ms
+{"open_ms": 2846.21, "checkpoint_ms": 2453.918, "close_ms": 6.034}

@@ -27,7 +27,7 @@ It also lists mitigations to try:
 - a merge rule for vectors;
 - vectors kept beside the files.
 
-The question is which of these keep vectors in plain git without false conflicts or silent staleness, and what each costs. The note's scenario series F is the test, with rubric rows R1 (false conflicts), R2 (silent damage) and R13 (size in git), plus R4 (line tools) and R7 (diff locality). It answers the part of RFC-009 that concerns opaque values, and the formatter request left pending in the note's section 4.9.
+The question is which of these keep vectors in plain git without false conflicts or silent staleness, and what each costs. The note's scenario series F is the test, with rubric rows R1 (false conflicts), R2 (silent damage) and R13 (size in git), plus R4 (line tools) and R7 (diff locality). It answers the part of RFC-009 that concerns opaque values, and the formatter request left pending in the note's section 4.10.
 
 ## 2. Method
 
@@ -147,7 +147,7 @@ At 1,000 documents and 384 dimensions:
 
 **For the canonical formatter** (the note's request, pending this spike), a line-width rule does nothing for vectors: no width holds one. What matters is that opaque values come last and stay off the readable line. The rule can be simpler than planned: opaque values on their own line, everything else on one line.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.9):
+**Requests and follow-ups this adds** (recorded in the note's section 4.10):
 - Relate:
   - **Embeddings declared as an index**: a source property and a model in the schema, vectors computed and cached outside the data, used through a similarity predicate. *Measured why: SPIKE-016, the cache layout.*
 - relate-gram:

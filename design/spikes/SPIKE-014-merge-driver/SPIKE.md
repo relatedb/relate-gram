@@ -156,7 +156,7 @@ Out of 9:
 - **Rename detection is worth having, exact only.** Without it, the driver loses a rename that git's file rename detection merged. With similarity it causes silent damage.
 - **Proposals (the note's 2.8) are the remaining case for a statement short of a definition.** That belongs to SPIKE-015.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.9):
+**Requests and follow-ups this adds** (recorded in the note's section 4.10):
 - relate-gram: **a merge driver command** (for example `relate-gram merge %O %A %B %P`) built on its own reader. It would merge by element and property with the base, detect exact renames, report references to deleted nodes, name the field in each conflict, and fall back to the line merge on unreadable input. It needs a way to install it into a clone's git configuration. *Measured: SPIKE-014.*
 - relate-gram: **conflicts that show only the conflicting fields, where the element stood.** *Measured: SPIKE-014, conflict sizes.*
 - tree-sitter-gram: **labels as a visible node** is needed only if a Mergiraf-based driver is chosen; a driver on relate-gram's reader does not need it. *Measured: SPIKE-014, Notes.*

@@ -70,3 +70,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-014](SPIKE-014-merge-driver/SPIKE.md) | A gram Merge Driver with the Merge Base | done | RFC-009 |
 | [SPIKE-015](SPIKE-015-owned-graphs/SPIKE.md) | Owned Graphs, Cross-Graph Relationships and Proposals | done | RFC-009 |
 | [SPIKE-016](SPIKE-016-opaque-values/SPIKE.md) | Opaque Values - Inline Vectors against Vectors Beside the Files | done | RFC-009 |
+| [SPIKE-017](SPIKE-017-query-from-files/SPIKE.md) | Querying the Files - gram as a Relate Folder Codec | done | RFC-009 |
