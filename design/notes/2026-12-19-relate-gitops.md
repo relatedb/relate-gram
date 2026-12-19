@@ -60,12 +60,17 @@ Any approach makes a choice in each of these layers. Keeping them apart lets us 
 2. **Identity.** How an element is named so that both branches mean the same element: a written identifier (gram's identifier, kept by Relate as `@id`), a key property, a content hash, a generated unique identifier, or the file path. It also decides what happens when two branches create elements at the same time, or one renames what the other edits.
 3. **Merge.** What does the combining: plain git's line merge, a git merge driver that understands the format (set in `.gitattributes`), a semantic three-way merge in a dedicated command, or structures designed to merge without conflicts (CRDTs).
 4. **Workflow.** Who writes the files and when: people and tools editing them directly; Relate exporting after Cypher writes; or both. It also covers how Relate reads the files: loading all of them every time, or reloading only what changed.
-5. **Composition.** How one graph is assembled from several parts that can be written apart and kept apart. relate-gram has started on this and plans more:
-   - **Overlays.** Annotations (RFC-008, ADR-019) attach a record to an element from outside, and load as `@`-typed relationships beside it. Kept in their own files, annotations become an overlay graph on a base graph: an agent can add provenance, review notes or classifications without touching the lines that define the elements.
-   - **Named graphs** (RFC-003, behind `RELATE_PREVIEW=ontology`). One database holds several graphs, with membership recorded per element. Each agent, source or branch could write its own named graph, combined later.
-   - **Graph bridges** (planned, not yet written up). Relationships that join elements of different graphs, kept apart from both.
+5. **Composition.** How one dataset is assembled from graphs written apart and kept apart. Two models must not be confused:
+   - **Separate graphs joined by bridges.** This is the model relate-gram plans.
+     - A graph is complete in itself. It has its own writers and its own files, and inside it the one-definition rule holds (ADR-001, ADR-004).
+     - Named graphs (RFC-003, behind `RELATE_PREVIEW=ontology`) hold the graphs, so an element is named by its graph and its identifier.
+     - A **bridge** (planned, not yet written up) is a graph of its own whose relationships join elements of other graphs.
+     - Nothing is combined property by property, so no value "wins" over another. A query reads one graph, or follows a bridge from one graph to another.
+   - **One graph with inline overlays.** Several files make statements about the same elements, and a precedence rule decides which value appears in a single merged view. This is how Universal Scene Description (USD) layers and Kustomize overlays work. It is surveyed in 3.4 for what it teaches, but it is not the model planned here.
 
-   Composition can avoid conflicts rather than resolve them. Two agents who add to separate overlays or separate graphs never edit the same lines. The cost moves to reading: the graph you query is the combination, and something has to define how the parts combine.
+   Annotations (RFC-008, ADR-019) can go either way. Today they load inline, as `@`-typed relationships in the annotated element's own graph. Kept as a graph of their own, they would be an annotation graph plus a bridge to the elements they annotate. Phase 4 should compare the two.
+
+   Separate graphs avoid conflicts rather than resolve them: with one writer per graph, writers never edit the same lines. The difficulty moves to the bridges, because a bridge refers to elements in graphs it does not own, and those graphs may rename or delete them.
 
 ### 1.4 Goals
 
@@ -137,7 +142,10 @@ R10 uses the scale chosen in phase 3: N = 32 today, 1,000 at the frontier, 10,00
 - Whether the canonical form is enforced (a check in CI, a normalizing `pre-commit` hook) or only produced by export.
 - How large "massive" is for agent swarms (phase 3).
 - Which of the vault problems in 1.2 actually occur. The baseline in phase 4 measures all four of Relate's current forms first, so we know what we are improving on.
-- How the parts of a composed graph combine (layer 5): what an overlay may say about an element it does not define, how a bridge refers into two graphs, and which part wins when two say different things.
+- What a bridge may contain (layer 5): only relationships between elements of other graphs, or also statements that two elements, in two graphs, are the same thing.
+- How a query sees several graphs: one at a time, as a union, or by following bridges explicitly.
+- Who owns a bridge, how it stays valid while the graphs it joins rename and delete elements, and how a bridge endpoint that no longer exists is reported.
+- Whether annotations stay inline in the annotated graph (ADR-019) or become a graph of their own with a bridge.
 - How to keep vectors and other opaque values from spoiling the files for everything else (1.8).
 
 ### 1.8 Opaque values: vectors
@@ -205,7 +213,7 @@ A format-neutral vocabulary of what can happen to a graph. The use cases and the
 - **Element operations:** create a node; create a relationship; delete a relationship; delete a node with its relationships; set a property; remove a property; add or remove a label; change a relationship's type (in Cypher, a delete and a create); move a relationship's endpoint.
 - **Identity operations:** rename an identifier; change a key property; merge two nodes into one (deduplication); split one node into two.
 - **Bulk operations:** import many elements; regenerate a subgraph from its source; recompute an opaque value on many elements (re-embedding, 1.8).
-- **Composition operations:** annotate an element in an overlay; add an element to a named graph; bridge two graphs (1.3, layer 5).
+- **Composition operations:** annotate an element; add an element to a named graph; join elements of two graphs with a relationship in a bridge (1.3, layer 5).
 - **File operations:** join files (`cat`); split a file (`split`, or by label, identifier range or graph); move an element from one file to another; reorder; normalize.
 
 ### 2.4 Workflow families
@@ -215,8 +223,8 @@ Grouped by who writes the files. One project often uses several.
 - **W1. File first.** People, scripts and agents edit the files; Relate only reads them to answer queries. Variants: by hand, by script, by an agent using text tools. Depends on: G1 (line tools), G8 (querying the files without a manual import).
 - **W2. Relate first.** Changes are made in Cypher; Relate exports to the files after each change or at commit time. The text is always canonical, and nobody edits it by hand, though everybody reads it. Depends on: G5 and G6 (an export that changes as little as possible).
 - **W3. Mixed.** Hand edits and Cypher writes in the same branch. The export after a Cypher write must not undo or reshape hand-written text: either hand-written text is already canonical (enforced by a hook or by `normalize`), or export preserves what it did not change.
-- **W4. Generated plus curated.** A generator owns part of the graph and rewrites it on its own schedule. People and agents add to it: notes, classifications, corrections, links. Regenerating must not destroy those additions, and an addition attached to something the generator removed must be reported, not lost. This is where overlays come in (layer 5).
-- **W5. Partitioned.** The graph is divided on purpose into parts written separately: files, named graphs, overlays. Each part has one writer at a time, so parts rarely conflict. The parts are combined when the graph is read, and the hard questions move to that combination: references across parts, two parts saying different things about one element.
+- **W4. Generated plus curated.** A generator owns part of the graph and rewrites it on its own schedule. People and agents add to it: notes, classifications, corrections, links. Regenerating must not destroy those additions, and an addition attached to something the generator removed must be reported, not lost. This is where separate graphs come in: the generator writes its own graph, the additions live in another, and a bridge joins them (layer 5).
+- **W5. Partitioned.** The data is divided on purpose into parts written separately: files within one graph, or separate graphs joined by bridges. Each part has one writer at a time, so parts rarely conflict. The hard questions move to the boundaries: references from one file to another, and bridges that refer to elements of graphs they do not own.
 
 A second axis is **how Relate reads the files**. It can load all of them for each query, keep a database that is rebuilt when files change, or reload only the files that changed. Any choice works for W2. W1 and W5 need the files read every time, or else a cache that cannot go stale.
 
@@ -326,7 +334,8 @@ C1 exercises the generated identifiers of 2.1 directly. C4 is not a merge failur
 | D5 | `sed` to change a property on every node with label L | the result is valid and changed exactly those nodes |
 | D6 | `head -n` and `tail -n` | the output is valid |
 | D7 | two branches: A moves element x to another file; B sets a property on x | expected: clean, with the property on x in its new file |
-| D8 | two branches: two agents annotate x in separate overlay files; a third branch deletes x | expected: both annotations kept, and the orphaned ones reported |
+| D8 | two branches: two agents annotate x in separate files (inline annotations, or annotation graphs bridged to x); a third branch deletes x | expected: both annotations kept, and the orphaned ones reported |
+| D9 | two branches: A deletes x from graph G; B adds a relationship to G's x in bridge K | expected: clean text merge; the bridge endpoint that no longer exists is reported |
 
 #### E. Canonical form and diffs (scored by R7, R8)
 
@@ -360,10 +369,10 @@ C1 exercises the generated identifiers of 2.1 directly. C4 is not a merge failur
 | Criterion | Scenarios |
 | --- | --- |
 | R1 False conflicts | A1–A12, D7, D8, F1 |
-| R2 Silent damage | all of A and B (clean results checked against expected), B3 above all, C1, F1, F3 |
+| R2 Silent damage | all of A and B (clean results checked against expected), B3 above all, C1, D9, F1, F3 |
 | R3 Conflict legibility | B1–B6, F2 |
 | R4 Line tools | D4, D5, D6 |
-| R5 Composition | D1, D8 |
+| R5 Composition | D1, D8, D9 |
 | R6 Division | D2, D3 |
 | R7 Diff locality | E3, E4, A-series diffs |
 | R8 Canonical stability | E1, E2, E5 |
@@ -377,7 +386,7 @@ C1 exercises the generated identifiers of 2.1 directly. C4 is not a merge failur
 
 - **Many conflicts are about position, not content.** A4, A5, A9 and the import in UC6 all add elements, and in an ordered text file all additions compete for a place. Layouts that give each element a place that depends only on the element itself (sorted by identifier, one file per element, or a file chosen by hashing the identifier) remove that competition. Layouts that append do not.
 - **The worst failures are the clean ones.** B3, C1 and D7 can all merge with no conflict and a wrong result. Plain git cannot catch them, because they are graph properties, not text properties. A `relate-gram check` after every merge (as a CI gate or a post-merge hook) can catch them without being needed to make the merge happen. That fits the "plain git first, tooling as an upgrade" rule (G10).
-- **Generated content should be regenerated, not merged** (UC2, UC8). That argues for keeping generated and curated content in separate parts (W4, layer 5), so that a merge never has to combine the two in one line.
+- **Generated content should be regenerated, not merged** (UC2, UC8). That argues for keeping generated and curated content in separate graphs joined by a bridge (W4, layer 5), so that a merge never has to combine the two in one line.
 - **Identity decides the C series and much of B.** The phase 4 spikes should cross each layout with several identity schemes, not fix one in advance.
 
 ## 3. Survey of systems that work well with git and agents
@@ -554,7 +563,10 @@ Each defect has a known fix (3.4). The real gain from the database was finer-gra
 
 #### Composition
 
-- **Composition can replace merging.** USD and Kustomize avoid most text merges by giving each writer its own file and combining on read with a written precedence rule. Adding a writer means adding a file, so git never sees two writers on one line. Quit Store keeps one file per named graph for the same reason. Of everything in the survey, this pattern scales best with the number of agents.
+The composition systems in the survey (USD, Kustomize) combine layers into **one view by precedence**. That is the inline model of layer 5, not the separate graphs and bridges that relate-gram plans. Their lessons are worth keeping, but only some of them carry over.
+
+**What these systems do.**
+- **Composition can replace merging.** USD and Kustomize avoid most text merges by giving each writer its own file and combining on read. Adding a writer means adding a file, so git never sees two writers on one line. Quit Store keeps one file per named graph for the same reason. Of everything in the survey, this pattern scales best with the number of agents.
 - **USD's rules in brief:**
   - A root layer lists its sublayers, strongest first.
   - Each layer holds sparse opinions about elements, named by path.
@@ -563,13 +575,22 @@ Each defect has a known fix (3.4). The real gain from the database was finer-gra
   - Lists compose with prepend, append, delete and reset.
   - Deletion is a tombstone (`active = false`) that a stronger layer can undo.
   - `def` defines an element and `over` only overrides one, so an `over` with no `def` anywhere stays invisible. A typo does not create a new element.
-- **What gram would change:**
-  - USD never reports a conflict, so gram overlays need a report of properties that more than one layer sets differently ("contested opinions").
-  - Relationships are elements with their own identifiers, not list properties.
-  - Identifiers stay flat, because USD's hierarchical paths make renames expensive.
-- **Separate defining from overriding.** USD's `def` and `over`, and Kustomize's rule that a duplicate identifier is an error unless a merge is declared, both make intent explicit. This conflicts with relate-gram's current rule that a second definition is an error. The rule could stay for definitions, with a distinct form for overrides.
-- **Deletions as tombstones** (USD's `active = false`, Kustomize's `$patch: delete`) are additions, so they merge and compose like any other line.
-- **Describe state, not history.** Prisma moved from an ordered log of migrations, which breaks under branching, to a graph keyed by content hashes. Gram files should describe the graph as it is, not a list of operations.
+- **What they lack:** USD never reports a conflict. The stronger layer wins silently, and a relationship to a missing element composes without error.
+
+**What carries over to separate graphs and bridges:**
+- **One writer per file, or per graph.** This is what removes conflicts, and it holds equally when the parts stay separate graphs.
+- **Deletions as tombstones.** USD's `active = false` and Kustomize's `$patch: delete` are additions, so they merge like any other line. Inside one graph this is the answer to union merging bringing a deleted element back (3.7).
+- **Describe state, not history.** Prisma moved from an ordered log of migrations, which breaks under branching, to a graph keyed by content hashes. Gram files should describe each graph as it is, not as a list of operations.
+- **Keyed collections, not positional ones.** Kustomize's strategic merge and USD's list operations match items by identity, never by position.
+
+**What does not carry over:** precedence order, `over`, blocks and the report of contested values. They exist only because several files describe one element in one view. Separate graphs keep each element in one graph, and a bridge relates elements instead of combining them. They would matter again only if inline overrides were ever wanted, and then the one-definition rule (ADR-001, ADR-004) would have to tell definitions from overrides.
+
+**What the survey did not cover.** Prior art for separate graphs joined by bridges was not surveyed:
+- Linked Data link sets: VoID linksets, and `owl:sameAs` between datasets;
+- Neo4j's composite databases (Fabric);
+- queries over several graphs in GQL.
+
+They are worth a short follow-up before the bridge spikes.
 
 ### 3.5 Agent swarms: how many is "many"
 
@@ -603,7 +624,7 @@ These are hypotheses for phase 4, not decisions.
 2. **Plain git with `merge=union`, plus `relate-gram check` after every merge.** Real conflicts show up as located duplicate definitions, and graph damage (dangling endpoints, delete against edit) as check errors. A hook or a CI step runs the check; neither is needed for the merge to happen.
 3. **Identifiers that cannot collide for anything created concurrently.** Retire sequential generated identifiers, or give them a writer prefix, and compare random, hashed and key-based identity in the spikes.
 4. **A gram merge driver as the upgrade.** It would merge by element and property, never discard a losing value silently, and report the graph conflict classes. It could be built on Mergiraf or on relate-gram's own reader.
-5. **Overlays and named graphs for many writers.** One file per writer or per graph, USD-style precedence, a distinct override form beside definitions, tombstones for deletion, and a contested-opinions report.
+5. **Separate graphs and bridges for many writers.** One graph, with its own files, per agent, source or generator, each following the one-definition rule; bridges for the relationships between them; tombstones for deletion inside a graph; and a check that finds bridge endpoints their graph no longer has.
 6. **Nothing derived in the edited files.** No index, counters, digests or embeddings computed from the data. The database and any caches are rebuilt from the files.
 7. **A semantic `relate-gram diff`** for review.
 
@@ -615,8 +636,18 @@ These are hypotheses for phase 4, not decisions.
 ### 3.7 Tensions the survey exposes
 
 - **One element per line against property-level merging.** Plain git can only merge per line. Either an element is one line and two edits to one element conflict (or, under union, become duplicate definitions), or an element spans lines and `grep` stops returning whole elements. The spikes should measure both, and a middle form.
-- **Defining against overriding.** relate-gram treats a second definition as an error (ADR-001). Overlays and `merge=union` both want a second statement about an element to be legal in some form. The rule would need to distinguish definitions from overrides.
-- **Composition on read against simple loading.** Overlays and named graphs avoid conflicts by making the reader combine the parts. That moves complexity into relate-gram and into the precedence rules, and every reader, including `grep`, sees only one part at a time.
+- **The one-definition rule against union merging.** relate-gram treats a second definition of an element as an error (ADR-001, raised into the constitution by ADR-004). Under `merge=union`, two branches that edit one element leave two definitions of it. That makes the rule a safe conflict detector, but too strict a one:
+  - **Each definition is a full snapshot.** A branch that changed only `city` still restates the old `role`, so edits to different properties of one element (scenario A2) also fail to load.
+  - **After the merge, nothing shows which side changed what.** Only the merge base can tell a real conflict from a restated old value. A `relate-gram fix` run afterwards would have to fetch the base from git; a merge driver is given it.
+  - **Relaxing the rule does not help.** "A second definition is fine if it agrees" never applies, because two full snapshots disagree on whatever changed.
+  - **Deletion is not covered.** A deleted element that the other branch edited comes back as one definition, which the rule cannot catch; that needs a tombstone or the base.
+
+  Two ways out, to spike:
+  - Keep full definitions and the rule, and do property-level merging in a driver that has the base.
+  - Add sparse statements beside the one full definition.
+
+  Separate graphs do not meet this rule at all: each graph has its own definitions.
+- **Separate graphs against reading the whole.** Each graph is simple on its own: its files can be read, searched with `grep` and checked alone. But the dataset is the graphs plus their bridges. A reader who wants the whole must load several graphs and follow the bridges, and a bridge can only be checked together with the graphs it joins.
 - **Random identifiers against readable ones.** Identifiers that scatter and never collide are opaque, while readable identifiers (`ada`) cluster and can collide. Org-roam and `tbd` show one answer: a stable random identifier for references, and a readable name as a property or a short display form.
 
 ### 3.8 Claims checked
@@ -651,7 +682,7 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`, scored with the same
 - Plain git with `merge=union`, and `relate-gram check` after the merge, against plain line merge (3.4, Merge).
 - Identity schemes: written identifiers, key properties, content hashes, generated unique identifiers, writer-prefixed identifiers.
 - Merge tooling as an upgrade: a gram-aware git merge driver; a semantic `relate-gram merge`.
-- Composition: annotations kept as an overlay graph in their own files; one named graph per agent or source; bridges between graphs; and how each combines into the graph that is queried.
+- Composition: one graph per agent, source or generator, joined by bridges; annotations inline against an annotation graph with a bridge; how queries read several graphs; checking bridge endpoints. Inline overlays with precedence (as in USD) only as a comparison.
 - Opaque values: inline vectors under a strict line-width limit, against vectors kept beside the files, with a stale-vector check.
 - Combinations with markdown: gram for structure, markdown for long text.
 - What Relate might need to change, recorded as requests rather than assumed.
