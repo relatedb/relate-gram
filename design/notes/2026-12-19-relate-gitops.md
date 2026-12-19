@@ -2,13 +2,13 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 and 2 written; phases 3 to 5 outlined.
+Status: phases 1 to 3 written; phases 4 and 5 outlined.
 
 ## Contents
 
 1. [The problem and the goals](#1-the-problem-and-the-goals)
 2. [Workflows and use cases](#2-workflows-and-use-cases)
-3. [Survey of systems that work well with git and agents](#3-survey-of-systems-that-work-well-with-git-and-agents) (outline)
+3. [Survey of systems that work well with git and agents](#3-survey-of-systems-that-work-well-with-git-and-agents)
 4. [Spikes](#4-spikes) (outline)
 5. [Summary for an RFC](#5-summary-for-an-rfc) (outline)
 
@@ -127,7 +127,7 @@ Each criterion is scored from 0 to 3 for every surveyed system (phase 3) and eve
 | R12 | Fidelity | G9 | The round-trip conformance cases (`conformance/`), plus the cases each layout adds. |
 | R13 | Size in git | target size | Bytes on disk, file count, `git diff` and `git log -p` time, and repository growth over a run of edits at 100,000 elements. |
 
-R10 depends on the scale chosen in phase 3. R9 scores the consequences of each identity scheme, not the scheme itself, since identity is what the spikes compare.
+R10 uses the scale chosen in phase 3: N = 32 today, 1,000 at the frontier, 10,000 as a stress test (3.5). R9 scores the consequences of each identity scheme, not the scheme itself, since identity is what the spikes compare.
 
 ### 1.7 Questions phase 1 leaves open
 
@@ -350,7 +350,7 @@ C1 exercises the generated identifiers of 2.1 directly. C4 is not a merge failur
 
 | # | Setup | Measured |
 | --- | --- | --- |
-| G1 | 100,000 elements; N agents each change a disjoint slice on their own branch; merged one after another into main, for N = 2, 8, 64, and the frontier number from phase 3 | conflicts and total merge time, as N grows |
+| G1 | 100,000 elements; N agents each change a disjoint slice on their own branch; merged into main one after another and as a tree, for N = 2, 32, 1,000 and 10,000 (3.5) | conflicts and total merge time, as N grows |
 | G2 | as G1, with slices overlapping by 1%, 10% | conflicts, and whether they are all real |
 | G3 | 100,000 elements | time to load for a query; time to reflect a change to one file |
 | G4 | 1,000 commits of small edits to a 100,000-element graph | repository size and `git log -p` time |
@@ -382,19 +382,262 @@ C1 exercises the generated identifiers of 2.1 directly. C4 is not a merge failur
 
 ## 3. Survey of systems that work well with git and agents
 
-*Outline.*
+This section surveys about thirty systems that keep data in git, merge data, or coordinate many agents, and scores each on the rubric in 1.6. Its purpose is to learn from what already works and what has failed, layer by layer (1.3), before the spikes in phase 4.
 
-Each system scored on the rubric in 1.6, with notes on what it teaches about each of the five layers.
+### 3.1 How the survey was done
 
-- Databases with their own branches and merges: Dolt, TerminusDB, Kart.
-- Text kept in git for agents: Beads (JSON Lines).
-- Notes and knowledge bases: Obsidian, Logseq, Org-roam, Open Knowledge Format (OKF).
-- RDF kept in git: canonical Turtle and N-Triples, ontology repositories built with ROBOT.
-- Schemas as code: Atlas, Prisma.
-- Merging without conflicts: Automerge, Loro.
-- Version control that treats conflicts as data: Jujutsu, Pijul.
-- Structure-aware merge and diff: Mergiraf, difftastic.
-- A short survey of the frontier of agent swarms: how many agents, how they divide and combine work, so that G7 and R10 have a number.
+- **Six research tracks**, each covering one family of systems with the same brief:
+  1. databases with their own branches and merges;
+  2. text data kept in git;
+  3. notes and knowledge bases;
+  4. merge machinery;
+  5. schema as code, and composition by overlays;
+  6. the frontier of agent swarms.
+- **Sources.** Each track worked from documentation, source code, papers and blog posts, with a link for every claim that is not obvious. No system was installed or tested. The full reports, with every source, are kept beside this note in [`2026-12-19-relate-gitops-survey/`](2026-12-19-relate-gitops-survey/). Claims their authors could not confirm are marked unverified there.
+- **Scores are judgments, not measurements.** Each track scored its own systems, so a score of 2 in one track is not exactly a 2 in another. Where two tracks scored the same system (Quit Store was scored three times), the scores differ by at most one. Read the scores as a map of strengths, not a ranking. Phase 4 measures our own candidates.
+- **Giving up hand editing scores 0.** By the rule in 1.6, a system whose data cannot be edited by hand scores 0 on every criterion, however well it merges inside its own tools. Dolt, TerminusDB, Automerge and Logseq's database version score 0 for this reason; their reports say what they do well internally.
+- **The claims the conclusions rest on were checked separately** by another pass that reopened each source (3.8).
+
+### 3.2 Scores
+
+`–` means the criterion does not apply to that kind of system (a merge tool has no query layer, for example); `?` means it could not be judged.
+
+| System | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | R13 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Databases with their own merges** | | | | | | | | | | | | | |
+| Dolt | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| TerminusDB | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Kart (one binary file per row, in git) | 2 | 1 | 2 | 0 | 2 | 2 | 0 | 2 | 2 | 2 | 0 | 2 | 2 |
+| Irmin (git-backed store, typed merges) | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 | 1 |
+| Quit Store (sorted N-Triples per graph) | 2 | 1 | 2 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 3 | 2 |
+| **Text data in git** | | | | | | | | | | | | | |
+| Beads (JSON Lines, before Dolt) | 1 | 1 | 2 | 3 | 2 | 3 | 1 | ? | 3 | 0 | 2 | 2 | 2 |
+| sqlite-diffable, git scraping | 1 | 1 | 2 | 2 | 1 | 3 | 2 | 1 | 0 | 0 | 2 | 1 | 3 |
+| JSON Lines datasets | 2 | 1 | 2 | 3 | 3 | 3 | 1 | 2 | 2 | 2 | 2 | 1 | 3 |
+| Canonical RDF (sorted N-Triples) | 2 | 1 | 3 | 2 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 3 | 2 |
+| OBO ontologies (ROBOT, ODK) | 1 | 2 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 1 | 3 | 2 |
+| CSV with Frictionless | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 3 | 2 | 3 |
+| **Notes and knowledge bases** | | | | | | | | | | | | | |
+| Obsidian | 2 | 1 | 2 | 2 | 2 | 2 | 3 | 1 | 1 | 2 | 2 | 1 | 2 |
+| Logseq, markdown files | 1 | 0 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 2 |
+| Logseq, database version | 0 | 2 | 0 | 1 | 0 | 0 | 1 | ? | 2 | 2 | 0 | 2 | 0 |
+| Org-roam | 2 | 1 | 2 | 2 | 2 | 2 | 3 | 2 | 3 | 2 | 2 | 1 | 3 |
+| Dendron | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 3 |
+| Foam | 2 | 0 | 2 | 2 | 1 | 2 | 2 | 1 | 1 | 2 | 1 | 1 | 3 |
+| Open Knowledge Format | 1 | 2 | 2 | 2 | 2 | 3 | 3 | ? | 1 | 1 | – | 1 | 3 |
+| Relate's markdown vault | 2 | 0 | 2 | 2 | 2 | 1 | 3 | 3 | 1 | 1 | 2 | 3 | 2 |
+| **Merge machinery** | | | | | | | | | | | | | |
+| git's line merge | 1 | 1 | 2 | 3 | – | – | 1 | – | 0 | 1 | – | – | 3 |
+| git `merge=union` | 3 | 1 | 1 | 3 | 3 | – | – | 1 | 0 | 3 | – | – | – |
+| git custom merge driver | 2 | 2 | 2 | – | – | – | – | 2 | 2 | 2 | – | – | – |
+| Jujutsu | 1 | 1 | 2 | 3 | – | – | – | – | 1 | 2 | – | – | 3 |
+| Pijul | 0 | 1 | 1 | 3 | – | – | – | – | 0 | 0 | – | – | ? |
+| Automerge | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | – | 1 | 1 |
+| Loro | 0 | 0 | 0 | 1 | 2 | 1 | 1 | 1 | 0 | 0 | – | 1 | 1 |
+| Mergiraf (syntax-aware merge driver) | 2 | 2 | 2 | – | – | – | – | 1 | 1 | 2 | – | – | – |
+| **Schema as code and overlays** | | | | | | | | | | | | | |
+| Universal Scene Description (layers) | 3 | 1 | 1 | 1 | 3 | 2 | 3 | 2 | 2 | 3 | 3 | 3 | 2 |
+| Kustomize (bases and overlays) | 3 | 2 | 2 | 1 | 2 | 3 | 3 | 2 | 2 | 2 | – | 2 | 3 |
+| Atlas (schema as code) | 0 | 3 | 2 | 2 | 1 | 1 | 2 | 3 | 1 | 0 | – | – | 3 |
+| Prisma Migrate | 2 | 3 | 2 | 2 | 2 | 1 | 2 | 3 | 3 | 2 | – | – | 3 |
+| Terraform and OpenTofu (code) | 2 | 2 | 2 | 1 | 2 | 2 | 3 | 2 | 2 | 1 | – | 2 | 3 |
+| Nix flakes (lock file) | 1 | 2 | 2 | 1 | 0 | 0 | 2 | 3 | 1 | 1 | – | – | 3 |
+
+**What the table shows:**
+- **No system scores well on R2.** Silent damage (a clean merge that gives a wrong result) is a 0 or 1 almost everywhere. The 2s and 3s belong to systems that run a check after the merge (Dolt's constraint checks, Atlas's integrity file, Prisma, OBO's ROBOT), not to systems whose merge is safe by itself.
+- **R1 is only a 3 for systems that avoid merging.** `merge=union` never conflicts, and USD and Kustomize give each writer their own file and combine on read.
+- **Diff locality and canonical form (R7, R8) are solved.** Several text systems score 3 on both with nothing more than a sorted, one-statement-per-line form.
+- **Identity under concurrency (R9) is where most text systems are weak**, except those that mint random identifiers (Beads after its change, Org-roam) or keep a key in every record (Prisma).
+
+### 3.3 Two natural experiments: Beads and Logseq
+
+Two projects did what we are trying not to do: they started with text files in git as the shared form of their data and moved the truth into a database. Both stories are the clearest evidence in the survey.
+
+**Beads** is an issue tracker built for coding agents. Its local store was SQLite, and what git carried and shared between clones was a JSON Lines file synchronized from it.
+- Many agents writing at once produced merge conflicts and, by its author's account, repeated data loss.
+- It first replaced sequential issue numbers with hashed identifiers so that agents could not collide.
+- It then made Dolt the source of truth. The JSON Lines file is now only an export.
+
+Two projects split off in reaction, and neither moved to a database:
+- `tbd` keeps one Markdown file per issue, merges field by field, and keeps every losing value in an "attic".
+- `beads_rust` stays on JSON Lines and saves a merge base.
+
+**Logseq** is an outliner whose graph was a folder of markdown files. Its database version gives up the files as the truth. The reasons its team gave were:
+- whole-file rewrites;
+- identity by page title;
+- a rename rewriting every file that refers to the page;
+- writing an `id::` into a block whenever another block refers to it;
+- indentation carrying structure;
+- untyped values.
+
+The database bought real-time sync between devices. It cost git and hand editing, and Logseq then had to add a read-only markdown mirror, with a stable identifier for each block, to win back `grep` and git.
+
+**What both show.** Each reason these projects left text is a defect of their particular format, not of text:
+- a shared file every writer touches;
+- sequential or title-based identity;
+- two sources of truth kept in sync;
+- writes that spread beyond the element changed;
+- structure that depends on position.
+
+Each defect has a known fix (3.4). The real gain from the database was finer-grained, automatic merging, and that can be offered as optional tooling without moving the truth out of the files.
+
+### 3.4 Lessons by layer
+
+#### Layout
+
+- **Adjacent insertion is the main source of false conflicts.** git reports a conflict when two branches change neighboring lines, so two additions at the same place conflict, though they are independent. Quit Store's first design, which kept sorted N-Triples, hit this, and so did OBO files sorted by sequential identifier and Beads' single file. Sorting by a random or hashed identifier scatters additions across the file, so they rarely touch.
+- **There are three proven granularities, each with a cost:**
+  - **One record per file** (Kart, every notes tool, `tbd`). The strongest isolation under plain git; the cost is 100,000 files at our target size, and composition becomes a union of folders rather than `cat`.
+  - **One record per line** (JSON Lines, CSV, Beads). Keeps `grep`, `split` and `cat` correct for whole records; the cost is that edits to two different fields of one record conflict, because they change the same line.
+  - **One statement per line** (sorted N-Triples). One-line diffs and property-level merges with plain git; the cost is that a node is spread over many lines, so `grep` and `head` no longer return whole elements.
+
+  Gram may be able to sit between the second and third: a short line per element, with long or opaque properties on their own indented lines (1.8).
+- **Nothing derived or shared belongs in the edited files.** Every such file is a guaranteed conflict:
+  - Relate's `index.md`, `log.md`, id counters and digest;
+  - Atlas's `atlas.sum`;
+  - Dendron's `updated` timestamps;
+  - Foam's regenerated link blocks;
+  - Obsidian's `workspace.json`.
+
+  Org-roam users learned to keep its cache out of git and rebuild it after each pull.
+- **Structure carried by position is unsafe under line merge.** Logseq's outline used indentation for structure. Gram relationships that name both endpoints by identifier on their own line have no positional meaning.
+- **Regenerate derived data rather than merge it.** This is the lock-file lesson (Nix): a generated file is acceptable in git only if a conflict in it can be fixed by generating it again.
+
+#### Identity
+
+- **References must use a stable identifier, and display names must be ordinary properties.**
+  - Org-roam links by a random `:ID:` kept in the note, so a rename is a one-line local edit.
+  - Dendron had identifiers but linked by path, and lost the benefit.
+  - Obsidian, Foam, OKF and Relate's vault identify by path or title, so a rename rewrites every file that refers to the note. A reference to the old name added on another branch then merges cleanly and points nowhere.
+- **Proven schemes for minting identifiers without coordination:**
+  - random hashes whose length grows with the dataset (Beads);
+  - ULIDs internally with short display forms (`tbd`);
+  - a range per editor plus temporary identifiers rewritten at merge (Uberon, which documents this for AI agents);
+  - TerminusDB's menu of key strategies: lexical, hash, value hash, random, UUIDv7.
+- **Sequential identifiers are the shared auto-increment counter of databases**, which Dolt's users learn to avoid across branches. relate-gram's generated `n0…` and `r0…` are exactly this (2.1).
+- **Keys derived from data merge concurrent creations silently.** Two branches that each create "Ada" get one node. Random identifiers keep them apart, and the duplicate becomes a later decision. Which is right is the open identity question; the survey shows both are used.
+- **Relationships need their own identity if they carry properties.** Without it, a property change is a delete plus an add, and two parallel relationships with equal properties collapse into one. This happens in Relate's vault, which gives relationships set semantics.
+- **Renames can be recorded in the data.** Terraform's `moved` blocks, kept in the edited files and chained, let a rename survive a merge with a branch that still uses the old name.
+
+#### Merge
+
+- **The merge unit should be the element, and the conflict unit the property.** Dolt detects conflicts per cell and TerminusDB per field. Kart and Quit Store's context merge conflict per record or node. Plain git conflicts per hunk of lines, which is neither.
+- **`merge=union` plus gram's strict loader is a strong plain-git design.** Union is built into git and turned on by one versioned line in `.gitattributes`; it takes both sides' lines and never conflicts.
+  - With one element per line, a real conflict (both branches set one property) becomes two definitions of one identifier. relate-gram already rejects that as a located error.
+  - Every conflict is therefore still caught, at load instead of at merge, and a `relate-gram fix` step could offer to keep ours, keep theirs, or merge by property.
+  - Caveats: the result needs re-sorting; a delete on one branch plus an edit on the other brings the element back; and hosted pull-request merges (the merge button on GitHub or GitLab.com) should be assumed not to apply it (3.8).
+- **Custom merge drivers are optional by construction.** `.gitattributes` can name a driver, but the command it runs lives in each clone's git configuration, not in the repository, so a clone without it falls back to the normal merge. That matches "tooling as an upgrade" (G10), with two limits:
+  - hosted pull-request merges do not run custom drivers;
+  - Jujutsu ignores `.gitattributes`, so a gram tool would also register as a Jujutsu merge tool.
+- **A semantic merge only helps if it is the merge that runs.** Irmin's typed merges and Quit Store's strategies run only inside their own tools; a plain `git merge` bypasses them. A git merge driver is how a gram-aware merge actually gets used, and it receives the correct merge base from git. TerminusDB, where the caller supplies the base, silently overwrites changes when given the wrong one.
+- **A syntax-aware driver is feasible.** Mergiraf merges files using tree-sitter grammars, and tree-sitter-gram exists. Gram's top level would be an unordered set keyed by identifier, a record an unordered map keyed by property, and an array ordered and merged whole. Two snags:
+  - labels would need a visible node in the grammar to merge as a set;
+  - the tree-sitter versions must line up: Mergiraf uses 0.27, and this crate pins 0.25.
+- **Graph validity is its own class of conflict.** No line or syntax merge knows that a relationship points at a node deleted on the other branch. The classes to report are:
+  - property conflict;
+  - label conflict;
+  - two elements created with one identifier;
+  - delete against edit;
+  - dangling endpoint.
+
+  Dolt records constraint violations after a clean merge and blocks the commit until they are fixed. For gram, the equivalent is `relate-gram check` on the merged files.
+- **The schema can decide what is a real conflict.** A November 2026 paper on merging RDF with shapes flags a conflict only where a cardinality constraint would be broken: two values for a property that allows one. Everything else is a union. In one multi-agent deployment this sharply cut the decisions people had to make. It suggests that, once Relate has schemas as graphs, merge rules could come from them.
+- **Never discard a losing value silently.** `tbd`'s attic and `beads_rust`'s stop-and-ask make "last writer wins" honest.
+- **Conflicts can be data, not blockers.** Jujutsu lets a commit carry its conflicts so work can continue and someone resolves them later. For swarms, the Relate analogue is a load mode that sets conflicting definitions aside and reports them, instead of refusing the whole file.
+- **CRDTs and patch theory give the right rules but the wrong storage.** Automerge, Loro and Pijul keep binary documents or operation logs that cannot be edited by hand. Their rules (identifiers independent of position, add-wins sets, one value per key) can be the policy inside an optional driver.
+
+#### Workflow
+
+- **Never keep two sources of truth in sync.** Beads' sync between SQLite and JSON Lines is what broke under many agents. Relate's database should be a disposable cache, always rebuilt from the files. This is what 1.1 already decides, and Terraform's state file (a file nobody may edit) shows the cost of the alternative.
+- **Canonical form needs a command and a gate.** OBO runs a normalize step after every conflict resolution, and some RDF projects run a pre-commit reserializer. Hand edits are allowed; the tool restores the canonical form. relate-gram's `normalize` and `check` already fill both roles.
+- **A semantic diff is the cheapest upgrade.** A `relate-gram diff` usable as git's external diff would show which elements and properties changed, without changing the format.
+
+#### Composition
+
+- **Composition can replace merging.** USD and Kustomize avoid most text merges by giving each writer its own file and combining on read with a written precedence rule. Adding a writer means adding a file, so git never sees two writers on one line. Quit Store keeps one file per named graph for the same reason. Of everything in the survey, this pattern scales best with the number of agents.
+- **USD's rules in brief:**
+  - A root layer lists its sublayers, strongest first.
+  - Each layer holds sparse opinions about elements, named by path.
+  - Each property resolves on its own: the strongest opinion wins, so layers that set different properties of one element never conflict.
+  - A block removes a weaker layer's value.
+  - Lists compose with prepend, append, delete and reset.
+  - Deletion is a tombstone (`active = false`) that a stronger layer can undo.
+  - `def` defines an element and `over` only overrides one, so an `over` with no `def` anywhere stays invisible. A typo does not create a new element.
+- **What gram would change:**
+  - USD never reports a conflict, so gram overlays need a report of properties that more than one layer sets differently ("contested opinions").
+  - Relationships are elements with their own identifiers, not list properties.
+  - Identifiers stay flat, because USD's hierarchical paths make renames expensive.
+- **Separate defining from overriding.** USD's `def` and `over`, and Kustomize's rule that a duplicate identifier is an error unless a merge is declared, both make intent explicit. This conflicts with relate-gram's current rule that a second definition is an error. The rule could stay for definitions, with a distinct form for overrides.
+- **Deletions as tombstones** (USD's `active = false`, Kustomize's `$patch: delete`) are additions, so they merge and compose like any other line.
+- **Describe state, not history.** Prisma moved from an ordered log of migrations, which breaks under branching, to a graph keyed by content hashes. Gram files should describe the graph as it is, not a list of operations.
+
+### 3.5 Agent swarms: how many is "many"
+
+**Largest documented numbers on one shared artifact, as of December 2026** (details and sources in the swarm report):
+- **Hundreds at once on one codebase:** Cursor's long-running agents; Amazon's AWS emulator; the port of Bun from Zig to Rust with Claude Code workflows.
+- **About 1,000:** a Microsoft research system ran up to 1,024 agents in one shared workspace with no central coordinator, and Anthropic reported a team of 1,000 agents on one project.
+- **Much smaller for typical use:** Anthropic's C compiler was built by 16 agents, and Claude Code's default limit on subagents at once rose from 20 to 64 only this month.
+
+**The trend:** the most agents on one artifact went from about ten in 2025 to about a thousand in 2026; a typical setup from one to five to about ten to twenty.
+
+**N for scenario G1 (and R10):**
+
+| Value | N | Elements per agent at 100,000 | Why |
+| --- | --- | --- | --- |
+| Today | 32 | about 3,000 | within what people run now with plain git |
+| Frontier | 1,000 | about 100 | documented today; locks and a central integrator are known to fail here |
+| Stress | 10,000 | about 10 | about a year out by the trend; each agent effectively owns single elements |
+
+**How swarms divide and combine work:**
+- **As a tree.** Planners hand scopes to sub-planners and workers, so combining should also work as a tree: merges must give the same result in any order and grouping.
+- **No locks and no shared index file.** With a shared lock file, 20 agents at Cursor achieved the throughput of two or three. A claim on work, if needed, should be one file per claim.
+- **One branch per agent.** A merge should touch only what that agent changed. Any file every agent touches (an index, a counter, a header with a digest or a count) becomes the hotspot.
+- **Many conflicts are structural.** A July 2026 study of agents' pull requests found that about 42% of conflicts were add/add or modify/delete. In a graph those are duplicate nodes and dangling references, which git merges cleanly. A check after every merge is the minimum.
+- **More agents give diminishing returns.** Anthropic measured software teams speeding up only 1.3 to 1.6 times per doubling. The frontier and stress values test the format's limits; they are not a promise of throughput.
+
+### 3.6 What the survey suggests for gram
+
+These are hypotheses for phase 4, not decisions.
+
+1. **One element per line, sorted by an identifier that scatters.** Sorting by identifier places each element independently of creation order, and identifiers that are random or hashed spread additions across the file. That removes the append hotspot of 2.1. Long or opaque properties go on their own indented lines.
+2. **Plain git with `merge=union`, plus `relate-gram check` after every merge.** Real conflicts show up as located duplicate definitions, and graph damage (dangling endpoints, delete against edit) as check errors. A hook or a CI step runs the check; neither is needed for the merge to happen.
+3. **Identifiers that cannot collide for anything created concurrently.** Retire sequential generated identifiers, or give them a writer prefix, and compare random, hashed and key-based identity in the spikes.
+4. **A gram merge driver as the upgrade.** It would merge by element and property, never discard a losing value silently, and report the graph conflict classes. It could be built on Mergiraf or on relate-gram's own reader.
+5. **Overlays and named graphs for many writers.** One file per writer or per graph, USD-style precedence, a distinct override form beside definitions, tombstones for deletion, and a contested-opinions report.
+6. **Nothing derived in the edited files.** No index, counters, digests or embeddings computed from the data. The database and any caches are rebuilt from the files.
+7. **A semantic `relate-gram diff`** for review.
+
+**Requests for Relate that the survey raises:**
+- The vault turns a dangling link into a stub node, which can bring back a node another branch deleted. A dangling reference should be an error or a visible state.
+- The vault keeps id counters and a digest beside the data.
+- Relationships have no identity of their own.
+
+### 3.7 Tensions the survey exposes
+
+- **One element per line against property-level merging.** Plain git can only merge per line. Either an element is one line and two edits to one element conflict (or, under union, become duplicate definitions), or an element spans lines and `grep` stops returning whole elements. The spikes should measure both, and a middle form.
+- **Defining against overriding.** relate-gram treats a second definition as an error (ADR-001). Overlays and `merge=union` both want a second statement about an element to be legal in some form. The rule would need to distinguish definitions from overrides.
+- **Composition on read against simple loading.** Overlays and named graphs avoid conflicts by making the reader combine the parts. That moves complexity into relate-gram and into the precedence rules, and every reader, including `grep`, sees only one part at a time.
+- **Random identifiers against readable ones.** Identifiers that scatter and never collide are opaque, while readable identifiers (`ada`) cluster and can collide. Org-roam and `tbd` show one answer: a stable random identifier for references, and a readable name as a property or a short display form.
+
+### 3.8 Claims checked
+
+A separate pass reopened the sources of the claims this section relies on, on 19 December 2026. None was found to be invented or contradicted. The corrections are already applied above.
+
+| Claim | Result |
+| --- | --- |
+| Beads made Dolt its source of truth, and its JSON Lines file is now an export | Confirmed (move in mid-February 2026). Correction: before the move, SQLite was the local store and the JSON Lines file was synchronized from it into git. |
+| Logseq's database version keeps data in SQLite, with an optional markdown mirror that carries a stable identifier per block | Confirmed. The mirror is one-way for now; two-way sync is announced, not shipped. |
+| Quit Store keeps each graph as a sorted file in git, with "three-way" and "context" merge strategies | Partly: since late 2018 each graph is a sorted N-Triples file plus a small file holding the graph's name (earlier versions used N-Quads). The strategy names come from its source code, not its documentation. |
+| A Microsoft research system ran up to 1,024 agents with no central coordinator | Confirmed (September 2026). Correction: the agents share a Gitea workspace; the paper does not say "one repository". |
+| Anthropic reported a team of 1,000 agents | Confirmed (15 December 2026). |
+| GitHub tested 5,000 concurrent agents on one repository | Confirmed as an internal test reported on 5 November 2026. |
+| At Cursor, 20 agents sharing locks had the throughput of two or three | Confirmed (14 January 2026); Cursor moved to optimistic concurrency. |
+| A paper on merging RDF with shapes flags conflicts only where cardinality is bounded | Confirmed (November 2026, one author, results from one deployment). |
+| Uberon uses temporary identifiers intended for AI agents, replaced at merge, and a range per editor | Confirmed. |
+| `merge=union` takes lines from both sides without conflict markers | Confirmed; git's documentation also warns that the order of the result is not defined, so it must be re-sorted. |
+| Hosted pull-request merges apply `merge=union` or custom drivers | No GitHub documentation. A long-standing community request relays a 2017 support reply that GitHub ignores user-defined `.gitattributes` merge settings. GitLab.com likewise runs no custom drivers; a self-managed GitLab can. Treat hosted merges as plain line merges. |
+| Mergiraf adds languages through tree-sitter grammars, on tree-sitter 0.27 | Confirmed for its main branch; this crate pins tree-sitter 0.25. |
+| Claude Code's default limit on subagents at once went from 20 to 64 | Confirmed in its changelog. |
 
 ## 4. Spikes
 
@@ -404,7 +647,9 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`, scored with the same
 
 - Baseline: Relate's JSON and markdown forms (and the Parquet and bundle forms for completeness), through the scenario suite.
 - Gram layouts: one file; one element per line in canonical order; one file per label; one file per element; relationships kept with their source, by themselves, or in both ends' files.
-- Identity schemes: written identifiers, key properties, content hashes, generated unique identifiers.
+- Line placement: sorted by identifier, with identifiers that scatter (random or hashed) against readable ones, to remove the append hotspot (3.6).
+- Plain git with `merge=union`, and `relate-gram check` after the merge, against plain line merge (3.4, Merge).
+- Identity schemes: written identifiers, key properties, content hashes, generated unique identifiers, writer-prefixed identifiers.
 - Merge tooling as an upgrade: a gram-aware git merge driver; a semantic `relate-gram merge`.
 - Composition: annotations kept as an overlay graph in their own files; one named graph per agent or source; bridges between graphs; and how each combines into the graph that is queried.
 - Opaque values: inline vectors under a strict line-width limit, against vectors kept beside the files, with a stale-vector check.
