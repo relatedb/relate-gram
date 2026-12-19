@@ -69,3 +69,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-013](SPIKE-013-identity-schemes/SPIKE.md) | Identity Schemes under Concurrent Creation and Renaming | done | RFC-009 |
 | [SPIKE-014](SPIKE-014-merge-driver/SPIKE.md) | A gram Merge Driver with the Merge Base | done | RFC-009 |
 | [SPIKE-015](SPIKE-015-owned-graphs/SPIKE.md) | Owned Graphs, Cross-Graph Relationships and Proposals | done | RFC-009 |
+| [SPIKE-016](SPIKE-016-opaque-values/SPIKE.md) | Opaque Values - Inline Vectors against Vectors Beside the Files | done | RFC-009 |

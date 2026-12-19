@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-015 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-016 done); phase 5 outlined.
 
 ## Contents
 
@@ -171,6 +171,8 @@ Gram can carry float vectors, with the `embedding` tag (ADR-014), and Relate sto
 - **Recording what the vector came from.** Store the model and a hash of the source text beside the vector, so a check can find stale vectors after a hand edit.
 - **A merge rule for vectors.** A merge driver could resolve a conflict between two vectors by recomputing from the merged text rather than asking a person, when the model is available.
 - **Vectors beside the files.** Write vectors to a separate file or a cache keyed by model and source hash, referenced from the element or rebuilt from the index declaration. This is the owner's view turned into a layout, and it can be compared with inline vectors on the same rubric.
+
+*SPIKE-016 measured these (4.8).* gram's `embedding` value is base64 of SafeTensors, so a 1,536-dimension `F32` vector is about 8.5 KB, not 18 KB, and the exact-text drawback does not arise: every vector came back byte for byte. A line-width limit did not prevent conflicts. Provenance, vectors off the readable line, and a cache keyed by model and source text did.
 
 ---
 
@@ -730,8 +732,8 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | [SPIKE-013](../spikes/SPIKE-013-identity-schemes/SPIKE.md) | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed, hierarchical prefixes; renames; nested splits | done |
 | [SPIKE-014](../spikes/SPIKE-014-merge-driver/SPIKE.md) | A gram-aware git merge driver with the merge base, as the optional upgrade | done |
 | [SPIKE-015](../spikes/SPIKE-015-owned-graphs/SPIKE.md) | Separate graphs joined by bridges; owned graphs with proposal logs (2.8); annotations inline against an annotation graph; a short survey of prior art for bridges and proposals first | done |
-| SPIKE-016 | Opaque values: inline vectors under a line-width limit, against vectors beside the files | next |
-| SPIKE-017 | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | planned |
+| [SPIKE-016](../spikes/SPIKE-016-opaque-values/SPIKE.md) | Opaque values: inline vectors under a line-width limit, against vectors beside the files | done |
+| SPIKE-017 | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | next |
 | SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | planned |
 
 SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive.
@@ -948,7 +950,40 @@ This answers 2.8's question of where the mechanism lives: nothing needed the dat
 - **Owned graphs suit** generated and partitioned data (W4, W5).
 - **One shared graph** with the strict check, or the driver, remains the better fit where many writers edit the same elements (W1).
 
-### 4.8 Requests and follow-ups so far
+### 4.8 Opaque values (SPIKE-016)
+
+The spike ran series F, plus two scenarios, on 1,000 documents with 384-dimension vectors. The vectors came from a simulated model, so freshness could be checked exactly. It compared seven layouts:
+- one element per line, with and without provenance (the model and a hash of the source text);
+- the same with SPIKE-014's merge driver;
+- a line-width limit of 100, which puts the vector on a line of its own;
+- one file per element, with a blank line between properties;
+- vectors as a graph of their own;
+- no vectors in git at all: a one-line declaration of the source property and the model, and a cache keyed by model and source text.
+
+**Selected rows:**
+
+| Layout | Re-embed against 10 hand edits (F1) | Two re-embeddings (F2) | One hand edit (F3) | Re-embed against 10 new documents (F4) | Pack after base, then after one re-embedding |
+| --- | --- | --- | --- | --- | --- |
+| One element per line | conflict, 2,000 lines | conflict, 2,000 lines | stale, detected | conflict | 1.58 MB, then 3.17 MB |
+| … without provenance | conflict | conflict | **stale, silent** | conflict | the same |
+| … with the merge driver | clean, 10 stale detected | conflict, 2,000 lines | stale, detected | clean, 10 of another model detected | the same |
+| A line-width limit | conflict, 58 lines | conflict, 8,704 lines | stale, detected | conflict | the same |
+| One file per element | clean, 10 stale detected | conflict, 1,000 files | stale, detected | clean, 10 of another model detected | 1.83 MB, then 5.49 MB |
+| Vectors in a graph of their own | clean, 10 stale detected | conflict, 2,000 lines | stale, detected | conflict | 1.57 MB, then 3.13 MB |
+| **Declared index and a cache** | **clean, all fresh** | **conflict, 2 lines: the model** | **fresh** | **clean, all fresh** | **0.02 MB, then 0.02 MB** |
+
+**What it showed:**
+- **The files are almost all vector.** Vectors were 92 to 95% of the bytes, and 98% at 1,536 dimensions. git compressed them only to 68%, and each re-embedding added the whole set again: about 158 MB per re-embedding at 100,000 elements and 384 dimensions, 620 MB at 1,536.
+- **In one file, a re-embedding conflicts with every other change.** A line-width limit did not fix it: the provenance on the readable line changes with each re-embedding, next to the text.
+- **Keeping the vector off the readable line removes the false conflicts.** A file per element with blank lines, a vector graph, or the merge driver all merged independent edits.
+- **Provenance is what makes those clean merges safe.** It reported every vector left stale by a hand edit, and every vector of the wrong model. Without it, a hand edit left a silently stale vector.
+- **Line tools suffer.** Ten one-word edits made a 185 KB diff in the line layout (3 KB with one file per element). A three-letter token found in no text still matched 5 lines inside vectors at 384 dimensions, 20 at 1,536.
+- **gram's vectors are byte-stable**, so the exact-text concern of 1.8 does not arise.
+- **A declared index with a cache was the only layout with no false conflict and no stale vector.** Its one conflict was the choice of model, in two lines. It keeps the repository at the size of the text. Its cost is recomputation (every vector on a model change or in a fresh clone), which is model time and was not measured.
+
+This bears out the project owner's view in 1.8. Embeddings computed from an element's own properties belong in a declared index, not in the files. Vectors that are the only copy of their information can stay in the files, off the readable line and with provenance. For the formatter, a line-width rule is unnecessary: no width holds a vector. What matters is opaque values last, on their own line.
+
+### 4.9 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -959,13 +994,14 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Opening a vault whose sidecar is missing should not fall back to an empty database** and write a JSON store into the vault. *Measured: SPIKE-010, Notes.*
 - **An option to mint an `@id` when an element is created** (for example a UUIDv7), so that every element made through Cypher has a stable unique identifier before it is exported. *Measured why: SPIKE-013; the scheme is still a choice.*
 - **Reading qualified identifiers (`graph.local`) as a graph and a local identifier**, when named graphs arrive (`RELATE_PREVIEW=ontology`), so that files written by graph load into named graphs. *Measured why: SPIKE-015; pending relate-gram's second phase.*
+- **Embeddings declared as an index**: the source property and the model in the schema, the vectors computed and cached outside the data and used through a similarity predicate, as 1.8 proposes. *Measured why: SPIKE-016, where it was the only layout with no false conflict and no stale vector.*
 
 **gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
 
 - **A trailing comma in a record.** Without it, one property per line needs a leading-comma style, or appending a property also rewrites the line before it. *Measured: SPIKE-011, syntax check; the merge cost by inspection.*
 - **Joining files that have header records.** A file has at most one record, so `cat` of two such files is a syntax error, which works against goal G2. *Known: demo 05.*
 - **Labels as a visible node in tree-sitter-gram**, so that a syntax-aware merge driver can merge them as a set. The tree-sitter versions would also have to line up: relate-gram pins 0.25, Mergiraf uses 0.27. Needed only if a Mergiraf-based driver is chosen; SPIKE-014's driver, built on its own reader, did not need it. *Measured: SPIKE-014, Notes.*
-- **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *SPIKE-011 measured the layouts it would write; the rule is pending SPIKE-016.*
+- **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *SPIKE-011 measured the layouts it would write.* SPIKE-016 found a width rule unnecessary for vectors, which exceed any width: the rule can be "opaque values last, on a line of their own, everything else on one line". *Measured: SPIKE-016.*
 - **A rename record** (an alias from an old identifier to a new one), if identifiers derived from data are kept. *Measured as a convention: SPIKE-013, I8.*
 - **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, for a proposal (2.8), and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. SPIKE-012 used a reserved label and type for tombstones and found them needed only with union merging. SPIKE-014 found sparse statements unneeded for merging. SPIKE-015 wrote proposals and replies as gram subject patterns, and named elements in other graphs with qualified identifiers (`people.ada`); both are valid gram today, so neither needs a change to the notation, only a written convention for the proposal's record keys. *Tombstones pending a choice of union; the rest measured: SPIKE-015.*
 
@@ -983,8 +1019,11 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Qualified identifiers for named graphs** (`graph.local`), so that `cat` joins graphs and the strict check covers references across them, plus a check that every alias points at a defined element. *Measured: SPIKE-015.*
 - **A proposal applier and an ownership check**, if owned graphs are chosen: read outboxes, apply by compare-and-set (by property for nodes, by version for relationships), append replies, forward through aliases; and check each commit's files against an `OWNERS` file. *Measured: SPIKE-015.*
 - **A dangling-reference report that names the owner** of the graph holding the reference, so that a deletion across graphs reaches whoever must act. *Measured: SPIKE-015, B3 and D8.*
+- **A provenance convention for stored vectors** (the model and a hash of the source text) and a check that reports stale vectors and vectors of another model. *Measured: SPIKE-016, F1, F3 and F4.*
+- **An export option that keeps vectors off the element**: left out in favour of a declared index, or written to a vector graph of their own. *Measured: SPIKE-016.*
+- **A merge rule for vectors in a merge driver**: recompute from the merged text when the model is available, otherwise report the vector as stale rather than conflict on it. *Measured: SPIKE-016, F1t.*
 
-### 4.9 Ideas still to place
+### 4.10 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);

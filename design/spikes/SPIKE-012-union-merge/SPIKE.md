@@ -143,7 +143,7 @@ B5 (one branch changes a relationship's type, the other sets a property on it) m
 - **The element-file layout gains almost nothing from union.** Its best configuration is plain git, the strict check, and tombstones for deletions only: 15 of 16 clean, one git conflict (A11), and silent damage only on the debatable B5.
 - **Tombstones are needed only where union is used.** Their notation, and when they may be dropped, become questions only if union is chosen.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.8):
+**Requests and follow-ups this adds** (recorded in the note's section 4.9):
 - relate-gram: **a strict mode for `check`** in which `id.reference-only` is an error. The design note already listed it after SPIKE-010; this spike measured it on every layout. *Measured: SPIKE-012.*
 - relate-gram: **keep the one-definition rule** (ADR-001, ADR-004). Its amendment is no longer pending on union merging, only on SPIKE-014's sparse statements. *Measured: SPIKE-012.*
 - gram notation: **a tombstone**, if union is chosen. The spike used a reserved label and type; a notation would keep them out of user vocabulary. *Measured as a convention; a request only if union is chosen.*
