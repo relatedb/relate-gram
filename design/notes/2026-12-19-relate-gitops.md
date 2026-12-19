@@ -2,14 +2,14 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-017 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 done (SPIKE-010 to SPIKE-018); phase 5 outlined.
 
 ## Contents
 
 1. [The problem and the goals](#1-the-problem-and-the-goals)
 2. [Workflows and use cases](#2-workflows-and-use-cases)
 3. [Survey of systems that work well with git and agents](#3-survey-of-systems-that-work-well-with-git-and-agents)
-4. [Spikes](#4-spikes) (under way)
+4. [Spikes](#4-spikes)
 5. [Summary for an RFC](#5-summary-for-an-rfc) (outline)
 
 ---
@@ -736,7 +736,7 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | [SPIKE-015](../spikes/SPIKE-015-owned-graphs/SPIKE.md) | Separate graphs joined by bridges; owned graphs with proposal logs (2.8); annotations inline against an annotation graph; a short survey of prior art for bridges and proposals first | done |
 | [SPIKE-016](../spikes/SPIKE-016-opaque-values/SPIKE.md) | Opaque values: inline vectors under a line-width limit, against vectors beside the files | done |
 | [SPIKE-017](../spikes/SPIKE-017-query-from-files/SPIKE.md) | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | done |
-| SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | next |
+| [SPIKE-018](../spikes/SPIKE-018-scale-and-swarms/SPIKE.md) | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | done |
 
 SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive.
 
@@ -1010,7 +1010,43 @@ Scores: R11 2 (no import step, 1.2 s per open, no reload of one file); R8 2 (byt
 
 A gram folder codec meets G8 at the target size. It would be faster by reading partition files in parallel, and Relate could make a one-file change cheap by decoding only the files whose recorded stats changed. The codec owns the canonical form and the identity of new elements, so it should keep the text of unchanged elements and mint unique keys.
 
-### 4.10 Requests and follow-ups so far
+### 4.10 Scale and swarms (SPIKE-018)
+
+Simulated agents (random edits from a fixed seed, one commit per agent on its own branch) changed slices of a graph of 100,000 elements. git merged their branches with no checkout (`git merge-tree`), one after another and as a tree, for N = 2, 32, 1,000 and 10,000. Five layouts were tried: one file, 256 partition files, one file per element, and the first two again with SPIKE-014's merge driver. Slices were contiguous (handed out by identifier range) or scattered, and overlapped by 0, 1 or 10% for series G2.
+
+Merges that conflicted out of all merges, one after another; every one of these conflicts was false:
+
+| Layout | Slices | N = 32 | N = 1,000 | N = 10,000 |
+| --- | --- | --- | --- | --- |
+| One file, or partition files | contiguous | 0/31 | 5 to 7/999 | 227/9,999 |
+| One file, or partition files | scattered | 29/31 | 257/999 | about 1,050/9,999 |
+| Either, with the driver | both | 0/31 | 0/999 | not run |
+| One file per element | both | 0/31 | 0/999 | 0/9,999 |
+
+**What it showed:**
+- **Every merged graph was right, and every real conflict was caught**, in every layout and at every N (1,026 of 1,026 at N = 10,000 with 10% overlap).
+- **Element files never conflicted falsely, and the driver removed every false conflict.** Files with one element per line conflicted on adjacent lines at slice boundaries, and on scattered work at every N. Partition files did no better than one file on scattered work.
+- **10,000 branches merged in about 12 minutes as a tree** in partition or element files, about 65 ms a merge. Merging as a tree gathers false conflicts into fewer merges; it does not remove them.
+- **One file costs 6 MB per branch and per merge.** The same merges took 41 minutes and left 12.5 GB of loose objects before packing. `git log -p` over 1,000 commits, or one element's history, took 16 s (0.05 s for one element's history in partition files). The Python driver took 2.4 s a merge on one file; on partition files it cost about 100 ms over plain git.
+- **Packed, every layout grows by under 2 KB a commit** of five property edits. Element files hold ten times the objects of the others.
+- **The integrating repository needs maintenance.** With every merge commit loose, a merge after 10,000 earlier ones took 1.8 s; packed, 65 ms; with a commit-graph, 28 ms.
+- **git's default automatic maintenance corrupted five of six repositories** that committed every 100 ms: its detached repack raced the commits. Run in the foreground, or turned off, it corrupted none.
+- **A bare repository ignores a merge driver**, so a hosting service's merge button does not run it.
+
+Scores:
+
+| Rubric row | Element files | Partition files | One file |
+| --- | --- | --- | --- |
+| R10 Parallel agents | 3 | 2 | 1 |
+| R1 False conflicts | 3 | 1, or 2 with the driver | 1, or 2 with the driver |
+| R2 Silent damage | 3 | 3 | 3 |
+| R13 Size in git | 2 | 3 | 1 |
+
+R2 is 3 for every layout because no run produced a wrong graph; series G includes none of the scenarios that caused damage in earlier spikes.
+
+Gram in git holds up at swarm scale in many files, not in one. Element files need nothing else. Partition files need work handed out by partition, or the driver. Swarms should merge as a tree, in a repository whose maintenance runs in the foreground and which is checked with `git fsck`.
+
+### 4.11 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -1053,8 +1089,11 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **An export option that keeps vectors off the element**: left out in favour of a declared index, or written to a vector graph of their own. *Measured: SPIKE-016.*
 - **A merge rule for vectors in a merge driver**: recompute from the merged text when the model is available, otherwise report the vector as stale rather than conflict on it. *Measured: SPIKE-016, F1t.*
 - **A gram folder codec**, so that Relate queries the files directly: in-process for hosts that link relate-gram, and as a `relate-codec/1` program for Relate's command-line tool, named in a committed `relate.yaml`. It should read partition files in parallel, keep the text of elements that did not change, put new nodes in their partition, and mint unique keys for new nodes and identifiers for new relationships. *Measured: SPIKE-017; the command-line path not tested (Relate 1.6 installed).*
+- **Guidance for swarms**: commit partition or element files rather than one file; merge branches as a tree; where agents commit quickly, run git's maintenance in the foreground (`maintenance.autoDetach=false`) or turn automatic maintenance off and pack between bursts, write a commit-graph, and run `git fsck` in CI. *Measured: SPIKE-018, where detached maintenance corrupted five of six repositories.*
+- **A merge driver fast enough for swarms**, in Rust on relate-gram's reader, if the driver is chosen: SPIKE-014's Python driver cost 2.4 s per merge on one 6 MB file. *Measured: SPIKE-018.*
+- **Document that a hosting service's merge ignores the driver** (a bare repository does not run it), so it helps clones that merge, not pull requests merged on the service. *Measured: SPIKE-018.*
 
-### 4.11 Ideas still to place
+### 4.12 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);

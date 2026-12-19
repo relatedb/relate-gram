@@ -121,7 +121,7 @@ Half a day.
 - **The codec decides the canonical form**, because Relate hands it the whole graph at every checkpoint. Either the files are kept canonical (by `relate-gram normalize`, or a check in CI), or the codec keeps the original text of every element that did not change. The second is better for hand editing, and needs no change to Relate.
 - **Identity for elements created through Cypher is the codec's job.** It should mint unique keys for new nodes and identifiers for new relationships, for the same reasons SPIKE-013 gave for export.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.10):
+**Requests and follow-ups this adds** (recorded in the note's section 4.11):
 - Relate:
   - **Reload only the files that changed**: let a codec decode one file and replace its elements, using the stats the sidecar already keeps. *Measured why: SPIKE-017, a one-file change costs a full open.*
   - **Name the path in an I/O error at open and checkpoint**, and find the transient `No such file or directory` seen after a `git commit`. *Measured: SPIKE-017, section 4.*

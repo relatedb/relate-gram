@@ -198,7 +198,7 @@ That suits the note's workflow families unevenly:
 
 Nothing needed the database. That favours a framework above the files and Relate (relate-gram, or an agent harness, applying proposals), with Relate needing only to read the qualified identifiers. Folding it into Relate would add a Cypher write outside one's graph becoming a proposal. That is later work, behind named graphs.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.10):
+**Requests and follow-ups this adds** (recorded in the note's section 4.11):
 - relate-gram:
   - **Qualified identifiers for named graphs.** `graph.local` as the element identifier, so that `cat` joins graphs and the strict check covers references across them; and a check that every alias points at a defined element. *Measured: SPIKE-015.*
   - **A proposal applier.** Read outboxes, apply by compare-and-set (by property for nodes, by version for relationships), append replies, forward through aliases. Plus a path-based ownership check from an `OWNERS` file. *Measured: SPIKE-015.*
