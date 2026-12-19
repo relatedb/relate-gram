@@ -65,3 +65,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-009](SPIKE-009-ports-on-gram-frame-bindings/SPIKE.md) | Python and Node Ports on the gram-frame Bindings | done | RFC-005 |
 | [SPIKE-010](SPIKE-010-merge-baseline/SPIKE.md) | Merge Baseline for Today's Text Forms | done | RFC-009 |
 | [SPIKE-011](SPIKE-011-gram-layouts/SPIKE.md) | gram Layouts under Plain git | done | RFC-009 |
+| [SPIKE-012](SPIKE-012-union-merge/SPIKE.md) | Union Merging, a Strict Check and Tombstones | done | RFC-009 |

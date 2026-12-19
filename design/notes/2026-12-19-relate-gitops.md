@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 and SPIKE-011 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-012 done); phase 5 outlined.
 
 ## Contents
 
@@ -647,6 +647,8 @@ These are hypotheses for phase 4, not decisions.
   - Add sparse statements beside the one full definition.
 
   Separate graphs do not meet this rule at all: each graph has its own definitions.
+
+  *SPIKE-012 measured this (4.4).* With tombstones, the rule and union work together: union never stops, and the rule reports the second definition. Combining agreeing definitions gained one scenario and, without tombstones, brought back a deleted node.
 - **Separate graphs against reading the whole.** Each graph is simple on its own: its files can be read, searched with `grep` and checked alone. But the dataset is the graphs plus their bridges. A reader who wants the whole must load several graphs and follow the bridges, and a bridge can only be checked together with the graphs it joins.
 - **Random identifiers against readable ones.** Identifiers that scatter and never collide are opaque, while readable identifiers (`ada`) cluster and can collide. Org-roam and `tbd` show one answer: a stable random identifier for references, and a readable name as a property or a short display form.
 
@@ -680,8 +682,8 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | --- | --- | --- |
 | [SPIKE-010](../spikes/SPIKE-010-merge-baseline/SPIKE.md) | How do today's text forms merge under plain git? (baseline) | done |
 | [SPIKE-011](../spikes/SPIKE-011-gram-layouts/SPIKE.md) | gram layouts: elements separated by a blank line, one property per line, one file per element or per node; placement by readable against scattered identifiers | done |
-| SPIKE-012 | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | next |
-| SPIKE-013 | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed; renames | planned |
+| [SPIKE-012](../spikes/SPIKE-012-union-merge/SPIKE.md) | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | done |
+| SPIKE-013 | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed; renames | next |
 | SPIKE-014 | A gram-aware git merge driver with the merge base, as the optional upgrade | planned |
 | SPIKE-015 | Separate graphs joined by bridges; annotations inline against an annotation graph; a short survey of prior art for bridges first | planned |
 | SPIKE-016 | Opaque values: inline vectors under a line-width limit, against vectors beside the files | planned |
@@ -743,7 +745,35 @@ The same 24 scenarios were run on fourteen gram layouts. A layout is a choice of
 
 This answers RFC-009 open question 7.6. One file cannot have both line tools and property-level merging. A folder of element files can, so it becomes a candidate *merge form* beside a one-element-per-line *stream form*. They are the same notation, joined by `cat` and split by a tool. The full results, and the costs not measured (file count at 100k, file names on case-insensitive file systems, names for anonymous relationships), are in the spike.
 
-### 4.4 Requests and follow-ups so far
+### 4.4 Union merging, a strict check and tombstones (SPIKE-012)
+
+Four layouts from SPIKE-011 were merged with git's default and with `*.gram merge=union`, with and without tombstones (a line left in place of a deleted element). Each result was read three ways:
+- today's loader;
+- a strict check in which a node referenced but never defined is an error;
+- the strict check, but combining two definitions of one element when they don't contradict.
+
+**Selected rows**, with the strict check. Clean and correct is out of 16 scenarios; caught is out of 7 real conflicts:
+
+| Configuration | Clean and correct | Stopped by git | Failed the check | Caught | Silent damage |
+| --- | --- | --- | --- | --- | --- |
+| One element per line, today's loader | 5 | 11 | 0 | 6 | B3, C3 |
+| One element per line | 5 | 11 | 0 | 7 | – |
+| … with union | 9 | 0 | 6 | 5 | B2, C2, C5 |
+| … with union and tombstones | 9 | 0 | 7 | 7 | – |
+| One file per element, one property per line, tombstones for deletions | 15 | 1 | 0 | 6 | B5 |
+
+**What it showed:**
+- **The strict check removes all silent damage that plain git leaves**, in every layout, except the debatable B5. It is today's check with one warning raised to an error.
+- **Union turns every git conflict into a clean merge or a failed check.** In one file with one element per line, clean merges go from 5 to 9: insertions at one point are kept side by side, and two edits to one element become two definitions, which the check reports.
+- **Without tombstones, union brings deleted elements back silently.** Tombstones close that, and are needed only where union is used.
+- **Union splices multi-line blocks** that share lines such as `})`. Here that gave syntax errors; it is only safe with one element per line or per file.
+- **Combining definitions gained one scenario.** Without tombstones it also brought back a deleted node. Two full definitions disagree on whatever either side changed; only the merge base can separate them.
+- **Tombstones for renames hide renames from git.** With one file per element and one property per line, git's rename detection carried an edit to a renamed node's new file (C2). A tombstone left at the old name prevented that.
+- **Under union the merge always commits**, so the check must run as a gate, and hosted merges that ignore `.gitattributes` get plain merges.
+
+This answers RFC-009 open question 7.7: the one-definition rule stays. The spike has the full matrix of twenty configurations.
+
+### 4.5 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -759,18 +789,18 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Joining files that have header records.** A file has at most one record, so `cat` of two such files is a syntax error, which works against goal G2. *Known: demo 05.*
 - **Labels as a visible node in tree-sitter-gram**, so that a syntax-aware merge driver can merge them as a set. The tree-sitter versions would also have to line up: relate-gram pins 0.25, Mergiraf uses 0.27. *Pending SPIKE-014.*
 - **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *SPIKE-011 measured the layouts it would write; the rule is pending SPIKE-016.*
-- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. *Pending SPIKE-012, SPIKE-014 and SPIKE-015.*
+- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. SPIKE-012 used a reserved label and type for tombstones and found them needed only with union merging. *Pending a choice of union, SPIKE-014 and SPIKE-015.*
 
 **relate-gram (this repository's own follow-ups)**
 
-- **A strict mode for `relate-gram check`** in which a reference-only node (`id.reference-only`) is an error, so that a merge that brings back a deleted node or attaches to an old name fails a CI gate. *Measured: SPIKE-010, B3 and C3.*
+- **A strict mode for `relate-gram check`** in which a reference-only node (`id.reference-only`) is an error, so that a merge that brings back a deleted node or attaches to an old name fails a CI gate. *Measured: SPIKE-010, B3 and C3; SPIKE-012, where it removed all silent damage from plain merges in every layout but B5.*
 - **No sequential generated identifiers** (`n0…`, `r0…`) for anything created concurrently. *Measured: SPIKE-010, C1, where both branches wrote `r0`.*
 - **Export placement.** Export writes elements in the order they were created, so additions pile up at the end of each section. *Measured: SPIKE-010.* SPIKE-011 points to a canonical layout instead: by identifier, or one file per element.
 - **A canonical layout, and a splitter and joiner** between a folder of element files and a single stream file: `export` and `normalize` writing a chosen layout, `check` reporting drift from it. *Measured: SPIKE-011; the choice is pending SPIKE-012 to SPIKE-014.*
 - **A file-naming rule for element files** that handles unsafe characters, case-insensitive file systems (`Ada.gram` and `ada.gram` are one file on macOS) and the `name.kind.gram` convention, which reads `w1.rel.gram` as kind `rel`. *Measured for the convention: SPIKE-011, Notes; the rest by inspection.*
-- **The one-definition rule** (ADR-001, ADR-004) may need an amendment if union merging or sparse statements are chosen. *Pending SPIKE-012 and SPIKE-014.*
+- **The one-definition rule** (ADR-001, ADR-004) stays under union merging: it is what reports two edits of one element. *Measured: SPIKE-012.* It may still need an amendment if sparse statements are chosen. *Pending SPIKE-014.*
 
-### 4.5 Ideas still to place
+### 4.6 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);

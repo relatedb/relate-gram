@@ -122,7 +122,7 @@ class Layout:
     def apply(self, repo, graph, ops):
         """Minimal edits: keep the current files' blocks, change only those whose text changes."""
         before = {b[2]: b for b in self.blocks(graph)}
-        after_graph = model.apply(graph, ops)
+        after_graph = self.next_graph(graph, ops)
         after = {b[2]: b for b in self.blocks(after_graph)}
         # Renames move nothing: the renamed node's block replaces the old one where it stood.
         renames = {("node", op[1]): ("node", op[2]) for op in ops if op[0] == "rename"}
@@ -148,6 +148,10 @@ class Layout:
                 self._write(repo, f, new_blocks)
             elif os.path.exists(p):
                 os.remove(p)
+
+    def next_graph(self, graph, ops):
+        """The graph after a branch's operations, as the files should hold it (a hook for SPIKE-012)."""
+        return model.apply(graph, ops)
 
     def _read_blocks(self, repo, f, before):
         """The file's blocks in their current order, keyed by element."""
