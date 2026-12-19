@@ -2,14 +2,14 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phases 4 and 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 done); phase 5 outlined.
 
 ## Contents
 
 1. [The problem and the goals](#1-the-problem-and-the-goals)
 2. [Workflows and use cases](#2-workflows-and-use-cases)
 3. [Survey of systems that work well with git and agents](#3-survey-of-systems-that-work-well-with-git-and-agents)
-4. [Spikes](#4-spikes) (outline)
+4. [Spikes](#4-spikes) (under way)
 5. [Summary for an RFC](#5-summary-for-an-rfc) (outline)
 
 ---
@@ -672,20 +672,81 @@ A separate pass reopened the sources of the claims this section relies on, on 19
 
 ## 4. Spikes
 
-*Outline.*
+Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-009 (`design/rfc/RFC-009-graphs-in-git.md`), which holds the problem and goals of section 1 and is where the spikes' findings will be cited. Every spike reuses SPIKE-010's harness, so its results compare directly with the baseline.
 
-Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`, scored with the same rubric and scenario suite.
+### 4.1 Sequence
 
-- Baseline: Relate's JSON and markdown forms (and the Parquet and bundle forms for completeness), through the scenario suite.
-- Gram layouts: one file; one element per line in canonical order; one file per label; one file per element; relationships kept with their source, by themselves, or in both ends' files.
-- Line placement: sorted by identifier, with identifiers that scatter (random or hashed) against readable ones, to remove the append hotspot (3.6).
-- Plain git with `merge=union`, and `relate-gram check` after the merge, against plain line merge (3.4, Merge).
-- Identity schemes: written identifiers, key properties, content hashes, generated unique identifiers, writer-prefixed identifiers.
-- Merge tooling as an upgrade: a gram-aware git merge driver; a semantic `relate-gram merge`.
-- Composition: one graph per agent, source or generator, joined by bridges; annotations inline against an annotation graph with a bridge; how queries read several graphs; checking bridge endpoints. Inline overlays with precedence (as in USD) only as a comparison.
-- Opaque values: inline vectors under a strict line-width limit, against vectors kept beside the files, with a stale-vector check.
-- Combinations with markdown: gram for structure, markdown for long text.
-- What Relate might need to change, recorded as requests rather than assumed.
+| Spike | Question | Status |
+| --- | --- | --- |
+| [SPIKE-010](../spikes/SPIKE-010-merge-baseline/SPIKE.md) | How do today's text forms merge under plain git? (baseline) | done |
+| SPIKE-011 | gram layouts: elements separated by a blank line, one property per line, one file per element or per label; placement by readable against scattered identifiers | next |
+| SPIKE-012 | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | planned |
+| SPIKE-013 | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed; renames | planned |
+| SPIKE-014 | A gram-aware git merge driver with the merge base, as the optional upgrade | planned |
+| SPIKE-015 | Separate graphs joined by bridges; annotations inline against an annotation graph; a short survey of prior art for bridges first | planned |
+| SPIKE-016 | Opaque values: inline vectors under a line-width limit, against vectors beside the files | planned |
+| SPIKE-017 | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | planned |
+| SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | planned |
+
+SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive.
+
+### 4.2 Baseline (SPIKE-010)
+
+Twenty-four scenarios (series A, B and C of 2.6) were run with plain `git merge` on seven formats:
+- three ways of writing gram: hand edits appending new elements, hand edits inserting them in identifier order, and relate-gram's export;
+- Relate's JSON store;
+- the markdown vault as committed, without its hidden folder, and without that folder and its two derived views.
+
+**Independent edits that merged cleanly**, out of 13 scenarios that expect a clean merge:
+
+| Format | Merged cleanly |
+| --- | --- |
+| Relate's JSON store | 1 |
+| The markdown vault as committed | 0 |
+| The vault without its hidden folder | 3 |
+| The vault without its hidden folder, `index.md` and `log.md` | 12 |
+| gram, by export or by appending hand edits | 3 |
+| gram, hand edits in identifier order | 6 |
+
+**What it showed:**
+- **The JSON store is one line.** It conflicts on every change, so it never merges wrongly, but every conflict is the whole graph.
+- **The vault conflicts in its derived files and engine state, not in its notes.** Every merge conflicted in `.relate/manifest.json`, and most also in `log.md`. Opening it and saving with no change rewrote 82 lines. Without them, one file per node with one property per line merged almost everything.
+- **git conflicts on adjacent lines.** With one gram element per line, two changes to neighboring elements conflict, as do two changes to one element. Inserting in identifier order fixes bulk and anonymous additions, but readable identifiers that sort together still collide.
+- **A deleted node comes back silently, in gram and in the vault.** One branch deletes a node, the other adds a relationship to it, and the merge is clean. gram loads a placeholder node, and `relate-gram check` only warns; the vault creates a stub.
+- **A vault without its hidden folder opens empty.** When the folder is left out of git and the codec is not named, Relate reads the vault as an empty database and writes a JSON store into it.
+
+The spike's section 5 has the full results and the baseline scores.
+
+### 4.3 Requests and follow-ups so far
+
+Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
+
+**Relate**
+
+- **A dangling link should be an error or a visible state**, not a new stub node. *Measured: SPIKE-010, B3.*
+- **The vault should be safe to commit without its generated state**, or that state should be kept out of the tree: the manifest, id counters, commit counter, and the `index.md` and `log.md` views. *Measured: SPIKE-010, every vault scenario, and 82 lines rewritten by an open with no change.*
+- **Opening a vault whose sidecar is missing should not fall back to an empty database** and write a JSON store into the vault. *Measured: SPIKE-010, Notes.*
+
+**gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
+
+- **Joining files that have header records.** A file has at most one record, so `cat` of two such files is a syntax error, which works against goal G2. *Known: demo 05.*
+- **Labels as a visible node in tree-sitter-gram**, so that a syntax-aware merge driver can merge them as a set. The tree-sitter versions would also have to line up: relate-gram pins 0.25, Mergiraf uses 0.27. *Pending SPIKE-014.*
+- **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *Pending SPIKE-011 and SPIKE-016.*
+- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. *Pending SPIKE-012, SPIKE-014 and SPIKE-015.*
+
+**relate-gram (this repository's own follow-ups)**
+
+- **A strict mode for `relate-gram check`** in which a reference-only node (`id.reference-only`) is an error, so that a merge that brings back a deleted node or attaches to an old name fails a CI gate. *Measured: SPIKE-010, B3 and C3.*
+- **No sequential generated identifiers** (`n0…`, `r0…`) for anything created concurrently. *Measured: SPIKE-010, C1, where both branches wrote `r0`.*
+- **Export placement.** Export writes elements in the order they were created, so additions pile up at the end of each section. *Measured; what replaces it is pending SPIKE-011.*
+- **The one-definition rule** (ADR-001, ADR-004) may need an amendment if union merging or sparse statements are chosen. *Pending SPIKE-012 and SPIKE-014.*
+
+### 4.4 Ideas still to place
+
+These were in the original outline and are not yet assigned to a spike:
+- relationships kept with their source, by themselves, or in both ends' files (part of SPIKE-011);
+- gram for structure and markdown for long text;
+- a semantic `relate-gram diff` for review.
 
 ## 5. Summary for an RFC
 
