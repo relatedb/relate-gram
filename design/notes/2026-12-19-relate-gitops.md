@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 and SPIKE-011 done); phase 5 outlined.
 
 ## Contents
 
@@ -679,8 +679,8 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | Spike | Question | Status |
 | --- | --- | --- |
 | [SPIKE-010](../spikes/SPIKE-010-merge-baseline/SPIKE.md) | How do today's text forms merge under plain git? (baseline) | done |
-| SPIKE-011 | gram layouts: elements separated by a blank line, one property per line, one file per element or per label; placement by readable against scattered identifiers | next |
-| SPIKE-012 | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | planned |
+| [SPIKE-011](../spikes/SPIKE-011-gram-layouts/SPIKE.md) | gram layouts: elements separated by a blank line, one property per line, one file per element or per node; placement by readable against scattered identifiers | done |
+| SPIKE-012 | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | next |
 | SPIKE-013 | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed; renames | planned |
 | SPIKE-014 | A gram-aware git merge driver with the merge base, as the optional upgrade | planned |
 | SPIKE-015 | Separate graphs joined by bridges; annotations inline against an annotation graph; a short survey of prior art for bridges first | planned |
@@ -697,7 +697,7 @@ Twenty-four scenarios (series A, B and C of 2.6) were run with plain `git merge`
 - Relate's JSON store;
 - the markdown vault as committed, without its hidden folder, and without that folder and its two derived views.
 
-**Independent edits that merged cleanly**, out of 13 scenarios that expect a clean merge:
+**Independent edits that merged cleanly**, out of 16 scenarios that expect a clean merge:
 
 | Format | Merged cleanly |
 | --- | --- |
@@ -717,7 +717,33 @@ Twenty-four scenarios (series A, B and C of 2.6) were run with plain `git merge`
 
 The spike's section 5 has the full results and the baseline scores.
 
-### 4.3 Requests and follow-ups so far
+### 4.3 Layouts (SPIKE-011)
+
+The same 24 scenarios were run on fourteen gram layouts. A layout is a choice of one element or one property per line, the order of elements, blank lines, and how elements are spread over files. Every layout loads by joining its files with `cat`.
+
+**Independent edits that merged cleanly**, out of 16:
+
+| Layout | Merged cleanly |
+| --- | --- |
+| One element per line, one file, by identifier | 5 |
+| The same with a blank line between elements | 6 |
+| One property per line, one file, keys in the order set | 9 |
+| One property per line, sorted keys, a blank line between properties | 11 |
+| One element per line, one file per element | 11 |
+| One file per element, one property per line, sorted keys | 15 |
+
+**What it showed:**
+- **False conflicts come in three groups, and each layout choice removes one.**
+  - Two edits to one element: property lines and sorted keys remove most of these.
+  - Edits to neighbouring elements: property lines or separate files remove these.
+  - Two insertions at one point: only one file per element removes these, because a new element is a new file.
+- **Line tools see elements only when an element is one line.** With property lines, `grep` returns fragments and `split` cuts elements. With one file per element, the file is the element, so `ls`, `cat`, `rm`, `mv` and `grep -l` work on whole elements.
+- **No layout detects a deletion against a new reference (B3) or fixes a rename against the old name (C3).** Grouping relationships with their source caught both in this graph by accident of sort order.
+- **Hash order gains nothing**, and gram's missing trailing comma made no measured difference (by inspection it costs one case and one line per append).
+
+This answers RFC-009 open question 7.6. One file cannot have both line tools and property-level merging. A folder of element files can, so it becomes a candidate *merge form* beside a one-element-per-line *stream form*. They are the same notation, joined by `cat` and split by a tool. The full results, and the costs not measured (file count at 100k, file names on case-insensitive file systems, names for anonymous relationships), are in the spike.
+
+### 4.4 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -729,22 +755,25 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 
 **gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
 
+- **A trailing comma in a record.** Without it, one property per line needs a leading-comma style, or appending a property also rewrites the line before it. *Measured: SPIKE-011, syntax check; the merge cost by inspection.*
 - **Joining files that have header records.** A file has at most one record, so `cat` of two such files is a syntax error, which works against goal G2. *Known: demo 05.*
 - **Labels as a visible node in tree-sitter-gram**, so that a syntax-aware merge driver can merge them as a set. The tree-sitter versions would also have to line up: relate-gram pins 0.25, Mergiraf uses 0.27. *Pending SPIKE-014.*
-- **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *Pending SPIKE-011 and SPIKE-016.*
+- **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *SPIKE-011 measured the layouts it would write; the rule is pending SPIKE-016.*
 - **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. *Pending SPIKE-012, SPIKE-014 and SPIKE-015.*
 
 **relate-gram (this repository's own follow-ups)**
 
 - **A strict mode for `relate-gram check`** in which a reference-only node (`id.reference-only`) is an error, so that a merge that brings back a deleted node or attaches to an old name fails a CI gate. *Measured: SPIKE-010, B3 and C3.*
 - **No sequential generated identifiers** (`n0…`, `r0…`) for anything created concurrently. *Measured: SPIKE-010, C1, where both branches wrote `r0`.*
-- **Export placement.** Export writes elements in the order they were created, so additions pile up at the end of each section. *Measured; what replaces it is pending SPIKE-011.*
+- **Export placement.** Export writes elements in the order they were created, so additions pile up at the end of each section. *Measured: SPIKE-010.* SPIKE-011 points to a canonical layout instead: by identifier, or one file per element.
+- **A canonical layout, and a splitter and joiner** between a folder of element files and a single stream file: `export` and `normalize` writing a chosen layout, `check` reporting drift from it. *Measured: SPIKE-011; the choice is pending SPIKE-012 to SPIKE-014.*
+- **A file-naming rule for element files** that handles unsafe characters, case-insensitive file systems (`Ada.gram` and `ada.gram` are one file on macOS) and the `name.kind.gram` convention, which reads `w1.rel.gram` as kind `rel`. *Measured for the convention: SPIKE-011, Notes; the rest by inspection.*
 - **The one-definition rule** (ADR-001, ADR-004) may need an amendment if union merging or sparse statements are chosen. *Pending SPIKE-012 and SPIKE-014.*
 
-### 4.4 Ideas still to place
+### 4.5 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
-- relationships kept with their source, by themselves, or in both ends' files (part of SPIKE-011);
+- relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);
 - gram for structure and markdown for long text;
 - a semantic `relate-gram diff` for review.
 
