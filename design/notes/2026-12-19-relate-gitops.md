@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-012 done); phase 5 outlined.
+Status: phases 1 to 3 written; phase 4 under way (SPIKE-010 to SPIKE-013 done); phase 5 outlined.
 
 ## Contents
 
@@ -224,7 +224,7 @@ Grouped by who writes the files. One project often uses several.
 - **W2. Relate first.** Changes are made in Cypher; Relate exports to the files after each change or at commit time. The text is always canonical, and nobody edits it by hand, though everybody reads it. Depends on: G5 and G6 (an export that changes as little as possible).
 - **W3. Mixed.** Hand edits and Cypher writes in the same branch. The export after a Cypher write must not undo or reshape hand-written text: either hand-written text is already canonical (enforced by a hook or by `normalize`), or export preserves what it did not change.
 - **W4. Generated plus curated.** A generator owns part of the graph and rewrites it on its own schedule. People and agents add to it: notes, classifications, corrections, links. Regenerating must not destroy those additions, and an addition attached to something the generator removed must be reported, not lost. This is where separate graphs come in: the generator writes its own graph, the additions live in another, and a bridge joins them (layer 5).
-- **W5. Partitioned.** The data is divided on purpose into parts written separately: files within one graph, or separate graphs joined by bridges. Each part has one writer at a time, so parts rarely conflict. The hard questions move to the boundaries: references from one file to another, and bridges that refer to elements of graphs they do not own.
+- **W5. Partitioned.** The data is divided on purpose into parts written separately: files within one graph, or separate graphs joined by bridges. Each part has one writer at a time, so parts rarely conflict. The hard questions move to the boundaries: references from one file to another, and bridges that refer to elements of graphs they do not own. Section 2.8 takes this further, with an owner per graph and proposals across the boundaries.
 
 A second axis is **how Relate reads the files**. It can load all of them for each query, keep a database that is rebuilt when files change, or reload only the files that changed. Any choice works for W2. W1 and W5 need the files read every time, or else a cache that cannot go stale.
 
@@ -388,6 +388,48 @@ C1 exercises the generated identifiers of 2.1 directly. C4 is not a merge failur
 - **The worst failures are the clean ones.** B3, C1 and D7 can all merge with no conflict and a wrong result. Plain git cannot catch them, because they are graph properties, not text properties. A `relate-gram check` after every merge (as a CI gate or a post-merge hook) can catch them without being needed to make the merge happen. That fits the "plain git first, tooling as an upgrade" rule (G10).
 - **Generated content should be regenerated, not merged** (UC2, UC8). That argues for keeping generated and curated content in separate graphs joined by a bridge (W4, layer 5), so that a merge never has to combine the two in one line.
 - **Identity decides the C series and much of B.** The phase 4 spikes should cross each layout with several identity schemes, not fix one in advance.
+
+### 2.8 A third surface: owned graphs and proposals
+
+*Added in phase 4, after SPIKE-013, from the project owner.*
+
+So far the graph changes on two surfaces:
+- **file-level operations**: text edited by people, scripts and agents, combined by git (W1);
+- **database-level operations**: Cypher through Relate, then export (W2).
+
+A third surface is a protocol between graphs.
+
+- **A graph is the unit of ownership.** Each writer (a person, an agent, a generator) owns one named graph, and only it changes that graph's files. With one writer per graph, git never has to combine concurrent edits inside a graph.
+- **Visibility reaches across neighbours.** A writer reads the graphs around its own, and the bridges between them, as a query sees several graphs (RFC-009 7.9).
+- **Changes to a neighbour are proposals, not edits.** To change an element in a graph it does not own, a writer appends a proposal to a log it owns (an outbox), addressed to the owner. The log works like a write-ahead log: append-only, ordered, replayable. A proposal names the element, the old value and the new value. The owner applies it, rejects it, or reconciles it with other proposals.
+- **Identity is a graph and a local identifier.** Local identifiers can stay readable, because uniqueness comes from the graph's name. SPIKE-013's hierarchical prefixes were an identity-level approximation of this: the prefix is a graph name flattened into the identifier, with nothing to say who may change what.
+
+**Why the spikes point here:**
+- **Shared edits still met in one file under partitioned identifiers** (SPIKE-013, I7). The partition recorded who minted an element, not who may edit it. Ownership closes that gap.
+- **Union merging lacked the merge base** (SPIKE-012), so two definitions of one element could not be told apart. A proposal that carries the old value supplies the base for each property: a stale proposal is detected (compare-and-set), and a real conflict reaches the owner with both sides visible.
+- **An append-only log per writer is the one shape that any git merge combines safely**, union included. SPIKE-012's hazards, spliced blocks and repeated lines, come from edits in place.
+
+**Where it would live** is open, and both are candidates:
+- **Folded into the database level.** Relate implements named graphs, ownership and an inbox of proposals; a Cypher write outside the writer's own graph becomes a proposal.
+- **A framework above both levels.** A convention over the files: a folder per graph, an outbox per writer, and a check that enforces ownership by path. Tools and Relate both follow it; relate-gram or an agent harness applies proposals.
+
+Either way, the files stay the source of truth (1.1), and a proposal is plain text that line tools can read.
+
+**Questions it raises:**
+- **Waiting.** A change outside one's graph waits for its owner, and in a swarm the owner may be gone. Unapplied proposals could escalate to the owner of the parent graph, along the delegation tree.
+- **Moving ownership.** If identity is a graph and a local identifier, moving an element to another graph changes its identity. That needs an alias record (SPIKE-013) or identifiers that do not depend on the graph.
+- **Relationships across graphs** need an owner: a bridge, with its own owner (layer 5).
+- **Enforcement.** git does not know about owners. A path rule, like GitHub's CODEOWNERS ("this commit touches only its writer's graphs"), can enforce ownership in the strict check or a CI gate.
+- **Proposals and definitions.** The one-definition rule holds inside each graph. A proposal is not a definition; it is close to the sparse statement that SPIKE-014 asks about, and the notation should serve both.
+- **Phasing.** Named graphs are relate-gram's second phase, behind `RELATE_PREVIEW=ontology`, so this direction depends on work that is planned but not yet built.
+
+**Prior art to look at:**
+- ActivityPub's outbox and inbox;
+- operation logs in CRDT systems;
+- event sourcing's split between commands and events;
+- the single-writer principle of partitioned databases;
+- Uberon's temporary identifiers, rewritten at merge (3.4);
+- a git pull request itself, which is a proposal outside the data.
 
 ## 3. Survey of systems that work well with git and agents
 
@@ -683,14 +725,40 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | [SPIKE-010](../spikes/SPIKE-010-merge-baseline/SPIKE.md) | How do today's text forms merge under plain git? (baseline) | done |
 | [SPIKE-011](../spikes/SPIKE-011-gram-layouts/SPIKE.md) | gram layouts: elements separated by a blank line, one property per line, one file per element or per node; placement by readable against scattered identifiers | done |
 | [SPIKE-012](../spikes/SPIKE-012-union-merge/SPIKE.md) | `merge=union` and a strict `relate-gram check` after every merge; tombstones for deletion | done |
-| SPIKE-013 | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed; renames | next |
-| SPIKE-014 | A gram-aware git merge driver with the merge base, as the optional upgrade | planned |
-| SPIKE-015 | Separate graphs joined by bridges; annotations inline against an annotation graph; a short survey of prior art for bridges first | planned |
+| [SPIKE-013](../spikes/SPIKE-013-identity-schemes/SPIKE.md) | Identity schemes under concurrency: written, key property, content hash, random, writer-prefixed, hierarchical prefixes; renames; nested splits | done |
+| SPIKE-014 | A gram-aware git merge driver with the merge base, as the optional upgrade | next |
+| SPIKE-015 | Separate graphs joined by bridges; owned graphs with proposal logs (2.8); annotations inline against an annotation graph; a short survey of prior art for bridges and proposals first | planned |
 | SPIKE-016 | Opaque values: inline vectors under a line-width limit, against vectors beside the files | planned |
 | SPIKE-017 | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | planned |
 | SPIKE-018 | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | planned |
 
 SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive.
+
+**SPIKE-015's scope.** Graphs, bridges and ownership are one spike, because ownership is what a graph adds over a partition. It compares three ways for several writers to share a dataset:
+- one shared graph in element files (SPIKE-012's best);
+- one graph with partitioned identifiers and partition files (SPIKE-013);
+- owned graphs with bridges and proposal logs (2.8).
+
+Scenarios, beyond series A to C and D9 (a bridge endpoint deleted):
+
+| Scenario | What happens |
+| --- | --- |
+| P1 | two writers change one element that neither owns, through proposals |
+| P2 | two proposals set one property to different values |
+| P3 | a proposal whose old value is out of date |
+| P4 | a writer proposes a change, and the owner is gone |
+| P5 | an element moves to another owner while others refer to it |
+| P6 | a relationship between elements of two graphs, created by a third writer |
+| P7 | a commit that changes a graph its writer does not own |
+
+Measures:
+- git conflicts (owned graphs should have none);
+- how legibly each conflict reaches its owner;
+- how many steps and commits one change to a neighbour takes;
+- how readable local identifiers are;
+- whether a path-based check enforces ownership.
+
+The spike should also say which candidate home in 2.8 each mechanism needs, the database or a framework above it.
 
 ### 4.2 Baseline (SPIKE-010)
 
@@ -773,7 +841,36 @@ Four layouts from SPIKE-011 were merged with git's default and with `*.gram merg
 
 This answers RFC-009 open question 7.7: the one-definition rule stays. The spike has the full matrix of twenty configurations.
 
-### 4.5 Requests and follow-ups so far
+### 4.5 Identity schemes (SPIKE-013)
+
+Nine concurrent-creation, rename and nested-split scenarios were written once over harness handles. Each identity scheme turned the handles into gram identifiers on the branch that created them. The results were compared by meaning, not by identifier, under SPIKE-012's three best setups, all with the strict check.
+
+**Merged right, out of 9** (the last column is one file per partition of the identifier space, with property lines, for the prefix schemes only):
+
+| Scheme | Example | One file per element | One file, plain git | One file, union | One file per partition |
+| --- | --- | --- | --- | --- | --- |
+| Sequential (export today) | `n0`, `r0` | 4 | 3 | 3 | – |
+| Written, readable | `ada` | 7 | 3 | 5 | – |
+| Key from the name | `ada` | 5 | 3 | 4 | – |
+| … with an alias left on rename | `ada` → `lovelace` | 6 | 4 | 5 | – |
+| Hash of creation content | `haf296045156e` | 9 | 5 | 5 | – |
+| Random | `x8158c6f59b8c` | 9 | 2 | 5 | – |
+| Time-ordered (ULID-like) | `u00000152a80b` | 9 | 1 | 6 | – |
+| Writer-prefixed, central allocator | `a1`, `c1` | 9 | 0 | 5 | 9 |
+| Writer-prefixed, letters chosen locally | `a1`, `c1` | 8 | 0 | 5 | 8 |
+| Hierarchical prefix | `p1_2_7` | 9 | 1 | 6 | 9 |
+
+**What it showed:**
+- **With one file per element, any identifier minted without coordination merges every concurrent creation.** In one file, the identifier also decides where new elements land. Time-ordered and writer-prefixed identifiers make both branches insert at the same point, so they did worst there.
+- **Sequential identifiers collide on every concurrent creation**, loudly.
+- **Identifiers derived from data treat equal data as one element.** Two branches creating the same person merge into one. Homonyms and parallel relationships collide, loudly.
+- **Renaming through the identifier breaks references made on another branch.** The strict check catches it. An alias record (`(ada:Moved {to: lovelace})`) repairs it, at the cost of git's rename detection. A name kept as a property costs nothing.
+- **Anonymous relationships are a hazard.** Union can repeat unchanged lines when two changes are close (git joins nearby conflict regions). An identifier makes the repeat a reported second definition; an anonymous relationship is silently doubled.
+- **Hierarchical prefixes partition the identifier space without coordination.** A writer delegates prefixes under its own (`p1_1`, `p1_2`), as H3 cells or CIDR blocks nest. In a nested split (two writers, two sub-agents each), flat prefixes collided when the subtrees met unless a central allocator handed them out; hierarchical ones did not.
+- **One file per partition is a third layout.** Each writer only adds to its own files. The nested split left 5 files instead of 37, and merged cleanly. Edits to shared elements still meet in one file, so property lines are needed there. The partition records who minted an element, not who owns it.
+- **Readability is the cost.** Minted identifiers are 13 characters nobody can read or type from memory. A mixed policy fits: readable identifiers where people write, minted ones where tools and agents create in bulk, the strict check for any collision.
+
+### 4.6 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -782,6 +879,7 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **A dangling link should be an error or a visible state**, not a new stub node. *Measured: SPIKE-010, B3.*
 - **The vault should be safe to commit without its generated state**, or that state should be kept out of the tree: the manifest, id counters, commit counter, and the `index.md` and `log.md` views. *Measured: SPIKE-010, every vault scenario, and 82 lines rewritten by an open with no change.*
 - **Opening a vault whose sidecar is missing should not fall back to an empty database** and write a JSON store into the vault. *Measured: SPIKE-010, Notes.*
+- **An option to mint an `@id` when an element is created** (for example a UUIDv7), so that every element made through Cypher has a stable unique identifier before it is exported. *Measured why: SPIKE-013; the scheme is still a choice.*
 
 **gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
 
@@ -789,18 +887,20 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Joining files that have header records.** A file has at most one record, so `cat` of two such files is a syntax error, which works against goal G2. *Known: demo 05.*
 - **Labels as a visible node in tree-sitter-gram**, so that a syntax-aware merge driver can merge them as a set. The tree-sitter versions would also have to line up: relate-gram pins 0.25, Mergiraf uses 0.27. *Pending SPIKE-014.*
 - **A canonical formatter with an exact line-width rule**, if long or opaque properties go on their own lines, so that every writer breaks lines in the same places. *SPIKE-011 measured the layouts it would write; the rule is pending SPIKE-016.*
-- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. SPIKE-012 used a reserved label and type for tombstones and found them needed only with union merging. *Pending a choice of union, SPIKE-014 and SPIKE-015.*
+- **A rename record** (an alias from an old identifier to a new one), if identifiers derived from data are kept. *Measured as a convention: SPIKE-013, I8.*
+- **Notation for a deletion (a tombstone), for a sparse statement as distinct from a definition, for a proposal (2.8), and for naming an element in another graph from a bridge.** None of these is a request yet; each becomes one only if a spike chooses that direction. SPIKE-012 used a reserved label and type for tombstones and found them needed only with union merging. *Pending a choice of union, SPIKE-014 and SPIKE-015.*
 
 **relate-gram (this repository's own follow-ups)**
 
 - **A strict mode for `relate-gram check`** in which a reference-only node (`id.reference-only`) is an error, so that a merge that brings back a deleted node or attaches to an old name fails a CI gate. *Measured: SPIKE-010, B3 and C3; SPIKE-012, where it removed all silent damage from plain merges in every layout but B5.*
-- **No sequential generated identifiers** (`n0…`, `r0…`) for anything created concurrently. *Measured: SPIKE-010, C1, where both branches wrote `r0`.*
+- **No sequential generated identifiers** (`n0…`, `r0…`) for anything created concurrently: export should mint unique identifiers for elements without an `@id`, and give every relationship one. *Measured: SPIKE-010, C1, where both branches wrote `r0`; SPIKE-013, where sequential identifiers collided on every concurrent creation and anonymous relationships were silently doubled under union.*
 - **Export placement.** Export writes elements in the order they were created, so additions pile up at the end of each section. *Measured: SPIKE-010.* SPIKE-011 points to a canonical layout instead: by identifier, or one file per element.
 - **A canonical layout, and a splitter and joiner** between a folder of element files and a single stream file: `export` and `normalize` writing a chosen layout, `check` reporting drift from it. *Measured: SPIKE-011; the choice is pending SPIKE-012 to SPIKE-014.*
+- **A partition-aware layout and prefix delegation**, if hierarchical prefixes are chosen: one file per identifier partition, and a way to hand a sub-agent a prefix under the writer's own. *Measured: SPIKE-013, I9.*
 - **A file-naming rule for element files** that handles unsafe characters, case-insensitive file systems (`Ada.gram` and `ada.gram` are one file on macOS) and the `name.kind.gram` convention, which reads `w1.rel.gram` as kind `rel`. *Measured for the convention: SPIKE-011, Notes; the rest by inspection.*
 - **The one-definition rule** (ADR-001, ADR-004) stays under union merging: it is what reports two edits of one element. *Measured: SPIKE-012.* It may still need an amendment if sparse statements are chosen. *Pending SPIKE-014.*
 
-### 4.6 Ideas still to place
+### 4.7 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);
