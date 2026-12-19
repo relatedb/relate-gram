@@ -10,24 +10,24 @@
 4. The `release` workflow builds `relate-gram` for macOS (Apple silicon and Intel) and Linux (x86-64),
    checks that the tag matches `Cargo.toml`, and creates the GitHub release with the binaries,
    `SHA256SUMS`, and the changelog section as the notes. It fails before building if the tag and version
-   differ.
-5. Download one binary from the release and run `relate-gram --version` and the quickstart.
+   differ. When the release exists, the same run tests the crate and publishes it to crates.io (see below).
+5. Download one binary from the release and run `relate-gram --version` and the quickstart, and check that
+   `https://crates.io/crates/relate-gram` shows the version.
 
 To rehearse without releasing, run the workflow by hand (Actions, release, Run workflow, leave
-"dry run" on): it builds all three binaries and attaches them to the run as artifacts, and creates
-nothing.
+"dry run" on): it builds all three binaries and attaches them to the run as artifacts, runs the crate's
+tests and `cargo publish --dry-run`, and creates and uploads nothing.
 
 ## Publishing to crates.io
 
-The `publish` workflow uploads the crate with the repository secret `CARGO_REGISTRY_TOKEN`. Run it by hand
-after the `release` workflow has created the GitHub release: Actions, publish, Run workflow, turn "dry run" off.
-(It also has a `release: published` trigger, guarded by the repository variable `CRATES_IO_PUBLISH`, but a
-release that the `release` workflow creates with `GITHUB_TOKEN` does not start other workflows, so that trigger
-does not fire for these releases.)
+The last job of the `release` workflow, `publish`, uploads the crate with the repository secret
+`CARGO_REGISTRY_TOKEN`. It runs after the GitHub release is created and only on a tag push: it runs
+`cargo test --locked`, `cargo package --locked --list` and `cargo publish --locked --dry-run`, then
+`cargo publish --locked`. A manual run of the workflow stops after the dry run.
 
-To rehearse, leave "dry run" on. The tag, `Cargo.toml` version and changelog must agree first (the `release`
-workflow checks this). A published version cannot be replaced, only yanked. After publishing, check that
-`https://crates.io/crates/relate-gram` shows the version.
+The tag, `Cargo.toml` version and changelog must agree first (the `version` job checks this). A published
+version cannot be replaced, only yanked. If `publish` fails after the release was created, fix the cause and
+re-run the failed job from the Actions page; the release and its binaries stay as they are.
 
 ## Dependency updates
 
