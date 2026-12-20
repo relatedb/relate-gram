@@ -22,7 +22,7 @@ The organizing claim is that the files can stay the source of truth, edited dire
 - how a dataset is divided into graphs that are written separately.
 
 Relate is an embedded Cypher graph database, and gram is a text notation for graphs that relate-gram, the tool this RFC belongs to, loads into Relate and exports from it. Ten time-boxed experiments (spikes) measured candidate forms against a fixed suite of merge scenarios, with up to 10,000 simulated agents merging into a graph of 100,000 elements. They point to one direction:
-- **Files.** gram files named by a prefix of each element's identifier, with one property per line; the number of files is a setting.
+- **Files.** gram files named by a prefix of each element's identifier, with one property per line; the number of files is a setting. Line tools see whole elements only in a single stream file derived from the committed files, so the goal of editing with ordinary tools is met only in part.
 - **Identifiers.** Minted so that concurrent writers cannot collide.
 - **A check after every merge**, catching what a text merge cannot see.
 - **Querying in place.** Relate reads the files directly.
@@ -60,7 +60,7 @@ In both forms, a node deleted on one branch came back when the other branch adde
 - **Beads**, an issue tracker for coding agents, after merge conflicts and data loss.
 - **Logseq**, an outliner, to get real-time sync.
 
-Both gave up hand editing, and Logseq then had to add a read-only text mirror to win back search and version control. The reasons each gave were defects of its own format: a file every writer touches, sequential or title-based identity, two sources of truth kept in sync, structure carried by indentation.
+Both gave up hand editing, and Logseq then had to add a read-only text mirror to win back search and version control. The reasons each gave were defects of its own format: a file every writer touches, sequential or title-based identity, two sources of truth kept in sync, structure carried by indentation. Sources are in the survey reports beside the design note (`design/notes/2026-12-19-relate-gitops-survey/`).
 
 Several databases offer branching and merging inside the database, per row or per cell. Their stored form is private to the database and cannot be edited by hand, which gives up the reason for keeping text.
 
@@ -153,7 +153,7 @@ A suite of merge scenarios makes the criteria measurable. It is written as graph
 
 ## 5. Proposed Approach (high-level)
 
-The problem has five independent axes, and a direction makes a choice on each. The direction below is the one the measurements support. The full scores and the evidence are in section 5 of the design note `design/notes/2026-12-19-relate-gitops.md`; the spikes hold the data.
+The problem has five independent axes, and a direction makes a choice on each (5.1 to 5.5). Opaque values such as vectors cut across all five (5.6). The direction below is the one the measurements support. The full scores and the evidence are in section 5 of the design note `design/notes/2026-12-19-relate-gitops.md`; the spikes hold the data.
 
 The direction applies to graphs in one identifier space, which is what Relate queries today. Graph membership, identity as a pair of graph and identifier, and reloading files that changed are the subject of RFC-003 (named graphs). Prefixed identifiers (G2) are the form that works before named graphs exist. Whether they remain one afterwards is RFC-003's open question 7.1, which asks how an element records its graph: as a property, a label, a relationship to the graph's meta node, or as part of its identifier.
 
@@ -173,7 +173,7 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 - Up to a few thousand files open for a query as fast as one, in 1.2 to 1.3 s at 100,000 elements. Packed, they take a quarter of the space of one file per element or less: 3.4 MB against 14.3 MB at 4,096 files, after a short history.
 - 100,000 files took 2.75 s to open, committed three times slower, and need rules for file names that are not safe on every file system.
 
-**Line tools.** One element per line is the form in which `grep`, `head` and `split` see whole elements. Because every layout is gram that `cat` joins, that form is derived from the files: a single stream file, sorted by identifier, for line tools, exchange, pipes and agents writing in bulk. It is not the committed form. G1 is therefore a partial miss. On the committed files, `grep` finds property lines rather than whole elements, and the stream file that meets G1 in full is made by a tool, which G10 does not allow an acceptable result to need (7.12). One committed file failed at scale: every merge rewrote 6 MB, and listing one element's history took 16 s.
+**Line tools.** One element per line is the form in which `grep`, `head` and `split` see whole elements. Because every layout is gram that `cat` joins, that form is derived from the files: a single stream file, sorted by identifier, for line tools, exchange, pipes and agents writing in bulk. It is not the committed form. G1 is therefore a partial miss. On the committed files, `grep` finds property lines rather than whole elements, and the stream file that meets G1 in full is made by a tool, while G10 asks that an acceptable result need none (7.12). One committed file failed at scale: every merge rewrote 6 MB, and listing one element's history took 16 s.
 
 ### 5.2 Identity: minted where tools create, readable where people write
 
@@ -233,6 +233,7 @@ The direction leaves these choices to ADRs, with the evidence above as their sta
 - the layout: the default number of files and the rule that derives file names from identifiers (7.11), and where a relationship is written, with its source node as measured or elsewhere (7.2);
 - the canonical form: key order, line breaks and the place of long values, and the derived stream file and how it is made;
 - identity: how identifiers are minted under a writer's prefix and delegated to sub-agents, replacing the sequential identifiers of ADR-002, and the form of an alias;
+- divided files: how a piece that refers to elements in other pieces is treated when it is loaded or checked alone (G3);
 - the strict check: which findings are errors after a merge, and where it runs, such as a gate in continuous integration;
 - the merge driver: whether to build it (7.15), and its rules for renames;
 - owned graphs: the form of a proposal log and how an owner applies it;
@@ -252,7 +253,7 @@ The direction leaves these choices to ADRs, with the evidence above as their sta
 
 6.5. **Partition files with one element per line.** Rejected as the committed form: one element per line kept twenty times the false conflicts of one property per line at swarm scale, at any number of files.
 
-6.6. **One file per element as the only layout.** Subsumed as the limit of 5.1's setting. As the default, it costs twice the opening time, three times the commit time and four times the objects, for the last few false conflicts.
+6.6. **One file per element as the only layout.** Subsumed as the limit of 5.1's setting. As the default, it costs twice the opening time, three times the commit time and about four times the packed size, for the last few false conflicts.
 
 6.7. **git's union merge with a validity check and tombstones (markers left in place of deleted elements).** Rejected:
 - it needs tombstones, or deleted elements come back;
