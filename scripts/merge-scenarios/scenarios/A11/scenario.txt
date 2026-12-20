@@ -1,0 +1,4 @@
+title=remove one property; set another on the same node
+expect=clean
+pair=yes
+miss=no

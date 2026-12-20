@@ -1,0 +1,3 @@
+(relate:Project {name: "Relate"})
+(gram:Project {name: "Gram"})
+(ada)-[w1:WORKS_ON]->(relate)

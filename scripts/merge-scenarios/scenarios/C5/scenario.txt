@@ -1,0 +1,4 @@
+title=merge a duplicate into its original; edit the duplicate
+expect=conflict
+pair=no
+miss=no

@@ -1,0 +1,4 @@
+title=delete a node with its relationships; edit its neighbor
+expect=clean
+pair=yes
+miss=no

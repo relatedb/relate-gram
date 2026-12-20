@@ -1,0 +1,4 @@
+title=delete a node; add a relationship to it
+expect=conflict
+pair=no
+miss=no

@@ -18,6 +18,8 @@ Each increment: the ADR it needs, what is built, how we exercise it, and what it
 
 ### Increment 1: the scenario harness and the strict check
 
+Status: built (spec 014). `check --strict`, `scripts/merge-scenarios/run.sh` (3 of 16 independent pairs merge cleanly on today's export; the damage cases B3 and C3 are caught) and `demos/08-merge-check`.
+
 - **ADR-020, the strict check** (RFC-009 5.3, 5.8). Which findings are errors after a merge: a reference with no definition; an identifier defined twice across the inputs; optionally an element with no identifier (`--require-ids`); a relationship whose type differs from its definition (7.13, decide here: type is part of identity or not). Where it runs: a CI gate, a git hook, by hand.
 - **Build.** `relate-gram check FILE... | DIR` treats several inputs as one identifier space and reports the cross-file findings with file, line and column. Nothing about the data format changes. The existing single-file `check` stays as it is without the new flag (for example `--strict`).
 - **Harness.** `scripts/merge-scenarios`: the 16 independent-edit pairs and the delete-versus-add cases from SPIKE-010, ported to run real `git merge` in a scratch repository and then the check. It is a shell script plus case files, not Python in the spike folders.

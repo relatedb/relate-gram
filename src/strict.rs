@@ -1,0 +1,317 @@
+//! The strict check: several inputs read as one graph in one identifier space (ADR-020).
+//!
+//! Each input is read and planned as `check` does (`read::read`), and the plans are then joined by
+//! identifier. The join finds what no single file can: a node that no input defines, an identifier
+//! defined in two inputs, an identifier used as both a node and a relationship, and a relationship
+//! whose appearances in different inputs name different endpoints. It reads text only; no database
+//! is involved.
+
+use crate::diagnostics::{code, Diagnostic, Span};
+use crate::profile::{LoadPlan, PlannedNode, PlannedRel};
+use crate::read;
+use crate::settings::LoadSettings;
+use std::collections::HashMap;
+
+/// One input of a strict check: its name (for messages and the file-kind check) and its bytes.
+#[derive(Clone, Copy, Debug)]
+pub struct Input<'a> {
+    pub name: &'a str,
+    pub bytes: &'a [u8],
+}
+
+/// Options of the strict check beyond the load settings (ADR-020 section 2.5).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SetOptions {
+    /// Report every element that has no identifier as an error (`id.missing`).
+    pub require_ids: bool,
+}
+
+/// A diagnostic and the input it belongs to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetDiagnostic {
+    /// The index of the input in the list given to [`check_set`].
+    pub input: usize,
+    pub diagnostic: Diagnostic,
+}
+
+/// What a strict check found, ordered by input and then position.
+#[derive(Clone, Debug, Default)]
+pub struct SetReport {
+    pub diagnostics: Vec<SetDiagnostic>,
+}
+
+impl SetReport {
+    pub fn has_errors(&self) -> bool {
+        self.diagnostics.iter().any(|d| d.diagnostic.is_error())
+    }
+}
+
+/// Where something was first seen or defined.
+#[derive(Clone, Copy)]
+struct Place {
+    input: usize,
+    span: Span,
+}
+
+struct RelDef {
+    place: Place,
+    start: Option<String>,
+    end: Option<String>,
+}
+
+fn at(inputs: &[Input], p: Place) -> String {
+    format!("{}:{}:{}", inputs[p.input].name, p.span.line, p.span.column)
+}
+
+fn endpoint_keys(plan: &LoadPlan, r: &PlannedRel) -> (Option<String>, Option<String>) {
+    let key = |i: usize| plan.nodes.get(i).and_then(|n: &PlannedNode| n.key.clone());
+    (key(r.start), key(r.end))
+}
+
+/// The identifier in an `id.rel-never-defined` message ("the relationship `r` is referenced ...").
+fn never_defined_key(message: &str) -> Option<&str> {
+    let rest = message.strip_prefix("the relationship `")?;
+    rest.split('`').next()
+}
+
+/// Check `inputs` as one graph (ADR-020 sections 2.2 and 2.3).
+///
+/// Returns an error for settings the strict check does not accept: identity from a property makes
+/// a gram identifier mean something only inside its own file (ADR-001 section 2.10), so the
+/// cross-input rules would have nothing to check (ADR-020 section 2.1).
+pub fn check_set(
+    inputs: &[Input],
+    settings: &LoadSettings,
+    options: &SetOptions,
+) -> Result<SetReport, String> {
+    if settings.node_id_property.is_some() || settings.relationship_id_property.is_some() {
+        return Err(
+            "the strict check does not take an identity property: a gram identifier resolves \
+             references within its own file when identity comes from a property"
+                .to_string(),
+        );
+    }
+
+    // Read every input; keep what each says on its own.
+    let mut plans: Vec<Option<LoadPlan>> = Vec::new();
+    let mut out: Vec<SetDiagnostic> = Vec::new();
+    for (i, input) in inputs.iter().enumerate() {
+        let mut s = settings.clone();
+        s.file_name = Some(input.name.to_string());
+        match read::read(input.bytes, &s) {
+            Ok(plan) => {
+                plans.push(Some(plan));
+            }
+            Err(m) => {
+                out.extend(m.diagnostics.into_iter().map(|d| SetDiagnostic {
+                    input: i,
+                    diagnostic: d,
+                }));
+                plans.push(None);
+            }
+        }
+    }
+
+    // Pass 1: kinds by first appearance, and definitions.
+    let mut first: HashMap<String, (bool, Place)> = HashMap::new();
+    let mut node_defs: HashMap<String, Place> = HashMap::new();
+    let mut rel_defs: HashMap<String, RelDef> = HashMap::new();
+    let push = |out: &mut Vec<SetDiagnostic>, input: usize, d: Diagnostic| {
+        out.push(SetDiagnostic {
+            input,
+            diagnostic: d,
+        })
+    };
+    for (i, plan) in plans.iter().enumerate() {
+        let Some(plan) = plan else { continue };
+        for n in &plan.nodes {
+            let Some(key) = &n.key else { continue };
+            let place = Place {
+                input: i,
+                span: n.span,
+            };
+            match first.get(key) {
+                Some((true, f)) if f.input != i => {
+                    push(
+                        &mut out,
+                        i,
+                        Diagnostic::error(
+                            code::ID_KIND_CONFLICT,
+                            n.span,
+                            format!(
+                                "`{key}` was first used as a relationship, at {}, and cannot be \
+                                 used as a node",
+                                at(inputs, *f)
+                            ),
+                        ),
+                    );
+                    continue;
+                }
+                None => {
+                    first.insert(key.clone(), (false, place));
+                }
+                _ => {}
+            }
+            if n.defined {
+                match node_defs.get(key) {
+                    Some(d) if d.input != i => push(
+                        &mut out,
+                        i,
+                        Diagnostic::error(
+                            code::ID_DUPLICATE_DEFINITION,
+                            n.span,
+                            format!(
+                                "the node `{key}` is already defined at {}; define it once and \
+                                 refer to it elsewhere as `({key})`",
+                                at(inputs, *d)
+                            ),
+                        ),
+                    ),
+                    Some(_) => {}
+                    None => {
+                        node_defs.insert(key.clone(), place);
+                    }
+                }
+            }
+        }
+        for r in &plan.rels {
+            let Some(key) = &r.key else { continue };
+            let place = Place {
+                input: i,
+                span: r.span,
+            };
+            match first.get(key) {
+                Some((false, f)) if f.input != i => {
+                    push(
+                        &mut out,
+                        i,
+                        Diagnostic::error(
+                            code::ID_KIND_CONFLICT,
+                            r.span,
+                            format!(
+                                "`{key}` was first used as a node, at {}, and cannot be used as \
+                                 a relationship",
+                                at(inputs, *f)
+                            ),
+                        ),
+                    );
+                    continue;
+                }
+                None => {
+                    first.insert(key.clone(), (true, place));
+                }
+                _ => {}
+            }
+            if r.defined {
+                match rel_defs.get(key) {
+                    Some(d) if d.place.input != i => push(
+                        &mut out,
+                        i,
+                        Diagnostic::error(
+                            code::ID_DUPLICATE_DEFINITION,
+                            r.span,
+                            format!(
+                                "the relationship `{key}` is already defined at {}; define it \
+                                 once and refer to it elsewhere as `[{key}]`",
+                                at(inputs, d.place)
+                            ),
+                        ),
+                    ),
+                    Some(_) => {}
+                    None => {
+                        let (start, end) = endpoint_keys(plan, r);
+                        rel_defs.insert(key.clone(), RelDef { place, start, end });
+                    }
+                }
+            }
+        }
+    }
+
+    // Pass 2: references, anonymous elements, and what each input reported on its own.
+    for (i, plan) in plans.iter().enumerate() {
+        let Some(plan) = plan else { continue };
+        for d in &plan.diagnostics {
+            if d.code == code::ID_REL_NEVER_DEFINED {
+                if let Some(key) = never_defined_key(&d.message) {
+                    if rel_defs.contains_key(key) {
+                        continue; // defined in another input
+                    }
+                }
+            }
+            push(&mut out, i, d.clone());
+        }
+        for n in &plan.nodes {
+            match &n.key {
+                Some(key) if !n.defined => {
+                    if !node_defs.contains_key(key) && !rel_defs.contains_key(key) {
+                        push(
+                            &mut out,
+                            i,
+                            Diagnostic::error(
+                                code::ID_UNDEFINED_REFERENCE,
+                                n.span,
+                                format!(
+                                    "`{key}` is referenced but no input defines it; define the \
+                                     node, or remove the reference (`({key} {{}})` defines a \
+                                     node with no content)"
+                                ),
+                            ),
+                        );
+                    }
+                }
+                None if options.require_ids => push(
+                    &mut out,
+                    i,
+                    Diagnostic::error(
+                        code::ID_MISSING,
+                        n.span,
+                        "this node has no identifier; give every element one",
+                    ),
+                ),
+                _ => {}
+            }
+        }
+        for r in &plan.rels {
+            match &r.key {
+                Some(key) if !r.defined && r.annotation.is_none() => {
+                    if let Some(def) = rel_defs.get(key) {
+                        let (s, e) = endpoint_keys(plan, r);
+                        if s.is_none() || e.is_none() || s != def.start || e != def.end {
+                            push(
+                                &mut out,
+                                i,
+                                Diagnostic::error(
+                                    code::ID_ENDPOINTS_DIFFER,
+                                    r.span,
+                                    format!(
+                                        "this relationship connects different nodes than its \
+                                         definition at {}",
+                                        at(inputs, def.place)
+                                    ),
+                                ),
+                            );
+                        }
+                    }
+                }
+                None if options.require_ids && r.annotation.is_none() => push(
+                    &mut out,
+                    i,
+                    Diagnostic::error(
+                        code::ID_MISSING,
+                        r.span,
+                        "this relationship has no identifier; give every element one",
+                    ),
+                ),
+                _ => {}
+            }
+        }
+    }
+
+    out.sort_by_key(|d| {
+        (
+            d.input,
+            d.diagnostic.span.map(|s| s.start).unwrap_or(usize::MAX),
+        )
+    });
+    Ok(SetReport { diagnostics: out })
+}

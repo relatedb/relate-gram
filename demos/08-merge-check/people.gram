@@ -1,0 +1,2 @@
+(ada:Person {name: "Ada"})
+(bob:Person {name: "Bob"})

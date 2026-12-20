@@ -1,0 +1,4 @@
+title=both create the same real-world person under different identifiers
+expect=clean
+pair=yes
+miss=no

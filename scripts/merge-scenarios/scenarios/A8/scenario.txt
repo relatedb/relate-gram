@@ -1,0 +1,4 @@
+title=set a property on two adjacent nodes
+expect=clean
+pair=yes
+miss=no

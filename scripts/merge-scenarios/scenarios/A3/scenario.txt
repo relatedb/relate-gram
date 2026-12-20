@@ -1,0 +1,4 @@
+title=set a property and add a label on one node
+expect=clean
+pair=yes
+miss=no
