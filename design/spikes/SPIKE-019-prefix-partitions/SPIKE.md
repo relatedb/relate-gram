@@ -144,7 +144,7 @@ Element files give these up too, but there the file is the element, so `ls`, `ca
 | R4 Line tools | 3 | 1 | 2 | In partition files of property lines, neither a line nor a file is an element. |
 | R10 Parallel agents | 2 | 2 | 3 | 10,000 branches in 12 to 14 minutes in every layout. 15 merges of 9,999 conflicted falsely in the property format with scattered work, against about 60 with one element per line and none with element files. |
 | R11 Query from files | 2 | 2 | 1 | 1.2 to 1.3 s per open, against 2.75 s for 100,000 files. |
-| R13 Size in git | 3 | 3 | 2 | Partition files are a quarter of the objects of element files, and commit three times as fast. |
+| R13 Size in git | 3 | 3 | 2 | Packed, partition files take a quarter of the space of element files or less (2.1 to 3.4 MB against 14.3 MB), and commit three times as fast. |
 
 ## 6. Conclusion
 
@@ -156,7 +156,7 @@ Element files give these up too, but there the file is the element, so `ls`, `ca
 
 The format matters:
 - One property per line, in partition files, gives most of what element files give in merging: 47 false hunks against about 1,000 for one element per line, at 10,000 branches.
-- It keeps what partition files give in querying (1.2 to 1.3 s, against 2.75 s) and in size (a quarter of the objects; commits three times as fast).
+- It keeps what partition files give in querying (1.2 to 1.3 s, against 2.75 s) and in size (a quarter of the packed size of element files or less; commits three times as fast).
 - What it gives up is line tools, more completely than element files do: neither a line nor a file is an element.
 
 **So the layout can be one rule with a setting:**

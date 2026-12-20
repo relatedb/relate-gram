@@ -125,7 +125,7 @@ The line layouts put the compatible `city` edit and the other edits near it into
 
 - **10,000 branches merged into 100,000 elements in about 12 minutes** as a tree, in partition and element files, on one laptop. The same merges one after another took over two hours, from loose objects (section 4), not from the files.
 - **One file costs more at every step.** Every agent's branch and every merge writes a new 6 MB file: 6.5 minutes to write the 10,000 branches, 4 minutes of repacking, and 12.5 GB of loose objects in a run one after another before they were packed.
-- **The driver is too slow on one file.** The SPIKE-014 driver, in Python, reads three 6 MB versions per merge: 2.4 s a merge, about 7 hours for 10,000. On partition files it costs 100 ms a merge over plain git. A driver in Rust on relate-gram's reader would be faster; this one was not built for speed.
+- **The driver is too slow on one file.** The SPIKE-014 driver, in Python, reads three 6 MB versions per merge: 2.4 s a merge, about 7 hours for 10,000. On partition files it costs about 100 ms a merge over plain git when each branch edits one contiguous slice. With scattered edits it took 22.8 s a merge at N = 2, 9.7 s at N = 32 and 0.6 s at N = 1,000, because git runs the driver once for every file both sides changed. A driver in Rust on relate-gram's reader would be faster; this one was not built for speed.
 - **A hosting service does not run a merge driver.** `git merge-tree` ignores a driver in a bare repository (section 4), and the merge buttons of hosting services work on bare repositories. A swarm that relies on the driver must merge in a clone, an integrator's or each agent's.
 
 ### 5.5 G3: querying (from SPIKE-017)

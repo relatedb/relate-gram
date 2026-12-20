@@ -113,17 +113,17 @@ One day. Used: about half a day, including the harness, which later spikes reuse
 | C5 merge a duplicate; edit it | c | c | c | c | c | c | c |
 | C6 change the vault's key; edit | FC | FC | FC | FC | FC | FC | FC |
 
-| Format | ok (of 16 clean) | false conflicts | expected conflicts (of 8) | missed or wrong |
-| --- | --- | --- | --- | --- |
-| gram-text-end | 3 | 13 | 6 | 2 |
-| gram-text-sorted | 6 | 10 | 6 | 2 |
-| gram-export | 3 | 13 | 6 | 2 |
-| relate-json | 1 | 15 | 8 | 0 |
-| vault | 0 | 16 | 8 | 0 |
-| vault-no-sidecar | 3 | 13 | 8 | 0 |
-| vault-no-sidecar-no-views | 12 | 5 | 5 | 2 |
+| Format | ok (of 16 clean) | false conflicts (of 16) | conflicts caught (of 7) | conflicts missed (of 7) | C3 |
+| --- | --- | --- | --- | --- | --- |
+| gram-text-end | 3 | 13 | 6 | 1 | wrong |
+| gram-text-sorted | 6 | 10 | 6 | 1 | wrong |
+| gram-export | 3 | 13 | 6 | 1 | wrong |
+| relate-json | 1 | 15 | 7 | 0 | conflict |
+| vault | 0 | 16 | 7 | 0 | conflict |
+| vault-no-sidecar | 3 | 13 | 7 | 0 | conflict |
+| vault-no-sidecar-no-views | 11 | 5 | 5 | 2 | clean and correct |
 
-Sixteen scenarios expect a clean merge: A1–A12, C1, C2, C4 and C6. Seven expect a conflict: B1–B6 and C5. C3 accepts either outcome and is counted with the conflicts when it conflicts, so the conflict column is out of 8.
+Sixteen scenarios expect a clean merge: A1–A12, C1, C2, C4 and C6. Seven expect a conflict: B1–B6 and C5. C3 accepts either a conflict or a clean, correct merge, so it has a column of its own. (An earlier version of this table counted C3 with the conflicts when it conflicted and with the clean merges when it merged clean, which gave the last row 12 of 16.)
 
 ### 5.2 What one small edit changes in git
 
@@ -159,7 +159,7 @@ Sixteen scenarios expect a clean merge: A1–A12, C1, C2, C4 and C6. Seven expec
 
 4. **The vault's own layout merges well. Its derived files and sidecar are what conflict.**
    - **As committed:** every one of the 24 scenarios conflicted, all of them in `.relate/manifest.json`, and most of them in `log.md` too. Even A12, the same change on both branches, conflicts, because the manifest records a commit counter.
-   - **With the sidecar and the two views left out of git:** the same vault merged 12 of 16 clean scenarios cleanly. One file per node with one property per line keeps different properties of one node apart (A2, A3), and keeps neighbors apart (A8, A10).
+   - **With the sidecar and the two views left out of git:** the same vault merged 11 of 16 clean scenarios cleanly, and C3 cleanly and correctly. One file per node with one property per line keeps different properties of one node apart (A2, A3), and keeps neighbors apart (A8, A10).
 
    Its remaining false conflicts come from three places:
    - relationships listed under their type in the source node's file (A5, A6);
@@ -188,7 +188,7 @@ These criteria were measured by this spike. The rest are for later spikes.
 
 | Criterion | gram-export (today) | gram-text-sorted | relate-json | vault | vault-no-sidecar-no-views |
 | --- | --- | --- | --- | --- | --- |
-| R1 false conflicts | 1 (3 of 16) | 1 (6 of 16) | 0 (1 of 16) | 0 (0 of 16) | 2 (12 of 16, by a convention not supported today) |
+| R1 false conflicts | 1 (3 of 16) | 1 (6 of 16) | 0 (1 of 16) | 0 (0 of 16) | 2 (11 of 16, by a convention not supported today) |
 | R2 silent damage | 1 (B3, C3; `check` only warns) | 1 (same) | 3 (by refusing every merge) | 3 (same) | 1 (B3 stub, B4 duplicate) |
 | R3 conflict legibility | 2 (one small hunk naming the element) | 2 | 0 (the whole graph on one line) | 1 (mostly derived files) | 2 |
 | R7 diff locality | 3 | 3 | 0 | 0 | 3 |
@@ -207,4 +207,4 @@ These criteria were measured by this spike. The rest are for later spikes.
 
 Text for RFC-009, section 2 or an appendix:
 
-> Measured on 24 merge scenarios with plain git (SPIKE-010): Relate's JSON store merged 1 of 16 independent-edit scenarios cleanly, and its markdown vault 0 of 16, because of derived files and engine state in the tree; with those left out of git, the vault merged 12 of 16. gram as exported today merged 3 of 16: one element per line conflicts whenever two changes touch the same or adjacent elements. Both gram and the vault silently brought back a deleted node when another branch added a relationship to it.
+> Measured on 24 merge scenarios with plain git (SPIKE-010): Relate's JSON store merged 1 of 16 independent-edit scenarios cleanly, and its markdown vault 0 of 16, because of derived files and engine state in the tree; with those left out of git, the vault merged 11 of 16. gram as exported today merged 3 of 16: one element per line conflicts whenever two changes touch the same or adjacent elements. Both gram and the vault silently brought back a deleted node when another branch added a relationship to it.

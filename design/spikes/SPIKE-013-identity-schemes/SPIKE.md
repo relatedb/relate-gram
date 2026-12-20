@@ -145,10 +145,10 @@ I9, the nested split, in every setup:
 
 ### 5.2 What decides the outcome
 
-**With one file per element, any identifier minted without coordination merges everything.** Random, time-ordered and writer-prefixed identifiers merged all eight scenarios, and content hashes did too, deduplicating I2 and I5. Each new element is a new file, so where an identifier sorts does not matter.
+**With one file per element, any identifier minted without coordination merges everything.** Random, time-ordered and writer-prefixed identifiers merged all nine scenarios, and content hashes did too, deduplicating I2 and I5. Each new element is a new file, so where an identifier sorts does not matter.
 
 **In one file, the identifier also decides where new elements go, and that dominates.**
-- Time-ordered identifiers put every new element at the end, and writer-prefixed ones put each branch's together, so the two branches insert at the same point. Plain git conflicted on 7 and 8 of 8.
+- Time-ordered identifiers put every new element at the end, and writer-prefixed ones put each branch's together, so the two branches insert at the same point. Plain git merged 1 and 0 of 9 right.
 - Random identifiers scatter new elements, so they collide less often but land next to other edits.
 - Union keeps both sides' insertions, which lifts every unique scheme to 5 or 6. Every failure there was a reported duplicate, never silent.
 

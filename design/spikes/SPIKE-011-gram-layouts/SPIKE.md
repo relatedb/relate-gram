@@ -90,7 +90,7 @@ Out of 16 scenarios that expect a clean merge (FC marks a false conflict; B is t
 | file-per-node | 9 | A2, A3, A5, A6, A11, C2, C6 | 5 | B3 | wrong |
 | **file-per-element-props** | **15** | A11 | 4 | B3, B5 | wrong |
 
-For comparison, SPIKE-010: gram as exported 3, the markdown vault without its sidecar and views 12.
+For comparison, SPIKE-010: gram as exported 3, the markdown vault without its sidecar and views 11.
 
 The false conflicts fall into three groups. Each layout choice removes one group and none removes all three.
 
@@ -134,7 +134,7 @@ On the 80-element graph:
 
 ## 6. Conclusion
 
-**Answer to RFC-009 7.6.** In one file, no: either an element is one line and every second edit to it conflicts, or it spans lines and line tools stop seeing whole elements. With one file per element, yes, in the sense that matters. The file becomes the element, and the lines inside it are free to be one per property. That layout merged 15 of 16 independent-edit scenarios cleanly under plain git, better than the markdown vault without its generated files (12). It loads by plain `cat` of the folder.
+**Answer to RFC-009 7.6.** In one file, no: either an element is one line and every second edit to it conflicts, or it spans lines and line tools stop seeing whole elements. With one file per element, yes, in the sense that matters. The file becomes the element, and the lines inside it are free to be one per property. That layout merged 15 of 16 independent-edit scenarios cleanly under plain git, better than the markdown vault without its generated files (11). It loads by plain `cat` of the folder.
 
 **What this means for the candidate directions.**
 - One form cannot serve every purpose, but one notation can. A folder of element files (one property per line, sorted keys, leading commas) is a candidate *merge form*. A single file with one element per line is the *stream form*, for grep, head, split, pipes and agents writing in bulk. `cat` of the folder is already a valid gram file; a formatter turns it into the stream form, and a splitter turns the stream form back into a folder.

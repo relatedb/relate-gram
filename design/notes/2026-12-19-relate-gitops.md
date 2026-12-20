@@ -781,7 +781,7 @@ Twenty-four scenarios (series A, B and C of 2.6) were run with plain `git merge`
 | Relate's JSON store | 1 |
 | The markdown vault as committed | 0 |
 | The vault without its hidden folder | 3 |
-| The vault without its hidden folder, `index.md` and `log.md` | 12 |
+| The vault without its hidden folder, `index.md` and `log.md` | 11 |
 | gram, by export or by appending hand edits | 3 |
 | gram, hand edits in identifier order | 6 |
 
@@ -1028,7 +1028,7 @@ Merges that conflicted out of all merges, one after another; every one of these 
 - **Every merged graph was right, and every real conflict was caught**, in every layout and at every N (1,026 of 1,026 at N = 10,000 with 10% overlap).
 - **Element files never conflicted falsely, and the driver removed every false conflict.** Files with one element per line conflicted on adjacent lines at slice boundaries, and on scattered work at every N. Partition files did no better than one file on scattered work.
 - **10,000 branches merged in about 12 minutes as a tree** in partition or element files, about 65 ms a merge. Merging as a tree gathers false conflicts into fewer merges; it does not remove them.
-- **One file costs 6 MB per branch and per merge.** The same merges took 41 minutes and left 12.5 GB of loose objects before packing. `git log -p` over 1,000 commits, or one element's history, took 16 s (0.05 s for one element's history in partition files). The Python driver took 2.4 s a merge on one file; on partition files it cost about 100 ms over plain git.
+- **One file costs 6 MB per branch and per merge.** The same merges took 41 minutes and left 12.5 GB of loose objects before packing. `git log -p` over 1,000 commits, or one element's history, took 16 s (0.05 s for one element's history in partition files). The Python driver took 2.4 s a merge on one file; on partition files it cost about 100 ms over plain git when each branch edited one contiguous slice, and up to 23 s when edits were scattered (SPIKE-018).
 - **Packed, every layout grows by under 2 KB a commit** of five property edits. Element files hold ten times the objects of the others.
 - **The integrating repository needs maintenance.** With every merge commit loose, a merge after 10,000 earlier ones took 1.8 s; packed, 65 ms; with a commit-graph, 28 ms.
 - **git's default automatic maintenance corrupted five of six repositories** that committed every 100 ms: its detached repack raced the commits. Run in the foreground, or turned off, it corrupted none.
@@ -1065,7 +1065,7 @@ It ran SPIKE-018's swarm (simulated agents, merged as a tree), series A to C, an
 - **The format decides; the granularity does not.** One property per line removed about 95% of the false conflicts, at either granularity. 4,096 files instead of 256 changed the conflicts not at all, and cost 0.1 s per open.
 - **What remains is structural**: whole elements added or removed side by side in one file. Only one file per element avoids it. In series A to C, the remaining failures were concurrent creations with readable identifiers, which minted prefixed identifiers place apart.
 - **Every merged graph was right, and every real conflict was caught**, in every layout.
-- **Partition files keep their costs low in either format**: the same open time, a quarter of the objects of element files, commits three times as fast. Smaller files also stored scattered work more cheaply (11 MB against 55 MB for the 10,000 branches).
+- **Partition files keep their costs low in either format**: the same open time, a quarter of the packed size of element files or less, commits three times as fast. Smaller files also stored scattered work more cheaply (11 MB against 55 MB for the 10,000 branches).
 - **Line tools are the price.** In a partition file of property lines, neither a line nor a file is an element: `grep` returned no whole element, and `split` cut them.
 - **Relate refuses a folder with a top-level `nodes/` folder** when it is opened through a codec, taking it for its own snapshot store.
 
@@ -1182,7 +1182,7 @@ How the scores were reached:
 **Layout: files named by identifier prefix, one property per line.**
 - One file is out as the committed form: false conflicts on any neighbouring edit, 6 MB written per merge, and a slow history (SPIKE-011, SPIKE-018).
 - The format inside a file decides the false conflicts; the number of files hardly matters (SPIKE-019). One property per line, with sorted keys, removed about 95% of them in partition files. 256 or 4,096 files gave the same result.
-- The number of files decides the costs. Up to a few thousand files open as fast as one (1.2 to 1.3 s) and store a quarter of the objects of element files. 100,000 element files took 2.75 s to open, needed a rule for file names (identifiers that are not safe file names, case-insensitive file systems), and committed three times slower.
+- The number of files decides the costs. Up to a few thousand files open as fast as one (1.2 to 1.3 s) and take a quarter of the packed size of element files or less. 100,000 element files took 2.75 s to open, needed a rule for file names (identifiers that are not safe file names, case-insensitive file systems), and committed three times slower.
 - So the layout can be one rule with a setting: files named by a prefix of the identifier, from a few hundred prefixes down to one file per element. Element files are the limit of that setting: no false conflict at all (the last few are whole elements added or removed side by side), at the costs above.
 - Line tools are the price. In files of property lines, `grep` and `split` do not return whole elements. The one-element-per-line stream file stays the form for line tools, exchange, pipes and bulk writing: every layout is gram that `cat` joins, and a joiner and splitter convert.
 - Hash order and blank lines between elements gained little (SPIKE-011).

@@ -127,7 +127,7 @@ At 1,000 documents and 384 dimensions:
 | cache | 101,544 | 0% | 0.02 MB | 0.02 MB | 9 KB | 0 |
 
 - **The files are almost all vector.** Vectors are 92 to 95% of the bytes at 384 dimensions, and 98% at 1,536. The text of 1,000 documents is 100 KB.
-- **git barely compresses them, and every re-embedding adds the whole set again.** The pack holds 68% of the vector bytes, and doubles with one re-embedding. At the target size of 100,000 elements, that is about 158 MB per re-embedding at 384 dimensions and about 620 MB at 1,536.
+- **git barely compresses them, and every re-embedding adds the whole set again.** The pack holds 68% of the vector bytes. One re-embedding doubles it in a single file, and triples it with one file per element (1.83 MB to 5.49 MB). At the target size of 100,000 elements, that is about 158 MB per re-embedding at 384 dimensions and about 620 MB at 1,536.
 - **Diffs carry the vectors.** Ten one-word edits made a 185 KB diff in the line layout, because each changed line is the whole element and its context lines are other elements. One file per element brought it to 3 KB.
 - **`grep` finds words inside vectors.** A three-letter token absent from every text matched 5.2 lines on average at 384 dimensions, and 20.2 at 1,536. Only the cache had none.
 - **Vectors are stable.** `relate-gram normalize` gave back every vector byte for byte, so canonical output never shows an unchanged vector as a change.
