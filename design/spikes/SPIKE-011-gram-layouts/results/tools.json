@@ -1,0 +1,114 @@
+{
+ "line": {
+  "files": 1,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "line-hash": {
+  "files": 1,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "line-spaced": {
+  "files": 1,
+  "lines": 159,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 32)": 32,
+  "cat of two halves": true
+ },
+ "line-spaced-hash": {
+  "files": 1,
+  "lines": 159,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 32)": 32,
+  "cat of two halves": true
+ },
+ "line-grouped-spaced": {
+  "files": 1,
+  "lines": 159,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 32)": 32,
+  "cat of two halves": true
+ },
+ "props": {
+  "files": 1,
+  "lines": 439,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 10,
+  "split -l 5 pieces parse (of 88)": 48,
+  "cat of two halves": true
+ },
+ "props-lead": {
+  "files": 1,
+  "lines": 439,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 10,
+  "split -l 5 pieces parse (of 88)": 48,
+  "cat of two halves": true
+ },
+ "props-lead-hash": {
+  "files": 1,
+  "lines": 439,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 10,
+  "split -l 5 pieces parse (of 88)": 48,
+  "cat of two halves": true
+ },
+ "props-sorted": {
+  "files": 1,
+  "lines": 439,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 10,
+  "split -l 5 pieces parse (of 88)": 48,
+  "cat of two halves": true
+ },
+ "props-lead-sorted": {
+  "files": 1,
+  "lines": 439,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 10,
+  "split -l 5 pieces parse (of 88)": 48,
+  "cat of two halves": true
+ },
+ "props-lead-sorted-spaced": {
+  "files": 1,
+  "lines": 638,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 9,
+  "split -l 5 pieces parse (of 128)": 8,
+  "cat of two halves": true
+ },
+ "file-per-element": {
+  "files": 80,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "file-per-node": {
+  "files": 40,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "file-per-element-props": {
+  "files": 80,
+  "lines": 480,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 4,
+  "split -l 5 pieces parse (of 96)": 40,
+  "cat of two halves": true
+ }
+}

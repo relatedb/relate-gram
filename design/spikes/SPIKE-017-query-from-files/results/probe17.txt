@@ -1,0 +1,22 @@
+hand-written line: (p000900:Person {name: "Frances 900", n: 900, city: "Graz", age: 20})
+
+1. open and checkpoint, no Cypher write:
+diff --git a/graph.gram b/graph.gram
+index 5dbfb6b..640df8c 100644
+--- a/graph.gram
++++ b/graph.gram
+@@ -901 +901 @@
+-(p000900:Person {name: "Frances 900", n: 900, city: "Graz", age: 20})
++(p000900:Person {age: 20, city: "Graz", n: 900, name: "Frances 900"})
+
+2. open, SET one property of p000003, checkpoint:
+diff --git a/graph.gram b/graph.gram
+index 5dbfb6b..2941f1d 100644
+--- a/graph.gram
++++ b/graph.gram
+@@ -4 +4 @@
+-(p000003:Person {age: 23, city: "Porto", n: 3, name: "Grace 3"})
++(p000003:Person {age: 1, city: "Porto", n: 3, name: "Grace 3"})
+@@ -901 +901 @@
+-(p000900:Person {name: "Frances 900", n: 900, city: "Graz", age: 20})
++(p000900:Person {age: 20, city: "Graz", n: 900, name: "Frances 900"})

@@ -63,3 +63,13 @@ into the RFC rather than copied verbatim.
 | [SPIKE-007](SPIKE-007-typed-syntax-prototype/SPIKE.md) | A Typed Syntax Layer over tree-sitter-gram with gram-value Values | done | RFC-005 |
 | [SPIKE-008](SPIKE-008-fixer-over-provenance/SPIKE.md) | The Fixer over gram-frame Provenance | done | RFC-007 |
 | [SPIKE-009](SPIKE-009-ports-on-gram-frame-bindings/SPIKE.md) | Python and Node Ports on the gram-frame Bindings | done | RFC-005 |
+| [SPIKE-010](SPIKE-010-merge-baseline/SPIKE.md) | Merge Baseline for Today's Text Forms | done | RFC-009 |
+| [SPIKE-011](SPIKE-011-gram-layouts/SPIKE.md) | gram Layouts under Plain git | done | RFC-009 |
+| [SPIKE-012](SPIKE-012-union-merge/SPIKE.md) | Union Merging, a Strict Check and Tombstones | done | RFC-009 |
+| [SPIKE-013](SPIKE-013-identity-schemes/SPIKE.md) | Identity Schemes under Concurrent Creation and Renaming | done | RFC-009 |
+| [SPIKE-014](SPIKE-014-merge-driver/SPIKE.md) | A gram Merge Driver with the Merge Base | done | RFC-009 |
+| [SPIKE-015](SPIKE-015-owned-graphs/SPIKE.md) | Owned Graphs, Cross-Graph Relationships and Proposals | done | RFC-009 |
+| [SPIKE-016](SPIKE-016-opaque-values/SPIKE.md) | Opaque Values - Inline Vectors against Vectors Beside the Files | done | RFC-009 |
+| [SPIKE-017](SPIKE-017-query-from-files/SPIKE.md) | Querying the Files - gram as a Relate Folder Codec | done | RFC-009 |
+| [SPIKE-018](SPIKE-018-scale-and-swarms/SPIKE.md) | Scale and Swarms - Many Agents Merging into One Graph | done | RFC-009 |
+| [SPIKE-019](SPIKE-019-prefix-partitions/SPIKE.md) | Prefix Partitions - One Layout at Several Granularities | done | RFC-009 |

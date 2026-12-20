@@ -1,0 +1,4701 @@
+{
+ "results": [
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/n3.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/n3.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "git conflict",
+   "detail": "rels/r2.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/n10.gram, nodes/n11.gram, nodes/n12.gram, nodes/n3.gram, nodes/n4.gram, nodes/n5.gram, nodes/n6.gram, nodes/n7.gram, nodes/n8.gram, nodes/n9.gram, rels/r10.gram, rels/r11.gram, rels/r2.gram, rels/r3.gram, rels/r4.gram, rels/r5.gram, rels/r6.gram, rels/r7.gram, rels/r8.gram, rels/r9.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: nodes/n3.gram, nodes/n4.gram, nodes/n5.gram, nodes/n6.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/sam.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "git conflict",
+   "detail": "rels/_62b8e7a5d3.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "clean and wrong",
+   "detail": "nodes 23 (want 23), rels 23 (want 22); missing []"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into b: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/sam.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "rels/ada_knows_bob.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/ada.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "check fails",
+   "detail": "relationship dee_knows_ada refers to deleted node"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/sam.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "rels/ada_knows_bob.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/ada.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "check fails",
+   "detail": "alias: ada is both moved to lovelace and defined"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name+alias",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "h54860e0b2e4a",
+    "h54ed063d4785",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "h94454779c2e5",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h6351c04529e5",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "h1d8164070fca",
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "ha88a2ab0942b",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "h0ca549645ffd",
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "ha21b258e07cc",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "h02222839e59a",
+    "h08ad5b9861e6",
+    "h176242c6aa5f",
+    "h181e0940ef73",
+    "h22bd9a40d34a",
+    "h247f0b9838b2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "h69524327d4d9",
+    "h94454779c2e5",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "h06221f16e676",
+    "h0f9b2b72092b",
+    "h1138ce777ab2",
+    "h16beafacf435",
+    "h21c2679c02f9",
+    "h244d519d0e1a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "h54860e0b2e4a",
+    "h54ed063d4785",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "h94454779c2e5",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h6351c04529e5",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "h1d8164070fca",
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "ha88a2ab0942b",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "h0ca549645ffd",
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "ha21b258e07cc",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "h02222839e59a",
+    "h08ad5b9861e6",
+    "h176242c6aa5f",
+    "h181e0940ef73",
+    "h22bd9a40d34a",
+    "h247f0b9838b2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "h69524327d4d9",
+    "h94454779c2e5",
+    "haf296045156e"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "h06221f16e676",
+    "h0f9b2b72092b",
+    "h1138ce777ab2",
+    "h16beafacf435",
+    "h21c2679c02f9",
+    "h244d519d0e1a"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "h54860e0b2e4a",
+    "h54ed063d4785",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "h94454779c2e5",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h6351c04529e5",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "h1d8164070fca",
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "ha88a2ab0942b",
+    "haf296045156e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "h0ca549645ffd",
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "ha21b258e07cc",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "h02222839e59a",
+    "h08ad5b9861e6",
+    "h176242c6aa5f",
+    "h181e0940ef73",
+    "h22bd9a40d34a",
+    "h247f0b9838b2"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "haf296045156e",
+    "hcc19f1b899f1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "h54860e0b2e4a",
+    "h6005be3a1933",
+    "h682b30381ff4",
+    "h69524327d4d9",
+    "h94454779c2e5",
+    "haf296045156e"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "content-hash",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "h06221f16e676",
+    "h0f9b2b72092b",
+    "h1138ce777ab2",
+    "h16beafacf435",
+    "h21c2679c02f9",
+    "h244d519d0e1a"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into b: error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "random",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u0010090bce9c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u0010107dc6b1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u0010090bce9c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u0010107dc6b1"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u001008a4757a"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u0010090bce9c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "time-ordered",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "u00000152a80b",
+    "u000002f8fe57",
+    "u000003d82f4f",
+    "u00000484b0f5",
+    "u000005063d5e",
+    "u0010107dc6b1"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "parts/m.gram"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed",
+   "setup": "partition-props",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this relationship is defined twice; define it once and refer to it elsewhere as `[id]`"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "git conflict",
+   "detail": "parts/p0.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "partition-props",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "elements",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "nodes/c1.gram, nodes/c2.gram, nodes/c3.gram, nodes/c4.gram, nodes/d1.gram, nodes/d2.gram, nodes/d3.gram, nodes/d4.gram, rels/cr1.gram, rels/cr2.gram, rels/cr3.gram, rels/cr4.gram, rels/dr1.gram, rels/dr2.gram, rels/dr3.gram, rels/dr4.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "check fails",
+   "detail": "error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "union",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "check fails",
+   "detail": "after merging into a: error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "parts/m.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "parts/c.gram, parts/cr.gram, parts/d.gram, parts/dr.gram"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I1",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I2",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I3",
+   "ids": [
+    "a1",
+    "b1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I4",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I5",
+   "ids": [
+    "ar1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I6",
+   "ids": [
+    "a1",
+    "a10",
+    "a2",
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I7",
+   "ids": [
+    "m1",
+    "m2",
+    "m3",
+    "mr1",
+    "mr2"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I8",
+   "ids": [
+    "b1",
+    "br1",
+    "m1",
+    "m2",
+    "m3",
+    "mr1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "writer-prefixed-local",
+   "setup": "partition-props",
+   "scenario": "I9",
+   "ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "cr1",
+    "cr2"
+   ],
+   "outcome": "git conflict",
+   "detail": "parts/c.gram, parts/cr.gram, parts/d.gram, parts/dr.gram"
+  }
+ ],
+ "ids": {
+  "sequential": [
+   "n0",
+   "n2",
+   "r0",
+   "n3"
+  ],
+  "written": [
+   "ada",
+   "relate",
+   "_m1",
+   "a1_00"
+  ],
+  "key-name": [
+   "ada",
+   "relate",
+   "ada_works_on_relate",
+   "a1_00"
+  ],
+  "key-name+alias": [
+   "ada",
+   "relate",
+   "ada_works_on_relate",
+   "a1_00"
+  ],
+  "content-hash": [
+   "haf296045156e",
+   "h6005be3a1933",
+   "h54860e0b2e4a",
+   "h2d1caf62cb80"
+  ],
+  "random": [
+   "x8158c6f59b8c",
+   "x08f5edfd14a5",
+   "x44ba6c1252af",
+   "x173ce3aacd2c"
+  ],
+  "time-ordered": [
+   "u00000152a80b",
+   "u000003d82f4f",
+   "u00000484b0f5",
+   "u0010107dc6b1"
+  ],
+  "writer-prefixed": [
+   "m1",
+   "m3",
+   "mr1",
+   "c1"
+  ],
+  "hier-prefix": [
+   "p0_1",
+   "p0_3",
+   "p0_4",
+   "p1_1_1"
+  ],
+  "writer-prefixed-local": [
+   "m1",
+   "m3",
+   "mr1",
+   "c1"
+  ]
+ }
+}

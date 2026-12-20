@@ -1,0 +1,5171 @@
+{
+ "results": [
+  {
+   "config": "line",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "line",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 3
+  },
+  {
+   "config": "line",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 1
+  },
+  {
+   "config": "line",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "line",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "line",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 1
+  },
+  {
+   "config": "line",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 1
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-exact",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "line+driver+renames-similar",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": "loaded: ['bob', 'cy', 'eda', 'gram', 'relate']"
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 3
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "props-lead-sorted",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 7
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 10
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 8
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 7
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 10
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 8
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-exact",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 7
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 10
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 8
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "data.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "props-lead-sorted+driver+renames-similar",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": "loaded: ['bob', 'cy', 'eda', 'gram', 'relate']"
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 1,
+   "lines": 4
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/cy.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "rels/w2.gram"
+   ],
+   "hunks": 1,
+   "lines": 2
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada2.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 1,
+   "lines": 14
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/cy.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "hunks": 1,
+   "lines": 10
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "rels/w2.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/lovelace.gram"
+   ],
+   "hunks": 1,
+   "lines": 8
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada2.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 1,
+   "lines": 14
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/cy.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "hunks": 1,
+   "lines": 10
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "rels/w2.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada2.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-exact",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A3",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A5",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A7",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A8",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A9",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A10",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A11",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "A12",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "B1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 1,
+   "lines": 14
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "B2",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/cy.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "B3",
+   "expect": "conflict",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "B4",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "hunks": 1,
+   "lines": 10
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "B5",
+   "expect": "conflict",
+   "outcome": "clean and wrong",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "B6",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "rels/w2.gram"
+   ],
+   "hunks": 1,
+   "lines": 6
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "C1",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "C2",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "C3",
+   "expect": "either",
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "C4",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "C5",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada2.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "C6",
+   "expect": "clean",
+   "outcome": "clean and correct",
+   "detail": ""
+  },
+  {
+   "config": "file-per-element-props+driver+renames-similar",
+   "scenario": "R1",
+   "expect": "conflict",
+   "outcome": "git conflict",
+   "detail": "",
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "hunks": 0,
+   "lines": 0
+  }
+ ],
+ "iresults": [
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I1",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I2",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I3",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I4",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I5",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1",
+    "r2"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I6",
+   "ids": [
+    "n0",
+    "n1",
+    "n10",
+    "n11",
+    "n12",
+    "n2"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I7",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I8",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "r0",
+    "r1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "sequential",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I9",
+   "ids": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I1",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I2",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I3",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I4",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I5",
+   "ids": [
+    "_a3",
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I6",
+   "ids": [
+    "_a10",
+    "_a11",
+    "_a12",
+    "_a3",
+    "_a4",
+    "_a5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I7",
+   "ids": [
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "relate"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I8",
+   "ids": [
+    "_b3",
+    "_m1",
+    "_m2",
+    "ada",
+    "bob",
+    "dee"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "written",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I9",
+   "ids": [
+    "_a13",
+    "_a14",
+    "_a15",
+    "_a16",
+    "_a23",
+    "_a24"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "check fails",
+   "detail": "strict: a node is referenced but never defined"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I1",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "eve"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I2",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I3",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate",
+    "sam"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I4",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I5",
+   "ids": [
+    "ada",
+    "ada_knows_bob",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "relate"
+   ],
+   "outcome": "clean, deduplicated"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I6",
+   "ids": [
+    "a00",
+    "a00_knows_ada",
+    "a01",
+    "a01_knows_ada",
+    "a02",
+    "a02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I7",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "lovelace",
+    "relate"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I8",
+   "ids": [
+    "ada",
+    "ada_works_on_relate",
+    "bob",
+    "bob_works_on_relate",
+    "dee",
+    "dee_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "key-name",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I9",
+   "ids": [
+    "a1_00",
+    "a1_00_knows_ada",
+    "a1_01",
+    "a1_01_knows_ada",
+    "a1_02",
+    "a1_02_knows_ada"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I1",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I2",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I3",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I4",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I5",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x720906023f71",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I6",
+   "ids": [
+    "x029913f9fd24",
+    "x06a4dacb1a42",
+    "x08f5edfd14a5",
+    "x0a841c9bba54",
+    "x0ed24955ca1d",
+    "x181fb12c6ad5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I7",
+   "ids": [
+    "x08f5edfd14a5",
+    "x44ba6c1252af",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c",
+    "xc755159d404f"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I8",
+   "ids": [
+    "x08f5edfd14a5",
+    "x181fb12c6ad5",
+    "x44ba6c1252af",
+    "x52b011188848",
+    "x6c672a8d8a90",
+    "x8158c6f59b8c"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "random",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I9",
+   "ids": [
+    "x08f5edfd14a5",
+    "x0c75db1b5187",
+    "x108f6c7c0e71",
+    "x173ce3aacd2c",
+    "x1ab32992da1d",
+    "x1c9586a19a40"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "git conflict",
+   "detail": "data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "git conflict",
+   "detail": "merging a2 into a: data.gram"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-exact",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I1",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I2",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I3",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I4",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I5",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I6",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I7",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I8",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p2_1"
+   ],
+   "outcome": "clean and correct"
+  },
+  {
+   "scheme": "hier-prefix",
+   "setup": "line+driver+renames-similar",
+   "scenario": "I9",
+   "ids": [
+    "p0_1",
+    "p0_2",
+    "p0_3",
+    "p0_4",
+    "p0_5",
+    "p1_1_1"
+   ],
+   "outcome": "clean and correct"
+  }
+ ]
+}

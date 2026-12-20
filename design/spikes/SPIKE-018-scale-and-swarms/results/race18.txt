@@ -1,0 +1,27 @@
+maintenance=default run=1: {"layout": "parts", "maintenance": "default", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=default run=2: {"layout": "parts", "maintenance": "default", "commits": 300, "fsck_ok": false, "fsck": "broken link from  commit 9e0ce8eef1849e05f94ad0b4685a7c1f364ac809
+              to    tree 303da241fee1af76b7ef05f1300c5b4514c12d14
+dangling tree f297751ee1710259a1b092cce551999acbcc4dbc
+missing tree 303da241fee1af76b7ef05f1300c5b4514c12d14
+"} 
+maintenance=default run=3: {"layout": "parts", "maintenance": "default", "commits": 300, "fsck_ok": false, "fsck": "broken link from  commit b14223ed9546db8698fe45e82e43558182c79da4
+              to    tree 303da241fee1af76b7ef05f1300c5b4514c12d14
+dangling tree f297751ee1710259a1b092cce551999acbcc4dbc
+missing tree 303da241fee1af76b7ef05f1300c5b4514c12d14
+"} 
+maintenance=off run=1: {"layout": "parts", "maintenance": "off", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=off run=2: {"layout": "parts", "maintenance": "off", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=off run=3: {"layout": "parts", "maintenance": "off", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=foreground run=1: {"layout": "parts", "maintenance": "foreground", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=foreground run=2: {"layout": "parts", "maintenance": "foreground", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=foreground run=3: {"layout": "parts", "maintenance": "foreground", "commits": 300, "fsck_ok": true, "fsck": ""} 
+maintenance=default run=1: error: Error building trees  
+maintenance=default run=2: error: Error building trees  
+maintenance=default run=3: {"layout": "parts", "maintenance": "default", "commits": 300, "fsck_ok": false, "fsck": "broken link from  commit fe14e322f2f9beffeb00d067bb8bc4a172c7b442
+              to  commit 5776552414512c87e98b6f0895cf219bcfff414e
+dangling blob 3f4422b50d9176c5e10e68ab9bef4977694a8ef3
+missing commit 5776552414512c87e98b6f0895cf219bcfff414e
+error: HEAD: invalid reflog entry 5776552414512c87e98b6f0895cf219bcfff414e
+error: HEAD: invalid reflog entry 5776552414512c87e98b6f0895cf219bcfff414e
+error: refs/heads/main: invalid reflog entry 5776552414512c87e98b6f0895cf219bcfff414e
+error: refs/heads/main: invalid reflog entry 5776552414512c87e98"} 

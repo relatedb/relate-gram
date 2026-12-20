@@ -1,0 +1,3297 @@
+[
+ {
+  "adapter": "line",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 1,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "line",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "line",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 1,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 210,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 1,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 1,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-hash",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 418,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-spaced-hash",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "line-grouped-spaced",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "props",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "props",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "props",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 6,
+  "lines": 976,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-hash",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-sorted",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 3,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 8,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 6,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 8,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 9,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "data.gram"
+  ],
+  "hunks": 1,
+  "lines": 9,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "props-lead-sorted-spaced",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/cy.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/dee.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "rels/w1.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "rels/w2.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada2.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/cy.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/dee.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/bob.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada2.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-node",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A3",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A5",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A6",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A7",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A8",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A9",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A10",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A11",
+  "expect": "clean",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 4,
+  "outcome": "false conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "A12",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "B1",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "B2",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/cy.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "B3",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": "extra nodes: [('gram', (), ())]"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "B4",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/dee.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "B5",
+  "expect": "conflict",
+  "merged": true,
+  "outcome": "clean, missed conflict",
+  "detail": ""
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "B6",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "rels/w2.gram"
+  ],
+  "hunks": 1,
+  "lines": 2,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "C1",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "C2",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "C3",
+  "expect": "either",
+  "merged": true,
+  "outcome": "clean and wrong",
+  "detail": "extra nodes: [('gram', (), ())]; missing rels: [('WORKS_ON', 'cy', 'gramlang', (('id', 'w3'),))]; extra rels: [('WORKS_ON', 'cy', 'gram', (('id', 'w3'),))]"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "C4",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "C5",
+  "expect": "conflict",
+  "merged": false,
+  "files": [
+   "nodes/ada2.gram"
+  ],
+  "hunks": 0,
+  "lines": 0,
+  "outcome": "expected conflict"
+ },
+ {
+  "adapter": "file-per-element-props",
+  "scenario": "C6",
+  "expect": "clean",
+  "merged": true,
+  "outcome": "clean and correct"
+ }
+]

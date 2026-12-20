@@ -1,0 +1,13 @@
+[package]
+name = "gramtool"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# A spike tool, not part of the relate-gram workspace.
+[workspace]
+
+[dependencies]
+relate-gram = { path = "../../../.." }
+relate = { version = "~1.7", default-features = false }
+serde_json = "1"

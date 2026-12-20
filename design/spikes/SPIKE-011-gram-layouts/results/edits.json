@@ -1,0 +1,394 @@
+{
+ "line": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "line-hash": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "line-spaced": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 2,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 2,
+   "removed": 0
+  }
+ },
+ "line-spaced-hash": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 2,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 2,
+   "removed": 0
+  }
+ },
+ "line-grouped-spaced": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 2,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 2,
+   "removed": 0
+  }
+ },
+ "props": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 4,
+   "removed": 0
+  }
+ },
+ "props-lead": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 4,
+   "removed": 0
+  }
+ },
+ "props-lead-hash": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 4,
+   "removed": 0
+  }
+ },
+ "props-sorted": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 4,
+   "removed": 0
+  }
+ },
+ "props-lead-sorted": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 4,
+   "removed": 0
+  }
+ },
+ "props-lead-sorted-spaced": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 7,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  }
+ },
+ "file-per-element": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "rels/k1.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "file-per-node": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "file-per-element-props": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "nodes/ada.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "nodes/dee.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "rels/k1.gram"
+   ],
+   "added": 3,
+   "removed": 0
+  }
+ }
+}

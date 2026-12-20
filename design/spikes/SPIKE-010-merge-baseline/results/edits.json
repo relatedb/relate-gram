@@ -1,0 +1,229 @@
+{
+ "gram-text-end": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "gram-text-sorted": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "gram-export": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "data.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "relate-json": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "store/graph.json",
+    "store/manifest.json",
+    "store/wal/{00000002.log => 00000003.log}"
+   ],
+   "added": 3,
+   "removed": 3
+  },
+  "E4 create one node": {
+   "files": [
+    "store/graph.json",
+    "store/manifest.json",
+    "store/wal/{00000002.log => 00000003.log}"
+   ],
+   "added": 3,
+   "removed": 3
+  },
+  "E4b create one relationship": {
+   "files": [
+    "store/graph.json",
+    "store/manifest.json",
+    "store/wal/{00000002.log => 00000003.log}"
+   ],
+   "added": 3,
+   "removed": 3
+  }
+ },
+ "vault": {
+  "E1 no change": {
+   "files": [
+    "store/.relate/manifest.json",
+    "store/.relate/schema/schema.cypher",
+    "store/log.md"
+   ],
+   "added": 82,
+   "removed": 11
+  },
+  "E3 set one property": {
+   "files": [
+    "store/.relate/manifest.json",
+    "store/.relate/schema/schema.cypher",
+    "store/.relate/wal/{00000002.log => 00000003.log}",
+    "store/Person/Ada.md",
+    "store/log.md"
+   ],
+   "added": 87,
+   "removed": 15
+  },
+  "E4 create one node": {
+   "files": [
+    "store/.relate/manifest.json",
+    "store/.relate/schema/schema.cypher",
+    "store/.relate/wal/{00000002.log => 00000003.log}",
+    "store/Person/Dee.md",
+    "store/Person/index.md",
+    "store/index.md",
+    "store/log.md"
+   ],
+   "added": 97,
+   "removed": 13
+  },
+  "E4b create one relationship": {
+   "files": [
+    "store/.relate/manifest.json",
+    "store/.relate/schema/schema.cypher",
+    "store/.relate/wal/{00000002.log => 00000003.log}",
+    "store/Person/Ada.md",
+    "store/log.md"
+   ],
+   "added": 92,
+   "removed": 15
+  }
+ },
+ "vault-no-sidecar": {
+  "E1 no change": {
+   "files": [
+    "store/log.md"
+   ],
+   "added": 1,
+   "removed": 6
+  },
+  "E3 set one property": {
+   "files": [
+    "store/Person/Ada.md",
+    "store/log.md"
+   ],
+   "added": 2,
+   "removed": 6
+  },
+  "E4 create one node": {
+   "files": [
+    "store/Person/Dee.md",
+    "store/Person/index.md",
+    "store/index.md",
+    "store/log.md"
+   ],
+   "added": 8,
+   "removed": 6
+  },
+  "E4b create one relationship": {
+   "files": [
+    "store/Person/Ada.md",
+    "store/log.md"
+   ],
+   "added": 4,
+   "removed": 5
+  }
+ },
+ "vault-no-sidecar-no-views": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "store/Person/Ada.md"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "store/Person/Dee.md"
+   ],
+   "added": 5,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "store/Person/Ada.md"
+   ],
+   "added": 3,
+   "removed": 0
+  }
+ }
+}
