@@ -89,7 +89,7 @@ The check is a command and has no hook of its own. Three recipes are documented,
 
 ### 2.8 The library and the other packages
 
-The library gains a function that checks a list of named inputs together and returns a `CheckReport` whose diagnostics carry the input they belong to. `check` is unchanged, and `render` is given the matching name and source.
+The library gains a function that checks a list of named inputs together and returns a report of its own (`SetReport`), whose diagnostics each carry the input they belong to. `check` is unchanged, and `render` is given the matching name and source.
 
 The Rust crate gets the feature first. The Python and TypeScript packages follow after the first use of the layout (RFC-009's implementation plan, increment 5), and the conformance cases that depend on `--strict` are marked as Rust-only until then.
 
