@@ -1,7 +1,7 @@
 ---
 id: RFC-009
 title: Graphs in Git
-status: review
+status: accepted
 created: 2026-12-19
 adrs: []
 ---
