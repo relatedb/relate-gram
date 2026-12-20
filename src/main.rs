@@ -13,6 +13,7 @@ relate-gram: load gram files into Relate, and export Relate databases as gram
 
 USAGE
     relate-gram check FILE...             Check files without a database
+    relate-gram check --strict INPUT...   Check files and directories as one graph (see below)
     relate-gram load FILE... --db PATH    Load files into the Relate database at PATH
     relate-gram export --db PATH          Write the database at PATH as gram to stdout
     relate-gram normalize FILE            Print a file as canonical gram (load, then export,
@@ -21,6 +22,14 @@ USAGE
                                           writes FILE.fixed.gram and leaves FILE alone
 
 FILE may be `-` for standard input.
+
+STRICT CHECK
+    --strict          Read every INPUT (a file, `-`, or a directory with its `*.gram` files below it)
+                      as one graph in one identifier space, and report what no single file shows:
+                      a node no input defines, an identifier defined twice, an identifier used as
+                      both a node and a relationship, a relationship whose appearances disagree.
+    --require-ids     With --strict, report every element that has no identifier.
+    --strict does not take --node-id-property or --relationship-id-property.
 
 OPTIONS
     --db PATH                       The Relate database (a directory; created by `load`)
@@ -64,6 +73,8 @@ struct Options {
     db: Option<String>,
     output: Option<String>,
     quiet: bool,
+    strict: bool,
+    require_ids: bool,
     load: LoadSettings,
     export: ExportSettings,
     fix: FixOptions,
@@ -118,6 +129,8 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             "--db" => o.db = Some(value(&mut it, "--db")?),
             "-o" | "--output" => o.output = Some(value(&mut it, "--output")?),
             "-q" | "--quiet" => o.quiet = true,
+            "--strict" => o.strict = true,
+            "--require-ids" => o.require_ids = true,
             "--node-id-property" => {
                 let v = value(&mut it, &arg)?;
                 o.load.node_id_property = Some(v.clone());
@@ -211,6 +224,20 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         o.load.extensions = set;
         o.export.extensions = set;
     }
+    if o.strict && !matches!(command, Command::Check) {
+        return usage("--strict is an option of check");
+    }
+    if o.require_ids && !o.strict {
+        return usage("--require-ids needs --strict");
+    }
+    if o.strict && (o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some())
+    {
+        return usage(
+            "--strict does not take --node-id-property or --relationship-id-property: with \
+             identity from a property a gram identifier resolves references only within its \
+             own file",
+        );
+    }
     if o.files.iter().filter(|f| *f == "-").count() > 1 {
         return usage("standard input can be given only once");
     }
@@ -228,6 +255,113 @@ fn read(file: &str) -> Result<(String, Vec<u8>), String> {
         let bytes = std::fs::read(file).map_err(|e| format!("cannot read {file}: {e}"))?;
         Ok((file.to_string(), bytes))
     }
+}
+
+/// The inputs of a strict check: files and `-` as given, and for a directory every `*.gram` file below
+/// it in the byte order of the relative paths, skipping entries whose name starts with a dot and
+/// symbolic links (ADR-020 section 2.1).
+fn expand(args: &[String]) -> Result<Vec<String>, String> {
+    fn walk(dir: &std::path::Path, rel: &str, out: &mut Vec<String>) -> Result<(), String> {
+        let entries =
+            std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
+        for entry in entries {
+            let entry = entry.map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with('.') {
+                continue;
+            }
+            let kind = entry
+                .file_type()
+                .map_err(|e| format!("cannot read {}: {e}", entry.path().display()))?;
+            if kind.is_symlink() {
+                continue;
+            }
+            let rel_name = if rel.is_empty() {
+                name.clone()
+            } else {
+                format!("{rel}/{name}")
+            };
+            if kind.is_dir() {
+                walk(&entry.path(), &rel_name, out)?;
+            } else if kind.is_file() && name.ends_with(".gram") {
+                out.push(rel_name);
+            }
+        }
+        Ok(())
+    }
+    let mut all = Vec::new();
+    for arg in args {
+        let path = std::path::Path::new(arg);
+        if arg != "-" && path.is_dir() {
+            let mut found = Vec::new();
+            walk(path, "", &mut found)?;
+            if found.is_empty() {
+                return Err(format!("no .gram file under {arg}"));
+            }
+            found.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+            all.extend(
+                found
+                    .into_iter()
+                    .map(|rel| path.join(rel).display().to_string()),
+            );
+        } else {
+            all.push(arg.clone());
+        }
+    }
+    Ok(all)
+}
+
+/// `check --strict`: the inputs as one graph (ADR-020).
+fn run_strict(o: &Options) -> Result<ExitCode, String> {
+    let names = expand(&o.files)?;
+    let mut read_all = Vec::new();
+    for file in &names {
+        read_all.push(read(file)?);
+    }
+    let inputs: Vec<relate_gram::Input> = read_all
+        .iter()
+        .map(|(name, bytes)| relate_gram::Input { name, bytes })
+        .collect();
+    let report = relate_gram::check_set(
+        &inputs,
+        &o.load,
+        &relate_gram::SetOptions {
+            require_ids: o.require_ids,
+        },
+    )?;
+    let (mut errors, mut warnings, mut shown, mut hidden) = (0, 0, 0, 0);
+    for d in &report.diagnostics {
+        let (name, bytes) = &read_all[d.input];
+        if d.diagnostic.is_error() {
+            errors += 1;
+            if shown >= o.load.max_diagnostics {
+                hidden += 1;
+                continue;
+            }
+            shown += 1;
+        } else {
+            warnings += 1;
+            if o.quiet {
+                continue;
+            }
+        }
+        eprintln!("{}", render(&d.diagnostic, bytes, name));
+    }
+    if hidden > 0 {
+        eprintln!(
+            "{hidden} more error(s) not shown (--max-errors {})",
+            o.load.max_diagnostics
+        );
+    }
+    println!(
+        "checked {} file(s): {errors} error(s), {warnings} warning(s)",
+        inputs.len()
+    );
+    Ok(if errors > 0 {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    })
 }
 
 fn show(diags: &[Diagnostic], source: &[u8], name: &str, quiet: bool) {
@@ -260,6 +394,7 @@ fn open(path: &str) -> Result<Database, String> {
 fn run(command: Command, o: Options) -> Result<ExitCode, String> {
     let mut failed = false;
     match command {
+        Command::Check if o.strict => return run_strict(&o),
         Command::Check => {
             let (mut errors, mut warnings) = (0, 0);
             for file in &o.files {

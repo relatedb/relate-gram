@@ -1,0 +1,8 @@
+(ada:Person {name: Ada, role: engineer})
+(bob:Person {name: Bob})
+(cy:Person {name: Cy})
+(relate:Project {name: Relate})
+(gramlang:Project {name: Gram})
+(ada)-[w1:WORKS_ON {since: 2025}]->(relate)
+(bob)-[w2:WORKS_ON]->(relate)
+(cy)-[w3:WORKS_ON]->(gramlang)

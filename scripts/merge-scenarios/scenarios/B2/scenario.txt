@@ -1,0 +1,4 @@
+title=delete a node; edit it
+expect=conflict
+pair=no
+miss=no

@@ -77,3 +77,4 @@ Use `/adr-review` before moving a draft to `accepted`.
 | [ADR-017](ADR-017-python-package.md) | The Python Package | accepted | RFC-005 |
 | [ADR-018](ADR-018-typescript-package.md) | The TypeScript Package | accepted | RFC-005 |
 | [ADR-019](ADR-019-annotations-extension.md) | The annotations Extension | accepted | RFC-008 |
+| [ADR-020](ADR-020-strict-check.md) | The Strict Check | accepted | RFC-009 |

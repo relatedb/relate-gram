@@ -1,0 +1,4 @@
+title=change the name (the markdown vault's key); edit another property
+expect=clean
+pair=yes
+miss=no

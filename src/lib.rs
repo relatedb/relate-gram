@@ -15,12 +15,14 @@ pub(crate) mod profile;
 pub(crate) mod read;
 pub mod render;
 pub mod settings;
+pub mod strict;
 pub mod typed;
 
 use diagnostics::{code, Diagnostic};
 pub use export::{export, ExportFailure};
 use relate::Connection;
 use settings::LoadSettings;
+pub use strict::{check_set, Input, SetDiagnostic, SetOptions, SetReport};
 
 /// What a successful load did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

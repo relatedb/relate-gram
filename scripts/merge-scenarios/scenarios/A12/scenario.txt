@@ -1,0 +1,4 @@
+title=make the same change on both branches
+expect=clean
+pair=yes
+miss=no

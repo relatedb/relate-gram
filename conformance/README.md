@@ -123,3 +123,5 @@ Each diagnostic code of the library has a case, except these, each with its reas
 - `construct.unsupported`: a guard against a grammar upgrade; no input of the pinned grammar reaches it, and a tree-sitter node cannot be built by hand.
 - `extension.unknown`: raised where a caller names the extensions (the command line, the settings of a case), never by a file, so a case file cannot reach it; `tests/cli.rs` and the settings unit test cover it.
 - `load.database-error`: a failure of the database itself while writing; no input makes Relate fail that way.
+- `id.undefined-reference`: reported only by the strict check over several inputs (ADR-020), which has no single-file case form in this collection; `tests/strict.rs` and `tests/cli_strict.rs` cover it. A multi-input case kind would amend ADR-015 and comes with the Python and TypeScript follow-up.
+- `id.missing`: reported only by the strict check with `--require-ids` (ADR-020); covered by `tests/strict.rs` and `tests/cli_strict.rs`, for the reason above.

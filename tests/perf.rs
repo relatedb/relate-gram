@@ -177,3 +177,43 @@ fn ten_thousand_annotations_load_and_export_within_the_limit() {
     assert!(out.lines().count() >= 20_000);
     assert!(loaded < LIMIT && exported < LIMIT);
 }
+
+/// Spec 014 SC-004: the strict check reads 100,000 elements divided over files (50,000 nodes and
+/// 50,000 relationships over 64 files, each relationship in the file of its source node and ending at
+/// a node in another file) within five seconds.
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn the_strict_check_reads_a_hundred_thousand_elements_over_files() {
+    const FILES: usize = 64;
+    const NODES: usize = 50_000;
+    let mut texts = vec![String::new(); FILES];
+    for i in 0..NODES {
+        texts[i % FILES].push_str(&format!("(n{i}:L {{k: {i}, name: \"node {i}\"}})\n"));
+    }
+    for i in 0..NODES {
+        texts[i % FILES].push_str(&format!(
+            "(n{i})-[r{i}:T {{w: {i}}}]->(n{})\n",
+            (i * 7 + 1) % NODES
+        ));
+    }
+    let names: Vec<String> = (0..FILES).map(|f| format!("p{f:02}.gram")).collect();
+    let inputs: Vec<relate_gram::Input> = names
+        .iter()
+        .zip(&texts)
+        .map(|(n, t)| relate_gram::Input {
+            name: n,
+            bytes: t.as_bytes(),
+        })
+        .collect();
+    let t = Instant::now();
+    let report = relate_gram::check_set(&inputs, &Default::default(), &Default::default())
+        .expect("accepted");
+    let took = t.elapsed();
+    println!("strict check of 100,000 elements over {FILES} files: {took:?}");
+    assert!(
+        !report.has_errors(),
+        "{:?}",
+        &report.diagnostics[..3.min(report.diagnostics.len())]
+    );
+    assert!(took < Duration::from_secs(5), "took {took:?}");
+}

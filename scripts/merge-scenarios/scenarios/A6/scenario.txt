@@ -1,0 +1,4 @@
+title=both add a parallel relationship between the same two nodes
+expect=clean
+pair=yes
+miss=no

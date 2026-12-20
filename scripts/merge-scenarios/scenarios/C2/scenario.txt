@@ -1,0 +1,4 @@
+title=rename a node; edit it
+expect=clean
+pair=yes
+miss=no

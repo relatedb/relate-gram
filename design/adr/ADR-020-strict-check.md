@@ -1,0 +1,131 @@
+---
+id: ADR-020
+title: The Strict Check
+status: accepted
+rfcs: [RFC-009]
+created: 2026-12-20
+---
+
+# ADR-020: The Strict Check
+
+## 1. Context
+
+A gram graph kept in git is merged as text, and a text merge cannot see what the text means. Two branches can merge without a conflict into a graph that is wrong:
+
+- one branch deletes a node and the other adds a relationship that ends at it;
+- one branch renames a node's identifier and the other writes a reference to the old one;
+- two branches each define the same identifier.
+
+Today `relate-gram check` cannot catch the first two, for two reasons. It reads one file at a time, so a graph divided into several files (the layout RFC-009 recommends) looks full of undefined references in every file. And a node that is only referenced and never defined is, by the load rules (ADR-001, section 2.3), not an error: the loader creates an empty node and lists the identifier in an `id.reference-only` warning. That is the right behaviour for a person who made a typo in one file, and the wrong one for a merge result, where an empty node is exactly the silent damage to detect. A relationship that is only referenced is already an error (`id.rel-never-defined`), since it has no type.
+
+The merge scenarios measured for RFC-009 (the suite in `design/notes/2026-12-19-relate-gitops.md`, run in SPIKE-010 to SPIKE-015) show that a check with these cross-file findings removes every silent-damage case but one. In that case one branch changes a relationship's type while the other sets a property on the same relationship. The merged text is valid, and nothing in it shows that two edits met.
+
+The check has to run in three places: a person's shell after a merge, a git hook, and a continuous-integration job (hosting services merge without running any local tool, so the job is where a bad merge is stopped). It therefore needs a stable exit status and diagnostics that name the file, line and column, as `check` already does (ADR-009).
+
+The parent RFC (RFC-009, section 5.3) says what the check must find and leaves the rest to this decision: which findings are errors, where it runs, and whether a relationship's type is part of its identity (its question 7.13).
+
+## 2. Decision
+
+### 2.1 The strict flag
+
+`relate-gram check --strict INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--strict`, `check` behaves as it does today for every input: each file is checked alone, and no new diagnostic appears. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
+
+An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. The `file.kind` check applies to every file as it does in a load.
+
+`--strict` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` without `--strict` is a usage error.
+
+`--node-id-property` and `--relationship-id-property` together with `--strict` are a usage error (exit status 2). With identity from a property, a gram identifier resolves references within its own file only (ADR-001, section 2.10), so a reference in one input to an element defined in another has no meaning, and the cross-file rules of 2.2 would have nothing to check. Files meant to be checked as one graph use `@id` identity. The restriction can be lifted by a later decision, for example by allowing the options and reporting an identifier that differs from the property's value as an error (RFC-009, question 7.18).
+
+### 2.2 One identifier space
+
+Under `--strict` the files are the pieces of one graph in one identifier space (ADR-001, section 2.1). Each file is read and planned as `check` does now, and the plans are then combined by identifier:
+
+- An identifier's kind is fixed by its first appearance across the files, taken in input order. A later appearance as the other kind, in the same file or another, is `id.kind-conflict`, reporting both positions with their files.
+- A node or relationship has at most one definition across all the files. A second definition in another file is `id.duplicate-definition`, reporting both positions, even when the definitions are identical.
+- Every appearance of a relationship identifier names the same start and end node as its definition (`id.endpoints-differ`), wherever the appearance is.
+
+These are the codes the loader already uses. Their messages name the file when more than one is checked.
+
+The per-file error for a relationship that is referenced and defined nowhere (`id.rel-never-defined`) is decided after the plans are combined, so a relationship defined in one input and referenced in another is valid. Endpoints are compared by node identifier across inputs.
+
+### 2.3 What `--strict` makes an error
+
+| Finding | Code | Severity under `--strict` |
+|---|---|---|
+| A node identifier that is referenced and defined nowhere in the inputs | `id.undefined-reference` (new) | error |
+| An identifier defined twice across the inputs | `id.duplicate-definition` | error (already an error within one file) |
+| An identifier used as both a node and a relationship across the inputs | `id.kind-conflict` | error (already an error within one file) |
+| A relationship referenced and defined nowhere | `id.rel-never-defined` | error, decided after combining the inputs |
+| A relationship whose endpoints differ between appearances | `id.endpoints-differ` | error, compared across inputs |
+| An element with no identifier, with `--require-ids` | `id.missing` (new) | error |
+
+`id.undefined-reference` replaces `id.reference-only` for a node that no input defines; a node referenced in one file and defined in another is neither. The message says to define the node or remove the reference, and that `(a {})` defines a node with no content (ADR-001, section 2.3).
+
+All other diagnostics keep the severity they have in a load, so a check that passes under `--strict` is one a load of the same files in order would also accept, and the resulting graph has no node that no input defines.
+
+### 2.4 The type of a relationship
+
+A relationship's type belongs to its definition, and the identifier alone is its identity (ADR-001, sections 2.1 and 2.4). Cypher cannot change a relationship's type, so an edit that changes it is a deletion and a creation: a new identifier on the new relationship and the old definition removed.
+
+The check does not find a type changed in place on one branch while the other branch edits the same relationship. Both edits fall in one definition, the merged text is valid, and detecting it needs the common ancestor, which the check does not read. This is the one case the check leaves to a merge driver (a program git calls to merge files of one type, which receives the common ancestor; a later decision) or to review. The merge-scenario script records it as an expected miss, so it stays visible.
+
+### 2.5 Requiring identifiers
+
+`--require-ids` makes every element without an identifier an error (`id.missing`), each reported at its position. It is for files written by several parties or composed from several inputs, where a generated identifier would collide (RFC-009, section 5.2). Without it, anonymous elements remain valid and only produce the warning a load produces (`load.anonymous`).
+
+### 2.6 Exit status and output
+
+Exit status follows ADR-009, section 2.3: 0 when there are no errors, 1 when any input has an error, 2 for a usage mistake or a problem reading an input. Under `--strict` the summary line on standard output reports the number of files, errors and warnings. Diagnostics go to standard error, each rendered with its own file, line, column and source line, ordered by path and then position, so the same inputs always produce the same output.
+
+`--max-errors` counts across all inputs, and the report says when it stopped early.
+
+### 2.7 Where it runs
+
+The check is a command and has no hook of its own. Three recipes are documented, and the first is the one to rely on:
+
+- **A continuous-integration job** runs `relate-gram check --strict DIR` on the merge result of a pull request. It is the only place hosted merges are covered.
+- **A `pre-merge-commit` git hook** runs it after a clean local merge and before the merge commit is made, so a bad merge is not committed. Git does not run it for merges the user stops with `--no-commit`, and does not run it for fast-forwards.
+- **By hand**, after `git merge --no-commit` or after any pull.
+
+### 2.8 The library and the other packages
+
+The library gains a function that checks a list of named inputs together and returns a report of its own (`SetReport`), whose diagnostics each carry the input they belong to. `check` is unchanged, and `render` is given the matching name and source.
+
+The Rust crate gets the feature first. The Python and TypeScript packages follow after the first use of the layout (RFC-009's implementation plan, increment 5), and the conformance cases that depend on `--strict` are marked as Rust-only until then.
+
+## 3. Alternatives Considered
+
+3.1. **Make the cross-file findings the default whenever several inputs are given.** Rejected: `check FILE...` already accepts several files and treats each alone, so scripts that pass several unrelated files would start failing. A flag leaves that behaviour as it is.
+
+3.2. **A separate command (`verify` or `lint`).** Rejected: the work is the same read-and-plan pass as `check`, with the same options and diagnostics, and a second command would have to track every change to the first.
+
+3.3. **Make `id.reference-only` an error in the loader.** Rejected: ADR-001 chose a warning because in a single file a reference with no definition is most often a typo to report, and a divided graph needs the other files to tell it from a deliberate reference.
+
+3.4. **A general option that turns every warning into an error.** Rejected: it would also fail on warnings that are not damage (a dropped tagged-string tag, a decimal that loses precision), and it could not tell a reference that is defined in another file from one that is defined nowhere.
+
+3.5. **Load the files into a scratch database and inspect it.** Rejected: the loader creates an empty node for a reference with no definition, so the evidence is gone by then, and a load at 100,000 elements takes over two seconds where the check only reads and plans.
+
+3.6. **Treat a relationship's type as part of its identity** (identity is the pair of identifier and type). Rejected: in the case the check misses, one branch changes the type and the other sets a property, and the merged relationship has the new type and the added property. An identity that includes the type would not make that visible, and it would change the identifier space that ADR-001 fixes.
+
+3.7. **Check the merge against its common ancestor (`--base REV`).** Rejected for now: it would find the type-change case and every other two-sided edit, but it makes the check depend on git. That is the job of a merge driver, which holds the ancestor for every file it merges.
+
+3.8. **A warning, not an error, for a reference with no definition.** Rejected: a merge that brings back a deleted node as an empty one is silent damage, and a continuous-integration job that only warns does not stop it.
+
+3.9. **Ship the hook as a file the tool installs.** Rejected: a team chooses its hooks, and hosted merges do not run them (RFC-009, 7.4). The documented recipe is enough.
+
+## 4. Consequences
+
+- A graph exported today fails `--strict` if it holds a node with no label and no property, because export writes it as `(n0)`, which is a reference and not a definition. The canonical form (the next decision) writes such a node as `(n0 {})`, and the merge-scenario script shows the failure on today's export until then.
+- One miss is accepted and recorded: a relationship type changed on one branch while the other sets a property on the same relationship (2.4).
+- A graph divided into files that is checked one file at a time still reports references to other files as warnings, as it does now. Checking a divided graph one piece at a time with those references allowed is a separate decision (RFC-009, goal G3).
+- The names of files read under a directory follow the rule in section 7.11 of the RFC: a partition file called `w1.rel.gram` is read as having the kind `rel`, which `check` rejects (`file.kind`). The layout decision resolves it; until then strict checks of partition files use names without a second dot-separated part.
+- Each invocation reads every file, so its cost grows with the size of the graph. A budget for 100,000 elements is set when the check is built, using the performance test that already exists (`tests/perf.rs`) as a model.
+- New diagnostic codes (`id.undefined-reference`, `id.missing`) are added to `docs/supported-gram.md`. Neither has a fix in the fixer (ADR-010, section 4): the right repair is a decision about which node was meant, not a mechanical edit.
+- The Python and TypeScript packages lack `--strict` until the follow-up in 2.8, so their conformance runs skip the cases that need it.
+- Follow-up work this implies: the merge-scenario script and a demo (increment 1 of the implementation plan), the canonical form that writes empty nodes as definitions, the layout decision that settles partition file names, and the package ports after the layout is in use.
+
+## 5. Related
+
+- RFCs: RFC-009. Resolves its question 7.13 (a relationship's type is part of its definition, not its identity) and the strict-check item of its section 5.8. Leaves open the case in 2.4 and the divided-piece case in goal G3.
+- Builds on: ADR-001 (identity and definition rules), ADR-009 (the command and its exit status), ADR-010 (fixes).
+- Followed by: the canonical form, which writes empty nodes as definitions.

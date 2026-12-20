@@ -1,0 +1,4 @@
+title=set different properties of one node
+expect=clean
+pair=yes
+miss=no

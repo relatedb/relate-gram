@@ -1,0 +1,4 @@
+title=rename a node; add a relationship to it by its old name
+expect=either
+pair=no
+miss=no

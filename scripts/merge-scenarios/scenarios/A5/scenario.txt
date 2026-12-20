@@ -1,0 +1,4 @@
+title=both add a relationship of one type from one node
+expect=clean
+pair=yes
+miss=no

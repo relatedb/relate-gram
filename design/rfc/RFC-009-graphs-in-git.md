@@ -3,7 +3,7 @@ id: RFC-009
 title: Graphs in Git
 status: accepted
 created: 2026-12-19
-adrs: []
+adrs: [ADR-020]
 ---
 
 # RFC-009: Graphs in Git
@@ -155,6 +155,8 @@ A suite of merge scenarios makes the criteria measurable. It is written as graph
 
 The problem has five independent axes, and a direction makes a choice on each (5.1 to 5.5). Opaque values such as vectors cut across all five (5.6). The direction below is the one the measurements support. The full scores and the evidence are in section 5 of the design note `design/notes/2026-12-19-relate-gitops.md`; the spikes hold the data.
 
+**Storage and interchange.** relate-gram's loading and export rules were written for interchange: a file is a fragment that adds to a database, identifiers wire one file together and may be throwaway (`n0`, `r0`), anonymous elements are allowed, and a reference with no definition is a warning. Files kept in git as the source of truth are storage, and need more: every element has a durable identifier that cannot collide, the files together are the whole graph so every reference resolves, and the text is canonical. It is the same gram read under a stricter profile, not a second format. The strict check (ADR-020) is the test that a set of files meets that profile, and most of the decisions below (5.2, 5.4) replace an interchange default with a storage one. Identity taken from a property (ADR-001) belongs to interchange as it stands: in storage the written identifier is the identity, and 7.18 asks how the two meet.
+
 The direction applies to graphs in one identifier space, which is what Relate queries today. Graph membership, identity as a pair of graph and identifier, and reloading files that changed are the subject of RFC-003 (named graphs). Prefixed identifiers (G2) are the form that works before named graphs exist. Whether they remain one afterwards is RFC-003's open question 7.1, which asks how an element records its graph: as a property, a label, a relationship to the graph's meta node, or as part of its identifier.
 
 ### 5.1 Layout: files by identifier prefix, one property per line
@@ -173,12 +175,14 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 - Up to a few thousand files open for a query as fast as one, in 1.2 to 1.3 s at 100,000 elements. Packed, they take a quarter of the space of one file per element or less: 3.4 MB against 14.3 MB at 4,096 files, after a short history.
 - 100,000 files took 2.75 s to open, committed three times slower, and need rules for file names that are not safe on every file system.
 
+**Partitions are storage.** A partition file is a shard of one graph. Its boundary follows the identifier prefix and carries no meaning for the data: the elements in it are not a coherent subgraph, and nothing should load, edit or own a single partition as if it were a graph. Parts of a graph are handed out by another route (5.5): a query or neighbourhood for an agent's task, or a graph of its own for data with one owner. The division of G3 splits a file deliberately, at element boundaries a person chose, and is a different thing from sharding. Where named graphs exist, files are laid out by graph first and by partition within the graph, so a partition never spans graphs; this is the form that fits whichever way RFC-003's question 7.1 is answered.
+
 **Line tools.** One element per line is the form in which `grep`, `head` and `split` see whole elements. Because every layout is gram that `cat` joins, that form is derived from the files: a single stream file, sorted by identifier, for line tools, exchange, pipes and agents writing in bulk. It is not the committed form. G1 is therefore a partial miss. On the committed files, `grep` finds property lines rather than whole elements, and the stream file that meets G1 in full is made by a tool, while G10 asks that an acceptable result need none (7.12). One committed file failed at scale: every merge rewrote 6 MB, and listing one element's history took 16 s.
 
 ### 5.2 Identity: minted where tools create, readable where people write
 
 - Every element created concurrently needs an identifier that no other writer can mint, relationships included. An anonymous relationship can be silently doubled by a merge, and sequential identifiers, which relate-gram's export writes today for elements without one (ADR-002), collided on every concurrent creation.
-- Where tools and agents create, identifiers are minted under the writer's own prefix. A writer delegates sub-prefixes to its sub-agents (`p1_2` under `p1`), so nested teams never collide and a writer's new elements sort into its own files.
+- Where tools and agents create, identifiers are minted under the writer's own prefix. A writer delegates sub-prefixes to its sub-agents (`p1_2` under `p1`), so nested teams never collide. The prefix records who minted an element. It does not decide which file the element is written to, which the layout of 5.1 decides, and it does not give the writer a region of the graph to work in.
 - Where people write, readable identifiers stay, with the check below reporting any collision.
 - Anonymous elements remain valid gram, and relate-gram generates no identifier for them when it loads. Files meant for concurrent writing or composition give every element an identifier, and a check can report the ones that have none.
 - Names belong in properties. An identifier derived from data treats equal data as one element, and renaming through the identifier breaks references made on another branch. When a rename is unavoidable, an alias from the old identifier to the new one keeps references working. gram has no syntax for an alias; the spikes wrote it as an element with a reserved label, and its form is left to an ADR.
@@ -198,6 +202,8 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 - Swarms, many agents working on parallel branches, need a repository that integrates their branches cheaply and is maintained, since git's default background maintenance corrupted five of six repositories that committed every 100 ms.
 
 ### 5.5 Composition: owned graphs beside the shared graph
+
+**How an agent takes a part of one shared graph.** An agent works on a topic, a neighbourhood or the result of a query, and the elements it edits are spread over every partition. Scattered edits are therefore the case to plan for, and the measurements of them (SPIKE-018) are the ones that matter: one property per line removes most false conflicts, and a merge driver the rest. Handing each agent a contiguous slice of identifiers, as some simulated swarm runs did, models work that real tasks do not look like.
 
 - **For data with one natural writer** (generated, imported, or delegated to one agent), the dataset is divided into graphs, each written by one owner. A writer changes another owner's graph only by proposing the change, with the old value, in a log it owns. The owner applies the proposal if the old value still holds, and reports a conflict otherwise.
 - **Composing owned graphs.** Each owned graph is closed: it refers only to its own elements, and its identifiers carry the graph's prefix. Owned graphs therefore compose under G2, as a disjoint union that Relate loads as one graph and from which each graph can be recovered.
@@ -225,11 +231,14 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 | R11 Query from files | 2 | 2 | 1 | 2 (estimated) |
 | R13 Size in git | 1 | 3 | 2 | 3 (estimated) |
 
+The R10 score for prefix files includes runs where each agent edited a contiguous slice of identifiers, which is how a planner would hand out partitions. With scattered edits, the likely case (5.5), partition files with one element per line did no better than one file (SPIKE-018). One property per line kept false conflicts low (47 regions at 10,000 agents), and the merge driver removed the rest in the runs up to 1,000 agents. The score therefore holds only if it does not depend on work being handed out by partition.
+
 The other criteria tie across these forms. Composition scores 3 when identifiers carry their graph's prefix, since joining the files is then a disjoint union; diff locality and fidelity score 3; canonical stability scores 2, since it holds only while the files are canonical.
 
 ### 5.8 Decisions left to ADRs
 
 The direction leaves these choices to ADRs, with the evidence above as their starting point:
+- identifier scheme and partition assignment, together with the layout, after the spike of 7.17;
 - the layout: the default number of files and the rule that derives file names from identifiers (7.11), and where a relationship is written, with its source node as measured or elsewhere (7.2);
 - the canonical form: key order, line breaks and the place of long values, and the derived stream file and how it is made;
 - identity: how identifiers are minted under a writer's prefix and delegated to sub-agents, replacing the sequential identifiers of ADR-002, and the form of an alias;
@@ -311,6 +320,19 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 
 7.16. How a database that has the files open learns that a merge or checkout changed them, and whether that is the reload RFC-003 describes. The two differ today: Relate's folder codec reads every file when the database opens and writes the whole graph back at a checkpoint, while RFC-003's reload is an upsert that leaves elements the file does not mention alone.
 
+7.17. How identifiers and partitions fit together. The layout names a file by an identifier prefix, and identifiers come from three sources (written by people, minted by tools, imported with a natural key), so the scheme decides where elements land, how evenly, and what a merge costs. Open points, to be settled by a spike on scattered, topic-shaped workloads before the layout is decided:
+- how readable identifiers (`ada`, `alice`) distribute over prefixes, against minted ones, and whether the partition is a prefix of the identifier or a hash of it;
+- where a relationship minted by one writer lands when it starts at a node in another writer's file (5.1 writes it with its source);
+- what changing the number of files costs, and what happens when branches were made with different settings;
+- who allocates the first-level writer prefixes for independent clones, and where a writer's counter is kept (a short random suffix after a readable prefix was not measured);
+- how immutable natural keys (a uuid, an ISBN) differ from keys derived from names, which 6.8 rejects, and how a graph loaded with identity from a property (ADR-001) gets identifiers in files that branch, since it stores none;
+- how a repeated import of external data gets the same identifiers for the same rows;
+- how the scheme changes the cost of the merge driver (7.15): random identifiers scatter new elements across every partition, time-ordered ones concentrate them.
+
+7.18. Whether identity from a property can be part of the storage profile. Export already writes a configured property's value as the identifier when it is present and unique, so a natural key can be the identifier in the files. Loading does not require that the identifier equal the property, so the two can differ, and cross-file checks then cannot rely on either. One answer is to allow identity from a property in the strict check and report an identifier that differs from the property as an error. Until then the strict check refuses the combination (ADR-020).
+
 ## 8. ADRs
+
+- ADR-020: The Strict Check
 
 _(populated automatically as `/adr-create` links ADRs to this RFC)_

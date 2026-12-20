@@ -1,0 +1,4 @@
+title=change a relationship's type; set a property on it
+expect=conflict
+pair=no
+miss=yes

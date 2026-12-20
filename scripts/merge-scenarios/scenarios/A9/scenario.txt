@@ -1,0 +1,4 @@
+title=both create 100 nodes
+expect=clean
+pair=yes
+miss=no

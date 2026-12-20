@@ -1,0 +1,4 @@
+title=create one identifier with different content
+expect=conflict
+pair=no
+miss=no

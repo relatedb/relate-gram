@@ -1,0 +1,4 @@
+title=move one relationship's end to different nodes
+expect=conflict
+pair=no
+miss=no

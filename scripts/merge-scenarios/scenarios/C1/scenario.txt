@@ -1,0 +1,4 @@
+title=both add an anonymous relationship
+expect=clean
+pair=yes
+miss=no

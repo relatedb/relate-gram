@@ -1,0 +1,24 @@
+== 1. Two branches: one drops the project 'gram', the other adds a relationship to it
+
+== 2. git merges them without a conflict
+merged cleanly
+
+== 3. The graph is wrong: a relationship ends at a node nobody defines
+error[id.undefined-reference]: `gram` is referenced but no input defines it; define the node, or remove the reference (`(gram {})` defines a node with no content)
+ --> graph/people.gram:3:22
+  |
+3 | (bob)-[w2:WORKS_ON]->(gram)
+  |                      ^^^^^^
+
+checked 2 file(s): 1 error(s), 0 warning(s)
+exit status: 1
+
+== 4. Without --strict each file is checked alone, and the dangling reference is only a warning
+warning[id.reference-only]: `gram` is referenced but never defined; an empty node was created
+ --> graph/people.gram:3:22
+  |
+3 | (bob)-[w2:WORKS_ON]->(gram)
+  |                      ^^^^^^
+
+checked 1 file(s): 0 error(s), 1 warning(s)
+exit status: 0
