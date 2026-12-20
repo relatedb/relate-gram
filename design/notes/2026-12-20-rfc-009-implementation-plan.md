@@ -33,6 +33,10 @@ Each increment: the ADR it needs, what is built, how we exercise it, and what it
 - **Breaking.** This changes every exported file and the `expected.txt` of the demos. Round-trip tests, conformance `export` cases and the docs table change with it. Python and TypeScript exporters must produce the same bytes (the conformance collection enforces it), so this increment either lands in all three or the ADR states the order and the conformance cases are flagged for the others.
 - **Decision to take before starting:** whether the canonical form becomes the default for `export` or sits behind `--canonical` until the layout increment lands. Recommended: behind a flag first, default flips with increment 3.
 
+### Spike before increment 3: identifiers and partition assignment
+
+RFC-009 question 7.17 lists what the exploration left open: how identifiers become partitions, and how the scheme affects false conflicts and merge-driver cost. A short spike (SPIKE-020) answers it on scattered, topic-shaped workloads, not contiguous slices. The layout and identity ADRs (022 and 023) are then written together, with identity first, because partition assignment depends on the identifier scheme. Increment 4 (minting) is built with increment 3 as one step if the spike supports it.
+
 ### Increment 3: prefix partition files
 
 - **ADR-022, the layout** (5.1, 7.2, 7.11). The default number of files, the rule from identifier to file name (safe on case-insensitive file systems, avoiding Relate's `nodes` folder and the second-dot-part kind rule, for example `w1.rel.gram`), where a relationship is written (with its source, as measured).
