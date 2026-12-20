@@ -155,6 +155,8 @@ A suite of merge scenarios makes the criteria measurable. It is written as graph
 
 The problem has five independent axes, and a direction makes a choice on each (5.1 to 5.5). Opaque values such as vectors cut across all five (5.6). The direction below is the one the measurements support. The full scores and the evidence are in section 5 of the design note `design/notes/2026-12-19-relate-gitops.md`; the spikes hold the data.
 
+**Storage and interchange.** relate-gram's loading and export rules were written for interchange: a file is a fragment that adds to a database, identifiers wire one file together and may be throwaway (`n0`, `r0`), anonymous elements are allowed, and a reference with no definition is a warning. Files kept in git as the source of truth are storage, and need more: every element has a durable identifier that cannot collide, the files together are the whole graph so every reference resolves, and the text is canonical. It is the same gram read under a stricter profile, not a second format. The strict check (ADR-020) is the test that a set of files meets that profile, and most of the decisions below (5.2, 5.4) replace an interchange default with a storage one. Identity taken from a property (ADR-001) belongs to interchange as it stands: in storage the written identifier is the identity, and 7.18 asks how the two meet.
+
 The direction applies to graphs in one identifier space, which is what Relate queries today. Graph membership, identity as a pair of graph and identifier, and reloading files that changed are the subject of RFC-003 (named graphs). Prefixed identifiers (G2) are the form that works before named graphs exist. Whether they remain one afterwards is RFC-003's open question 7.1, which asks how an element records its graph: as a property, a label, a relationship to the graph's meta node, or as part of its identifier.
 
 ### 5.1 Layout: files by identifier prefix, one property per line
@@ -326,6 +328,8 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 - how immutable natural keys (a uuid, an ISBN) differ from keys derived from names, which 6.8 rejects, and how a graph loaded with identity from a property (ADR-001) gets identifiers in files that branch, since it stores none;
 - how a repeated import of external data gets the same identifiers for the same rows;
 - how the scheme changes the cost of the merge driver (7.15): random identifiers scatter new elements across every partition, time-ordered ones concentrate them.
+
+7.18. Whether identity from a property can be part of the storage profile. Export already writes a configured property's value as the identifier when it is present and unique, so a natural key can be the identifier in the files. Loading does not require that the identifier equal the property, so the two can differ, and cross-file checks then cannot rely on either. One answer is to allow identity from a property in the strict check and report an identifier that differs from the property as an error. Until then the strict check refuses the combination (ADR-020).
 
 ## 8. ADRs
 

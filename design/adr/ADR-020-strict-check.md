@@ -34,7 +34,7 @@ An `INPUT` is a file, `-` for standard input (at most once), or a directory. A d
 
 `--strict` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` without `--strict` is a usage error.
 
-`--node-id-property` and `--relationship-id-property` together with `--strict` are a usage error (exit status 2). With identity from a property, a gram identifier resolves references within its own file only (ADR-001, section 2.10), so a reference in one input to an element defined in another has no meaning, and the cross-file rules of 2.2 would have nothing to check. Files meant to be checked as one graph use `@id` identity. The restriction can be lifted by a later decision.
+`--node-id-property` and `--relationship-id-property` together with `--strict` are a usage error (exit status 2). With identity from a property, a gram identifier resolves references within its own file only (ADR-001, section 2.10), so a reference in one input to an element defined in another has no meaning, and the cross-file rules of 2.2 would have nothing to check. Files meant to be checked as one graph use `@id` identity. The restriction can be lifted by a later decision, for example by allowing the options and reporting an identifier that differs from the property's value as an error (RFC-009, question 7.18).
 
 ### 2.2 One identifier space
 
