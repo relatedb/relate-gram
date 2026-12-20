@@ -1,7 +1,7 @@
 ---
 id: RFC-009
 title: Graphs in Git
-status: draft
+status: review
 created: 2026-12-19
 adrs: []
 ---
@@ -21,7 +21,7 @@ The organizing claim is that the files can stay the source of truth, edited dire
 - who writes the files;
 - how a dataset is divided into graphs that are written separately.
 
-Relate is an embedded Cypher graph database, and gram is a text notation for graphs that this project loads into Relate and exports from it. Ten time-boxed experiments (spikes) measured candidate forms against a fixed suite of merge scenarios, with up to 10,000 simulated agents merging into a graph of 100,000 elements. They point to one direction:
+Relate is an embedded Cypher graph database, and gram is a text notation for graphs that relate-gram, the tool this RFC belongs to, loads into Relate and exports from it. Ten time-boxed experiments (spikes) measured candidate forms against a fixed suite of merge scenarios, with up to 10,000 simulated agents merging into a graph of 100,000 elements. They point to one direction:
 - **Files.** gram files named by a prefix of each element's identifier, with one property per line; the number of files is a setting.
 - **Identifiers.** Minted so that concurrent writers cannot collide.
 - **A check after every merge**, catching what a text merge cannot see.
@@ -44,13 +44,14 @@ The markdown vault still has problems on long-lived branches:
 - **Identity is the file path.** A rename rewrites every file that refers to the node, and a reference to the old name added on another branch merges cleanly and points nowhere.
 - **Dangling links become nodes.** A link to a node another branch deleted brings that node back as an empty one, without warning.
 
-gram, as this project exports it today, has two hazards of its own:
+gram, as relate-gram exports it today, has two hazards of its own:
 - **New elements pile up at the end.** Export writes elements in the order they were created, so two branches that each add elements append at the same place in the file and conflict.
 - **Generated identifiers collide.** Elements without an identifier receive sequential ones at export, so two branches that each create one write the same identifier for different elements.
 
 Measured on 16 pairs of independent edits that should merge without conflict, under plain git:
 - the vault as committed merged none cleanly;
 - the vault without its hidden folder merged 3;
+- the vault without its hidden folder or its two derived files merged 12, by a convention Relate does not support today;
 - gram as exported merged 3.
 
 In both forms, a node deleted on one branch came back when the other branch added a relationship to it.
@@ -75,7 +76,7 @@ The goals:
 
 3.1. **Editable with ordinary tools (G1).** One element is readable and editable without special software. Searching finds whole elements, line edits change what they appear to change, and the first or last lines of a file are valid on their own.
 
-3.2. **Composable (G2).** Joining valid files whose identifiers are disjoint gives a valid file that Relate loads as one graph: the disjoint union of theirs, from which each input can be recovered.
+3.2. **Composable (G2).** Joining valid files whose identifiers are disjoint gives a valid file that Relate loads as one graph: the disjoint union of theirs. When identifiers are prefixed, each input can be recovered from the result.
 - Identifiers are kept disjoint by prefixing each input's into its own space, written in the files themselves so that plain tools can join them. The prefix also records which input each element came from.
 - Identifiers that happen not to overlap compose too, but are checked: an identifier defined in two inputs is reported as an error, never combined.
 - Every element needs an identifier, since generated ones collide across inputs.
@@ -142,9 +143,17 @@ A suite of merge scenarios makes the criteria measurable. It is written as graph
 
 4.5. Storing derived values as versioned data. Vectors computed from an element's own text by a model are treated as part of an index where possible. Inline vectors remain supported, with their costs stated.
 
+4.6. Named graphs, graph membership and bridges between graphs. Named graphs and membership are the subject of RFC-003; bridges are later work.
+
+4.7. Enforcing ownership of, or access to, graphs. Owned graphs (5.5) are a convention, checked after the fact.
+
+4.8. Changing how hosting services merge.
+
 ## 5. Proposed Approach (high-level)
 
-The problem has five independent axes, and a direction makes a choice on each. The direction below is the one the measurements support. The design note's summary holds the full scores and the evidence; the spikes hold the data.
+The problem has five independent axes, and a direction makes a choice on each. The direction below is the one the measurements support. The full scores and the evidence are in section 5 of the design note `design/notes/2026-12-19-relate-gitops.md`; the spikes hold the data.
+
+The direction applies to graphs in one identifier space, which is what Relate queries today. Graph membership, identity as a pair of graph and identifier, and reloading files that changed are the subject of RFC-003 (named graphs). Prefixed identifiers (G2) are the form that works before named graphs exist; whether they remain one afterwards is RFC-003's open question 7.1.
 
 ### 5.1 Layout: files by identifier prefix, one property per line
 
@@ -162,28 +171,29 @@ The problem has five independent axes, and a direction makes a choice on each. T
 - Up to a few thousand files open for a query as fast as one, in 1.2 to 1.3 s at 100,000 elements, and store a quarter of the objects of one file per element.
 - 100,000 files took 2.75 s to open, committed three times slower, and need rules for file names that are not safe on every file system.
 
-**Line tools.** One element per line is the form in which `grep`, `head` and `split` see whole elements. Because every layout is gram that `cat` joins, that form is derived from the files: a single stream file, sorted by identifier, for line tools, exchange, pipes and agents writing in bulk. It is not the committed form. One committed file failed at scale: every merge rewrote 6 MB, and listing one element's history took 16 s.
+**Line tools.** One element per line is the form in which `grep`, `head` and `split` see whole elements. Because every layout is gram that `cat` joins, that form is derived from the files: a single stream file, sorted by identifier, for line tools, exchange, pipes and agents writing in bulk. It is not the committed form. On the committed files this direction meets G1 only in part; the derived stream file meets it in full (7.12). One committed file failed at scale: every merge rewrote 6 MB, and listing one element's history took 16 s.
 
 ### 5.2 Identity: minted where tools create, readable where people write
 
 - Every element created concurrently needs an identifier that no other writer can mint, relationships included. An anonymous relationship can be silently doubled by a merge, and sequential identifiers collided on every concurrent creation.
 - Where tools and agents create, identifiers are minted under the writer's own prefix. A writer delegates sub-prefixes to its sub-agents (`p1_2` under `p1`), so nested teams never collide and a writer's new elements sort into its own files.
 - Where people write, readable identifiers stay, with the check below reporting any collision.
+- Anonymous elements remain valid gram, but files meant for concurrent writing or composition give every element an identifier, and a check can report the ones that have none.
 - Names belong in properties. An identifier derived from data treats equal data as one element, and renaming through the identifier breaks references made on another branch. When a rename is unavoidable, an alias from the old identifier to the new one keeps references working.
 
 ### 5.3 Merge: plain git and a check as the floor, a merge driver as the upgrade
 
 - **Plain git.** Plain git's line merge is the floor, because it is what every host and every tool runs.
-- **A strict check after every merge**, as a gate in continuous integration. It makes a node referenced but never defined an error, which catches the clean merges that produce a wrong graph: a deleted node's new relationship, a reference to a renamed node's old name. It removed all such damage in the scenario suite but one case: a relationship's type changed on one branch while the other branch set a property on it.
-- **The rule that an element is defined in one place stays.** Merging property by property needs the merge base, not a weaker rule.
-- **A merge driver, as an optional upgrade.** A gram-aware driver with the merge base merges element by element and property by property, and names the conflicting field. It merged every independent edit in every layout. It must recognize renames only by identical content, never by similarity, which moved an edit onto the wrong element. Hosting services and some git front ends do not run custom drivers, so it improves merges made in a clone and is never relied on.
+- **A strict check after every merge.** It makes a node referenced but never defined an error, which catches the clean merges that produce a wrong graph: a deleted node's new relationship, a reference to a renamed node's old name. It removed all such damage in the scenario suite but one case: a relationship's type changed on one branch while the other branch set a property on it.
+- **The rule that an element is defined in one place stays.** Merging property by property needs the merge base. Relaxing the one-definition rule would not give it, and would hide duplicate definitions.
+- **A merge driver, as an optional upgrade.** A merge driver is a program git calls to merge files of one type. A gram-aware driver with the merge base merges element by element and property by property, and names the conflicting field. It merged every independent edit in every layout. It must recognize renames only by identical content, never by similarity, which moved an edit onto the wrong element. Hosting services and some git front ends do not run custom drivers, so it improves merges made in a clone and is never relied on.
 
 ### 5.4 Workflow: tools keep the files canonical, and Relate reads them in place
 
 - Whatever writes the files (export, a database checkpoint, a formatter) writes the canonical layout. A check reports drift, so that a hand edit's reformatting does not spread into unrelated diffs.
 - Relate opens the files through a plug-in that reads them when the database opens and writes changes back. There is no import step. Queries then run as fast as from Relate's own store.
 - Nothing derived from the data lives in the edited files: no index, counters, digests or generated views.
-- Swarms merge branches in a balanced tree rather than one after another. The repository that integrates them is packed regularly, its maintenance runs in the foreground, and its integrity is checked. git's default background maintenance corrupted five of six repositories that committed every 100 ms.
+- Swarms, many agents working on parallel branches, need a repository that integrates their branches cheaply and is maintained, since git's default background maintenance corrupted five of six repositories that committed every 100 ms.
 
 ### 5.5 Composition: owned graphs beside the shared graph
 
@@ -201,11 +211,13 @@ The problem has five independent axes, and a direction makes a choice on each. T
 
 ### 5.7 How the direction scores
 
-| Criterion | One stream file | Prefix files, one property per line (5.1) | One file per element (5.1's limit) | Owned graphs (5.5) |
+| Criterion | One stream file | Prefix files, one property per line (5.1) | One file per element (5.1's limit) | Owned graphs (5.5), one file per graph, one element per line |
 | --- | --- | --- | --- | --- |
 | R1 False conflicts | 1 | 2 | 3 | 2 |
 | R2 Silent damage, with the check | 2 | 2 | 2 | 2 |
+| R3 Conflict legibility | 2 | 2 | 3 | 2 |
 | R4 Line tools on the committed files | 3 | 1 | 2 | 3 |
+| R6 Division | 3 | 2 | 2 | 3 |
 | R9 Concurrent identity, minted identifiers | 1 | 2 | 2 | 2 |
 | R10 Parallel agents | 1 | 2 | 3 | 2 (estimated) |
 | R11 Query from files | 2 | 2 | 1 | 2 (estimated) |
@@ -213,13 +225,21 @@ The problem has five independent axes, and a direction makes a choice on each. T
 
 The other criteria tie across these forms. Composition scores 3 when identifiers carry their graph's prefix, since joining the files is then a disjoint union; diff locality and fidelity score 3; canonical stability scores 2, since it holds only while the files are canonical.
 
+### 5.8 Decisions left to ADRs
+
+The direction leaves these choices to ADRs, with the evidence above as their starting point:
+- the default number of files and the rule that derives file names from identifiers (7.11);
+- where a relationship is written: with its source node, as measured, or elsewhere (7.2);
+- where the strict check runs, such as a gate in continuous integration;
+- how swarm branches are merged and how the integrating repository is maintained: the measurements favour a balanced tree of merges over one after another, regular packing, maintenance in the foreground and integrity checks.
+
 ## 6. Alternatives Considered
 
 6.1. **Branching and merging inside the database.** Rejected: the stored form becomes private to the database and cannot be edited by hand. Systems of this kind remain benchmarks for merge quality.
 
 6.2. **Conflict-free replicated data types as the stored form.** Rejected for storage: their documents and operation logs cannot be edited by hand. Their merge rules remain candidates for the optional merge driver.
 
-6.3. **Relate's markdown vault as is.** Kept as the baseline. It merged none of 16 independent edits cleanly as committed, and 12 once its derived files and engine state were left out of git. It still brought deleted nodes back as stubs.
+6.3. **Relate's markdown vault as is.** Kept as the baseline. It merged none of 16 independent edits cleanly as committed, and 12 once its derived files and engine state were left out of git. It still brought deleted nodes back as empty nodes.
 
 6.4. **One gram file, one element per line, as the committed form.** Rejected: it conflicted on any two edits to neighbouring lines (5 of 16 independent edits merged), wrote 6 MB per merge at 100,000 elements, and took 16 s to list one element's history. It stays as the derived stream form.
 
@@ -227,7 +247,7 @@ The other criteria tie across these forms. Composition scores 3 when identifiers
 
 6.6. **One file per element as the only layout.** Subsumed as the limit of 5.1's setting. As the default, it costs twice the opening time, three times the commit time and four times the objects, for the last few false conflicts.
 
-6.7. **git's union merge with a validity check and tombstones for deletions.** Rejected:
+6.7. **git's union merge with a validity check and tombstones (markers left in place of deleted elements).** Rejected:
 - it needs tombstones, or deleted elements come back;
 - it can splice elements written over several lines;
 - it always commits, so the check alone stops a bad merge;
@@ -239,6 +259,13 @@ The other criteria tie across these forms. Composition scores 3 when identifiers
 6.9. **Vectors stored as ordinary data by default.** Rejected: vectors were over 90% of the bytes, and every re-embedding conflicted with every other change and added the whole set to the history again.
 
 6.10. **A merge driver as a requirement.** Rejected: hosting services do not run it, so the plain-git result has to be acceptable on its own.
+
+6.11. **Relate's markdown vault without its derived files and engine state.** Set aside. It already keeps one file per node with one property per line, and merged 12 of 16 independent edits. Its remaining failures come from its own form:
+- relationships are listed in the source node's file, so two branches adding relationships from one node conflict;
+- identity is the file name, so changing a name is a rename that rewrites every reference;
+- a link to a deleted node brings it back as an empty node, and two branches creating one identifier with different names give two nodes without a conflict.
+
+Its layout lesson, one property per line, is kept in 5.1.
 
 ## 7. Open Questions
 
@@ -273,6 +300,8 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 7.14. How real agents divide work and resolve conflicts. The swarm measurements used simulated agents, and the conflicts were resolved by a harness that knew the right answer.
 
 7.15. Whether the optional merge driver is worth building, given that hosts do not run it. The prototype took 2.4 s per merge on a single 6 MB file.
+
+7.16. How a database that has the files open learns that a merge or checkout changed them, and whether that is the reload RFC-003 describes.
 
 ## 8. ADRs
 
