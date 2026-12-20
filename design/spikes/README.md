@@ -73,3 +73,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-017](SPIKE-017-query-from-files/SPIKE.md) | Querying the Files - gram as a Relate Folder Codec | done | RFC-009 |
 | [SPIKE-018](SPIKE-018-scale-and-swarms/SPIKE.md) | Scale and Swarms - Many Agents Merging into One Graph | done | RFC-009 |
 | [SPIKE-019](SPIKE-019-prefix-partitions/SPIKE.md) | Prefix Partitions - One Layout at Several Granularities | done | RFC-009 |
+| [SPIKE-020](SPIKE-020-identifiers-and-partitions/SPIKE.md) | Identifiers and Partitions - How an Identifier Becomes a File | done | RFC-009 |
