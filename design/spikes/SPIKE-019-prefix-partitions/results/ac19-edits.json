@@ -1,0 +1,170 @@
+{
+ "parts-line-2": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "parts/00.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "parts/00.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "parts/00.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "parts-props-2": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "parts/00.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "parts/00.gram"
+   ],
+   "added": 7,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "parts/00.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  }
+ },
+ "parts-line-4": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "parts-props-4": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 7,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  }
+ },
+ "parts-line-16": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "parts/06.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "parts/06.gram"
+   ],
+   "added": 1,
+   "removed": 0
+  }
+ },
+ "parts-props-16": {
+  "E1 no change": {
+   "files": [],
+   "added": 0,
+   "removed": 0
+  },
+  "E3 set one property": {
+   "files": [
+    "parts/06.gram"
+   ],
+   "added": 1,
+   "removed": 1
+  },
+  "E4 create one node": {
+   "files": [
+    "parts/02.gram"
+   ],
+   "added": 7,
+   "removed": 0
+  },
+  "E4b create one relationship": {
+   "files": [
+    "parts/06.gram"
+   ],
+   "added": 5,
+   "removed": 0
+  }
+ }
+}

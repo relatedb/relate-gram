@@ -114,9 +114,14 @@ def main():
     tp = layout.path(target, "node")
     if layout.files == "element":
         hist_s, hist_bytes = timed(repo, "log", "--format=%h", "--", tp)
+        hist_commits = len(hist_bytes.split())
+    elif getattr(layout, "props", False):
+        # SPIKE-019: an element spread over property lines in a shared file; follow its block.
+        hist_s, hist_bytes = timed(repo, "log", "--format=@@C %h", "-L", rf"/^.{target}:/,/^}}/:{tp}")
+        hist_commits = sum(1 for x in hist_bytes.splitlines() if x.startswith(b"@@C "))
     else:
         hist_s, hist_bytes = timed(repo, "log", "--format=%h", "-G", rf"^\({target}:", "--", tp)
-    hist_commits = len(hist_bytes.split())
+        hist_commits = len(hist_bytes.split())
     res = {
         "layout": a.layout, "maintenance": a.maintenance, "fsck_ok": fsck_ok, "commits": a.commits, "per_commit_edits": a.per,
         "commit_ms": round(1000 * commit_s / a.commits, 1),

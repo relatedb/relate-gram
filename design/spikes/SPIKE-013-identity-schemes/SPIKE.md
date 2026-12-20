@@ -207,7 +207,7 @@ I9, the nested split, in every setup:
 - Partitioning is a third layout between one file and one file per element: few files, and no conflicts on creation, provided the files follow the identifier's partition. It fits swarms, where work is split and joined along a tree. Whether it holds at N = 32, 1,000 and 10,000 writers is for SPIKE-018.
 - A mixed policy fits the users: readable written identifiers where people write by hand, minted unique identifiers where tools and agents create in bulk. Both follow the one-definition rule, and the strict check catches any collision. A readable prefix with a short random suffix (`ada_x8f3`, as Beads and `tbd` do) is a candidate middle ground. It is not measured here.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.11):
+**Requests and follow-ups this adds** (recorded in the note's section 4.12):
 - relate-gram: **export should mint unique identifiers, not `n0…`/`r0…`**, for elements without an `@id`, and give every relationship one. *Measured: SPIKE-013, I1, I3, I4, I6.*
 - Relate: **mint an `@id` when an element is created**, as an option (for example a UUIDv7), so that every element made through Cypher has a stable unique identifier before it is ever exported. *Pending a choice of scheme; the spike measured why.*
 - relate-gram: **a partition-aware layout**, writing one file per identifier partition, if hierarchical prefixes are chosen; and a way to delegate a prefix to a sub-agent. *Measured: SPIKE-013, I9.*

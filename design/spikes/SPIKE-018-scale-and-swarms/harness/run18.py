@@ -118,7 +118,7 @@ class Files:
             self.blocks[p] = [layout.block(eid, els[eid][0], els[eid][1]) for _, eid in items]
 
     def base_text(self, p):
-        return "\n".join(self.blocks[p]) + "\n"
+        return getattr(self.layout, "sep", "\n").join(self.blocks[p]) + "\n"
 
     def text(self, p, ops):
         """Path p after the elementary ops (in order); None if the path ends up empty."""
@@ -156,7 +156,7 @@ class Files:
             merged.extend(out[last:])
             out = merged
         out = [b for b in out if b is not None]
-        return "\n".join(out) + "\n" if out else None
+        return getattr(self.layout, "sep", "\n").join(out) + "\n" if out else None
 
 
 # ---- the swarm ------------------------------------------------------------------------------------
@@ -262,17 +262,22 @@ def fast_import(repo, files, layout, agents, by_agent_path):
         raise SystemExit("fast-import failed")
 
 
-def hunks(text):
-    """The lines of each conflict hunk."""
-    out, cur = [], None
+def hunks(text, owners=False):
+    """The lines of each conflict hunk. With owners (layouts with one property per line, SPIKE-019),
+    a hunk also gets the header line of the element it starts in, since its own lines may be only
+    property lines."""
+    out, cur, owner = [], None, None
     for line in text.splitlines():
         if line.startswith("<<<<<<< "):
-            cur = []
+            cur = [owner] if owners and owner else []
         elif line.startswith(">>>>>>> ") and cur is not None:
             out.append(cur)
             cur = None
-        elif cur is not None:
-            cur.append(line)
+        else:
+            if line.startswith("("):
+                owner = line
+            if cur is not None:
+                cur.append(line)
     return out
 
 
@@ -352,7 +357,7 @@ class Merger:
             info = []
             for p in dict.fromkeys(paths):
                 shown = git(self.repo, "cat-file", "-p", f"{tree}:{p}", check=False)
-                hs = hunks(shown.stdout.decode()) if shown.returncode == 0 else []
+                hs = hunks(shown.stdout.decode(), getattr(self.files.layout, "owners", False)) if shown.returncode == 0 else []
                 if not hs:
                     self.tree_conflicts += 1
                     hs = [[]]

@@ -2,7 +2,7 @@
 
 Relate (the embedded Cypher graph database at `relatedb/relate`) can keep a database as text files in a folder, and people already keep those folders in git. When two branches stay apart for a long time, which happens all the time when agents do the work, merging them is painful, even in Relate's best text form, the markdown vault. This note explores whether gram, the text notation for graphs that this repository (`relate-gram`) loads into Relate and exports from it, could do better, and how. It binds no decision. It runs in five phases: the problem and the goals (written here first), the workflows and use cases, a survey of systems that already work well with git and with agents, spikes of gram and Relate approaches scored the same way, and a summary that can become the parent RFC for whatever we decide.
 
-Status: phases 1 to 3 written; phase 4 done (SPIKE-010 to SPIKE-018); phase 5 outlined.
+Status: all five phases written; the spikes are SPIKE-010 to SPIKE-019.
 
 ## Contents
 
@@ -10,7 +10,7 @@ Status: phases 1 to 3 written; phase 4 done (SPIKE-010 to SPIKE-018); phase 5 ou
 2. [Workflows and use cases](#2-workflows-and-use-cases)
 3. [Survey of systems that work well with git and agents](#3-survey-of-systems-that-work-well-with-git-and-agents)
 4. [Spikes](#4-spikes)
-5. [Summary for an RFC](#5-summary-for-an-rfc) (outline)
+5. [Summary for an RFC](#5-summary-for-an-rfc)
 
 ---
 
@@ -737,8 +737,9 @@ Each spike is its own `design/spikes/SPIKE-NNN-*/SPIKE.md`. Its parent is RFC-00
 | [SPIKE-016](../spikes/SPIKE-016-opaque-values/SPIKE.md) | Opaque values: inline vectors under a line-width limit, against vectors beside the files | done |
 | [SPIKE-017](../spikes/SPIKE-017-query-from-files/SPIKE.md) | Relate querying gram files directly through Relate 1.7's folder codec (goal G8, R11) | done |
 | [SPIKE-018](../spikes/SPIKE-018-scale-and-swarms/SPIKE.md) | Scale and swarms: scenario series G at N = 32, 1,000 and 10,000; size in git | done |
+| [SPIKE-019](../spikes/SPIKE-019-prefix-partitions/SPIKE.md) | Prefix partitions: files by identifier prefix at two granularities, one element or one property per line (from 5.4) | done |
 
-SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive.
+SPIKE-011 to SPIKE-014 build on each other, in that order. SPIKE-015, 016 and 017 are independent of them and of each other. SPIKE-018 runs last, on the candidates that survive. SPIKE-019 answers the choice the first draft of section 5 left open.
 
 **SPIKE-015's scope.** Graphs, bridges and ownership are one spike, because ownership is what a graph adds over a partition. It compares three ways for several writers to share a dataset:
 - one shared graph in element files (SPIKE-012's best);
@@ -1046,7 +1047,33 @@ R2 is 3 for every layout because no run produced a wrong graph; series G include
 
 Gram in git holds up at swarm scale in many files, not in one. Element files need nothing else. Partition files need work handed out by partition, or the driver. Swarms should merge as a tree, in a repository whose maintenance runs in the foreground and which is checked with `git fsck`.
 
-### 4.11 Requests and follow-ups so far
+### 4.11 Prefix partitions (SPIKE-019)
+
+The first draft of section 5 left one choice open: element files, which merged best, or partition files, which were smallest and fastest to query. The spike separated the two choices inside it:
+- how many elements share a file: 256 or 4,096 files named by identifier prefix, against one per element;
+- how an element is written: on one line, or one property per line.
+
+It ran SPIKE-018's swarm (simulated agents, merged as a tree), series A to C, an open through SPIKE-017's codec, and 1,000 commits of history.
+
+| Layout | Scattered work, N = 10,000: false hunks | Series A to C, clean of 16 | Open | Packed after 1,000 commits | Commit |
+| --- | --- | --- | --- | --- | --- |
+| 256 or 4,096 files, one element per line | about 1,000 | 4 to 7 | 1.2 to 1.3 s | 2.1 to 3.4 MB | 44 to 53 ms |
+| 256 or 4,096 files, one property per line | 47 | 9 to 11 | 1.2 to 1.3 s | 2.2 to 3.4 MB | 44 to 54 ms |
+| One file per element | 0 | 15 | 2.75 s | 14.3 MB | 154 ms |
+
+**What it showed:**
+- **The format decides; the granularity does not.** One property per line removed about 95% of the false conflicts, at either granularity. 4,096 files instead of 256 changed the conflicts not at all, and cost 0.1 s per open.
+- **What remains is structural**: whole elements added or removed side by side in one file. Only one file per element avoids it. In series A to C, the remaining failures were concurrent creations with readable identifiers, which minted prefixed identifiers place apart.
+- **Every merged graph was right, and every real conflict was caught**, in every layout.
+- **Partition files keep their costs low in either format**: the same open time, a quarter of the objects of element files, commits three times as fast. Smaller files also stored scattered work more cheaply (11 MB against 55 MB for the 10,000 branches).
+- **Line tools are the price.** In a partition file of property lines, neither a line nor a file is an element: `grep` returned no whole element, and `split` cut them.
+- **Relate refuses a folder with a top-level `nodes/` folder** when it is opened through a codec, taking it for its own snapshot store.
+
+Scores, property lines in partition files: R1 2, R4 1, R10 2, R11 2, R13 3.
+
+**The layout can be one rule with a setting**: files named by a prefix of the identifier, one property per line, sorted keys. The number of prefixes runs from a few hundred to one per element, which is element files. The one-element-per-line stream file stays as the form for line tools and exchange, produced by a joiner.
+
+### 4.12 Requests and follow-ups so far
 
 Each item is marked *measured* when a spike showed it, *known* when it was already documented, or *pending* when it depends on a spike that has not yet chosen a direction. Requests to other projects are drafts. They are filed only on the project owner's decision.
 
@@ -1061,6 +1088,7 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Name the path in an I/O error at open and checkpoint**, and find the transient `No such file or directory` seen right after a `git commit`. *Measured: SPIKE-017, Notes.*
 - **Keep the lock files inside `.relate/`**, so that one ignore entry covers Relate's state beside a folder of files. *Measured: SPIKE-017.*
 - **Embeddings declared as an index**: the source property and the model in the schema, the vectors computed and cached outside the data and used through a similarity predicate, as 1.8 proposes. *Measured why: SPIKE-016, where it was the only layout with no false conflict and no stale vector.*
+- **Do not take a folder opened through a codec for a snapshot store because it has a top-level `nodes/` folder**, or document the reserved names. *Measured: SPIKE-019, Notes.*
 
 **gram notation and tools** (tree-sitter-gram, gram-frame, the `gram` command)
 
@@ -1092,8 +1120,9 @@ Each item is marked *measured* when a spike showed it, *known* when it was alrea
 - **Guidance for swarms**: commit partition or element files rather than one file; merge branches as a tree; where agents commit quickly, run git's maintenance in the foreground (`maintenance.autoDetach=false`) or turn automatic maintenance off and pack between bursts, write a commit-graph, and run `git fsck` in CI. *Measured: SPIKE-018, where detached maintenance corrupted five of six repositories.*
 - **A merge driver fast enough for swarms**, in Rust on relate-gram's reader, if the driver is chosen: SPIKE-014's Python driver cost 2.4 s per merge on one 6 MB file. *Measured: SPIKE-018.*
 - **Document that a hosting service's merge ignores the driver** (a bare repository does not run it), so it helps clones that merge, not pull requests merged on the service. *Measured: SPIKE-018.*
+- **A layout rule with a granularity setting**: files named by identifier prefix, one property per line, sorted keys, from a few hundred prefixes down to one file per element, with a joiner to the one-element-per-line stream file. Avoid `nodes/` as a top-level folder name. *Measured: SPIKE-019.*
 
-### 4.12 Ideas still to place
+### 4.13 Ideas still to place
 
 These were in the original outline and are not yet assigned to a spike:
 - relationships in both ends' files (SPIKE-011 measured them with their source and by themselves);
@@ -1102,4 +1131,158 @@ These were in the original outline and are not yet assigned to a spike:
 
 ## 5. Summary for an RFC
 
-*Outline.* The scores side by side, what each layer's best choice was and why, the open questions left, and a recommended problem statement and candidate directions for the follow-up RFC.
+Ten spikes measured how a property graph kept as gram files behaves in git: merges of two branches (series A to C), identity under concurrency, a merge driver, owned graphs, opaque values, querying through Relate, swarms of up to 10,000 branches, and files partitioned by identifier prefix. This section puts their results side by side, states the best choice on each layer of the problem (1.3) and why, and proposes the candidate directions for RFC-009.
+
+### 5.1 The finalists, scored
+
+Seven forms survived the spikes, each with the strict check of 4.12: a node referenced but never defined is an error. The markdown vault is the baseline.
+
+- **Vault**: Relate's markdown vault without its hidden folder and derived views (SPIKE-010's best).
+- **Stream file**: one gram file, one element per line, sorted by identifier, under plain git.
+- **Stream file and driver**: the same, merged by a gram merge driver with the merge base (SPIKE-014).
+- **Partition files**: one file per identifier prefix, one element per line, identifiers with hierarchical prefixes (SPIKE-013, SPIKE-018).
+- **Element files**: one file per element, one property per line, sorted keys, a blank line between properties (SPIKE-011, SPIKE-012).
+- **Prefix files**: partition files written like element files, one property per line, 256 to 4,096 files (SPIKE-019).
+- **Owned graphs**: one file per graph, each with one writer; changes to another writer's graph go through proposals applied by compare-and-set, by property for nodes and by version for relationships (SPIKE-015).
+
+| Rubric row | Vault | Stream file | Stream file and driver | Partition files | Prefix files | Element files | Owned graphs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 False conflicts | 2 | 1 | 2 | 1 | 2 | **3** | 2 |
+| R2 Silent damage | 1 | 2 | 2 | 2 | 2 | 2 | 2 |
+| R3 Conflict legibility | 2 | 2 | 2 | 2 | 2 | **3** | 2 |
+| R4 Line tools | – | **3** | **3** | **3** | 1 | 2 | **3** |
+| R5 Composition | – | **3** | **3** | **3** | **3** | **3** | **3** |
+| R6 Division | – | **3** | **3** | **3** | 2 | 2 | **3** |
+| R7 Diff locality | **3** | **3** | **3** | **3** | **3** | **3** | **3** |
+| R8 Canonical stability | **3** | 2 | 2 | 2 | 2 | 2 | 2 |
+| R9 Concurrent identity | 2 | 1 | 2 | 2 | 2 | 2 | 2 |
+| R10 Parallel agents | – | 1 | 1 | 2 | 2 | **3** | 2 (est.) |
+| R11 Query from files | – | 2 | 2 | 2 | 2 | 1 | 2 (est.) |
+| R12 Fidelity | – | **3** | **3** | **3** | **3** | **3** | **3** |
+| R13 Size in git | – | 1 | 1 | **3** | **3** | 2 | 3 (est.) |
+
+How the scores were reached:
+- **R1.** Out of 16 independent-edit scenarios, the stream file merged 5 cleanly, element files 15 (the false conflict was A11), and the driver and owned graphs all 16. At swarm scale, element files never conflicted falsely. Files with one element per line conflicted on adjacent lines whenever work was scattered across the graph: a quarter of merges at 1,000 agents.
+- **R2.** Plain git merges a deleted node's new relationship (B3) and a reference to a renamed node's old name (C3) cleanly, in every layout. The strict check catches both, so every gram form scores 2, the check being tooling. Element files and the driver still miss B5, a relationship's type changed against a new property. Owned graphs miss nothing in the series, but deletions across owners still need the check.
+- **R3.** Element files put a conflict in a file named after the element, on the property's line. The driver names the field but shows the whole element on both sides.
+- **R4 and R6.** Line tools see whole elements only when an element is one line. With element files, the file is the element: `ls`, `cat`, `mv` and `grep -l` work on whole elements, and a graph is divided by moving files rather than by `split`.
+- **R8.** Writing an unchanged graph gives the same bytes, but only while the files are canonical. A non-canonical line is rewritten by the next write through Relate (SPIKE-017).
+- **R9.** Identifiers minted without coordination (random, hashed, or with a writer's hierarchical prefix) merged all nine concurrent-creation scenarios in element files, partition files, with the driver, and in owned graphs. In a plain stream file, identifiers also decide where new lines land, and merged only 1 or 2 of 9. Minting is a convention, so 2.
+- **R10.** 10,000 branches merged as a tree in about 12 minutes in element files with no false conflict. Partition files needed work handed out by partition, or the driver. The stream file cost 6 MB per merge, and the Python driver 2.4 s per merge on it. Owned graphs have no git conflicts by construction, but were not run at scale.
+- **R11.** An open of 100,000 elements took 1.2 s from one file or partition files, 3.2 s from element files. A change to one file costs a full open.
+- **R12** follows from the notation: every form is gram that relate-gram loads and exports, so the conformance collection applies unchanged. It was not measured layout by layout.
+- **R13.** Packed, every form grows by under 2 KB a commit of five property edits. Partition files were smallest in every measure, element files held ten times the objects, and one file needed packing to stay usable (16 s for one element's history).
+- **Prefix files** (SPIKE-019) kept about 5% of the false conflicts of partition files at swarm scale: 47 false hunks against about 1,000 at 10,000 branches with scattered work. What remained was whole elements added or removed side by side. They opened, stored and committed like partition files. Neither a line nor a file is an element in them, so line tools score 1. A graph is divided by moving files, which are valid on their own, so division scores 2.
+- *est.* marks scores reasoned from a measured neighbour rather than measured: owned graphs are files with one element per line, like partition files.
+
+**No form wins every row.** Element files lead on merging (R1, R3, R10). Files with one element per line lead on line tools and division (R4, R6). Partition and prefix files lead on querying and size (R11, R13). Prefix files come within a few false conflicts of element files on merging, at the cost of line tools. The rest tie.
+
+### 5.2 The best choice on each layer
+
+**Layout: files named by identifier prefix, one property per line.**
+- One file is out as the committed form: false conflicts on any neighbouring edit, 6 MB written per merge, and a slow history (SPIKE-011, SPIKE-018).
+- The format inside a file decides the false conflicts; the number of files hardly matters (SPIKE-019). One property per line, with sorted keys, removed about 95% of them in partition files. 256 or 4,096 files gave the same result.
+- The number of files decides the costs. Up to a few thousand files open as fast as one (1.2 to 1.3 s) and store a quarter of the objects of element files. 100,000 element files took 2.75 s to open, needed a rule for file names (identifiers that are not safe file names, case-insensitive file systems), and committed three times slower.
+- So the layout can be one rule with a setting: files named by a prefix of the identifier, from a few hundred prefixes down to one file per element. Element files are the limit of that setting: no false conflict at all (the last few are whole elements added or removed side by side), at the costs above.
+- Line tools are the price. In files of property lines, `grep` and `split` do not return whole elements. The one-element-per-line stream file stays the form for line tools, exchange, pipes and bulk writing: every layout is gram that `cat` joins, and a joiner and splitter convert.
+- Hash order and blank lines between elements gained little (SPIKE-011).
+
+**Identity: minted where tools create, readable where people write.**
+- Sequential generated identifiers collide on every concurrent creation, so export should mint unique ones, and every relationship needs one: an anonymous relationship can be silently doubled (SPIKE-013).
+- Identifiers with a hierarchical prefix (`p1_2_7`) need no coordination, delegate cleanly to sub-agents, and sort a writer's new elements into its own partition.
+- Identifiers derived from data treat equal data as one element, and a rename through the identifier breaks references made on another branch. A name belongs in a property; an alias record covers the renames that must happen.
+- Elements created through Cypher get their identifiers from whatever writes the files (SPIKE-017).
+
+**Merge: plain git and a strict check as the floor, a driver as the upgrade.**
+- The strict check after every merge, as a CI gate, removed all silent damage plain git leaves, except B5 (SPIKE-012).
+- `merge=union` is not worth its costs. It needs tombstones, splices multi-line blocks, always commits, and is ignored by hosted merges. Its gains appear only in one file, which is out on other grounds.
+- The merge driver merged every independent edit in every layout and caught B3 and C3 inside one file. It must detect renames exactly, never by similarity (SPIKE-014). Hosting services and jj do not run it, so it improves merges made in a clone and cannot be relied on.
+- The rule that an element is defined once stays (ADR-001, ADR-004). Merging by property needs the merge base, which a driver has, not sparse statements.
+
+**Workflow: the files are read and written by tools that keep them canonical.**
+- A gram folder codec lets Relate query the files directly, with no import step: 1.2 s per open at the target size (SPIKE-017). Relate could make a one-file change cheap by reloading only changed files.
+- The writer owns the canonical form. A check in CI that reports drift, and `relate-gram normalize`, keep hand edits from spreading reformatting into unrelated diffs.
+- Nothing derived belongs in the edited files: no index, counters, digests or views (SPIKE-010).
+- Swarms should merge their branches as a tree, in a repository whose maintenance runs in the foreground and which is checked with `git fsck`: git's detached automatic maintenance corrupted repositories that committed every 100 ms (SPIKE-018).
+
+**Composition: owned graphs for data with one natural writer.**
+- Owned graphs with proposals were the only setup with no false conflict and no silent damage in the series, and with no git conflict at all, so hosted merges are safe. The cost is steps: a proposal, a merge and an owner's commit per change to a neighbour, and a present owner (SPIKE-015).
+- They fit generated and partitioned data, where one writer per graph is natural. One shared graph fits many writers editing the same elements.
+- Nothing in them needed the database: they are a convention over files plus a tool that applies proposals. Bridges are graphs of their own, as most prior art does.
+- Annotations fit as a graph of their own, which the check reports as orphans when their target goes.
+
+**Opaque values: a declared index, not stored vectors.**
+- Embeddings computed from an element's own text belong in a declared index (the source property and the model), cached outside the files. It was the only layout with no false conflict and no stale vector, and it keeps the repository at the size of the text (SPIKE-016).
+- Vectors that are the only copy of their information stay in the files, last, on a line of their own, with provenance (the model and a hash of the source text) so that a check can report stale ones.
+
+### 5.3 What changed from the survey's hypotheses
+
+The survey (3.6) proposed seven directions before any measurement:
+- **Confirmed:**
+  - identifiers that cannot collide;
+  - a merge driver as the upgrade;
+  - separate graphs for many writers;
+  - nothing derived in the edited files;
+  - a check after every merge.
+- **Reversed:**
+  - one element per line in one file, sorted by a scattering identifier: hash order gained nothing, and one file failed at scale;
+  - `merge=union` as the plain-git mechanism: element files did better without it.
+- **Not tested:**
+  - a semantic `relate-gram diff`;
+  - long text beside the structure.
+
+### 5.4 RFC-009's open questions
+
+| Question | Answer from the spikes |
+| --- | --- |
+| 7.1 What counts as the same element across branches | An identifier minted without coordination, or a written identifier where people write. Not a key derived from data. Answered (SPIKE-013). |
+| 7.2 Whether a relationship is stored with one endpoint, with both, or by itself | By itself in element files; with its source's prefix in partition files, so it sorts beside its source. Both ends was not measured. Mostly answered (SPIKE-011, SPIKE-018). |
+| 7.3 Whether long text belongs with the structure | Not measured. Open. |
+| 7.4 Whether the canonical form is enforced or only produced | Produced by whatever writes the files (export, the codec, `normalize`) and reported by a check in CI; enforced only where a team chooses a hook. Answered (SPIKE-017). |
+| 7.5 How opaque values are kept from spoiling the files | A declared index for derived embeddings; the rest last, on their own line, with provenance. Answered (SPIKE-016). |
+| 7.6 Whether one element per line can coexist with merging by property | Not in the committed files under plain git. One property per line merges by property, in element files or in files by prefix, and the one-element-per-line stream file is produced from them for line tools. A driver with the merge base merges by property in any layout. Answered (SPIKE-011, SPIKE-014, SPIKE-019). |
+| 7.7 Whether the one-definition rule can stay | Yes. Answered (SPIKE-012, SPIKE-014). |
+| 7.8 What a bridge may contain and who owns it | A graph of relationships between elements of other graphs, with its own owner; endpoints checked by the strict check. Mostly answered (SPIKE-015); statements that two elements are the same were not tested. |
+| 7.9 How a query sees several graphs | `cat` of graphs with qualified identifiers gives one graph to query. Querying one graph at a time waits on named graphs in relate-gram's second phase. Partly answered. |
+| 7.10 Whether annotations become a graph of their own | They fit as one, with no proposals needed. Answered (SPIKE-015). |
+
+**Questions the spikes raised:**
+- **Element files or partition files.** This was the main choice left after the first draft of this section. SPIKE-019 answered it: they are one layout at different settings, and the format, one property per line, is what makes either merge. What is left is the default setting: a few thousand prefixes at 100,000 elements cost nothing measurable over 256, and stored scattered work more cheaply.
+- **Line tools on the committed files.** With one property per line, line tools need the joined stream file. Whether that is acceptable for goal G1 is a judgement for the RFC.
+- **B5.** A relationship whose type changes on one branch while the other sets a property merges silently in element files and under the driver. Only versioned relationships in owned graphs caught it. Whether that is damage depends on whether a relationship's type is part of its identity.
+- **Real agents.** The swarms were simulated, and their conflicts resolved by a harness that knew the answer.
+- **A fast driver.** If the driver is part of the direction, it needs rewriting for speed: in Rust, on relate-gram's reader.
+
+### 5.5 Problem statement and candidate directions for RFC-009
+
+**Problem statement.** A Relate graph kept as gram files in git should merge like code: independent edits from long-lived branches, made by people or by thousands of agents, combine with plain git, and anything git cannot see is caught by a check rather than merged silently. The files remain the source of truth, editable with ordinary tools and queryable by Relate without an import step.
+
+**Common to every direction** (each measured):
+- gram, written in a canonical layout by every tool that writes it, joined by `cat` into one stream file for exchange;
+- unique identifiers for every element created concurrently, relationships included: minted with a hierarchical prefix where tools and agents create, readable where people write, names in properties;
+- the strict check after every merge, as a CI gate;
+- nothing derived in the files; embeddings as a declared index;
+- a gram folder codec so that Relate queries the files;
+- guidance for swarms: merge as a tree, maintain the repository in the foreground, check with `git fsck`.
+
+**Direction 1: prefix files.** Files named by a prefix of the identifier, one property per line, sorted keys, with the number of prefixes as a setting whose limit is one file per element. It meets the merge goals with plain git, apart from elements added or removed side by side, which only the limit setting removes. It keeps the opening and size of partition files at ordinary settings. Line tools work on the joined stream file, not on the committed files.
+
+**Direction 2, beside it: owned graphs with proposals.** For data with one natural writer per graph (generated, imported or delegated), one graph per writer, bridges as graphs, and proposals for changes across owners. Its cost is steps per change and a present owner; it needs named graphs for querying graphs apart.
+
+**Upgrade for any direction: a gram merge driver** with the merge base and exact rename detection, installed per clone, never relied on.
+
+**Alternatives set aside, with evidence:**
+- `merge=union` with tombstones (SPIKE-012);
+- one stream file as the committed form (SPIKE-011, SPIKE-018);
+- identifiers derived from data (SPIKE-013);
+- embeddings stored as data by default (SPIKE-016);
+- Relate's vault as it is, the baseline (SPIKE-010).
+
+**A lean, not a decision.** Direction 1 as the committed form of every graph, with owned graphs where data has one natural writer. The fork between element files and partition files that the first draft of this section left open is a setting (SPIKE-019). The ADR should choose its default and the rule for file names; a few thousand prefixes at 100,000 elements is where the measurements point. Goal G1 is then met by the stream file rather than by the committed files, which the RFC should state.
+
+**Requests by audience** are in 4.12:
+- **Relate:** ten requests. Among them: a dangling link as an error, a vault safe to commit, minted identifiers, reloading only changed files, embeddings as a declared index.
+- **gram notation and tools:** among them, a trailing comma in records, joining files that have header records, and a canonical formatter.
+- **relate-gram:** the strict check, minted identifiers on export, a prefix layout with a granularity setting and a splitter and joiner, the folder codec, the driver, the proposal applier, provenance for vectors and swarm guidance.
+
+Requests to other projects are drafts until the project owner decides to file them.

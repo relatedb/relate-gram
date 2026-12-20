@@ -170,7 +170,7 @@ One file fails at scale on cost rather than correctness: 6 MB per branch and per
 
 **The agents were simulated.** The spike measured the files and git; it says nothing about how real agents divide work or resolve the conflicts they meet.
 
-**Requests and follow-ups this adds** (recorded in the note's section 4.11):
+**Requests and follow-ups this adds** (recorded in the note's section 4.12):
 - relate-gram:
   - **Guidance for swarms**: commit partition or element files rather than one file; merge as a tree; turn off detached automatic maintenance (`maintenance.autoDetach=false` or `maintenance.auto=false`) where agents commit quickly, pack and write a commit-graph between bursts, and run `git fsck` in CI. *Measured: SPIKE-018.*
   - **A merge driver fast enough for swarms**, in Rust on relate-gram's reader, if the driver is chosen: the Python driver cost 2.4 s per merge on one file. *Measured: SPIKE-018.*

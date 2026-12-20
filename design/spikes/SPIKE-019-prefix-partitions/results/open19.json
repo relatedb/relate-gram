@@ -1,0 +1,72 @@
+{
+ "parts": {
+  "files": 256,
+  "mb": 6.13,
+  "lines": 100000,
+  "open_ms": 1173.3,
+  "answers": [
+   "[[Int(50000)]]",
+   "[[Int(50000)]]"
+  ],
+  "read_ms": 13.7,
+  "decode_ms": 937.9,
+  "lower_only_ms": 881.2,
+  "lower_per_file_parallel_ms": 101.9
+ },
+ "props256": {
+  "files": 256,
+  "mb": 7.33,
+  "lines": 799488,
+  "open_ms": 1190.1,
+  "answers": [
+   "[[Int(50000)]]",
+   "[[Int(50000)]]"
+  ],
+  "read_ms": 13.7,
+  "decode_ms": 950.5,
+  "lower_only_ms": 902.8,
+  "lower_per_file_parallel_ms": 103.0
+ },
+ "parts4096": {
+  "files": 4096,
+  "mb": 6.13,
+  "lines": 100000,
+  "open_ms": 1288.9,
+  "answers": [
+   "[[Int(50000)]]",
+   "[[Int(50000)]]"
+  ],
+  "read_ms": 157.0,
+  "decode_ms": 972.4,
+  "lower_only_ms": 909.3,
+  "lower_per_file_parallel_ms": 93.7
+ },
+ "props4096": {
+  "files": 4096,
+  "mb": 7.32,
+  "lines": 791808,
+  "open_ms": 1303.6,
+  "answers": [
+   "[[Int(50000)]]",
+   "[[Int(50000)]]"
+  ],
+  "read_ms": 159.8,
+  "decode_ms": 979.7,
+  "lower_only_ms": 920.5,
+  "lower_per_file_parallel_ms": 103.5
+ },
+ "elements": {
+  "files": 100000,
+  "mb": 7.13,
+  "lines": 600000,
+  "open_ms": 2747.1,
+  "answers": [
+   "[[Int(50000)]]",
+   "[[Int(50000)]]"
+  ],
+  "read_ms": 4105.0,
+  "decode_ms": 964.3,
+  "lower_only_ms": 909.3,
+  "lower_per_file_parallel_ms": 135.2
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "parts-line-2": {
+  "files": 2,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "parts-props-2": {
+  "files": 2,
+  "lines": 636,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 9,
+  "split -l 5 pieces parse (of 128)": 8,
+  "cat of two halves": true
+ },
+ "parts-line-4": {
+  "files": 4,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "parts-props-4": {
+  "files": 4,
+  "lines": 632,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 9,
+  "split -l 5 pieces parse (of 127)": 10,
+  "cat of two halves": true
+ },
+ "parts-line-16": {
+  "files": 15,
+  "lines": 80,
+  "grep whole element (of 10)": 10,
+  "head -n K parses (of 30)": 30,
+  "split -l 5 pieces parse (of 16)": 16,
+  "cat of two halves": true
+ },
+ "parts-props-16": {
+  "files": 15,
+  "lines": 610,
+  "grep whole element (of 10)": 0,
+  "head -n K parses (of 30)": 9,
+  "split -l 5 pieces parse (of 122)": 9,
+  "cat of two halves": true
+ }
+}
