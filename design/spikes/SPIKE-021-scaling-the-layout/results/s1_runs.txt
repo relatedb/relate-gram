@@ -1,0 +1,12 @@
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n100k/f4096 rep1 wall_s=1.36 rss_MB=725 {"open_ms": 1341.827, "q0_ms": 0.45, "q0": "[[Int(50000)]]", "close_ms": 3.982}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n100k/f4096 rep2 wall_s=1.36 rss_MB=724 {"open_ms": 1339.662, "q0_ms": 0.436, "q0": "[[Int(50000)]]", "close_ms": 3.918}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n100k/f4096 rep3 wall_s=1.37 rss_MB=722 {"open_ms": 1352.843, "q0_ms": 0.57, "q0": "[[Int(50000)]]", "close_ms": 4.07}
+decode /private/tmp/claude-501/s/615077584779/scratchpad/s21/n100k/f4096 rss_MB=728 {"read_ms": 131.947, "decode_ms": 1035.415, "nodes": 50000, "rels": 50000, "lower_only_ms": 987.161, "rows": 100001, "lower_per_file_parallel_ms": 101.301, "cores": 18, "rows_per_file_total": 154073}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f4096 rep1 wall_s=15.04 rss_MB=6842 {"open_ms": 14943.665, "q0_ms": 1.946, "q0": "[[Int(500000)]]", "close_ms": 41.307}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f4096 rep2 wall_s=15.12 rss_MB=6830 {"open_ms": 15018.732, "q0_ms": 0.979, "q0": "[[Int(500000)]]", "close_ms": 42.438}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f4096 rep3 wall_s=15.17 rss_MB=6822 {"open_ms": 15065.013, "q0_ms": 3.254, "q0": "[[Int(500000)]]", "close_ms": 41.363}
+decode /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f4096 rss_MB=7024 {"read_ms": 167.124, "decode_ms": 12302.169, "nodes": 500000, "rels": 500000, "lower_only_ms": 11618.343, "rows": 1000001, "lower_per_file_parallel_ms": 849.149, "cores": 18, "rows_per_file_total": 1503917}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f65536 rep1 wall_s=15.93 rss_MB=6541 {"open_ms": 15820.066, "q0_ms": 2.656, "q0": "[[Int(500000)]]", "close_ms": 42.496}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f65536 rep2 wall_s=16.44 rss_MB=6463 {"open_ms": 16341.574, "q0_ms": 0.551, "q0": "[[Int(500000)]]", "close_ms": 43.815}
+open /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f65536 rep3 wall_s=16.38 rss_MB=6485 {"open_ms": 16279.464, "q0_ms": 0.935, "q0": "[[Int(500000)]]", "close_ms": 43.587}
+decode /private/tmp/claude-501/s/615077584779/scratchpad/s21/n1m/f65536 rss_MB=7063 {"read_ms": 2504.947, "decode_ms": 12091.366, "nodes": 500000, "rels": 500000, "lower_only_ms": 11527.748, "rows": 1000001, "lower_per_file_parallel_ms": 983.537, "cores": 18, "rows_per_file_total": 1565501}

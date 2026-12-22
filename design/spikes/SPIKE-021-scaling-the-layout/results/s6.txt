@@ -1,0 +1,7 @@
+n100k/f4096 rc=0 checked 4096 file(s): 0 error(s), 0 warning(s)  | wall_s=1.15 rss_MB=141 
+n1m/f4096 rc=0 checked 4096 file(s): 0 error(s), 0 warning(s)  | wall_s=10.31 rss_MB=1514 
+n1m/f65536 rc=0 checked 65508 file(s): 0 error(s), 0 warning(s)  | wall_s=12.82 rss_MB=1534 
+n3m/f4096 rc=0 checked 4096 file(s): 0 error(s), 0 warning(s)  | wall_s=31.43 rss_MB=4003 
+n10m/f4096 rc=0 checked 4096 file(s): 0 error(s), 0 warning(s)  | wall_s=107.64 rss_MB=14458 
+n10m/f16384 rc=0 checked 16384 file(s): 0 error(s), 0 warning(s)  | wall_s=106.29 rss_MB=14489 
+n10m/f65536 rc=0 checked 65536 file(s): 0 error(s), 0 warning(s)  | wall_s=111.51 rss_MB=14393 

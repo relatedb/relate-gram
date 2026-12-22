@@ -1,0 +1,13 @@
+ids        mode      N          runs files/w shared treefile gap  same | git: conflicts/31 median_ms total_s
+minted     scattered 100000     4 git  29.8    96   102   0.8   2.2 | 3.8 21.7 0.7
+minted     scattered 1000000    4 git  29.9    90    96   0.0   0.2 | 1.0 23.1 0.8
+minted     topic     100000     4 git  27.1    79    85   1.2   0.0 | 2.5 21.8 0.7
+minted     topic     1000000    4 git  27.2    76    80   0.0   0.0 | 0.2 23.2 0.8
+minted     topic     10000000   3 mod  26.9    79    86   0.0   0.0 | - - -
+minted     topic     10000000   1 git  27.2    85    94   0.0   0.0 | 0.0 31.5 1.2
+sequential scattered 100000     5 git  29.9    96   105   3.4   2.0 | 4.6 21.8 0.7
+sequential scattered 1000000    5 git  29.9    97   102   4.0   0.2 | 2.0 22.6 0.7
+sequential topic     100000     5 git  27.1    81    86   4.2   0.0 | 3.0 22.3 0.7
+sequential topic     1000000    5 git  27.0    77    83   2.6   0.0 | 2.2 22.7 0.7
+sequential topic     10000000   3 mod  27.1    89    94   2.3   0.0 | - - -
+sequential topic     10000000   1 git  27.2    95    98   2.0   0.0 | 2.0 30.4 1.1

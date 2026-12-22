@@ -1,0 +1,6 @@
+{"files": 4096, "root_tree_bytes": 151552, "root_tree_loose_zlib_bytes": 100442, "commit_ms_median": 68.4, "growth_100_commits_MB": 10.32, "growth_per_commit_KB": 103.2}
+{"files": 16384, "root_tree_bytes": 622592, "root_tree_loose_zlib_bytes": 403383, "commit_ms_median": 86.7, "growth_100_commits_MB": 40.38, "growth_per_commit_KB": 403.8}
+{"files": 65508, "root_tree_bytes": 2489304, "root_tree_loose_zlib_bytes": 1612623, "commit_ms_median": 136.3, "growth_100_commits_MB": 159.36, "growth_per_commit_KB": 1593.6}
+{"nested": true, "files": 4096, "root_tree_bytes": 7424, "root_tree_loose_zlib_bytes": 6070, "commit_ms_median": 69.1, "growth_100_commits_MB": 1.2, "growth_per_commit_KB": 12.0}
+{"nested": true, "files": 16384, "root_tree_bytes": 1856, "root_tree_loose_zlib_bytes": 1564, "commit_ms_median": 74.9, "growth_100_commits_MB": 0.59, "growth_per_commit_KB": 5.9}
+{"nested": true, "files": 65508, "root_tree_bytes": 7424, "root_tree_loose_zlib_bytes": 6087, "commit_ms_median": 94.5, "growth_100_commits_MB": 0.61, "growth_per_commit_KB": 6.1}
