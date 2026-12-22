@@ -25,7 +25,9 @@ def part(text):
     return (d >> (16 - K)) if K else 0
 
 
-keys = [f"p{i:08d}" for i in range(half)]
+IDS = os.environ.get("IDS", "sequential")
+keys = [f"p{i:08d}" for i in range(half)] if IDS == "sequential" else [
+    "w" + "".join(rng.choice(B32) for _ in range(10)) + ".0" for i in range(half)]
 pk = [part(k) for k in keys]
 city = ["Malmo", "Oslo", "Leeds", "Lyon", "Porto", "Turku", "Gent", "Graz"]
 elems = {}   # file -> list of (idtext, line)
@@ -93,7 +95,7 @@ def run():
         if len(level) % 2:
             nxt.append(level[-1])
         level = nxt
-    out = {"n": n, "files": files, "base_files": len(elems), "W": W, "mode": mode,
+    out = {"ids": IDS, "n": n, "files": files, "base_files": len(elems), "W": W, "mode": mode,
            "files_per_writer": round(sum(len(m) for m in touched) / W, 1),
            "shared_files": sum(1 for c in per_file.values() if c > 1),
            "tree_file_merges": calls,
