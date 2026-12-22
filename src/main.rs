@@ -28,7 +28,7 @@ JOIN
                       as one graph in one identifier space, and report what no single file shows:
                       a node no input defines, an identifier defined twice, an identifier used as
                       both a node and a relationship, a relationship whose appearances disagree.
-    --require-ids     With --join, report every element that has no identifier.
+    --require-ids     Report every element that has no identifier (with --join, across all inputs).
     --join does not take --node-id-property or --relationship-id-property.
 
 OPTIONS
@@ -227,8 +227,8 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
     if o.join && !matches!(command, Command::Check) {
         return usage("--join is an option of check");
     }
-    if o.require_ids && !o.join {
-        return usage("--require-ids needs --join");
+    if o.require_ids && !matches!(command, Command::Check) {
+        return usage("--require-ids is an option of check");
     }
     if o.join && (o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some()) {
         return usage(
@@ -398,9 +398,13 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             let (mut errors, mut warnings) = (0, 0);
             for file in &o.files {
                 let (name, bytes) = read(file)?;
-                let report = relate_gram::check(&bytes, &o.load);
-                show(&report.diagnostics, &bytes, &name, o.quiet);
-                let (e, w) = count(&report.diagnostics);
+                let mut diagnostics = relate_gram::check(&bytes, &o.load).diagnostics;
+                if o.require_ids {
+                    diagnostics.extend(relate_gram::missing_ids(&bytes, &o.load));
+                    diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
+                }
+                show(&diagnostics, &bytes, &name, o.quiet);
+                let (e, w) = count(&diagnostics);
                 errors += e;
                 warnings += w;
             }

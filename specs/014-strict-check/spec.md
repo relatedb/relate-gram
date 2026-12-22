@@ -43,7 +43,7 @@ A team keeps a graph as many gram files in a directory. They run `relate-gram ch
 1. **Given** a directory with gram files below it and a `.git` folder, **When** `check --join DIR` runs, **Then** every `*.gram` file is read in the byte order of the relative paths, dot-entries and symbolic links are skipped, and the output is identical on repeated runs (section 2.1).
 2. **Given** a directory with no gram file, **When** it runs, **Then** the status is 2 (section 2.1).
 3. **Given** `--require-ids`, **When** a file has an element with no identifier, **Then** it is reported at its position; without `--require-ids` it is not (section 2.5).
-4. **Given** `--require-ids` without `--join`, or `--node-id-property` or `--relationship-id-property` with `--join`, **When** the command runs, **Then** it is a usage error with status 2 (section 2.1).
+4. **Given** `--node-id-property` or `--relationship-id-property` with `--join`, or `--require-ids` on a command other than `check`, **When** the command runs, **Then** it is a usage error with status 2 (section 2.1).
 5. **Given** `-` as an input, used once, **When** the command runs, **Then** standard input is one of the inputs; used twice, **Then** it is a usage error.
 6. **Given** `--max-errors N`, **When** the inputs hold more errors, **Then** the count is across all inputs and the report says it stopped early (section 2.6).
 7. **Given** no errors, **When** the command runs, **Then** the status is 0 and standard output has the summary line with the number of files, errors and warnings (section 2.6).

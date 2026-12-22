@@ -175,7 +175,7 @@ fn usage_mistakes_exit_with_two() {
     put(&dir, "a.gram", "(a:P)");
     let f = s(&dir);
     for args in [
-        vec!["check", "--require-ids", f],
+        vec!["load", "--require-ids", f, "--db", "x"],
         vec!["check", "--join", "--node-id-property", "email", f],
         vec!["check", "--join", "--relationship-id-property", "uid", f],
         vec!["check", "--join", "-", "-"],
@@ -207,4 +207,23 @@ fn quiet_hides_warnings_under_join() {
     );
     let quiet = run(&["check", "--join", "-q", s(&dir)]);
     assert!(!text(&quiet.stderr).contains("warning["));
+}
+
+#[test]
+fn require_ids_without_join_checks_each_file_alone() {
+    let dir = scratch("require-ids-alone");
+    put(&dir, "a.gram", "(a:P)\n(:Q)\n(a)-[:R]->(b:P)\n");
+    put(&dir, "b.gram", "(c:P)\n");
+    let (pa, pb) = (dir.join("a.gram"), dir.join("b.gram"));
+    let (a, b) = (s(&pa), s(&pb));
+    let plain = run(&["check", a]);
+    assert_eq!(plain.status.code(), Some(0), "{}", text(&plain.stdout));
+    let o = run(&["check", "--require-ids", a, b]);
+    let out = text(&o.stdout);
+    assert_eq!(o.status.code(), Some(1), "{out}");
+    assert_eq!(text(&o.stderr).matches("id.missing").count(), 2, "{out}");
+    assert!(out.contains("checked 2 file(s): 2 error(s)"), "{out}");
+    // Each file alone: b has every identifier, and a reference in a is not judged across files.
+    let ok = run(&["check", "--require-ids", b]);
+    assert_eq!(ok.status.code(), Some(0), "{}", text(&ok.stdout));
 }

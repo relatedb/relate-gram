@@ -32,7 +32,7 @@ The parent RFC (RFC-009, section 5.3) says what the check must find and leaves t
 
 An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. The `file.kind` check applies to every file as it does in a load.
 
-`--join` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` without `--join` is a usage error.
+`--join` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` is an option of `check` with or without `--join`; on any other command it is a usage error.
 
 `--node-id-property` and `--relationship-id-property` together with `--join` are a usage error (exit status 2). With identity from a property, a gram identifier resolves references within its own file only (ADR-001, section 2.10), so a reference in one input to an element defined in another has no meaning, and the cross-file rules of 2.2 would have nothing to check. Files meant to be checked as one graph use `@id` identity. The restriction can be lifted by a later decision, for example by allowing the options and reporting an identifier that differs from the property's value as an error (RFC-009, question 7.18).
 
@@ -71,7 +71,7 @@ The check does not find a type changed in place on one branch while the other br
 
 ### 2.5 Requiring identifiers
 
-`--require-ids` makes every element without an identifier an error (`id.missing`), each reported at its position. It is for files written by several parties or composed from several inputs, where a generated identifier would collide (RFC-009, section 5.2). Without it, anonymous elements remain valid and only produce the warning a load produces (`load.anonymous`).
+`--require-ids` makes every element without an identifier an error (`id.missing`), each reported at its position. It is for files written by several parties or composed from several inputs, where a generated identifier would collide (RFC-009, section 5.2). With `--join` it applies to every input; without `--join` it applies to each file alone, which suits a pre-commit hook on staged files. Without it, anonymous elements remain valid and only produce the warning a load produces (`load.anonymous`).
 
 ### 2.6 Exit status and output
 
@@ -126,7 +126,9 @@ The Rust crate gets the feature first. The Python and TypeScript packages follow
 
 ## 5. Amendment: the flag is `--join` (2026-12-22)
 
-The flag was first called `--strict`. `relate-gram check` is already strict about syntax and what maps to Cypher, so the name suggested a severity setting. What the flag changes is the scope of the check: the inputs are read as one graph in one identifier space. The new error for a reference with no definition, and the refusal of the identity-property options, both follow from that scope, since a single file cannot know where an identifier is defined. The flag is renamed `--join` throughout. Behaviour, codes and exit statuses are unchanged, and `--require-ids` remains a separate option that needs `--join`. "The strict check" stays the name of the check in documents, and the module and test files keep their names. A later `--storage` option may imply `--join`, `--require-ids` and a canonical-form check (RFC-009, storage and interchange).
+The flag was first called `--strict`. `relate-gram check` is already strict about syntax and what maps to Cypher, so the name suggested a severity setting. What the flag changes is the scope of the check: the inputs are read as one graph in one identifier space. The new error for a reference with no definition, and the refusal of the identity-property options, both follow from that scope, since a single file cannot know where an identifier is defined. The flag is renamed `--join` throughout. Behaviour, codes and exit statuses are unchanged, and `--require-ids` remains a separate option (see the next paragraph). "The strict check" stays the name of the check in documents, and the module and test files keep their names. A later `--storage` option may imply `--join`, `--require-ids` and a canonical-form check (RFC-009, storage and interchange).
+
+A second amendment, the same day: `--require-ids` no longer needs `--join`. The test looks at one element at a time and needs no other file, so the restriction only made the option appear to depend on the join. The library exposes the per-file test as `missing_ids`.
 
 ## 6. Related
 
