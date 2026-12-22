@@ -29,7 +29,7 @@ Status: built (spec 014). `check --join`, `scripts/merge-scenarios/run.sh` (3 of
 
 ### Increment 2: the canonical form
 
-- **ADR-021, the canonical form** (5.1, 5.4, 5.8, 7.3, 7.4). Element order (by identifier), one property per line, key order, line breaks, where long text and vectors go (7.3, 5.6 last-in-element rule), and the drift check.
+- **ADR-021, the canonical form** (5.1, 5.4, 5.8, 7.3, 7.4). Element order within a file is fixed by ADR-022 (byte order of the identifier); this ADR fixes the text of one element: one property per line, key order, line breaks, where long text and vectors go (7.3, 5.6 last-in-element rule), and the drift check.
 - **Build.** The exporter and `normalize` write the canonical form; `check --canonical` reports files that differ from their canonical text, with the first differing line.
 - **Exercise.** Rerun the harness on the canonical single file: expect a clear gain over 3 of 16 (SPIKE-011 and 012 give the target) and a one-line diff for a one-property change. `relate-gram normalize` twice gives identical bytes.
 - **Breaking.** This changes every exported file and the `expected.txt` of the demos. Round-trip tests, conformance `export` cases and the docs table change with it. Python and TypeScript exporters must produce the same bytes (the conformance collection enforces it), so this increment either lands in all three or the ADR states the order and the conformance cases are flagged for the others.
