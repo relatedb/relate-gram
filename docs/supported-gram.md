@@ -135,14 +135,14 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `(a)-[r:R]->(b)` then `(a)-[r]->(c)` | `id.endpoints-differ` | A repeated relationship identifier must connect the same two nodes |
 | `(a)-[r]->(b)` and `r` is never defined | `id.rel-never-defined` | Define it once with a type: `-[r:R]->` |
 | `{kind: "schema"}` | `file.kind` | Only `property-graph` files are loaded |
-| `(a)-[:R]->(b)` and `b` is defined in no input (`check --strict`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
-| An element with no identifier (`check --strict --require-ids`) | `id.missing` | Give every element an identifier |
+| `(a)-[:R]->(b)` and `b` is defined in no input (`check --join`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
+| An element with no identifier (`check --join --require-ids`) | `id.missing` | Give every element an identifier |
 
-These are the codes `check`, `load` and `normalize` report. The last two rows are reported only by `check --strict`.
+These are the codes `check`, `load` and `normalize` report. The last two rows are reported only by `check --join`.
 
 ### Checking files as one graph
 
-`relate-gram check --strict INPUT...` reads every input (a file, `-`, or a directory with its `*.gram` files below
+`relate-gram check --join INPUT...` reads every input (a file, `-`, or a directory with its `*.gram` files below
 it, in the byte order of their paths) as one graph in one identifier space, and reports what no single file shows:
 a node that no input defines (an error here, where one file alone only warns and a load would create an empty
 node), an identifier defined in two inputs, an identifier used as both a node and a relationship, and a relationship

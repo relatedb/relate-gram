@@ -13,7 +13,7 @@ relate-gram: load gram files into Relate, and export Relate databases as gram
 
 USAGE
     relate-gram check FILE...             Check files without a database
-    relate-gram check --strict INPUT...   Check files and directories as one graph (see below)
+    relate-gram check --join INPUT...     Check files and directories as one graph (see below)
     relate-gram load FILE... --db PATH    Load files into the Relate database at PATH
     relate-gram export --db PATH          Write the database at PATH as gram to stdout
     relate-gram normalize FILE            Print a file as canonical gram (load, then export,
@@ -23,13 +23,13 @@ USAGE
 
 FILE may be `-` for standard input.
 
-STRICT CHECK
-    --strict          Read every INPUT (a file, `-`, or a directory with its `*.gram` files below it)
+JOIN
+    --join            Read every INPUT (a file, `-`, or a directory with its `*.gram` files below it)
                       as one graph in one identifier space, and report what no single file shows:
                       a node no input defines, an identifier defined twice, an identifier used as
                       both a node and a relationship, a relationship whose appearances disagree.
-    --require-ids     With --strict, report every element that has no identifier.
-    --strict does not take --node-id-property or --relationship-id-property.
+    --require-ids     With --join, report every element that has no identifier.
+    --join does not take --node-id-property or --relationship-id-property.
 
 OPTIONS
     --db PATH                       The Relate database (a directory; created by `load`)
@@ -73,7 +73,7 @@ struct Options {
     db: Option<String>,
     output: Option<String>,
     quiet: bool,
-    strict: bool,
+    join: bool,
     require_ids: bool,
     load: LoadSettings,
     export: ExportSettings,
@@ -129,7 +129,7 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             "--db" => o.db = Some(value(&mut it, "--db")?),
             "-o" | "--output" => o.output = Some(value(&mut it, "--output")?),
             "-q" | "--quiet" => o.quiet = true,
-            "--strict" => o.strict = true,
+            "--join" => o.join = true,
             "--require-ids" => o.require_ids = true,
             "--node-id-property" => {
                 let v = value(&mut it, &arg)?;
@@ -224,16 +224,15 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         o.load.extensions = set;
         o.export.extensions = set;
     }
-    if o.strict && !matches!(command, Command::Check) {
-        return usage("--strict is an option of check");
+    if o.join && !matches!(command, Command::Check) {
+        return usage("--join is an option of check");
     }
-    if o.require_ids && !o.strict {
-        return usage("--require-ids needs --strict");
+    if o.require_ids && !o.join {
+        return usage("--require-ids needs --join");
     }
-    if o.strict && (o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some())
-    {
+    if o.join && (o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some()) {
         return usage(
-            "--strict does not take --node-id-property or --relationship-id-property: with \
+            "--join does not take --node-id-property or --relationship-id-property: with \
              identity from a property a gram identifier resolves references only within its \
              own file",
         );
@@ -311,8 +310,8 @@ fn expand(args: &[String]) -> Result<Vec<String>, String> {
     Ok(all)
 }
 
-/// `check --strict`: the inputs as one graph (ADR-020).
-fn run_strict(o: &Options) -> Result<ExitCode, String> {
+/// `check --join`: the inputs as one graph (ADR-020).
+fn run_join(o: &Options) -> Result<ExitCode, String> {
     let names = expand(&o.files)?;
     let mut read_all = Vec::new();
     for file in &names {
@@ -394,7 +393,7 @@ fn open(path: &str) -> Result<Database, String> {
 fn run(command: Command, o: Options) -> Result<ExitCode, String> {
     let mut failed = false;
     match command {
-        Command::Check if o.strict => return run_strict(&o),
+        Command::Check if o.join => return run_join(&o),
         Command::Check => {
             let (mut errors, mut warnings) = (0, 0);
             for file in &o.files {

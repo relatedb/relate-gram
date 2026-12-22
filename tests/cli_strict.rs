@@ -1,4 +1,4 @@
-//! `relate-gram check --strict` (ADR-020).
+//! `relate-gram check --join` (ADR-020).
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -37,7 +37,7 @@ fn a_directory_is_checked_as_one_graph() {
     let dir = scratch("dir");
     put(&dir, "a.gram", "(a:P)\n(b:P)");
     put(&dir, "sub/b.gram", "(a)-[:KNOWS]->(b)");
-    let o = run(&["check", "--strict", s(&dir)]);
+    let o = run(&["check", "--join", s(&dir)]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert!(text(&o.stdout).contains("checked 2 file(s): 0 error(s), 0 warning(s)"));
 }
@@ -47,7 +47,7 @@ fn a_reference_to_nothing_fails_with_the_file_and_position() {
     let dir = scratch("undef");
     put(&dir, "a.gram", "(a:P)");
     put(&dir, "b.gram", "(a)-[:KNOWS]->(b)");
-    let o = run(&["check", "--strict", s(&dir)]);
+    let o = run(&["check", "--join", s(&dir)]);
     assert_eq!(o.status.code(), Some(1));
     let err = text(&o.stderr);
     assert!(err.contains("error[id.undefined-reference]"), "{err}");
@@ -79,7 +79,7 @@ fn dot_entries_links_and_other_files_are_skipped() {
         std::os::unix::fs::symlink(outside.join("other.gram"), dir.join("link.gram")).unwrap();
         std::os::unix::fs::symlink(&outside, dir.join("linked")).unwrap();
     }
-    let o = run(&["check", "--strict", s(&dir)]);
+    let o = run(&["check", "--join", s(&dir)]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert!(text(&o.stdout).contains("checked 1 file(s)"));
 }
@@ -88,7 +88,7 @@ fn dot_entries_links_and_other_files_are_skipped() {
 fn a_directory_without_gram_files_is_a_usage_error() {
     let dir = scratch("empty");
     put(&dir, "notes.md", "text");
-    let o = run(&["check", "--strict", s(&dir)]);
+    let o = run(&["check", "--join", s(&dir)]);
     assert_eq!(o.status.code(), Some(2));
     assert!(text(&o.stderr).contains("no .gram file"));
 }
@@ -99,8 +99,8 @@ fn diagnostics_follow_the_byte_order_of_the_paths_and_repeat_exactly() {
     put(&dir, "b.gram", "(b1)-[:R]->(b2)");
     put(&dir, "a/z.gram", "(a1)-[:R]->(a2)");
     put(&dir, "a.gram", "(a0)-[:R]->(a3)");
-    let first = run(&["check", "--strict", s(&dir)]);
-    let second = run(&["check", "--strict", s(&dir)]);
+    let first = run(&["check", "--join", s(&dir)]);
+    let second = run(&["check", "--join", s(&dir)]);
     assert_eq!(first.stderr, second.stderr);
     let err = text(&first.stderr);
     let pos = |needle: &str| {
@@ -117,7 +117,7 @@ fn standard_input_is_one_input() {
     let dir = scratch("stdin");
     put(&dir, "a.gram", "(a:P)");
     let mut child = Command::new(env!("CARGO_BIN_EXE_relate-gram"))
-        .args(["check", "--strict", s(&dir.join("a.gram")), "-"])
+        .args(["check", "--join", s(&dir.join("a.gram")), "-"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -142,8 +142,8 @@ fn standard_input_is_one_input() {
 fn require_ids_reports_elements_without_one() {
     let dir = scratch("ids");
     put(&dir, "a.gram", "(a:P)\n(:P {n: 1})");
-    assert_eq!(run(&["check", "--strict", s(&dir)]).status.code(), Some(0));
-    let o = run(&["check", "--strict", "--require-ids", s(&dir)]);
+    assert_eq!(run(&["check", "--join", s(&dir)]).status.code(), Some(0));
+    let o = run(&["check", "--join", "--require-ids", s(&dir)]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o.stderr).contains("error[id.missing]"));
 }
@@ -153,7 +153,7 @@ fn max_errors_counts_across_inputs_and_says_it_stopped() {
     let dir = scratch("max");
     put(&dir, "a.gram", "(a)-[:R]->(b)\n(c)-[:R]->(d)");
     put(&dir, "b.gram", "(e)-[:R]->(f)\n(g)-[:R]->(h)");
-    let o = run(&["check", "--strict", "--max-errors", "3", s(&dir)]);
+    let o = run(&["check", "--join", "--max-errors", "3", s(&dir)]);
     assert_eq!(o.status.code(), Some(1));
     let err = text(&o.stderr);
     assert_eq!(
@@ -176,10 +176,10 @@ fn usage_mistakes_exit_with_two() {
     let f = s(&dir);
     for args in [
         vec!["check", "--require-ids", f],
-        vec!["check", "--strict", "--node-id-property", "email", f],
-        vec!["check", "--strict", "--relationship-id-property", "uid", f],
-        vec!["check", "--strict", "-", "-"],
-        vec!["check", "--strict"],
+        vec!["check", "--join", "--node-id-property", "email", f],
+        vec!["check", "--join", "--relationship-id-property", "uid", f],
+        vec!["check", "--join", "-", "-"],
+        vec!["check", "--join"],
     ] {
         let o = run(&args);
         assert_eq!(o.status.code(), Some(2), "{args:?}: {}", text(&o.stderr));
@@ -190,7 +190,7 @@ fn usage_mistakes_exit_with_two() {
 fn strict_checks_the_kind_in_a_file_name() {
     let dir = scratch("kind");
     put(&dir, "w1.rel.gram", "(a:P)");
-    let o = run(&["check", "--strict", s(&dir)]);
+    let o = run(&["check", "--join", s(&dir)]);
     assert_eq!(o.status.code(), Some(1));
     assert!(text(&o.stderr).contains("error[file.kind]"));
 }
@@ -199,12 +199,12 @@ fn strict_checks_the_kind_in_a_file_name() {
 fn quiet_hides_warnings_under_strict() {
     let dir = scratch("quiet");
     put(&dir, "a.gram", "{kind: \"property-graph\", note: 1}\n(a:P)");
-    let loud = run(&["check", "--strict", s(&dir)]);
+    let loud = run(&["check", "--join", s(&dir)]);
     assert!(
         text(&loud.stderr).contains("warning["),
         "{}",
         text(&loud.stderr)
     );
-    let quiet = run(&["check", "--strict", "-q", s(&dir)]);
+    let quiet = run(&["check", "--join", "-q", s(&dir)]);
     assert!(!text(&quiet.stderr).contains("warning["));
 }

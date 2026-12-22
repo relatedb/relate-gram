@@ -9,7 +9,7 @@ Implements ADR-020. Tests come before the code they cover (constitution VI).
 
 ## Phase 2: Command
 - [X] T004 [US2] Tests in `tests/cli_strict.rs` first: directory expansion and order, dot-entries and symlinks skipped, empty directory, `-` once and twice, `--require-ids` and identity-property usage errors, exit statuses, `--max-errors` across inputs, summary line, unchanged non-strict output
-- [X] T005 [US2] `--strict`, `--require-ids`, directory expansion and usage errors in `src/main.rs`; help text
+- [X] T005 [US2] `--join`, `--require-ids`, directory expansion and usage errors in `src/main.rs`; help text
 
 ## Phase 3: Harness and demo
 - [X] T006 [US3] Port the scenarios of SPIKE-010 as `scripts/merge-scenarios/scenarios/<id>/{base,ours,theirs,expected}.gram`, `scenario.txt`, `port-from-spike.py` and `run.sh` (scratch repo outside the tree, real `git merge`, strict check, table); `expected.txt` from the measured run (3 of 16, `tests/merge_scenarios.rs` compares it); README

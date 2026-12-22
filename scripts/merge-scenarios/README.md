@@ -3,7 +3,7 @@
 What happens when two branches change one graph and git merges them. The scenarios are the series A, B and C of
 SPIKE-010 (`design/spikes/SPIKE-010-merge-baseline`): a base graph and a change on each of two branches, such as
 "set a property on two distant nodes" or "delete a node; add a relationship to it". `run.sh` applies each to a
-scratch git repository with real `git merge`, runs `relate-gram check --strict` on every merge that git accepted,
+scratch git repository with real `git merge`, runs `relate-gram check --join` on every merge that git accepted,
 and prints one result per scenario.
 
 ```bash
