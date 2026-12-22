@@ -42,3 +42,36 @@ the same scenarios: `run.sh export NEWFORM` prints a section for each.
 change), `expected.gram` (what a correct merge gives, absent when a conflict is expected) and `scenario.txt`.
 They were rendered from SPIKE-010's `scenarios.py` by `port-from-spike.py`, which is kept for provenance; the
 script needs only the committed files.
+
+## Many writers creating data
+
+`writers.sh` is the other direction: not two branches editing one graph, but 32 writers (or `WRITERS=N`) each
+creating new elements on their own branch, merged as a tree in real git and then checked with `check --join`. It
+is the test for a graph that agents write to at the same time, such as agent memory (ADR-023, RFC-009 5.2).
+
+```bash
+scripts/merge-scenarios/writers.sh                 # both forms; compare with expected-writers.txt (about 90 s)
+WRITERS=8 scripts/merge-scenarios/writers.sh one-file
+```
+
+The base graph is 4,096 nodes minted by 1,024 earlier writers and a hub node. Every writer creates 5 nodes and
+5 relationships with minted identifiers (a root prefix and a counter; a relationship is `source~suffix`). The
+script writes the identifiers itself, since the minting command does not exist yet. A form is a stand-in layout:
+`one-file` is one sorted file and `partitioned` is 256 files by a hash of the partition key, each sorted, one element per line.
+The edits are independent, so every conflict is a false conflict, except where two writers mint the same identifier.
+
+| Scenario | 32 writers, both forms | What it shows |
+|---|---|---|
+| W1 own topic | `ok`, 0 of 31 merges conflict | creations under distinct prefixes merge without a conflict |
+| W2 relationships from a hub | `FC`, 31 of 31 | the hub's identifier prefixes every such relationship, so all writers insert into the same gap after the hub |
+| W3 relationships to a hub | `ok`, 0 of 31 | the same relationships written from the new node (`new~suffix`) land beside the new node and do not collide |
+| W4 the same person | `dup*` | merges and passes the check with 32 people named Ada: identity does not detect duplicates by meaning |
+| W5 copied prefix and counter | `c` | two writers minting under one prefix make a real conflict, which git reports |
+| W6 sequential identifiers | `FC`, 31 of 31 | today's `n300`, `n301`, ... collide for every pair of writers: the control |
+
+Reading it: a conflicted merge is abandoned and the right-hand work is lost, so the `elements` column shows
+what survived against what was written. `DEBUG=1` prints each conflict and `ONLY=W2` runs one scenario.
+
+W2 is a rule for writers, not only a measurement: a relationship from a shared entity to a new node costs a
+conflict per concurrent writer, while the same relationship written from the new node costs none. Relationships
+should start at the element being created.
