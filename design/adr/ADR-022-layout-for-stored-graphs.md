@@ -1,7 +1,7 @@
 ---
 id: ADR-022
 title: Layout for Graphs Kept in Files
-status: proposed
+status: accepted
 rfcs: [RFC-009]
 created: 2026-12-22
 ---

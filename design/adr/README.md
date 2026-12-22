@@ -78,5 +78,5 @@ Use `/adr-review` before moving a draft to `accepted`.
 | [ADR-018](ADR-018-typescript-package.md) | The TypeScript Package | accepted | RFC-005 |
 | [ADR-019](ADR-019-annotations-extension.md) | The annotations Extension | accepted | RFC-008 |
 | [ADR-020](ADR-020-strict-check.md) | The Strict Check | accepted | RFC-009 |
-| [ADR-022](ADR-022-layout-for-stored-graphs.md) | Layout for Graphs Kept in Files | proposed | RFC-009 |
+| [ADR-022](ADR-022-layout-for-stored-graphs.md) | Layout for Graphs Kept in Files | accepted | RFC-009 |
 | [ADR-023](ADR-023-identity-for-stored-graphs.md) | Identity for Graphs Kept in Files | accepted | RFC-009 |
