@@ -56,7 +56,7 @@ fn a_reference_to_nothing_fails_with_the_file_and_position() {
 }
 
 #[test]
-fn without_strict_each_file_is_checked_alone_as_before() {
+fn without_join_each_file_is_checked_alone_as_before() {
     let dir = scratch("alone");
     put(&dir, "a.gram", "(a:P)");
     put(&dir, "b.gram", "(a)-[:KNOWS]->(b)");
@@ -187,7 +187,7 @@ fn usage_mistakes_exit_with_two() {
 }
 
 #[test]
-fn strict_checks_the_kind_in_a_file_name() {
+fn join_checks_the_kind_in_a_file_name() {
     let dir = scratch("kind");
     put(&dir, "w1.rel.gram", "(a:P)");
     let o = run(&["check", "--join", s(&dir)]);
@@ -196,7 +196,7 @@ fn strict_checks_the_kind_in_a_file_name() {
 }
 
 #[test]
-fn quiet_hides_warnings_under_strict() {
+fn quiet_hides_warnings_under_join() {
     let dir = scratch("quiet");
     put(&dir, "a.gram", "{kind: \"property-graph\", note: 1}\n(a:P)");
     let loud = run(&["check", "--join", s(&dir)]);

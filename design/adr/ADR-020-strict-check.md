@@ -26,7 +26,7 @@ The parent RFC (RFC-009, section 5.3) says what the check must find and leaves t
 
 ## 2. Decision
 
-### 2.1 The strict flag
+### 2.1 The join flag
 
 `relate-gram check --join INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--join`, `check` behaves as it does today for every input: each file is checked alone, and no new diagnostic appears. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
 

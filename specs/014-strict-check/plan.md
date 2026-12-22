@@ -54,7 +54,7 @@ tests/cli.rs                       # command cases (exit status, order, usage er
 tests/perf.rs                      # ignored: 100,000 elements across files
 scripts/merge-scenarios/           # run.sh, README.md, forms/export/<scenario>/{base,ours,theirs}.gram, expected.txt
 demos/08-merge-check/              # README.md, run.sh, expected.txt
-docs/supported-gram.md             # table rows for the two codes; strict section
+docs/supported-gram.md             # table rows for the two codes; joined-check section
 docs/quickstart.md                 # one paragraph on --join
 demos/README.md, CLAUDE.md         # demo row; command line
 ```
