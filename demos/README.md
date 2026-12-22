@@ -14,7 +14,7 @@ what the library does.
 | [05-concatenate](05-concatenate/) | **Concatenating files.** Gram files without a header record join with `cat`; references resolve across files; what order does; why a file with a record cannot be joined. |
 | [06-json-is-gram](06-json-is-gram/) | **Shallow JSON is gram.** Rename a JSON object and it is a gram file with a header record; wrap JSON Lines in parentheses and each object is a node; where JSON goes beyond gram (`null`, exponents, nested objects). |
 | [07-csv-to-graph](07-csv-to-graph/) | **CSV to nodes and relationships.** Rows to nodes and a join table to relationships with awk; where quoting, types and identity make a real converter necessary. |
-| [08-merge-check](08-merge-check/) | **A merge git accepts and a check rejects.** Two branches edit different files of a graph, git merges them without a conflict, and `check --strict` finds the relationship that ends at a node nobody defines. A CI gate or a `pre-merge-commit` hook. |
+| [08-merge-check](08-merge-check/) | **A merge git accepts and a check rejects.** Two branches edit different files of a graph, git merges them without a conflict, and `check --join` finds the relationship that ends at a node nobody defines. A CI gate or a `pre-merge-commit` hook. |
 
 ## Running them
 

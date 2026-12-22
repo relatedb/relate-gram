@@ -51,10 +51,10 @@ error[rel.no-type]: a relationship needs a type; write one, for example `-[:KNOW
 A graph kept as several files, or the result of a git merge, can be checked as one graph:
 
 ```bash
-relate-gram check --strict graph/        # every *.gram file below graph/, as one graph
+relate-gram check --join graph/        # every *.gram file below graph/, as one graph
 ```
 
-Without `--strict` a reference to a node that is defined in another file is only a warning in the file that has it;
+Without `--join` a reference to a node that is defined in another file is only a warning in the file that has it;
 with it, the reference must resolve across the files (see [supported gram](supported-gram.md#checking-files-as-one-graph)).
 
 ## 4. Load it

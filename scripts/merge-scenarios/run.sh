@@ -1,5 +1,5 @@
 #!/bin/sh
-# Apply the merge scenarios of SPIKE-010 to real git, then run `relate-gram check --strict` on every
+# Apply the merge scenarios of SPIKE-010 to real git, then run `relate-gram check --join` on every
 # result that merged without a conflict, and print what happened (ADR-020; RFC-009 section 2).
 #
 #   scripts/merge-scenarios/run.sh [FORM...]      default form: export
@@ -79,7 +79,7 @@ for form in ${@:-export}; do
       conflict)
         case $expect in clean) result=FC ;; *) result=c ;; esac ;;
       clean)
-        if ! "$RELATE_GRAM" check --strict -q "$repo" >/dev/null 2>&1; then
+        if ! "$RELATE_GRAM" check --join -q "$repo" >/dev/null 2>&1; then
           result=caught
         else
           case $expect in
