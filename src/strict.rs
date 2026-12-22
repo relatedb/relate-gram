@@ -74,6 +74,39 @@ fn never_defined_key(message: &str) -> Option<&str> {
     rest.split('`').next()
 }
 
+/// `id.missing` for every node and relationship of `plan` that has no identifier. Annotation
+/// relationships are not elements of their own and are skipped.
+fn missing_ids_in(plan: &LoadPlan) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    for n in plan.nodes.iter().filter(|n| n.key.is_none()) {
+        out.push(Diagnostic::error(
+            code::ID_MISSING,
+            n.span,
+            "this node has no identifier; give every element one",
+        ));
+    }
+    for r in plan
+        .rels
+        .iter()
+        .filter(|r| r.key.is_none() && r.annotation.is_none())
+    {
+        out.push(Diagnostic::error(
+            code::ID_MISSING,
+            r.span,
+            "this relationship has no identifier; give every element one",
+        ));
+    }
+    out
+}
+
+/// The `id.missing` errors of one file read on its own (`check --require-ids` without `--join`,
+/// ADR-020 section 2.5). A file that does not read gives none; `check` already reports why.
+pub fn missing_ids(source: &[u8], settings: &LoadSettings) -> Vec<Diagnostic> {
+    read::read(source, settings)
+        .map(|plan| missing_ids_in(&plan))
+        .unwrap_or_default()
+}
+
 /// Check `inputs` as one graph (ADR-020 sections 2.2 and 2.3).
 ///
 /// Returns an error for settings the strict check does not accept: identity from a property makes
@@ -240,35 +273,27 @@ pub fn check_set(
             }
             push(&mut out, i, d.clone());
         }
+        if options.require_ids {
+            for d in missing_ids_in(plan) {
+                push(&mut out, i, d);
+            }
+        }
         for n in &plan.nodes {
-            match &n.key {
-                Some(key) if !n.defined => {
-                    if !node_defs.contains_key(key) && !rel_defs.contains_key(key) {
-                        push(
-                            &mut out,
-                            i,
-                            Diagnostic::error(
-                                code::ID_UNDEFINED_REFERENCE,
-                                n.span,
-                                format!(
-                                    "`{key}` is referenced but no input defines it; define the \
-                                     node, or remove the reference (`({key} {{}})` defines a \
-                                     node with no content)"
-                                ),
-                            ),
-                        );
-                    }
-                }
-                None if options.require_ids => push(
+            let Some(key) = &n.key else { continue };
+            if !n.defined && !node_defs.contains_key(key) && !rel_defs.contains_key(key) {
+                push(
                     &mut out,
                     i,
                     Diagnostic::error(
-                        code::ID_MISSING,
+                        code::ID_UNDEFINED_REFERENCE,
                         n.span,
-                        "this node has no identifier; give every element one",
+                        format!(
+                            "`{key}` is referenced but no input defines it; define the \
+                             node, or remove the reference (`({key} {{}})` defines a \
+                             node with no content)"
+                        ),
                     ),
-                ),
-                _ => {}
+                );
             }
         }
         for r in &plan.rels {
@@ -293,15 +318,6 @@ pub fn check_set(
                         }
                     }
                 }
-                None if options.require_ids && r.annotation.is_none() => push(
-                    &mut out,
-                    i,
-                    Diagnostic::error(
-                        code::ID_MISSING,
-                        r.span,
-                        "this relationship has no identifier; give every element one",
-                    ),
-                ),
                 _ => {}
             }
         }

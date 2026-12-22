@@ -26,19 +26,19 @@ The parent RFC (RFC-009, section 5.3) says what the check must find and leaves t
 
 ## 2. Decision
 
-### 2.1 The strict flag
+### 2.1 The join flag
 
-`relate-gram check --strict INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--strict`, `check` behaves as it does today for every input: each file is checked alone, and no new diagnostic appears. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
+`relate-gram check --join INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--join`, `check` behaves as it does today for every input: each file is checked alone, and no new diagnostic appears. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
 
 An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. The `file.kind` check applies to every file as it does in a load.
 
-`--strict` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` without `--strict` is a usage error.
+`--join` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` is an option of `check` with or without `--join`; on any other command it is a usage error.
 
-`--node-id-property` and `--relationship-id-property` together with `--strict` are a usage error (exit status 2). With identity from a property, a gram identifier resolves references within its own file only (ADR-001, section 2.10), so a reference in one input to an element defined in another has no meaning, and the cross-file rules of 2.2 would have nothing to check. Files meant to be checked as one graph use `@id` identity. The restriction can be lifted by a later decision, for example by allowing the options and reporting an identifier that differs from the property's value as an error (RFC-009, question 7.18).
+`--node-id-property` and `--relationship-id-property` together with `--join` are a usage error (exit status 2). With identity from a property, a gram identifier resolves references within its own file only (ADR-001, section 2.10), so a reference in one input to an element defined in another has no meaning, and the cross-file rules of 2.2 would have nothing to check. Files meant to be checked as one graph use `@id` identity. The restriction can be lifted by a later decision, for example by allowing the options and reporting an identifier that differs from the property's value as an error (RFC-009, question 7.18).
 
 ### 2.2 One identifier space
 
-Under `--strict` the files are the pieces of one graph in one identifier space (ADR-001, section 2.1). Each file is read and planned as `check` does now, and the plans are then combined by identifier:
+Under `--join` the files are the pieces of one graph in one identifier space (ADR-001, section 2.1). Each file is read and planned as `check` does now, and the plans are then combined by identifier:
 
 - An identifier's kind is fixed by its first appearance across the files, taken in input order. A later appearance as the other kind, in the same file or another, is `id.kind-conflict`, reporting both positions with their files.
 - A node or relationship has at most one definition across all the files. A second definition in another file is `id.duplicate-definition`, reporting both positions, even when the definitions are identical.
@@ -48,9 +48,9 @@ These are the codes the loader already uses. Their messages name the file when m
 
 The per-file error for a relationship that is referenced and defined nowhere (`id.rel-never-defined`) is decided after the plans are combined, so a relationship defined in one input and referenced in another is valid. Endpoints are compared by node identifier across inputs.
 
-### 2.3 What `--strict` makes an error
+### 2.3 What `--join` makes an error
 
-| Finding | Code | Severity under `--strict` |
+| Finding | Code | Severity under `--join` |
 |---|---|---|
 | A node identifier that is referenced and defined nowhere in the inputs | `id.undefined-reference` (new) | error |
 | An identifier defined twice across the inputs | `id.duplicate-definition` | error (already an error within one file) |
@@ -61,7 +61,7 @@ The per-file error for a relationship that is referenced and defined nowhere (`i
 
 `id.undefined-reference` replaces `id.reference-only` for a node that no input defines; a node referenced in one file and defined in another is neither. The message says to define the node or remove the reference, and that `(a {})` defines a node with no content (ADR-001, section 2.3).
 
-All other diagnostics keep the severity they have in a load, so a check that passes under `--strict` is one a load of the same files in order would also accept, and the resulting graph has no node that no input defines.
+All other diagnostics keep the severity they have in a load, so a check that passes under `--join` is one a load of the same files in order would also accept, and the resulting graph has no node that no input defines.
 
 ### 2.4 The type of a relationship
 
@@ -71,11 +71,11 @@ The check does not find a type changed in place on one branch while the other br
 
 ### 2.5 Requiring identifiers
 
-`--require-ids` makes every element without an identifier an error (`id.missing`), each reported at its position. It is for files written by several parties or composed from several inputs, where a generated identifier would collide (RFC-009, section 5.2). Without it, anonymous elements remain valid and only produce the warning a load produces (`load.anonymous`).
+`--require-ids` makes every element without an identifier an error (`id.missing`), each reported at its position. It is for files written by several parties or composed from several inputs, where a generated identifier would collide (RFC-009, section 5.2). With `--join` it applies to every input; without `--join` it applies to each file alone, which suits a pre-commit hook on staged files. Without it, anonymous elements remain valid and only produce the warning a load produces (`load.anonymous`).
 
 ### 2.6 Exit status and output
 
-Exit status follows ADR-009, section 2.3: 0 when there are no errors, 1 when any input has an error, 2 for a usage mistake or a problem reading an input. Under `--strict` the summary line on standard output reports the number of files, errors and warnings. Diagnostics go to standard error, each rendered with its own file, line, column and source line, ordered by path and then position, so the same inputs always produce the same output.
+Exit status follows ADR-009, section 2.3: 0 when there are no errors, 1 when any input has an error, 2 for a usage mistake or a problem reading an input. Under `--join` the summary line on standard output reports the number of files, errors and warnings. Diagnostics go to standard error, each rendered with its own file, line, column and source line, ordered by path and then position, so the same inputs always produce the same output.
 
 `--max-errors` counts across all inputs, and the report says when it stopped early.
 
@@ -83,7 +83,7 @@ Exit status follows ADR-009, section 2.3: 0 when there are no errors, 1 when any
 
 The check is a command and has no hook of its own. Three recipes are documented, and the first is the one to rely on:
 
-- **A continuous-integration job** runs `relate-gram check --strict DIR` on the merge result of a pull request. It is the only place hosted merges are covered.
+- **A continuous-integration job** runs `relate-gram check --join DIR` on the merge result of a pull request. It is the only place hosted merges are covered.
 - **A `pre-merge-commit` git hook** runs it after a clean local merge and before the merge commit is made, so a bad merge is not committed. Git does not run it for merges the user stops with `--no-commit`, and does not run it for fast-forwards.
 - **By hand**, after `git merge --no-commit` or after any pull.
 
@@ -91,7 +91,7 @@ The check is a command and has no hook of its own. Three recipes are documented,
 
 The library gains a function that checks a list of named inputs together and returns a report of its own (`SetReport`), whose diagnostics each carry the input they belong to. `check` is unchanged, and `render` is given the matching name and source.
 
-The Rust crate gets the feature first. The Python and TypeScript packages follow after the first use of the layout (RFC-009's implementation plan, increment 5), and the conformance cases that depend on `--strict` are marked as Rust-only until then.
+The Rust crate gets the feature first. The Python and TypeScript packages follow after the first use of the layout (RFC-009's implementation plan, increment 5), and the conformance cases that depend on `--join` are marked as Rust-only until then.
 
 ## 3. Alternatives Considered
 
@@ -115,16 +115,22 @@ The Rust crate gets the feature first. The Python and TypeScript packages follow
 
 ## 4. Consequences
 
-- A graph exported today fails `--strict` if it holds a node with no label and no property, because export writes it as `(n0)`, which is a reference and not a definition. The canonical form (the next decision) writes such a node as `(n0 {})`, and the merge-scenario script shows the failure on today's export until then.
+- A graph exported today fails `--join` if it holds a node with no label and no property, because export writes it as `(n0)`, which is a reference and not a definition. The canonical form (the next decision) writes such a node as `(n0 {})`, and the merge-scenario script shows the failure on today's export until then.
 - One miss is accepted and recorded: a relationship type changed on one branch while the other sets a property on the same relationship (2.4).
 - A graph divided into files that is checked one file at a time still reports references to other files as warnings, as it does now. Checking a divided graph one piece at a time with those references allowed is a separate decision (RFC-009, goal G3).
 - The names of files read under a directory follow the rule in section 7.11 of the RFC: a partition file called `w1.rel.gram` is read as having the kind `rel`, which `check` rejects (`file.kind`). The layout decision resolves it; until then strict checks of partition files use names without a second dot-separated part.
 - Each invocation reads every file, so its cost grows with the size of the graph. A budget for 100,000 elements is set when the check is built, using the performance test that already exists (`tests/perf.rs`) as a model.
 - New diagnostic codes (`id.undefined-reference`, `id.missing`) are added to `docs/supported-gram.md`. Neither has a fix in the fixer (ADR-010, section 4): the right repair is a decision about which node was meant, not a mechanical edit.
-- The Python and TypeScript packages lack `--strict` until the follow-up in 2.8, so their conformance runs skip the cases that need it.
+- The Python and TypeScript packages lack `--join` until the follow-up in 2.8, so their conformance runs skip the cases that need it.
 - Follow-up work this implies: the merge-scenario script and a demo (increment 1 of the implementation plan), the canonical form that writes empty nodes as definitions, the layout decision that settles partition file names, and the package ports after the layout is in use.
 
-## 5. Related
+## 5. Amendment: the flag is `--join` (2026-12-22)
+
+The flag was first called `--strict`. `relate-gram check` is already strict about syntax and what maps to Cypher, so the name suggested a severity setting. What the flag changes is the scope of the check: the inputs are read as one graph in one identifier space. The new error for a reference with no definition, and the refusal of the identity-property options, both follow from that scope, since a single file cannot know where an identifier is defined. The flag is renamed `--join` throughout. Behaviour, codes and exit statuses are unchanged, and `--require-ids` remains a separate option (see the next paragraph). "The strict check" stays the name of the check in documents, and the module and test files keep their names. A later `--storage` option may imply `--join`, `--require-ids` and a canonical-form check (RFC-009, storage and interchange).
+
+A second amendment, the same day: `--require-ids` no longer needs `--join`. The test looks at one element at a time and needs no other file, so the restriction only made the option appear to depend on the join. The library exposes the per-file test as `missing_ids`.
+
+## 6. Related
 
 - RFCs: RFC-009. Resolves its question 7.13 (a relationship's type is part of its definition, not its identity) and the strict-check item of its section 5.8. Leaves open the case in 2.4 and the divided-piece case in goal G3.
 - Builds on: ADR-001 (identity and definition rules), ADR-009 (the command and its exit status), ADR-010 (fixes).

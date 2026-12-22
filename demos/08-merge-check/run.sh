@@ -1,6 +1,6 @@
 #!/bin/sh
 # Two branches edit a graph kept as gram files. git merges them without a conflict, and the merged graph is
-# wrong. `check --strict` finds it, the way a CI gate or a pre-merge-commit hook would.
+# wrong. `check --join` finds it, the way a CI gate or a pre-merge-commit hook would.
 # Uses the relate-gram command ($RELATE_GRAM, default: relate-gram on the PATH) and git.
 BIN=${RELATE_GRAM:-relate-gram}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,10 +26,10 @@ git merge -q --no-edit staffing >/dev/null && echo "merged cleanly"
 
 echo
 echo "== 3. The graph is wrong: a relationship ends at a node nobody defines"
-"$BIN" check --strict graph 2>&1
+"$BIN" check --join graph 2>&1
 echo "exit status: $?"
 
 echo
-echo "== 4. Without --strict each file is checked alone, and the dangling reference is only a warning"
+echo "== 4. Without --join each file is checked alone, and the dangling reference is only a warning"
 "$BIN" check graph/people.gram 2>&1
 echo "exit status: $?"

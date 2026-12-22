@@ -13,7 +13,7 @@ error[id.undefined-reference]: `gram` is referenced but no input defines it; def
 checked 2 file(s): 1 error(s), 0 warning(s)
 exit status: 1
 
-== 4. Without --strict each file is checked alone, and the dangling reference is only a warning
+== 4. Without --join each file is checked alone, and the dangling reference is only a warning
 warning[id.reference-only]: `gram` is referenced but never defined; an empty node was created
  --> graph/people.gram:3:22
   |

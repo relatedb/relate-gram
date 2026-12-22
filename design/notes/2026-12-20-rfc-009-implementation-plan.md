@@ -18,12 +18,12 @@ Each increment: the ADR it needs, what is built, how we exercise it, and what it
 
 ### Increment 1: the scenario harness and the strict check
 
-Status: built (spec 014). `check --strict`, `scripts/merge-scenarios/run.sh` (3 of 16 independent pairs merge cleanly on today's export; the damage cases B3 and C3 are caught) and `demos/08-merge-check`.
+Status: built (spec 014). `check --join`, `scripts/merge-scenarios/run.sh` (3 of 16 independent pairs merge cleanly on today's export; the damage cases B3 and C3 are caught) and `demos/08-merge-check`.
 
 - **ADR-020, the strict check** (RFC-009 5.3, 5.8). Which findings are errors after a merge: a reference with no definition; an identifier defined twice across the inputs; optionally an element with no identifier (`--require-ids`); a relationship whose type differs from its definition (7.13, decide here: type is part of identity or not). Where it runs: a CI gate, a git hook, by hand.
-- **Build.** `relate-gram check FILE... | DIR` treats several inputs as one identifier space and reports the cross-file findings with file, line and column. Nothing about the data format changes. The existing single-file `check` stays as it is without the new flag (for example `--strict`).
+- **Build.** `relate-gram check FILE... | DIR` treats several inputs as one identifier space and reports the cross-file findings with file, line and column. Nothing about the data format changes. The existing single-file `check` stays as it is without the new flag (for example `--join`).
 - **Harness.** `scripts/merge-scenarios`: the 16 independent-edit pairs and the delete-versus-add cases from SPIKE-010, ported to run real `git merge` in a scratch repository and then the check. It is a shell script plus case files, not Python in the spike folders.
-- **Exercise.** Run it on today's export: expect 3 of 16 clean merges and the deleted-node-comes-back class caught by `--strict`. Demo `demos/merge-check/` with an `expected.txt`.
+- **Exercise.** Run it on today's export: expect 3 of 16 clean merges and the deleted-node-comes-back class caught by `--join`. Demo `demos/merge-check/` with an `expected.txt`.
 - **Leaves out.** Any layout change, any new writer.
 - **Cost of parity.** The check is read-only, so the Python and TypeScript packages can follow later; record the decision in the ADR.
 
@@ -84,7 +84,7 @@ Ordered by value to the target use; each needs its own decision to go ahead.
 ## 4. Decisions taken before the start (2026-12-20)
 
 1. **Python and TypeScript parity:** Rust first, packages after the gate. Conformance cases that depend on new behaviour are marked Rust-only until the packages catch up, so the shared collection does not fail silently.
-2. **Strict check:** a flag (`check --strict`). Single-file `check` and the packages are unchanged.
+2. **Strict check:** a flag (`check --join`). Single-file `check` and the packages are unchanged.
 3. **Harness:** lives in `scripts/`, with one demo built from it for `demos/run.sh` and CI.
 4. **Canonical form:** behind `--canonical` until the layout increment (3) lands; the default for `export` flips then.
 
