@@ -1,0 +1,16 @@
+id   form        result conflicts elements scenario
+W1   one-file    ok       0 of 31 4417/4417 each writer creates 5 nodes and 5 relationships among its own topic
+W2   one-file    FC      31 of 31 4112/4577 ...and 5 relationships from a shared hub node to the new nodes
+W3   one-file    ok       0 of 31 4577/4577 ...and 5 relationships from the new nodes to the shared hub node
+W4   one-file    dup*     0 of 31 4129/4129 each writer creates a person named Ada under its own identifier
+W5   one-file    c        1 of 31 4407/4417 two writers mint under one prefix and counter (a copied configuration)
+W6   one-file    FC      31 of 31 4107/4417 each writer takes the next sequential identifiers, as export writes them today
+
+id   form        result conflicts elements scenario
+W1   partitioned ok       0 of 31 4417/4417 each writer creates 5 nodes and 5 relationships among its own topic
+W2   partitioned FC      31 of 31 4112/4577 ...and 5 relationships from a shared hub node to the new nodes
+W3   partitioned ok       0 of 31 4577/4577 ...and 5 relationships from the new nodes to the shared hub node
+W4   partitioned dup*     0 of 31 4129/4129 each writer creates a person named Ada under its own identifier
+W5   partitioned c        1 of 31 4407/4417 two writers mint under one prefix and counter (a copied configuration)
+W6   partitioned FC      31 of 31 4107/4417 each writer takes the next sequential identifiers, as export writes them today
+

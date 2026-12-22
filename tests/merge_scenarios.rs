@@ -41,3 +41,67 @@ fn the_table_matches_the_baseline_and_is_stable() {
     // RFC-009 section 2: gram as exported merges 3 of the 16 independent edit pairs.
     assert!(first.contains("merged without a conflict: 3 of 16"));
 }
+
+fn writers(count: &str, forms: &[&str]) -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let out = Command::new(format!("{root}/scripts/merge-scenarios/writers.sh"))
+        .env("RELATE_GRAM", env!("CARGO_BIN_EXE_relate-gram"))
+        .env("WRITERS", count)
+        .args(forms)
+        .output()
+        .expect("run the writers script");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
+/// The result column of scenario `id` in a writers table.
+fn result_of(table: &str, id: &str) -> String {
+    table
+        .lines()
+        .find(|l| l.starts_with(id))
+        .and_then(|l| l.split_whitespace().nth(2))
+        .unwrap_or_else(|| panic!("no row for {id}"))
+        .to_string()
+}
+
+/// Eight writers creating elements with minted identifiers: independent creations merge, a hub that
+/// is the source of every new relationship conflicts, a copied prefix is a real conflict, and
+/// today's sequential identifiers conflict (ADR-023). The 32-writer baseline is the ignored test.
+#[test]
+fn eight_writers_creating_elements_merge_as_the_scenarios_say() {
+    if !git_available() {
+        eprintln!("git not found; skipping");
+        return;
+    }
+    let t = writers("8", &["one-file"]);
+    for (id, want) in [
+        ("W1", "ok"),
+        ("W2", "FC"),
+        ("W3", "ok"),
+        ("W4", "dup*"),
+        ("W5", "c"),
+        ("W6", "FC"),
+    ] {
+        assert_eq!(result_of(&t, id), want, "{t}");
+    }
+}
+
+/// The 32-writer table for both forms matches the committed baseline. About 90 seconds.
+#[test]
+#[ignore = "about 90 seconds; run with --ignored"]
+fn thirty_two_writers_match_the_baseline() {
+    if !git_available() {
+        eprintln!("git not found; skipping");
+        return;
+    }
+    let expected = std::fs::read_to_string(format!(
+        "{}/scripts/merge-scenarios/expected-writers.txt",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    assert_eq!(writers("32", &[]), expected);
+}
