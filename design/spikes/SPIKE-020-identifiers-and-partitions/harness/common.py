@@ -89,15 +89,22 @@ def hash_rule(n):
 SAFE = re.compile(r"^[a-z0-9_-]+$")
 
 
-def distribution(parts, n):
-    """Balance of `parts` (a list of partition names, one per element) over n partitions."""
+def distribution(parts, n, fixed=True):
+    """Balance of `parts` (a list of partition names, one per element).
+
+    `fixed` is true for a rule with a defined universe of n partitions (the hash rule): empty files
+    are then n minus the files used, and the mean is over n. A prefix rule has no fixed universe (the
+    alphabet and the length decide how many files exist), so its balance is over the files that are
+    used, `empty` is None, and the file count may differ from n.
+    """
     c = Counter(parts)
     sizes = sorted(c.values(), reverse=True)
-    mean = len(parts) / n
-    top = max(1, n // 100)
+    universe = n if fixed else len(c)
+    mean = len(parts) / universe
+    top = max(1, universe // 100)
     return {
         "files": len(c),
-        "empty": max(0, n - len(c)),
+        "empty": max(0, n - len(c)) if fixed else None,
         "max_over_mean": sizes[0] / mean,
         "top1pct_share": sum(sizes[:top]) / len(parts),
         "unsafe": sum(1 for p in c if not SAFE.match(str(p))),

@@ -6,7 +6,7 @@ from schemes import ALL
 
 def main():
     topic_of, rels = topic_graph()
-    out = ["| Scheme | N | Rule | Files used | Empty | Largest / mean | Top 1% of files hold | Names needing escapes |",
+    out = ["| Scheme | Target N | Rule | Files used | Empty (hash only) | Largest / mean over files used | Top 1% of files used hold | Names needing escapes |",
            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for cls in ALL:
         s = cls(topic_of, rels)
@@ -15,8 +15,8 @@ def main():
         for n in (256, 4096):
             k = prefix_k(ids, n)
             for label, rule in ((f"prefix (k={k})", prefix_rule(k)), ("hash", hash_rule(n))):
-                d = distribution([rule(i) for i in ids], n)
-                out.append(f"| {s.name} | {n} | {label} | {d['files']} | {d['empty']} | {d['max_over_mean']:.1f} | "
+                d = distribution([rule(i) for i in ids], n, fixed=label == 'hash')
+                out.append(f"| {s.name} | {n} | {label} | {d['files']} | {'n/a' if d['empty'] is None else d['empty']} | {d['max_over_mean']:.1f} | "
                            f"{d['top1pct_share'] * 100:.1f}% | {d['unsafe']} |")
     text = "\n".join(out)
     print(text)
