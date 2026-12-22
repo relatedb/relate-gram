@@ -4,7 +4,8 @@ partition rule and relationship placement; and the false conflicts and merge wor
 A writer takes a topic and, on its own branch, sets a property on 20 elements of the topic, creates 5
 nodes and 5 relationships in it. Files hold elements sorted by identifier, one property per line, so
 git conflicts only where two writers insert into the same gap between base elements, or set a property
-on the same element. The model is checked against real git in e2git.py.
+on the same element. These counts are a model, not measurements: they were not checked against real
+git merges (the validation pass was dropped, see SPIKE.md section 4).
 
 Usage: python3 e2.py [W ...]     (default 32 1000)
 """
