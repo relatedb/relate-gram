@@ -37,7 +37,7 @@ Status: built (spec 014). `check --join`, `scripts/merge-scenarios/run.sh` (3 of
 
 ### Spike before increment 3: identifiers and partition assignment
 
-RFC-009 question 7.17 lists what the exploration left open: how identifiers become partitions, and how the scheme affects false conflicts and merge-driver cost. A short spike (SPIKE-020) answers it on scattered, topic-shaped workloads, not contiguous slices. The layout and identity ADRs (022 and 023) are then written together, with identity first, because partition assignment depends on the identifier scheme. Increment 4 (minting) is built with increment 3 as one step if the spike supports it.
+RFC-009 question 7.17 lists what the exploration left open: how identifiers become partitions, and how the scheme affects false conflicts and merge-driver cost. A short spike (SPIKE-020, done) answers it: hash partitions, 4096 files fixed at creation, writer prefix plus a random suffix of 40 or more bits, relationship identifiers that embed their source, natural keys as identifiers; see RFC-009 7.17. It measured scattered, topic-shaped workloads, not contiguous slices. The layout and identity ADRs (022 and 023) are then written together, with identity first, because partition assignment depends on the identifier scheme. Increment 4 (minting) is built with increment 3 as one step if the spike supports it.
 
 ### Increment 3: prefix partition files
 

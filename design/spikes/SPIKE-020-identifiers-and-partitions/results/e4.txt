@@ -1,0 +1,6 @@
+256-layout files: 256
+4096-layout files: 4096
+edited files under old layout: 80
+repartition commit: 4352 files changed, 200000 insertions(+), 200000 deletions(-)
+.git size after base gc: 780 KB; after repartition gc: 14852 KB
+merge exit 1; conflicted paths: 80; kinds: {'modify/delete': 80}
