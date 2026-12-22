@@ -1,0 +1,2 @@
+{"open_ms": 57860.333, "q0_ms": 4.335, "q0": "[[Int(1500000)]]", "close_ms": 137.582}
+         22480519168  maximum resident set size
