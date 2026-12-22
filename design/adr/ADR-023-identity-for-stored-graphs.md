@@ -10,11 +10,11 @@ created: 2026-12-22
 
 ## 1. Context
 
-When a graph is kept as gram files that several writers change on separate branches, every element needs an identifier that stays the same for the life of the element, that no concurrent writer can also mint, and that tells a tool which file holds the element. The identifier rules relate-gram has today were written for interchange, where a file is a fragment added to a database:
+When a graph is kept as gram files that several writers change on separate branches, every element needs an identifier that stays the same for the life of the element, that no concurrent writer can also mint, and that tells a tool which file holds the element. The identifier rules relate-gram has today treat each file as a complete graph that stands on its own, the way a JSON file does, whether it is loaded into a database or read directly. An identifier therefore only has to be unique and resolve within its file, which is not enough once several files together make up one graph:
 
 - An identifier written in a file is kept as the element's `@id`, or identity comes from a property the caller names (ADR-001, ADR-004). Neither makes an identifier collision-free across writers.
 - Export writes `n0`, `n1`, … and `r0`, `r1`, … for elements without an identifier, counted in export order (ADR-002). Two branches that each create a node both write `n7`, and git merges the two files without a conflict into a graph in which two elements are one.
-- A reference to an identifier that no file defines is a warning, and an anonymous element is valid (ADR-001). The strict check of ADR-020 (`check --join`, `--require-ids`) can find these, but it cannot make identifiers unique.
+- A reference to an identifier that its own file does not define is a warning, and an anonymous element is valid (ADR-001). The join check of ADR-020 (`check --join`, `--require-ids`) can find these, but it cannot make identifiers unique.
 
 SPIKE-020 measured identifier schemes on 50,000 nodes and 50,000 relationships with 32 simulated writers, and ran repartitioning and merges in real git. It found that hashing the identifier spreads every scheme evenly over 256 or 4096 files, that identifiers ordered by time put every new element at the end of its file (7 to 88 insert conflicts against 0 to 3), that a 24-bit random suffix collides with 3% probability at 1,000 writers while 48 bits gives 2 in 1,000 at a million, that re-import by row number kept 1.6% of identifiers, and that under identity from a property a gram identifier still resolves references, but only inside its own file, so nothing resolves across files.
 
@@ -72,7 +72,7 @@ A relationship in an import takes its start node's identifier and a suffix deriv
 
 ### 2.6 Identity from a property is interchange only
 
-`--node-id-property` and `--relationship-id-property` stay as ADR-001 and ADR-002 define them for loading and exporting fragments. Under the storage profile:
+`--node-id-property` and `--relationship-id-property` stay as ADR-001 and ADR-002 define them for loading and exporting a file on its own. Under the storage profile:
 
 - `check --join` continues to refuse them as a usage error (ADR-020, section 2.1). With identity from a property, a gram identifier means something only inside one file, so the rules of the profile have nothing to check across files.
 - A natural key reaches the files through export: `export --node-id-property uuid` writes each node's property value as its identifier (ADR-002, section 2.2), and from then on the written identifier is the identity. The property stays an ordinary property. The identifier and the property may later differ; it is not an error, because the identifier is the identity, and a reload without the setting does not treat the property as one.
