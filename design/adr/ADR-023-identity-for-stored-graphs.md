@@ -16,7 +16,7 @@ When a graph is kept as gram files that several writers change on separate branc
 - Export writes `n0`, `n1`, … and `r0`, `r1`, … for elements without an identifier, counted in export order (ADR-002). Two branches that each create a node both write `n7`, and git merges the two files without a conflict into a graph in which two elements are one.
 - A reference to an identifier that no file defines is a warning, and an anonymous element is valid (ADR-001). The strict check of ADR-020 (`check --join`, `--require-ids`) can find these, but it cannot make identifiers unique.
 
-SPIKE-020 measured identifier schemes on 50,000 nodes and 50,000 relationships with 32 simulated writers, and ran repartitioning and merges in real git. It found that hashing the identifier spreads every scheme evenly over 256 or 4096 files, that identifiers ordered by time put every new element at the end of its file (7 to 88 insert conflicts against 0 to 3), that a 24-bit random suffix collides with 3% probability at 1,000 writers while 48 bits gives 2 in 1,000 at a million, that re-import by row number kept 1.6% of identifiers, and that identity from a property cannot express a reference, since every appearance of a value counts as a definition.
+SPIKE-020 measured identifier schemes on 50,000 nodes and 50,000 relationships with 32 simulated writers, and ran repartitioning and merges in real git. It found that hashing the identifier spreads every scheme evenly over 256 or 4096 files, that identifiers ordered by time put every new element at the end of its file (7 to 88 insert conflicts against 0 to 3), that a 24-bit random suffix collides with 3% probability at 1,000 writers while 48 bits gives 2 in 1,000 at a million, that re-import by row number kept 1.6% of identifiers, and that under identity from a property a gram identifier still resolves references, but only inside its own file, so nothing resolves across files.
 
 The parent RFC (RFC-009, sections 5.1 and 5.2) sets the direction: minted identifiers under a writer prefix where tools create, readable identifiers where people write, a relationship written with its source node. Its questions 7.17 and 7.18 ask how identifiers and partitions fit together and whether identity from a property belongs in the storage profile. This decision answers both for identifiers. The layout decision (the number of files and the rule from identifier to file name) is a separate ADR that builds on it.
 
@@ -42,11 +42,13 @@ People may also write identifiers by hand (`ada`, `team-red`). A hand-written id
 
 A writer is one tool, agent or clone that creates elements. It mints under a **writer prefix**:
 
-- A **root prefix** is the letter `w` followed by ten characters drawn at random from the alphabet `a-z2-7` (50 bits). Eight characters (40 bits) is the least accepted for a closed team; the default of ten keeps the collision probability under 2 in 1,000 for a million writers (SPIKE-020, E5). A root prefix is drawn once, with no registry, and the writer that draws it records it in its own configuration.
+- A **root prefix** is the letter `w` followed by ten characters drawn at random from the alphabet `a-z2-7` (50 bits). Ten characters keep the collision probability under 2 in 1,000 for a million writers (SPIKE-020, E5). A root prefix is drawn once, with no registry, and the writer that draws it records it in its own configuration. This refines the direction of RFC-009 question 7.17 (a writer prefix and a random suffix): the random part sits in the root prefix and the suffix is a counter, which keeps minted identifiers short and ordered and lets a writer delegate to sub-agents without coordination. Collisions depend on the root prefix alone. SPIKE-020 measured suffixes of 24 to 48 bits (E5); the 50-bit figure is the same birthday bound.
 - A writer **delegates** a sub-prefix to each sub-agent by appending `_` and a number from its own sequence: `w4k2m7q9xa3c_2` is the second sub-agent of `w4k2m7q9xa3c`. Delegation needs no coordination because each parent numbers its own children.
 - A minted identifier is the writer prefix, a `.`, and a decimal counter kept by that writer: `w4k2m7q9xa3c_2.17`. One counter serves the writer's nodes and relationship suffixes.
 
 A writer does not persist its counter anywhere in the files. A writer that cannot show that its counter is current (a restart, a lost clone, a copied configuration) takes a new prefix, root or delegated, instead of resuming: prefixes cost nothing. Counter reuse under one prefix would reissue an identifier already pushed; the join check reports it as `id.duplicate-definition` when both elements are in the checked files, which is the backstop and not the mechanism.
+
+The **minted form** is an identifier `<prefix>.<digits>` whose prefix starts with `w` and contains only `a-z`, `2-7`, digits and `_`. The form is reserved: a natural key, an import namespace or a hand-written identifier does not take it, so a minted identifier cannot collide with one of another source. The storage check (2.7) reports a minted-form identifier whose root prefix is not `w` plus 8 to 10 characters of `a-z2-7`; eight is the least accepted, for a closed team, and ten is the default.
 
 The prefix records who minted the element. It does not select the file or a region of the graph; the layout does that from the identifier text (2.4).
 
@@ -74,13 +76,13 @@ A relationship in an import takes its start node's identifier and a suffix deriv
 
 - `check --join` continues to refuse them as a usage error (ADR-020, section 2.1). With identity from a property, a gram identifier means something only inside one file, so the rules of the profile have nothing to check across files.
 - A natural key reaches the files through export: `export --node-id-property uuid` writes each node's property value as its identifier (ADR-002, section 2.2), and from then on the written identifier is the identity. The property stays an ordinary property. The identifier and the property may later differ; it is not an error, because the identifier is the identity, and a reload without the setting does not treat the property as one.
-- An export for storage fails, listing the elements, when an identifier would contain `~` or would be empty or duplicated (ADR-002, section 2.7). It does not use the sequential `n0`/`r0` identifiers of ADR-002, section 2.3; elements with no identifier are minted (2.3) by the minting command (section 4).
+- Export gets a storage mode, selected by an option of `export` (the amendment to ADR-002 names it, section 4). In that mode export fails, listing the elements, when an identifier would contain `~` or would be empty or duplicated (ADR-002, section 2.7). It never writes the sequential `n0`/`r0` identifiers of ADR-002, section 2.3; elements with no identifier are minted (2.3) by the minting command (section 4).
 
 ### 2.7 What the checks enforce
 
 - `--require-ids` (ADR-020) makes an element without an identifier an error.
 - `--join` (ADR-020) reports undefined references, duplicate definitions, kind conflicts and endpoint disagreements across files.
-- The shape rules of 2.4 (`~` appears once and only in relationship identifiers; the text before it is the start node's identifier) are checked under a storage profile option of `check`, built with the minting command. It adds diagnostics of its own, and ADR-020's codes and exit statuses stay as they are. The option implies `--join` and `--require-ids`.
+- The shape rules (2.3 and 2.4) are checked by `check --storage`, which implies `--join` and `--require-ids`. It adds four error codes and leaves the codes and exit statuses of ADR-020 as they are: `id.tilde-in-node` (a node identifier contains `~`), `id.relationship-shape` (a relationship identifier has no `~` or more than one, or an empty source or suffix), `id.source-mismatch` (the text before the `~` is not the identifier of the start node) and `id.prefix-shape` (a minted-form identifier whose root prefix breaks 2.3). The option is built with the minting command.
 - Immutability of an identifier cannot be checked from files alone; it needs the merge base, and is left to review and to a merge driver (RFC-009, section 5.3).
 
 ### 2.8 Who owns the hash rule
@@ -95,7 +97,7 @@ This ADR owns the partition key (2.4): what part of an identifier decides the fi
 - **Hash of the element's content.** Rejected: equal data would become one element, and any edit would change the identifier and break every reference to it from another branch.
 - **Readable identifiers only.** Rejected for concurrent creation: two writers choose `ada`. It is kept for hand-written files, where the join check reports the collision, and for imports that carry names as properties.
 - **Relationship identifiers independent of their source (placed by their own hash).** Rejected: a relationship would sit in a different file from its start node, so that creating a node with three relationships touches four files, and finding the file of a relationship written as `[r]` elsewhere needs a lookup. SPIKE-020 found the cost difference small (27 against 30 files touched per writer), so the choice rests on the lookup.
-- **Allow identity from a property under the storage profile and report an identifier that differs from the property.** Rejected: a node referenced by property value is a duplicate definition, so a relationship between existing nodes cannot be written (SPIKE-020, E6), and a cross-file check would have to match on property values rather than on text.
+- **Allow identity from a property under the storage profile and report an identifier that differs from the property.** Rejected: with identity from a property a gram identifier is file-local, so a reference in one file to a node defined in another cannot resolve, and the cross-file check would have to match property values instead of identifier text (SPIKE-020, E6). Repeating a property value on a second definition is a duplicate definition, which ADR-001 already reports.
 
 ## 4. Consequences
 
@@ -104,7 +106,7 @@ This ADR owns the partition key (2.4): what part of an identifier decides the fi
 - Writers need nothing shared and no persisted state, at the price of a new prefix after any doubt about the counter.
 - A relationship identifier embeds its source, so a relationship cannot be moved to another start node. Cypher cannot do that either.
 - Aliases from an old identifier to a new one, which RFC-009 section 5.2 mentions, are not decided here; gram has no syntax for an alias, and the form is left to a later ADR.
-- Follow-up work: the storage profile option of `check` and its diagnostics, the minting command, the amendments to ADR-002 for the storage export (2.6), and the layout ADR (ADR-022), which takes the partition key from 2.4. RFC-009 question 7.18 is answered here; question 7.17 is answered for identifiers, and its layout half waits for ADR-022.
+- Follow-up work: `check --storage` and its four codes (2.7), with a row for each in `docs/supported-gram.md`, the minting command, the amendments to ADR-002 for the storage export (2.6), and the layout ADR (ADR-022), which takes the partition key from 2.4. RFC-009 question 7.18 is answered here; question 7.17 is answered for identifiers, and its layout half waits for ADR-022.
 
 ## 5. Related
 
