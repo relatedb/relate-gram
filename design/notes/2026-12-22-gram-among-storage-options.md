@@ -32,7 +32,7 @@ Zlib is what git stores, so in a repository gram has no space advantage over JSO
 - **Reading:** Relate's open of gram files takes 1.35 s at 100,000 elements, 15 s at 1M and 58 s at 3M, and uses about 7 KB of memory per element (22.5 GB at 3M); 10M would need about 75 GB. Reading the gram text in parallel by file cuts the parsing share 8 to 13 times.
 - **Checking:** `relate-gram check --join` is linear, 11 µs and 1.4 KB per element: 108 s and 14.5 GB at 10M.
 - **Merging (ADR-022 layout, 4,096 partition files):** a 32-writer tree merge in plain git takes 0.7 s at 100k and 1.2 s at 10M; a writer touches 27 to 30 files whatever the size; with minted identifiers conflicts fall with size (0 of 31 merges at 10M).
-- **History:** a flat directory of 4,096 files adds 100 KB of directory listing to every commit; folders of two hex digits cut that to 6 to 12 KB (SPIKE-021, S5).
+- **History:** a flat directory of 4,096 files adds 100 KB of directory listing to every commit; folders of two hex digits cut that to 6 to 12 KB (SPIKE-021, S5). The layout stays flat: the cost is tolerable to about 1M elements, and above that concurrent writing is a database concern.
 - **Repository:** 10M elements are 693 MB of gram and 135 MB packed.
 
 ## By size
@@ -41,8 +41,8 @@ Zlib is what git stores, so in a repository gram has no space advantage over JSO
 |---|---|---|---|---|
 | Up to about 10,000 | The fit: one file (`--files 1`), edited by hand, reviewed in a pull request, typed values kept | Works; diffs are weaker, types need tags | Flat tables only; relationships and properties are awkward | More than needed |
 | 10,000 to about 300,000 | Partition files in git; Relate opens them on every invocation (under 5 s); merges are flat in cost | JSONL works; types and identifiers are the weaker points | Bulk import only | A query copy, not required |
-| 300,000 to about 10M | Source of truth in git; the store is the query copy because Relate's open holds the whole graph in memory | Exchange and streaming | Bulk import | The place to query and serve |
-| Over 10M | Slices, exports and exchange; a clone of a repository this size is heavy | Streaming exchange | Bulk load | The main store, or a database |
+| 300,000 to about 1M | Source of truth in git; the store is the query copy because Relate's open holds the whole graph in memory. The upper end of the band: merging still works well and history growth is tolerable | Exchange and streaming | Bulk import | The place to query and serve |
+| Over about 1M | Source, exchange and slices. Merging still worked to 10M for 32 writers, but many writers on a graph this size need a database's concurrency control; a clone of a repository this size is also heavy | Streaming exchange | Bulk load | The main store, or a database |
 
 Reading across the bands, gram's strengths are line-per-element diffs and merges, typed values, element identifiers and being readable and editable by a person; its weaknesses are parse speed, no space advantage once compressed, and a ceiling near 10M elements for git.
 
@@ -50,7 +50,10 @@ Reading across the bands, gram's strengths are line-per-element diffs and merges
 
 GraphML and GEXF (XML; heavy and not line-oriented), RDF in N-Triples or Turtle (line-based like gram, but a relationship with properties needs reification or RDF-star), a Cypher dump script, and a binary database file such as SQLite (no useful diff or merge). Parquet's bytes per element and read speed through Relate are also unmeasured; the table above treats it by what Relate's docs say. Each would need a measurement on the same graph before this note becomes a design document.
 
+## Decision (2026-12-22)
+
+Gram in git is for graphs up to about 1M elements; above that, concurrent writers are a database concern (see the table). SPIKE-021 had suggested a folder level in the layout to cut history growth; that is not pursued.
+
 ## Open questions
 
-- Where does the documentation say "gram is for graphs up to about N elements in git": 300,000, where one-call open is under 5 s, or 10M, where merging still holds?
 - Does the page for this belong with the quickstart, or with the RFC-009 layout documentation?
