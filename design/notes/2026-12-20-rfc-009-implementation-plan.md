@@ -69,7 +69,7 @@ Ordered by value to the target use; each needs its own decision to go ahead.
 6. **Merge driver** (ADR-025, 7.15). Decide whether to build it from measurements: 1.25 s for a 100,000-element file but up to 23 s per merge when partition files are scattered. A Rust driver would remove most of the interpreter cost. Build `relate-gram merge-driver` only if the plain-git gate shows conflicts worth removing.
 7. **Query in place** (ADR-026, 7.16, G8). A gram folder codec for Relate 1.7, prototype in SPIKE-017 (about 300 lines). It is a separate crate or feature so the main crate keeps linking only Relate's public library items (Constitution V; `scripts/check-public-api.sh`). Reload on change depends on RFC-003 (7.16); the first version opens on every invocation (1.2 s).
 8. **Swarm and repository upkeep** (ADR-027): a documented recipe and a script, since it is mostly conventions (balanced merge tree, foreground maintenance, packing).
-9. **Owned graphs and proposals** (ADR-028, 5.5). Wait for named graphs (RFC-003), since bridges depend on them.
+9. **Owned graphs and proposals** (ADR-028, 5.5). Wait for named graphs (RFC-003), since bridges depend on them. This item may move up: see "Owned graphs for concurrent writers" below.
 10. **Declared embedding index** (ADR-029, 5.6). Needs a Relate request first; only the file side (vectors last, with model and source hash) can start earlier, as part of increment 2.
 
 ## 3. Cross-cutting rules for every increment
@@ -80,6 +80,18 @@ Ordered by value to the target use; each needs its own decision to go ahead.
 - A new demo in `demos/` per increment, with `expected.txt`, run by `demos/run.sh` in CI.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `scripts/check-public-api.sh` stay green.
 - Python and TypeScript: each ADR states whether the package follows in the same increment or later, so the shared conformance collection never fails silently.
+
+### Owned graphs for concurrent writers (deferred, 2026-12-22)
+
+The 32-writer scenarios (`scripts/merge-scenarios/writers.sh`, ADR-023) show that minted identifiers make concurrent creation in one shared graph conflict-free, and that what remains is structural: contention on a shared element (a hub), duplicates by meaning, and shared namespaces. An owned graph per writer removes those by construction, so for many concurrent agents, such as agent memory, the likely recommended pattern has two tiers: each agent or session writes a graph it owns, a curated shared graph has one integrator (or a merge queue) that promotes from the agent graphs and resolves duplicates, and reads go over the union. The shared-graph rules (ADR-020, ADR-023) apply to the curated graph and to any team that shares one graph.
+
+This is a prediction, not a result: every scenario so far is a shared-graph scenario. Exploration is deferred until owned graphs are picked up. When it is, measure the costs the shared-graph runs cannot show:
+- an `owned` form in `writers.sh`: each writer in its own directory plus bridges, the consolidator step merging 32 graphs, and W1 to W5 re-run (conflicts should be zero);
+- reading the union: a query over 32 graphs in place (SPIKE-017's folder codec);
+- bridges: who owns a relationship between elements of two graphs (RFC-009 7.8), and a delete in one graph that another graph references (the B3 case across graphs);
+- identifier qualification by graph, decided together with RFC-003 7.1 (graph then partition in the path). One option to test: the writer prefix is the graph's own identifier, which makes ownership checkable from the path.
+
+If the costs are small, owned graphs become the default for concurrent writers and increment 9 moves ahead of the optional increments 6 to 8. If they are large, the shared graph with ADR-023's rules (including relationships written from the element being created) stays the default.
 
 ## 4. Decisions taken before the start (2026-12-20)
 
