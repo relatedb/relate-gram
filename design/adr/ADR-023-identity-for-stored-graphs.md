@@ -1,7 +1,7 @@
 ---
 id: ADR-023
 title: Identity for Graphs Kept in Files
-status: proposed
+status: accepted
 rfcs: [RFC-009]
 created: 2026-12-22
 ---
@@ -16,7 +16,7 @@ When a graph is kept as gram files that several writers change on separate branc
 - Export writes `n0`, `n1`, … and `r0`, `r1`, … for elements without an identifier, counted in export order (ADR-002). Two branches that each create a node both write `n7`, and git merges the two files without a conflict into a graph in which two elements are one.
 - A reference to an identifier that its own file does not define is a warning, and an anonymous element is valid (ADR-001). The join check of ADR-020 (`check --join`, `--require-ids`) can find these, but it cannot make identifiers unique.
 
-SPIKE-020 simulated 32 writers on 50,000 nodes and 50,000 relationships (its overlap and insert-conflict counts are model estimates, not git merges) and measured repartitioning and the merge of an old-layout branch in real git. It found that hashing the identifier spreads every scheme evenly over 256 or 4096 files, that identifiers ordered by time put every new element at the end of its file (7 to 88 insert conflicts against 0 to 3 in the simulation), that a 24-bit random suffix collides with 3% probability at 1,000 writers while 48 bits gives 2 in 1,000 at a million, that re-import by row number kept 1.6% of identifiers, and that under identity from a property a gram identifier still resolves references, but only inside its own file, so nothing resolves across files.
+SPIKE-020 simulated 32 writers on 50,000 nodes and 50,000 relationships (its overlap and insert-conflict counts are model estimates, not git merges) and measured repartitioning in real git. Hashing the identifier spreads any scheme evenly over the files; identifiers ordered by time put every new element at the end of its file; short random suffixes collide at large writer counts; and re-import by row number loses identity. The measurements are cited where each rule uses them.
 
 The parent RFC (RFC-009, sections 5.1 and 5.2) sets the direction: minted identifiers under a writer prefix where tools create, readable identifiers where people write, a relationship written with its source node. Its questions 7.17 and 7.18 ask how identifiers and partitions fit together and whether identity from a property belongs in the storage profile. This decision answers both for identifiers.
 
@@ -60,7 +60,7 @@ A relationship identifier has the form `source~suffix`: the identifier of its st
 - The text before the `~` MUST equal the identifier of the start node of the relationship. An end node does not take part.
 - `~` is not an identifier symbol character in gram, so a relationship identifier is written as a backtick-quoted name, as ADR-002, section 2.6, already requires for any identifier that is not a symbol or an integer: `` `w4k2m7q9xa3c_2.17~w4k2m7q9xa3c_2.5` ``. No change to the quoting rules is needed. A node identifier containing `~` is valid gram on its own and is an error under the storage profile, since the partition key would then cut it in the wrong place.
 
-A writer creates a relationship **from the element it is creating**: the new element is the start node, and a shared element such as a hub, a user or a project is the end node (`new~suffix` pointing at the hub, not `hub~suffix` pointing at the new element). Every relationship identifier that starts at the hub sorts right after the hub, so concurrent writers all insert into the same gap and git conflicts on each pair. In 32-writer runs with real git (`scripts/merge-scenarios/writers.sh`, scenarios W2 and W3, one file and 256 files alike), relationships written from the hub conflicted in 31 of 31 merges, and the same relationships written from the new nodes conflicted in none. A relationship that must start at an existing shared element is added by one writer at a time.
+A writer creates a relationship **from the element it is creating**: the new element is the start node, and a shared element such as a hub, a user or a project is the end node (`new~suffix` pointing at the hub, not `hub~suffix` pointing at the new element). Every relationship identifier that starts at the hub sorts right after the hub, so concurrent writers all insert into the same gap and git conflicts on each pair. In 32-writer runs with real git (`scripts/merge-scenarios/writers.sh`, scenarios W2 and W3, one file and 256 files by a stand-in hash alike), relationships written from the hub conflicted in 31 of 31 merges, and the same relationships written from the new nodes conflicted in none. A relationship that must start at an existing shared element is added by one writer at a time, or the writers accept one conflict per concurrent writer. The rule is a writing convention: nothing in a file marks a relationship as hub-sourced, so `check --storage` cannot report it, and a violation shows up as a git conflict at merge time. The rule also relies on elements being kept in identifier order within a file, which the layout ADR fixes (2.8).
 
 Because the source is part of the identifier, a relationship whose start node is renamed or whose direction is reversed is a new relationship. That is the same rule as for any change of identifier.
 
@@ -89,7 +89,7 @@ A relationship in an import takes its start node's identifier and a suffix deriv
 
 ### 2.8 Who owns the hash rule
 
-This ADR owns the partition key (2.4): what part of an identifier decides the file. The layout ADR owns everything after it: the hash function, the number of files (4096 by default, fixed when the graph is created, SPIKE-020, E4), the bit order that lets 4096 refine 256, and the file names. A change to the key would move elements between files, which is a repartition with the cost SPIKE-020 measured, so the key is part of the format.
+This ADR owns the partition key (2.4): what part of an identifier decides the file. The layout ADR owns everything after it: the hash function, the number of files (4096 by default, fixed when the graph is created, SPIKE-020, E4), the bit order that lets 4096 refine 256, the order of elements within a file (by identifier), and the file names. A change to the key would move elements between files, which is a repartition with the cost SPIKE-020 measured, so the key is part of the format.
 
 ## 3. Alternatives Considered
 
@@ -108,8 +108,8 @@ This ADR owns the partition key (2.4): what part of an identifier decides the fi
 - Files with sequential identifiers, anonymous elements or reused counters do not meet the profile. Converting an existing graph is the minting command of the implementation plan (increment 4): it gives every element without a valid identifier one under a prefix it draws, rewrites references, and reports what it changed.
 - Writers share nothing with each other and keep their counter outside the files, at the price of a new prefix after any doubt about it. Every restart of a short-lived agent can consume a prefix, so prefixes accumulate in the history.
 - A relationship identifier embeds its source, so a relationship cannot be moved to another start node. Cypher cannot do that either.
-- The direction of a relationship decides where its identifier sorts. Where a relationship's natural direction runs from a shared element to a new one (for example `(project)-[:HAS]->(note)`), the writer stores the relationship in the other direction with the inverse type, or accepts a conflict per concurrent writer.
-- Follow-up work: `check --storage` and its four codes (2.7), with a row for each in `docs/supported-gram.md`, the minting command, the amendments to ADR-002 for the storage export (2.6), and the layout ADR (ADR-022), which takes the partition key from 2.4. RFC-009 question 7.18 is answered here; question 7.17 is answered for identifiers, and its layout half waits for ADR-022.
+- The direction of a relationship decides where its identifier sorts. Where a relationship's natural direction runs from a shared element to a new one (for example `(project)-[:HAS]->(note)`), the writer either accepts a conflict per concurrent writer or stores the relationship from the new element with a different type (`(note)-[:IN]->(project)`). The graph then holds the stored type and direction, and queries use them; nothing maps back to the natural form. An inverse-type mapping would be a feature of its own and is not provided.
+- Follow-up work: `check --storage` and its four codes (2.7), with a row for each in `docs/supported-gram.md`, the minting command, the amendments to ADR-002 for the storage export (2.6), and the layout ADR (ADR-022), which takes the partition key from 2.4 and fixes the order of elements within a file, on which the hub rule in 2.4 relies. RFC-009 question 7.18 is answered here; question 7.17 is answered for identifiers, and its layout half waits for ADR-022.
 
 ## 5. Related
 
