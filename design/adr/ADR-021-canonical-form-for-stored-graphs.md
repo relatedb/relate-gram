@@ -8,6 +8,8 @@ created: 2026-12-23
 
 # ADR-021: The Canonical Form for Graphs Kept in Files
 
+> Amended 2026-12-23: the figures of SPIKE-011 below (10 and 11 of 16) were measured with the identifier written as a first `id` property, which fixed the first line of every record. With the identifier in the head of the element, as gram writes it, the implemented form merges 8 of the 16 pairs cleanly (section 4).
+
 ## 1. Context
 
 A graph kept as gram text in git is changed by many writers (tools, people and agents), and git merges by lines. Two writers who change different things in one element still conflict when the text puts both changes on the same line, or on lines that touch. A tool that writes a file in a different style from the one it was read in also changes lines nobody meant to change, and the difference spreads into every diff. Both problems have one remedy: every writer produces the same text for the same graph, laid out so that a small change to the graph is a small change to the text.
@@ -16,7 +18,7 @@ Today's export is written for interchange (ADR-002). It writes one element per l
 
 The evidence for the layout of an element comes from the spikes:
 
-- SPIKE-011 merged 16 scenarios of independent edits in 14 layouts under plain git. One element per line merged 5 cleanly. One property per line with sorted keys merged 10. A blank line between properties merged 11, at the price of 45% more lines (638 against 439 for the 80-element test graph). One file per element with one property per line inside merged 15, and with one element per line inside, 11.
+- SPIKE-011 merged 16 scenarios of independent edits in 14 layouts under plain git. One element per line merged 5 cleanly. One property per line with sorted keys merged 10, with the identifier as the first property of the record (the harness of this repository, which writes the identifier in the element's head, measures 8; see section 4). A blank line between properties merged 11, at the price of 45% more lines (638 against 439 for the 80-element test graph). One file per element with one property per line inside merged 15, and with one element per line inside, 11.
 - SPIKE-018 simulated 10,000 agents doing scattered work: one property per line left 47 false conflict regions where one element per line left about 1,000.
 - With an element on several lines, `grep` returns a property line, not a whole element, and `head` and `split` cut elements in half (SPIKE-011). The files give up that convenience, and line tools use a derived stream (2.6).
 
@@ -94,11 +96,11 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 
 3.1. **One element per line, as export writes today.** Rejected: 5 of 16 scenarios merged cleanly in SPIKE-011, and any two edits to one element conflict. A merge driver merges by property in any layout, but hosting services and bare repositories do not run custom drivers (RFC-009, 5.3), so plain git has to merge well on its own. The one-line form remains as the stream of 2.6.
 
-3.2. **A blank line between properties.** Rejected: one more scenario merged cleanly (11 of 16 against 10) for 45% more lines.
+3.2. **A blank line between properties.** Rejected: one more scenario merged cleanly in SPIKE-011 (11 of 16 against 10) for 45% more lines; the layout is not measured on the real implementation.
 
 3.3. **Commas at the end of a line.** Rejected: gram does not accept a trailing comma (a record that ends with one is a syntax error), so the last property would have no comma and a key added after it would rewrite the line before it. With leading commas the same cost falls on a key added before the first one. SPIKE-011 measured no difference between the styles in its scenarios, so the form follows the layout it measured. A request that tree-sitter-gram parse a trailing comma is open as [gram-data/tree-sitter-gram#47](https://github.com/gram-data/tree-sitter-gram/issues/47); if it is accepted, the form here stays valid, and whether to move to trailing commas is a later decision.
 
-3.4. **Properties in the order they were set.** Rejected: the order differs between writers, and a new key then lands next to the edited one (SPIKE-011, scenario A2). Sorted keys remove that conflict.
+3.4. **Properties in the order they were set.** Rejected: the order differs between writers, and a new key then lands next to the edited one (SPIKE-011, scenario A2). Sorted keys give a new key the same place on every branch, which removes that conflict unless the key sorts first (section 4).
 
 3.5. **Long text and vectors beside the structure, in other files.** Rejected: gram has no way to refer from an element to a file, so the element would no longer be complete in its file, and an edit to a vector and to its text would fall in different files.
 
@@ -111,6 +113,7 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 ## 4. Consequences
 
 - The text is larger and longer. Measured on SPIKE-021's synthetic graph (4,096 partition files): 75.8 bytes per element against 67.3 for one element per line at 100,000 elements, and 76.8 against 68.3 at 1,000,000, so 13% more; after gzip, which git applies, 13.3 against 12.9 and 13.6 against 13.3 bytes per element. Elements take 5.5 lines each. `check --join` over the canonical text took 1.10 s and 150 MB at 100,000 elements and 9.75 s and 1.60 GB at 1,000,000, within 2% of one element per line. Only size and the check were measured on this form. The other figures of SPIKE-021 (line-based merge costs, repartition line counts, growth of git history) were taken on one line per element and are not established for 5.5 lines per element.
+- Merge behaviour, measured on the implementation by the merge-scenario harness (`scripts/merge-scenarios/run.sh canonical`): 8 of 16 independent pairs merge cleanly (today's export: 3), and the damage cases B3 and C3 are still caught by `check --join`. SPIKE-011's 10 came from writing the identifier as a first `id` property, which anchored each record's first line; with the identifier in the head, a key that sorts first (A2) rewrites the first line, and that scenario conflicts. The other pairs that conflict are adjacent property lines (A11, C6), insertions at the same place between identifiers (A4, A5, A6, C1) and a rename against an edit (C2). A trailing comma in gram would restore A2 only, so about 9 of 16 is the ceiling of this layout.
 - `grep` on the committed files finds property lines. Line tools use the stream of 2.6.
 - Every rule here is part of the format. A change to any of them makes every existing file drift, so a change is one rewrite of the whole repository, made by the fixer.
 - A tool that writes gram must write this form for its files to pass the drift check. The Python and TypeScript packages need the writer of 2.4 and the conformance cases of `export` (ADR-015) for it.

@@ -140,7 +140,7 @@ A reader of the demos folder runs a short workflow: a graph is exported in canon
 ### Measurable Outcomes
 
 - **SC-001**: Changing one property of one element in a file written by `export --canonical` changes one line.
-- **SC-002**: On the harness's scenarios, the canonical form merges cleanly more of the 16 independent pairs than today's export (3), and no damage case escapes `check --join`. *Measured: 8 of 16* (A1, A3, A7, A8, A9, A10, A12, C4). The 10 to 11 that SPIKE-011 reported for the same layout does not hold for gram identifiers: that harness wrote the identifier as a first property (`id`), which anchored the first line of every record, and here the identifier is in the head, so a key that sorts first rewrites the line of the key it displaces (A2, C2). A trailing comma in gram (tree-sitter-gram#47) would restore it.
+- **SC-002**: On the harness's scenarios, the canonical form merges cleanly more of the 16 independent pairs than today's export (3), and no damage case escapes `check --join`. *Measured: 8 of 16* (A1, A3, A7, A8, A9, A10, A12, C4). The 10 to 11 that SPIKE-011 reported for the same layout does not hold for gram identifiers: that harness wrote the identifier as a first property (`id`), which anchored the first line of every record, and here the identifier is in the head, so a key that sorts first rewrites the line of the key it displaces (A2). The other non-clean pairs are adjacent property lines (A11, C6), two insertions at one place between identifiers (A4, A5, A6, C1) and a rename against an edit (C2, a correct conflict). A trailing comma in gram (tree-sitter-gram#47) would restore only A2, so about 9 of 16 is the ceiling of this layout.
 - **SC-003**: `normalize --canonical` run twice, and `export --canonical` run twice on one database, give identical bytes; the text of a graph is the same whether it came from a database or from a file's parse.
 - **SC-004**: Every rule of ADR-021 sections 2.1 to 2.6 has at least one case that fails without the change and passes with it.
 - **SC-005**: Every existing test and conformance case passes unedited, and the `expected.txt` of the existing demos is unchanged.
@@ -151,7 +151,7 @@ A reader of the demos folder runs a short workflow: a graph is exported in canon
 ## Assumptions
 
 - The canonical default for `export` stays off until increment 3 (the implementation plan's section 4, decision 4); the amendment of ADR-002 and the changes to the demos' `expected.txt` come with that flip.
-- The measured merge gain of SC-002 comes from SPIKE-011 (10 of 16 for the form without blank lines between properties, 11 for the spaced variant); the harness is the check on the real implementation.
+- The measured merge gain of SC-002 comes from SPIKE-011 (10 of 16 for the form without blank lines between properties, 11 for the spaced variant, with the identifier as a property); the harness measured 8 on the real implementation.
 - The Python and TypeScript packages follow after the layout is in use; their runners skip the new conformance cases by a marker in the case file, named in the plan.
 - The conformance case form has a way to give an option to a case; if it does not, that is a change to the form (ADR-015) made here and recorded in `conformance/README.md`.
 - Reading the file's own parse reuses the `gram-frame` provenance that the fixer already reads (ADR-016), including whether a statement defines or refers.
