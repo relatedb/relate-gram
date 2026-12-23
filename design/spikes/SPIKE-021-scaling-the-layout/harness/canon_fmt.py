@@ -3,8 +3,14 @@ src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
 node = re.compile(r'^\((?P<id>[^:{ ]+)(?P<lab>(?::\w+)*) \{(?P<props>.*)\}\)$')
 rel = re.compile(r'^\((?P<s>[^)]+)\)-\[`?(?P<id>[^`:]+)`?:(?P<t>\w+) \{(?P<props>.*)\}\]->\((?P<d>[^)]+)\)$')
+sym = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"$')
+def bare(item):
+    # canonical value text (ADR-013): a string that is a symbol is written bare
+    k, v = item.split(': ', 1)
+    m = sym.match(v)
+    return f"{k}: {m.group(1)}" if m else item
 def props(text):
-    items = [p.strip() for p in re.split(r', (?=\w+: )', text)]
+    items = [bare(p.strip()) for p in re.split(r', (?=\w+: )', text)]
     return sorted(items, key=lambda s: s.split(':')[0])
 def block(head, ps, tail):
     if not ps: return head + tail
