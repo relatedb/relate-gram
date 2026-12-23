@@ -90,9 +90,9 @@ def test_unrecognized_tag_is_a_warning_or_an_error():
     assert [d.code for d in r.diagnostics] == ["value.tag"]
 
 
-def test_reference_only_warning():
+def test_a_node_that_is_only_referenced_is_not_reported_by_check():
     r = check("(a)-[:K]->(b)\n(a:A)")
-    assert [(d.code, d.span.line, d.span.column) for d in r.diagnostics] == [("id.reference-only", 1, 11)]
+    assert r.diagnostics == []
 
 
 def test_record_not_stored_warning():

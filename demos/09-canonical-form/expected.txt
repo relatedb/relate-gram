@@ -1,0 +1,37 @@
+== 1. The graph as export writes it: one element per line
+(ada:Person {age: 36, city: London, name: Ada, role: engineer})
+(bob:Person {name: Bob})
+
+== 2. The same graph in the canonical form: one property per line
+(ada:Person {
+  age: 36
+  , city: London
+  , name: Ada
+  , role: engineer
+})
+
+(bob:Person {
+
+== 3. One branch changes ada's age, the other her role
+export form:    conflict
+canonical form: merged cleanly
+
+== 4. The merged canonical file passes the check
+checked 1 file(s): 0 error(s), 0 warning(s)
+exit status: 0
+
+== 5. A hand edit that puts a node on one line drifts, and the check shows the line
+error[canonical.drift]: the file is not in the canonical form; line 1 should be `(ada:Person {`
+ --> hand.gram:1:1
+  |
+1 | (ada:Person {name: Ada, role: lead})
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+checked 1 file(s): 1 error(s), 0 warning(s)
+exit status: 1
+
+== 6. fix --canonical writes the canonical text
+(ada:Person {
+  name: Ada
+  , role: lead
+})

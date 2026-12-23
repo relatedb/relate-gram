@@ -30,6 +30,6 @@ echo "== 3. The graph is wrong: a relationship ends at a node nobody defines"
 echo "exit status: $?"
 
 echo
-echo "== 4. Without --join each file is checked alone, and the dangling reference is only a warning"
+echo "== 4. Without --join each file is checked alone, and the dangling reference is not reported"
 "$BIN" check graph/people.gram 2>&1
 echo "exit status: $?"

@@ -1,3 +1,4 @@
 /** What the Python package does not offer (ADR-015 section 2.6): a declared file may only remove a capability. */
 {kind: "declared-capabilities"}
 (:Capability {name: "annotations", supported: false, reason: "the Python package follows the Rust crate to the annotations extension in its own spec (ADR-019)"})
+(:Capability {name: "canonical-form", supported: false, reason: "the package follows the Rust crate to the canonical form in its own spec (ADR-021)"})

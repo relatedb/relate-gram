@@ -19,10 +19,7 @@ def check(source: "bytes | str", settings: LoadSettings | None = None) -> CheckR
         plan = read(source, settings)
     except Malformed as f:
         return CheckReport(list(f.diagnostics))
+    # A node that is only referenced is not reported: gram reads a bare `(a)` as declaring it (load still warns).
     diagnostics = list(plan.diagnostics)
-    for n in plan.nodes:
-        w = n.reference_only_warning()
-        if w is not None:
-            diagnostics.append(w)
     diagnostics.sort(key=lambda d: d.span.start if d.span is not None else math.inf)
     return CheckReport(diagnostics)

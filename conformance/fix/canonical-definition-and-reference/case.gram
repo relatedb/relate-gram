@@ -1,0 +1,4 @@
+/** A reference stays a reference and an empty definition a definition (ADR-021 section 2.4). */
+{requires: ["canonical-form"], settings: {canonical: true}}
+(:Applied {code: "canonical.drift", count: 1})
+(:Warning {code: "id.reference-only"})

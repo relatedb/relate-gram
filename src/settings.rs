@@ -94,6 +94,8 @@ pub struct ExportSettings {
     pub relationship_id_property: Option<String>,
     /// The extensions that are on (ADR-019).
     pub extensions: Extensions,
+    /// The form of the text (ADR-021 section 2.6). The interchange form is the default.
+    pub form: crate::canonical::OutputForm,
 }
 
 #[cfg(test)]

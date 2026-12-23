@@ -8,8 +8,8 @@ ends at a node nobody defines. `run.sh` walks through it:
 2. `git merge` succeeds.
 3. `relate-gram check --join graph` reads the directory as one graph and exits 1, with the line and a marker under
    the reference.
-4. Without `--join`, `check` reads each file alone, where the reference is only a warning and a load would create an
-   empty node, which is the silent damage the strict check is for.
+4. Without `--join`, `check` reads each file alone, where gram reads the bare `(gram)` as declaring the node, so nothing is
+   reported and a load would create an empty node, which is the silent damage the strict check is for.
 
 As a CI job on the merged result of a pull request, which is the only place a hosted merge is covered:
 

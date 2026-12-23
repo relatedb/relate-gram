@@ -21,6 +21,14 @@ pub struct Malformed {
 
 /// A file that is readable (no syntax error), and what the profile made of it.
 pub(crate) fn read(input: &[u8], settings: &LoadSettings) -> Result<LoadPlan, Malformed> {
+    read_lowered(input, settings).map(|(plan, _)| plan)
+}
+
+/// As [`read`], and the lowering the plan was made from, for a caller that needs both.
+pub(crate) fn read_lowered(
+    input: &[u8],
+    settings: &LoadSettings,
+) -> Result<(LoadPlan, gram_frame::Lowering), Malformed> {
     let (body, base) = match input.strip_prefix(BOM) {
         Some(rest) => (rest, BOM.len()),
         None => (input, 0),
@@ -82,5 +90,6 @@ pub(crate) fn read(input: &[u8], settings: &LoadSettings) -> Result<LoadPlan, Ma
         index: &index,
         base,
     };
-    Ok(profile::build(&low, &src, settings))
+    let plan = profile::build(&low, &src, settings);
+    Ok((plan, low))
 }

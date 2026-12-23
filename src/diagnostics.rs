@@ -172,6 +172,7 @@ pub mod code {
     pub const ID_REFERENCE_ONLY: &str = "id.reference-only";
     pub const ID_UNDEFINED_REFERENCE: &str = "id.undefined-reference";
     pub const ID_MISSING: &str = "id.missing";
+    pub const CANONICAL_DRIFT: &str = "canonical.drift";
     pub const ID_PROPERTY_MISSING: &str = "id.property-missing";
     pub const MATCH_KIND_DIFFERS: &str = "match.kind-differs";
     pub const MATCH_TYPE_DIFFERS: &str = "match.type-differs";
@@ -232,6 +233,7 @@ pub mod code {
         ID_REFERENCE_ONLY,
         ID_UNDEFINED_REFERENCE,
         ID_MISSING,
+        CANONICAL_DRIFT,
         ID_PROPERTY_MISSING,
         MATCH_KIND_DIFFERS,
         MATCH_TYPE_DIFFERS,

@@ -19,7 +19,7 @@ for (const [id, dir] of collection.cases("load")) {
     const { errors, warnings } = expect.split(report.diagnostics);
     assert.deepEqual(errors, []);
     if (fileExists(c, "start.cypher")) return; // a load against stored data reports reference-only nodes only when it creates them
-    const want = caseWarnings(c).filter((w) => !w.code.startsWith("load."));
+    const want = caseWarnings(c).filter((w) => !w.code.startsWith("load.") && w.code !== "id.reference-only");
     const got = warnings.filter((w) => w.position !== null);
     assert.equal(expect.compareDiagnostics("check Warning", want, got), null);
   });

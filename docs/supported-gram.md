@@ -137,8 +137,11 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `{kind: "schema"}` | `file.kind` | Only `property-graph` files are loaded |
 | `(a)-[:R]->(b)` and `b` is defined in no input (`check --join`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
 | An element with no identifier (`check --require-ids`) | `id.missing` | Give every element an identifier |
+| A file that is not its own canonical text (`check --canonical`), such as `(a {x: 1})` on one line | `canonical.drift` | `relate-gram fix --canonical`, or `normalize --canonical`, writes the canonical text; comments are lost |
 
-These are the codes `check`, `load` and `normalize` report. The first of the last two rows is reported only by `check --join`, and the second only with `--require-ids`.
+These are the codes `check`, `load` and `normalize` report. The rows marked `check --join`, `check --require-ids` and `check --canonical` are reported only with that option.
+
+`--canonical` and `--lines` (on `export` and `normalize`) write the canonical form of ADR-021 and its one-line stream; they do not cover the `annotations` extension, and combining them is a usage error.
 
 ### Checking files as one graph
 

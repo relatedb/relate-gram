@@ -81,9 +81,9 @@ test("an unrecognized tag is a warning or an error", () => {
   assert.deepEqual(api.check("(a {s: md`x`})", { tags: "error" }).diagnostics.map((d) => d.code), ["value.tag"]);
 });
 
-test("reference-only warning", () => {
+test("a node that is only referenced is not reported by check", () => {
   const r = api.check("(a)-[:K]->(b)\n(a:A)");
-  assert.deepEqual(r.diagnostics.map((d) => [d.code, d.line, d.column]), [["id.reference-only", 1, 11]]);
+  assert.deepEqual(r.diagnostics, []);
 });
 
 test("record-not-stored warning", () => {

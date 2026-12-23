@@ -2,7 +2,6 @@
 
 import type { Frame } from "@gram-data/frame";
 import type { Diagnostic } from "./diagnostics.ts";
-import { referenceOnlyWarning } from "./profile.ts";
 import { Malformed, read } from "./read.ts";
 import type { CheckReport } from "./report.ts";
 import type { LoadSettings } from "./settings.ts";
@@ -24,11 +23,8 @@ export function check(frame: Frame, source: string | Uint8Array, settings: LoadS
     if (e instanceof Malformed) return report([...e.diagnostics], e.total);
     throw e;
   }
+  // A node that is only referenced is not reported: gram reads a bare `(a)` as declaring it (load still warns).
   const diagnostics = [...plan.diagnostics];
-  for (const n of plan.nodes) {
-    const w = referenceOnlyWarning(n);
-    if (w !== null) diagnostics.push(w);
-  }
   diagnostics.sort((a, b) => (a.span?.start ?? Infinity) - (b.span?.start ?? Infinity));
   return report(diagnostics);
 }

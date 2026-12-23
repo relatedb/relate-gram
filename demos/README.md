@@ -15,13 +15,14 @@ what the library does.
 | [06-json-is-gram](06-json-is-gram/) | **Shallow JSON is gram.** Rename a JSON object and it is a gram file with a header record; wrap JSON Lines in parentheses and each object is a node; where JSON goes beyond gram (`null`, exponents, nested objects). |
 | [07-csv-to-graph](07-csv-to-graph/) | **CSV to nodes and relationships.** Rows to nodes and a join table to relationships with awk; where quoting, types and identity make a real converter necessary. |
 | [08-merge-check](08-merge-check/) | **A merge git accepts and a check rejects.** Two branches edit different files of a graph, git merges them without a conflict, and `check --join` finds the relationship that ends at a node nobody defines. A CI gate or a `pre-merge-commit` hook. |
+| [09-canonical-form](09-canonical-form/) | **One property per line.** Two branches change different properties of one node: git conflicts on the one-line export and merges the canonical form. `check --canonical` reports a file that drifts from it, and `fix --canonical` writes the canonical text. |
 
 ## Running them
 
 From the repository root:
 
 ```bash
-cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08)
+cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08, 09)
 python -m venv .venv && . .venv/bin/activate
 pip install ./python                                   # the Python package (demos 01, 02, 04)
 npm --prefix typescript install && npm --prefix typescript run build

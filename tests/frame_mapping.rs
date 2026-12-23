@@ -21,8 +21,9 @@ fn mapping(c: Code) -> (&'static str, Vec<u8>) {
         Code::ContainmentCycle => (code::ID_KIND_CONFLICT, b"(a)-[a:R]->(b)"),
         // A bare identifier among the members of a pattern is pattern notation.
         Code::UnresolvedMember => (code::CONSTRUCT_SUBJECT_PATTERN, b"[x | y]"),
-        // Relate's own rule: a reference-only node is a warning, found from the rows.
-        Code::UnresolvedReference => (code::ID_REFERENCE_ONLY, b"(a)-[:R]->(b)"),
+        // Relate's own rule: a node that is only referenced is not reported by `check`; `load`
+        // warns, and the strict check of a stored graph errors. See the test below.
+        Code::UnresolvedReference => return (code::ID_REFERENCE_ONLY, Vec::new()),
         // A value gram-value rejects drops its element in gram-frame; relate-gram never accepts
         // it silently.
         Code::InvalidValue => (code::CONSTRUCT_UNSUPPORTED, b"(a {t: ```true\nx\n```})"),
@@ -52,6 +53,9 @@ fn every_frame_code_is_listed() {
         Code::NestingTooDeep,
     ] {
         let (want, input) = mapping(c);
+        if input.is_empty() {
+            continue;
+        }
         let report = check(&input, &LoadSettings::default());
         let got: Vec<&str> = report.diagnostics.iter().map(|d| d.code).collect();
         assert!(
@@ -133,4 +137,10 @@ fn a_bare_reference_before_a_definition_keeps_first_appearance_order() {
     let rows = common::run(&mut conn, "MATCH (n) RETURN labels(n)[0] ORDER BY id(n)");
     let got: Vec<String> = rows.iter().map(|r| common::fmt_value(&r[0])).collect();
     assert_eq!(got, ["\"A\"", "\"B\""]);
+}
+
+#[test]
+fn an_unresolved_reference_is_not_reported_by_check() {
+    let report = check(b"(a)-[:R]->(b)", &LoadSettings::default());
+    assert!(report.diagnostics.is_empty(), "{:?}", report.diagnostics);
 }
