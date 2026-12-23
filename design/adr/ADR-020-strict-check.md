@@ -30,7 +30,9 @@ The parent RFC (RFC-009, section 5.3) says what the check must find and leaves t
 
 `relate-gram check --join INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--join`, `check` behaves as it does today for every input: each file is checked alone, and no new diagnostic appears. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
 
-An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. The `file.kind` check applies to every file as it does in a load.
+An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. The `file.kind` check applies to every file as it does in a load, with one recognised kind (the next paragraph).
+
+A directory that holds a `root.gram` at its top whose record has the kind `composite-property-graph` is a layout directory (ADR-022, section 2.2; ADR-003, section 2.3). That file is read as the description of the layout and not as part of the graph: it has no elements, it is not checked by `file.kind`, and its properties `kind`, `partition` and `files` are not reported as unstored. Any other record property in it is reported as ADR-003 requires. A `root.gram` below the top, or one with another kind, is an ordinary file. The properties of the record are not validated here; `check --storage` does that (ADR-022, section 2.6). A root file named as an `INPUT` on its own is read alone and fails as ADR-003 section 2.3 says.
 
 `--join` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` is an option of `check` with or without `--join`; on any other command it is a usage error.
 
@@ -118,11 +120,11 @@ The Rust crate gets the feature first. The Python and TypeScript packages follow
 - A graph exported today fails `--join` if it holds a node with no label and no property, because export writes it as `(n0)`, which is a reference and not a definition. The canonical form (the next decision) writes such a node as `(n0 {})`, and the merge-scenario script shows the failure on today's export until then.
 - One miss is accepted and recorded: a relationship type changed on one branch while the other sets a property on the same relationship (2.4).
 - A graph divided into files that is checked one file at a time still reports references to other files as warnings, as it does now. Checking a divided graph one piece at a time with those references allowed is a separate decision (RFC-009, goal G3).
-- The names of files read under a directory follow the rule in section 7.11 of the RFC: a partition file called `w1.rel.gram` is read as having the kind `rel`, which `check` rejects (`file.kind`). The layout decision resolves it; until then strict checks of partition files use names without a second dot-separated part.
+- The names of files read under a directory follow the rule in section 7.11 of the RFC: a partition file called `w1.rel.gram` is read as having the kind `rel`, which `check` rejects (`file.kind`). ADR-022 settles it: partition files are named `p000.gram` and so on, with no second dot-separated part, and are read as the default kind.
 - Each invocation reads every file, so its cost grows with the size of the graph. A budget for 100,000 elements is set when the check is built, using the performance test that already exists (`tests/perf.rs`) as a model.
 - New diagnostic codes (`id.undefined-reference`, `id.missing`) are added to `docs/supported-gram.md`. Neither has a fix in the fixer (ADR-010, section 4): the right repair is a decision about which node was meant, not a mechanical edit.
 - The Python and TypeScript packages lack `--join` until the follow-up in 2.8, so their conformance runs skip the cases that need it.
-- Follow-up work this implies: the merge-scenario script and a demo (increment 1 of the implementation plan), the canonical form that writes empty nodes as definitions, the layout decision that settles partition file names, and the package ports after the layout is in use.
+- Follow-up work this implies: the merge-scenario script and a demo (increment 1 of the implementation plan), the canonical form that writes empty nodes as definitions, the reading of the root file (section 6), and the package ports after the layout is in use.
 
 ## 5. Amendment: the flag is `--join` (2026-12-22)
 
@@ -130,8 +132,13 @@ The flag was first called `--strict`. `relate-gram check` is already strict abou
 
 A second amendment, the same day: `--require-ids` no longer needs `--join`. The test looks at one element at a time and needs no other file, so the restriction only made the option appear to depend on the join. The library exposes the per-file test as `missing_ids`.
 
-## 6. Related
+## 6. Amendment: the root file of a layout directory (2026-12-22)
+
+ADR-022 keeps a graph as a directory with a root file of kind `composite-property-graph` (ADR-003, section 2.3). Section 2.1 now says how a directory read treats it: the file is consumed as the description of the layout, skipped by `file.kind` and its layout properties are not reported as unstored. Without this, every directory read of a layout would either fail on the root file or warn about properties that the layout uses. The diagnostic codes, exit statuses and the rules of 2.2 and 2.3 are unchanged, and the root file adds no element to the one identifier space.
+
+## 7. Related
 
 - RFCs: RFC-009. Resolves its question 7.13 (a relationship's type is part of its definition, not its identity) and the strict-check item of its section 5.8. Leaves open the case in 2.4 and the divided-piece case in goal G3.
 - Builds on: ADR-001 (identity and definition rules), ADR-009 (the command and its exit status), ADR-010 (fixes).
 - Followed by: the canonical form, which writes empty nodes as definitions.
+- Amended by ADR-022 (section 6).
