@@ -292,7 +292,7 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 
 7.2. Whether a relationship is stored with one endpoint, with both, or by itself. *Mostly answered:* with its source node's prefix, so it sorts beside its source; by itself at the one-file-per-element limit. Storing it with both ends was not measured.
 
-7.3. Whether long text belongs in the same file as the structure or beside it. Open; not measured.
+7.3. Whether long text belongs in the same file as the structure or beside it. *Answered:* in the same file, in its property; gram has no way to refer from an element to a file (ADR-021, 3.5).
 
 7.4. Whether the canonical form is enforced by a check or a hook, or only produced by export. *Answered:* produced by every writer and reported by a check; a hook is a team's choice (5.4).
 
