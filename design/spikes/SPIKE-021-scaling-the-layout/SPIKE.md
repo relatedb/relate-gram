@@ -46,6 +46,8 @@ Two days. Generating 10M elements and the git runs dominate; if S2 or S4 at 10M 
 - 2026-12-22. **S3 second pass.** The first pass gave 2 to 4 conflicts per 32 writers at every N, against a model that said they should fall with N. Cause: base identifiers `p00000123` all sort before a minted `w...` identifier, so every new node lands at the tail of its file and two writers sharing a file collide there. The second pass uses minted base identifiers (`w` + 10 characters + `.0`) so new and old identifiers interleave. Both are real cases: a graph imported with readable keys and extended by tools has the first shape.
 - 2026-12-22. **S5 two-level variant.** Added after the flat result: the same 100 commits with the files in 256 or fewer folders named by the first two hexadecimal digits.
 
+- 2026-12-23. **Canonical text.** The spike's files hold one element per line; the canonical form of ADR-021 (one property per line) is larger. `harness/canon_fmt.py` rewrites the same graph in it, and `results/canon_size.txt` has the size and the `check --join` time at 100k and 1M: 13% more bytes, the same after gzip, and the check time and memory within 1%. The other figures (merge costs, repartition line counts, git history growth) were not repeated and are one-element-per-line measurements.
+
 ## 5. Findings
 
 Every number is in `results/` (`s1_summary.md`, `s2.json`, `s3_summary.txt`, `s4.jsonl`, `s5.jsonl`, `s6.txt`).
