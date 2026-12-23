@@ -28,11 +28,11 @@ The parent RFC (RFC-009, section 5.3) says what the check must find and leaves t
 
 ### 2.1 The join flag
 
-`relate-gram check --join INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--join`, `check` behaves as it does today for every input: each file is checked alone, and no new diagnostic appears. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
+`relate-gram check --join INPUT...` reads every input as one graph and applies the rules of 2.3 across all of them. Without `--join`, a file input (or `-`) is checked alone, as it is today, and no new diagnostic appears; a directory input is read as one graph, as section 7 says. The flag is the only switch; there is no environment variable or configuration file (ADR-009, section 2.2).
 
-An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. The `file.kind` check applies to every file as it does in a load, with one recognised kind (the next paragraph).
+An `INPUT` is a file, `-` for standard input (at most once), or a directory. A directory contributes every `*.gram` file below it, in the byte order of the relative paths, skipping entries whose name starts with a dot (`.git`, `.relate`) and not following symbolic links. A file that is not gram is not read, and a directory with no gram file is a usage error. A directory input read without `--join` is a graph of its own (section 7). The `file.kind` check applies to every file as it does in a load, with one recognised kind (the next paragraph).
 
-A directory that holds a `root.gram` at its top whose record has the kind `composite-property-graph` is a layout directory (ADR-022, section 2.2; ADR-003, section 2.3). That file is read as the description of the layout and not as part of the graph: it has no elements, it is not checked by `file.kind`, and its properties `kind`, `partition` and `files` are not reported as unstored. Any other record property in it is reported as ADR-003 requires. A `root.gram` below the top, or one with another kind, is an ordinary file. The properties of the record are not validated here; `check --storage` does that (ADR-022, section 2.6). A root file named as an `INPUT` on its own is read alone and fails as ADR-003 section 2.3 says.
+A directory that holds a `root.gram` at its top whose record has the kind `composite-property-graph` is a layout directory (ADR-022, section 2.2; ADR-003, section 2.3). That file is read as the description of the layout and not as part of the graph: it has no elements, it is not checked by `file.kind`, and its properties `kind`, `partition` and `files` are not reported as unstored. Any other record property in it is reported as ADR-003 requires. A `root.gram` below the top, or one with another kind, is an ordinary file. The properties of the record are not validated here; the storage rules do that (section 7; ADR-022, section 2.6). A root file named as an `INPUT` on its own is read alone and fails as ADR-003 section 2.3 says.
 
 `--join` takes `--require-ids` (2.5) and the existing options `--tags`, `--max-errors`, `--extension` and `-q`. `--require-ids` is an option of `check` with or without `--join`; on any other command it is a usage error.
 
@@ -85,7 +85,7 @@ Exit status follows ADR-009, section 2.3: 0 when there are no errors, 1 when any
 
 The check is a command and has no hook of its own. Three recipes are documented, and the first is the one to rely on:
 
-- **A continuous-integration job** runs `relate-gram check --join DIR` on the merge result of a pull request. It is the only place hosted merges are covered.
+- **A continuous-integration job** runs `relate-gram check DIR` on the merge result of a pull request. It is the only place hosted merges are covered.
 - **A `pre-merge-commit` git hook** runs it after a clean local merge and before the merge commit is made, so a bad merge is not committed. Git does not run it for merges the user stops with `--no-commit`, and does not run it for fast-forwards.
 - **By hand**, after `git merge --no-commit` or after any pull.
 
@@ -136,9 +136,27 @@ A second amendment, the same day: `--require-ids` no longer needs `--join`. The 
 
 ADR-022 keeps a graph as a directory with a root file of kind `composite-property-graph` (ADR-003, section 2.3). Section 2.1 now says how a directory read treats it: the file is consumed as the description of the layout, skipped by `file.kind` and its layout properties are not reported as unstored. Without this, every directory read of a layout would either fail on the root file or warn about properties that the layout uses. The diagnostic codes, exit statuses and the rules of 2.2 and 2.3 are unchanged, and the root file adds no element to the one identifier space.
 
-## 7. Related
+## 7. Amendment: a directory is a graph; the storage rules (2026-12-23)
+
+`--join` widens a check from one file to a whole graph, and the storage check that ADR-023 first called `check --storage` widened it again. A user who has to learn which of two overlapping flags to pass, and what each adds, is asked to learn more than the idea behind them: a file is checked alone, a directory is a graph. The decision is:
+
+- **A directory input is read as one graph**, exactly as `--join` reads it: one identifier space, the rules of 2.2 and 2.3, the summary line of 2.6. `check DIR` and `check --join DIR` give the same result. A file input or `-` is still checked alone. Several directories are several graphs unless `--join` is given, and a mix of files and directories is one check for each file and one for each directory.
+- **`--join` remains** for the one case that needs it: reading several inputs (directories, files, standard input) as one graph. It is not needed for a single directory, and the documentation shows `check DIR` first.
+- **A layout directory also gets the storage rules.** A directory input whose root file has the kind `composite-property-graph` (ADR-022, section 2.2) is checked with `--require-ids`, the four identifier-shape codes of ADR-023, section 2.7, and the three layout codes of ADR-022, section 2.6. The root file already says that the directory is a graph in the storage profile, so no flag does. Any other directory gets the join rules only.
+- `--node-id-property` and `--relationship-id-property` with a directory input are a usage error, for the reason in 2.1. Exit statuses, diagnostic codes and severities are unchanged.
+
+Rejected alternatives:
+
+- **Keep a separate `--storage` flag.** A third scope switch for rules that the root file already declares, and one that can be forgotten on exactly the merge that needs it.
+- **Read several file inputs as one graph.** A `pre-merge-commit` or pre-commit hook passes the files that changed, and joining a subset reports references to files that were not passed.
+- **A flag to check a layout directory without the storage rules.** No case needs it: a directory in the middle of a change of file count is the one that needs the rules most.
+
+Consequences: a graph in the storage profile that is not a layout directory (a single file, say) is held to the join rules only; keeping it as a layout directory with `--files 1` brings the identifier-shape rules. The library function (`check_set`) is unchanged: the command chooses the inputs and the rules. The command gains directory inputs when the layout is built; today a directory without `--join` is an error.
+
+## 8. Related
 
 - RFCs: RFC-009. Resolves its question 7.13 (a relationship's type is part of its definition, not its identity) and the strict-check item of its section 5.8. Leaves open the case in 2.4 and the divided-piece case in goal G3.
 - Builds on: ADR-001 (identity and definition rules), ADR-009 (the command and its exit status), ADR-010 (fixes).
 - Followed by: the canonical form, which writes empty nodes as definitions.
+- Amended by ADR-022 (section 6) and by section 7, with ADR-023, section 2.7.
 - Amended by ADR-022 (section 6).

@@ -8,6 +8,8 @@ created: 2026-12-22
 
 # ADR-022: Layout for Graphs Kept in Files
 
+> Amended 2026-12-23: the storage checks are done by `check` on a layout directory, not by a `check --storage` flag (ADR-020, section 7; ADR-023, section 2.7). The rules and codes of 2.6 are unchanged.
+
 ## 1. Context
 
 A graph kept in git as one gram file is rewritten and re-merged as a whole: in SPIKE-018 every merge rewrote 6 MB, and listing the history of one element took 16 s. One file per element removes false merge conflicts, but 100,000 files took 2.75 s to open, committed three times slower (SPIKE-017, SPIKE-018), and need file names that are safe on every file system. Between the two, a graph written as a few thousand files opens for a query as fast as one file and stores scattered work in a fifth of the space (SPIKE-019: 11 MB against 55 MB for 10,000 branches at 4,096 against 256 files).
@@ -70,7 +72,7 @@ This ADR fixes the order of elements within a file. ADR-021 takes it as given an
 
 ### 2.6 Reading and checking
 
-`load`, `check` and `normalize` read a layout directory as one graph, as ADR-020 reads any directory. `check --storage` (ADR-023, section 2.7) applies three further rules to each directory input that holds a root file of kind `composite-property-graph`, with these error codes:
+`load`, `check` and `normalize` read a layout directory as one graph, as ADR-020 reads any directory. `check` (ADR-020, section 7; ADR-023, section 2.7) applies three further rules to each directory input that holds a root file of kind `composite-property-graph`, with these error codes:
 
 - `layout.root`: `root.gram` has an element, a `partition` other than `"sha256"`, or no `files`, or a `files` that is not a power of two from 1 to 65,536. A file named `root.gram` of another kind is an ordinary file.
 - `layout.file-name`: a `*.gram` file at any depth, other than `root.gram` at the top, is not named by 2.4 for this `files`, including a partition number that is not below `files`.
@@ -80,7 +82,7 @@ A directory without a `root.gram` of that kind is read as in ADR-020 and the lay
 
 ### 2.7 Changing the number of files
 
-The number of files changes only by writing the whole graph again: `export --dir DIR --files N`, with every branch merged first, replaces the partition files and the root file in one commit. Export refuses a directory that holds files and has no `root.gram` of the kind, and on a layout directory it changes only the partition files and the root file. A branch edited under the old layout then conflicts with the commit on every file it touched, which is the signal to merge the branch before the change. The count is not changed to follow the size of the graph. Merging branches written under different counts is not safe by itself: when the file names change (for example 256 to 4,096 files), an old-layout branch conflicts (modify/delete) on every file it edited, as measured in SPIKE-020, E4; when names are reused (2 to 4 files, where `p0.gram` keeps part of its elements), an old-layout branch can merge without a conflict and leave an element in a file it no longer belongs in. `check --storage` after the merge reports that as `layout.misplaced`, and is required.
+The number of files changes only by writing the whole graph again: `export --dir DIR --files N`, with every branch merged first, replaces the partition files and the root file in one commit. Export refuses a directory that holds files and has no `root.gram` of the kind, and on a layout directory it changes only the partition files and the root file. A branch edited under the old layout then conflicts with the commit on every file it touched, which is the signal to merge the branch before the change. The count is not changed to follow the size of the graph. Merging branches written under different counts is not safe by itself: when the file names change (for example 256 to 4,096 files), an old-layout branch conflicts (modify/delete) on every file it edited, as measured in SPIKE-020, E4; when names are reused (2 to 4 files, where `p0.gram` keeps part of its elements), an old-layout branch can merge without a conflict and leave an element in a file it no longer belongs in. `check` of the directory after the merge reports that as `layout.misplaced`, and is required.
 
 ## 3. Alternatives Considered
 
@@ -100,14 +102,14 @@ The number of files changes only by writing the whole graph again: `export --dir
 
 - The layout is meant for graphs of up to about 1M elements kept in git. SPIKE-021 measured it to 10M: files per writer, per-file merges and swarm merge time do not depend on the size, but Relate's open reads about 7 KB and 15 to 20 µs per element, so querying needs a store from about 300,000 elements, and every commit adds a root tree of 100 KB at 4,096 files. Above about 1M, concurrent writers are a database concern, and gram is the source, exchange and slice format.
 - A small graph under the default count writes at most one file per element, so a graph of 50 elements may be 50 small files. A person keeping a small graph in git chooses `--files 1`. The count is the one decision a graph's creator makes about size.
-- Changing the count is a flag day with a measured cost in one case (256 to 4,096 files: a repository about 19 times larger, every old-layout file in conflict, SPIKE-020, E4) and no tool support for old branches. Where file names are reused, an old branch can merge cleanly into misplaced elements, so `check --storage` runs after every merge across a change of count. A graph that outgrows its count lives with it or pays the change once.
+- Changing the count is a flag day with a measured cost in one case (256 to 4,096 files: a repository about 19 times larger, every old-layout file in conflict, SPIKE-020, E4) and no tool support for old branches. Where file names are reused, an old branch can merge cleanly into misplaced elements, so `check` runs on the directory after every merge across a change of count. A graph that outgrows its count lives with it or pays the change once.
 - The hash rule and the partition key are part of the format. A change to either moves elements between files, so it needs a new `partition` name.
 - The root file holds the graph's top-level record, which is where ADR-005 keeps graph metadata later, so the layout adds no second place for facts about the graph. A new kind, `composite-property-graph`, marks it. ADR-003 gets an amendment that names the kind, and ADR-020 one that says directory reads consume the root file and skip `file.kind` for it. `load` and `check` of the file alone give the error that points to the directory.
 - A tool that does not know the layout stops at `root.gram` with `file.kind` and loads nothing. The partition files are plain gram, so `check` on each of them still works.
 - The hub rule (ADR-023, section 2.4) relies on the byte order of 2.5.
 - Where RFC-003 adds named graphs, one such directory per graph is the form that keeps a partition from spanning graphs (RFC-009, section 5.1). How a graph's name appears in the path is RFC-003's open question 7.1 and is not settled here.
-- The ports of Python and TypeScript need the vectors of 2.3, and `check --storage` needs the three codes of 2.6 with a row each in `docs/supported-gram.md`.
-- Follow-up work: `export --dir` and `--files`; reading and writing the root file and recognising its kind, with the amendments to ADR-003 and ADR-020; `check --storage` for directories; the identifier-to-partition conformance cases; a `.gitignore` for Relate's own files written once by `export --dir`; the canonical form (ADR-021), on which the text of every file depends. RFC-009 questions 7.2 and 7.11 are answered here, and the layout half of 7.17.
+- The ports of Python and TypeScript need the vectors of 2.3, and `check` needs the three codes of 2.6 with a row each in `docs/supported-gram.md`.
+- Follow-up work: `export --dir` and `--files`; reading and writing the root file and recognising its kind, with the amendments to ADR-003 and ADR-020; the storage rules in `check` for layout directories; the identifier-to-partition conformance cases; a `.gitignore` for Relate's own files written once by `export --dir`; the canonical form (ADR-021), on which the text of every file depends. RFC-009 questions 7.2 and 7.11 are answered here, and the layout half of 7.17.
 
 ## 5. Related
 
