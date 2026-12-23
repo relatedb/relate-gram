@@ -96,7 +96,7 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 
 3.2. **A blank line between properties.** Rejected: one more scenario merged cleanly (11 of 16 against 10) for 45% more lines.
 
-3.3. **Commas at the end of a line.** Rejected: gram does not accept a trailing comma (a record that ends with one is a syntax error), so the last property would have no comma and a key added after it would rewrite the line before it. With leading commas the same cost falls on a key added before the first one. SPIKE-011 measured no difference between the styles in its scenarios, so the form follows the layout it measured.
+3.3. **Commas at the end of a line.** Rejected: gram does not accept a trailing comma (a record that ends with one is a syntax error), so the last property would have no comma and a key added after it would rewrite the line before it. With leading commas the same cost falls on a key added before the first one. SPIKE-011 measured no difference between the styles in its scenarios, so the form follows the layout it measured. A request that tree-sitter-gram parse a trailing comma is open as [gram-data/tree-sitter-gram#47](https://github.com/gram-data/tree-sitter-gram/issues/47); if it is accepted, the form here stays valid, and whether to move to trailing commas is a later decision.
 
 3.4. **Properties in the order they were set.** Rejected: the order differs between writers, and a new key then lands next to the edited one (SPIKE-011, scenario A2). Sorted keys remove that conflict.
 
