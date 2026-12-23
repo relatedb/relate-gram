@@ -1,6 +1,7 @@
 //! The `relate-gram` command: check, load, export and normalize gram files.
 
 use relate::Database;
+use relate_gram::canonical::OutputForm;
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
 use relate_gram::render::render;
@@ -18,6 +19,9 @@ USAGE
     relate-gram export --db PATH          Write the database at PATH as gram to stdout
     relate-gram normalize FILE            Print a file as canonical gram (load, then export,
                                           in a scratch in-memory database)
+    relate-gram normalize --canonical|--lines FILE
+                                          Print a file as the canonical text or as one element per line,
+                                          from the file's own parse, without a database
     relate-gram fix FILE [OPTIONS]        Correct the errors of a file that have a mechanical fix;
                                           writes FILE.fixed.gram and leaves FILE alone
 
@@ -29,6 +33,7 @@ JOIN
                       a node no input defines, an identifier defined twice, an identifier used as
                       both a node and a relationship, a relationship whose appearances disagree.
     --require-ids     Report every element that has no identifier (with --join, across all inputs).
+    --canonical       Also report each file that is not in the canonical form (`canonical.drift`).
     --join does not take --node-id-property or --relationship-id-property.
 
 OPTIONS
@@ -40,6 +45,9 @@ OPTIONS
     --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --identity auto|generate|property
                                     How `export` and `normalize` choose identifiers (default auto)
+    --canonical                     `export`, `normalize`: write the canonical text; `check`: report drift
+                                    from it; `fix`: write it (comments are lost)
+    --lines                         `export`, `normalize`: one element per line, in canonical order
     --max-errors N                  List at most N errors (default 100)
     -o, --output FILE               Write export or normalize output to FILE instead of stdout
     -q, --quiet                     Do not print warnings
@@ -75,6 +83,8 @@ struct Options {
     quiet: bool,
     join: bool,
     require_ids: bool,
+    canonical: bool,
+    lines: bool,
     load: LoadSettings,
     export: ExportSettings,
     fix: FixOptions,
@@ -131,6 +141,8 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             "-q" | "--quiet" => o.quiet = true,
             "--join" => o.join = true,
             "--require-ids" => o.require_ids = true,
+            "--canonical" => o.canonical = true,
+            "--lines" => o.lines = true,
             "--node-id-property" => {
                 let v = value(&mut it, &arg)?;
                 o.load.node_id_property = Some(v.clone());
@@ -223,6 +235,34 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             .map_err(|d| Usage(d.message))?;
         o.load.extensions = set;
         o.export.extensions = set;
+    }
+    if o.canonical && o.lines {
+        return usage("--canonical and --lines are alternatives");
+    }
+    if o.lines && !matches!(command, Command::Export | Command::Normalize) {
+        return usage("--lines is an option of export and normalize");
+    }
+    if o.canonical && matches!(command, Command::Load) {
+        return usage("--canonical is an option of check, export, normalize and fix");
+    }
+    if (o.canonical || o.lines)
+        && !o.extensions.is_empty()
+        && matches!(command, Command::Export | Command::Normalize)
+    {
+        return usage("--canonical and --lines do not cover the annotations extension");
+    }
+    match command {
+        Command::Export | Command::Normalize => {
+            o.export.form = if o.canonical {
+                OutputForm::Canonical
+            } else if o.lines {
+                OutputForm::Lines
+            } else {
+                OutputForm::Interchange
+            };
+        }
+        Command::Fix => o.fix.canonical = o.canonical,
+        _ => {}
     }
     if o.join && !matches!(command, Command::Check) {
         return usage("--join is an option of check");
@@ -346,6 +386,19 @@ fn run_join(o: &Options) -> Result<ExitCode, String> {
         }
         eprintln!("{}", render(&d.diagnostic, bytes, name));
     }
+    if o.canonical {
+        for (name, bytes) in &read_all {
+            if let Some(d) = relate_gram::canonical::drift(bytes) {
+                errors += 1;
+                if shown < o.load.max_diagnostics {
+                    shown += 1;
+                    eprintln!("{}", render(&d, bytes, name));
+                } else {
+                    hidden += 1;
+                }
+            }
+        }
+    }
     if hidden > 0 {
         eprintln!(
             "{hidden} more error(s) not shown (--max-errors {})",
@@ -398,11 +451,16 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             let (mut errors, mut warnings) = (0, 0);
             for file in &o.files {
                 let (name, bytes) = read(file)?;
-                let mut diagnostics = relate_gram::check(&bytes, &o.load).diagnostics;
+                let mut diagnostics = if o.canonical {
+                    relate_gram::check_canonical(&bytes, &o.load)
+                } else {
+                    relate_gram::check(&bytes, &o.load)
+                }
+                .diagnostics;
                 if o.require_ids {
                     diagnostics.extend(relate_gram::missing_ids(&bytes, &o.load));
-                    diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
                 }
+                diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
                 show(&diagnostics, &bytes, &name, o.quiet);
                 let (e, w) = count(&diagnostics);
                 errors += e;
@@ -464,6 +522,16 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             }
         }
         Command::Fix => return run_fix(o),
+        Command::Normalize if o.export.form != OutputForm::Interchange => {
+            let (name, bytes) = read(&o.files[0])?;
+            match relate_gram::canonical::normalize(&bytes, o.export.form) {
+                Ok(text) => emit(&text, &o.output)?,
+                Err(diagnostics) => {
+                    show(&diagnostics, &bytes, &name, false);
+                    failed = true;
+                }
+            }
+        }
         Command::Normalize => {
             let (name, bytes) = read(&o.files[0])?;
             let db = Database::open(":memory:").map_err(|e| e.to_string())?;

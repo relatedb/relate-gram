@@ -1,0 +1,4 @@
+(ada:Admin:Person {age: 36, name: Ada})
+(ada)-[`ada~k`:KNOWS {since: 2001}]->(grace)
+(empty {})
+(grace:Person {name: Grace})

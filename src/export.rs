@@ -4,6 +4,7 @@
 //! The database is read in one transaction, nodes and relationships in `id()`
 //! order. Every problem is collected before any text is produced.
 
+use crate::canonical::{self, End, Hop, Node, OutputForm, Prop, Unit};
 use crate::diagnostics::{code, Diagnostic};
 use crate::names;
 use crate::settings::{ExportSettings, IdentityMode};
@@ -386,15 +387,15 @@ impl Kind {
     }
 }
 
-/// Checks one element's properties and renders its record.
-fn record_text(
+/// Checks one element's properties and writes each value (key, text, whether an embedding).
+fn record_props(
     kind: Kind,
     id: i64,
     props: &BTreeMap<String, Value>,
     temporal: &Temporals,
     errors: &mut Vec<Diagnostic>,
-) -> String {
-    let mut parts = Vec::new();
+) -> Vec<Prop> {
+    let mut parts: Vec<Prop> = Vec::new();
     for (key, value) in props {
         if key == "@id" {
             continue; // written as the identifier, never as a key
@@ -431,7 +432,11 @@ fn record_text(
         }
         if let Some((tag, text)) = temporal.get(key) {
             match temporal_value_text(*tag, text) {
-                Ok(t) => parts.push(format!("{}: {}", names::name(key), t)),
+                Ok(t) => parts.push(Prop {
+                    key: key.clone(),
+                    text: t,
+                    embedding: false,
+                }),
                 Err(why) => errors.push(Diagnostic::error_without_span(
                     code::EXPORT_VALUE,
                     format!("{}, property `{key}`: {why}", kind.label(id)),
@@ -440,17 +445,37 @@ fn record_text(
             continue;
         }
         match value_text(value) {
-            Ok(text) => parts.push(format!("{}: {}", names::name(key), text)),
+            Ok(text) => parts.push(Prop {
+                key: key.clone(),
+                text,
+                embedding: matches!(value, Value::Vector { .. }),
+            }),
             Err(why) => errors.push(Diagnostic::error_without_span(
                 code::EXPORT_VALUE,
                 format!("{}, property `{key}`: {why}", kind.label(id)),
             )),
         }
     }
+    parts
+}
+
+/// The interchange record of an element: `{key: value, ...}`, or nothing.
+fn record_text(
+    kind: Kind,
+    id: i64,
+    props: &BTreeMap<String, Value>,
+    temporal: &Temporals,
+    errors: &mut Vec<Diagnostic>,
+) -> String {
+    let parts = record_props(kind, id, props, temporal, errors);
     if parts.is_empty() {
         String::new()
     } else {
-        format!("{{{}}}", parts.join(", "))
+        let items: Vec<String> = parts
+            .iter()
+            .map(|p| format!("{}: {}", names::name(&p.key), p.text))
+            .collect();
+        format!("{{{}}}", items.join(", "))
     }
 }
 
@@ -673,6 +698,12 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
         }
         _ => {}
     }
+    if settings.form != OutputForm::Interchange && settings.extensions.annotations() {
+        errors.push(Diagnostic::error_without_span(
+            code::EXPORT_CONFIG,
+            "the canonical form and the stream do not cover annotations; turn the `annotations` extension off",
+        ));
+    }
     if !errors.is_empty() {
         return Err(ExportFailure::new(errors));
     }
@@ -809,6 +840,34 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
         .zip(&node_names)
         .map(|(n, t)| (n.id, t.as_str()))
         .collect();
+
+    if settings.form != OutputForm::Interchange {
+        // The values were checked above; the same call writes them for the form.
+        let mut sink = Vec::new();
+        let mut doc = canonical::Document::default();
+        for (n, ident) in nodes.iter().zip(&node_names) {
+            doc.units.push(Unit::Node(Node {
+                id: Some(ident.clone()),
+                labels: n.labels.clone(),
+                props: record_props(Kind::Node, n.id, &n.props, &n.temporal, &mut sink),
+                defined: true,
+            }));
+        }
+        for (i, r) in rels.iter().enumerate() {
+            let end_of = |id: i64| End::Id(by_id.get(&id).copied().unwrap_or_default().to_string());
+            doc.units.push(Unit::Chain {
+                start: end_of(r.start),
+                hops: vec![Hop {
+                    id: Some(rel_names[i].clone()),
+                    ty: Some(r.ty.clone()),
+                    props: record_props(Kind::Relationship, r.id, &r.props, &r.temporal, &mut sink),
+                    backward: false,
+                    to: end_of(r.end),
+                }],
+            });
+        }
+        return Ok(canonical::write(&doc, settings.form));
+    }
 
     let mut out = String::new();
     for ((n, ident), record) in nodes.iter().zip(&node_names).zip(&node_records) {

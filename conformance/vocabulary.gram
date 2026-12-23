@@ -25,3 +25,4 @@
 (:Capability {name: "export"})
 (:Capability {name: "fix"})
 (:Capability {name: "annotations"})
+(:Capability {name: "canonical-form"})

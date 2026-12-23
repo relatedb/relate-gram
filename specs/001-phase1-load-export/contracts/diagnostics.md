@@ -50,7 +50,7 @@ Every error and warning has a stable `code` (listed here), a severity, a source 
 | `id.duplicate-definition` | error | a second definition; `related` holds the first | ADR-001 §2.3, §2.4 |
 | `id.endpoints-differ` | error | a repeated relationship names different endpoints | ADR-001 §2.4 |
 | `id.rel-never-defined` | error | a relationship identifier that is only referenced | ADR-001 §2.4 |
-| `id.reference-only` | warning | a node identifier that is only referenced | ADR-001 §2.3 |
+| `id.reference-only` | warning | a node identifier that is only referenced (`load` only; `check` does not report it) | ADR-001 §2.3 |
 | `id.property-missing` | warning | a definition lacks the configured identity property | ADR-001 §2.10 |
 | `match.kind-differs` | error | a stored element with this `@id` is the other kind | ADR-001 §2.7 |
 | `match.type-differs` | error | a stored relationship has a different type or endpoints | ADR-001 §2.7 |

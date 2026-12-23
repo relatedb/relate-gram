@@ -1,0 +1,2 @@
+/** The stream is the canonical elements in the same order, one per line, no blank line (ADR-021 section 2.6). */
+{requires: ["canonical-form"], settings: {form: "lines"}}

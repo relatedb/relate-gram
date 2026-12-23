@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod canonical;
 pub mod diagnostics;
 pub mod export;
 pub mod fix;
@@ -89,9 +90,20 @@ impl CheckReport {
 }
 
 /// Parse and plan `source` as a load would, without a database. It finds every
-/// error a load finds except those that depend on what a database holds (`match.*`).
+/// error a load finds except those that depend on what a database holds (`match.*`), and none of
+/// the warnings about a node that is only referenced (`id.reference-only`, which `load` still gives).
 pub fn check(source: &[u8], settings: &LoadSettings) -> CheckReport {
-    let plan = match read::read(source, settings) {
+    check_inner(source, settings, false)
+}
+
+/// [`check`], and `canonical.drift` for a file that is not its own canonical text (ADR-021 section
+/// 2.5). The file is read once for both.
+pub fn check_canonical(source: &[u8], settings: &LoadSettings) -> CheckReport {
+    check_inner(source, settings, true)
+}
+
+fn check_inner(source: &[u8], settings: &LoadSettings, canonical: bool) -> CheckReport {
+    let (plan, low) = match read::read_lowered(source, settings) {
         Ok(p) => p,
         Err(f) => {
             return CheckReport {
@@ -99,12 +111,12 @@ pub fn check(source: &[u8], settings: &LoadSettings) -> CheckReport {
             }
         }
     };
+    // A node that is only referenced is not reported: gram reads a bare `(a)` as declaring the
+    // node, and only the strict check of a stored graph asks for more (`check --join`).
     let mut diagnostics = plan.diagnostics.clone();
-    diagnostics.extend(
-        plan.nodes
-            .iter()
-            .filter_map(profile::PlannedNode::reference_only_warning),
-    );
+    if canonical {
+        diagnostics.extend(canonical::drift_of(source, &low));
+    }
     diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
     CheckReport { diagnostics }
 }

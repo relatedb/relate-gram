@@ -40,7 +40,7 @@ fn warnings_do_not_make_it_fail() {
     let r = check("(a)-[:R]->(b)\n(c {s: md`x`})");
     assert!(!r.has_errors());
     let codes: Vec<&str> = r.diagnostics.iter().map(|d| d.code).collect();
-    assert!(codes.contains(&code::ID_REFERENCE_ONLY), "{codes:?}");
+    assert!(!codes.contains(&code::ID_REFERENCE_ONLY), "{codes:?}");
     assert!(codes.contains(&code::VALUE_TAG_DROPPED), "{codes:?}");
 }
 

@@ -6,8 +6,8 @@
 #
 # A scenario is a base graph and a change on each of two branches (scenarios/<id>/). A FORM says how a
 # graph is written into the repository, so later layouts add a form here and are measured on the same
-# scenarios. The only form today is `export`: one file, written as `relate-gram normalize` writes it
-# (today's export). Environment: RELATE_GRAM, the command (default target/release/relate-gram).
+# scenarios. The forms: `export`, one file written as `relate-gram normalize` writes it (today's
+# export); `canonical`, one file written as `relate-gram normalize --canonical` writes it (ADR-021). Environment: RELATE_GRAM, the command (default target/release/relate-gram).
 #
 # Results, per scenario:
 #   ok       merged without a conflict, passed the check, and is the graph a correct merge gives
@@ -36,13 +36,14 @@ export GIT_AUTHOR_DATE="2026-01-01T00:00:00Z" GIT_COMMITTER_DATE="2026-01-01T00:
 form_write() {
   case $1 in
     export) "$RELATE_GRAM" normalize -q "$2" -o "$3/graph.gram" ;;
+    canonical) "$RELATE_GRAM" normalize -q --canonical "$2" -o "$3/graph.gram" ;;
     *) echo "run.sh: unknown form $1" >&2; exit 2 ;;
   esac
 }
 # form_join FORM DIR: print the graph in DIR as one gram text.
 form_join() {
   case $1 in
-    export) cat "$2/graph.gram" ;;
+    export|canonical) cat "$2/graph.gram" ;;
   esac
 }
 # canon TEXTFILE: the graph as sorted export lines, with generated relationship identifiers removed.

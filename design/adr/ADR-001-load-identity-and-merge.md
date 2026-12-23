@@ -8,6 +8,8 @@ created: 2026-11-06
 
 # ADR-001: Load Identity and Merge Semantics
 
+> Amended 2026-12-23: `check` no longer reports an identifier that is only referenced (2.3). Gram reads a bare `(a)` as declaring the node, so a file of toy elements such as `()` and `(a)` checks without a word; `load` still lists such identifiers in the warning, and the strict check of a stored graph (ADR-020) reports one as an error.
+
 > The amendments of 2026-11-08 (identifiers kept as `@id`, matching against the database, identity from a property) took effect on 2026-11-08, when ADR-004 (which amends Constitution III) was accepted.
 >
 > Amended 2026-12-08: §2.8 gains the reserved key `@of` (first named `@annotates`, renamed 2026-12-16), written by the loader for annotations of relationships (ADR-019).

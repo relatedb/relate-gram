@@ -83,6 +83,7 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
             "nodeIdProperty",
             "relationshipIdProperty",
             "extensions",
+            "form",
         ],
         "an export",
     )?;
@@ -92,6 +93,17 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
         extensions: extensions(s)?,
         ..ExportSettings::default()
     };
+    if let Some(f) = string(s, "form")? {
+        out.form = match f.as_str() {
+            "canonical" => relate_gram::canonical::OutputForm::Canonical,
+            "lines" => relate_gram::canonical::OutputForm::Lines,
+            other => {
+                return Err(format!(
+                    "setting `form` is `canonical` or `lines`, found `{other}`"
+                ))
+            }
+        };
+    }
     if let Some(i) = string(s, "identity")? {
         out.identity = match i.as_str() {
             "auto" => IdentityMode::Auto,
@@ -108,7 +120,11 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
 }
 
 pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
-    check_keys(s, &["relType", "direction", "octal", "annotate"], "a fix")?;
+    check_keys(
+        s,
+        &["relType", "direction", "octal", "annotate", "canonical"],
+        "a fix",
+    )?;
     let mut out = FixOptions {
         rel_type: string(s, "relType")?,
         ..FixOptions::default()
@@ -134,6 +150,15 @@ pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
                 ))
             }
         });
+    }
+    match s.get("canonical") {
+        None => {}
+        Some(Setting::Bool(b)) => out.canonical = *b,
+        Some(other) => {
+            return Err(format!(
+                "setting `canonical` must be a boolean, found {other:?}"
+            ))
+        }
     }
     match s.get("annotate") {
         None => {}

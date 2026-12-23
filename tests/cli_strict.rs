@@ -62,7 +62,7 @@ fn without_join_each_file_is_checked_alone_as_before() {
     put(&dir, "b.gram", "(a)-[:KNOWS]->(b)");
     let o = run(&["check", s(&dir.join("a.gram")), s(&dir.join("b.gram"))]);
     assert_eq!(o.status.code(), Some(0));
-    assert!(text(&o.stderr).contains("warning[id.reference-only]"));
+    assert!(!text(&o.stderr).contains("id.reference-only"));
 }
 
 #[test]

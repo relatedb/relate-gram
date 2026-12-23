@@ -52,6 +52,8 @@ def run_fix(case: Case) -> str | None:
 def run_fix_is_a_fixed_point(case: Case) -> str | None:
     """Fixing a case's `fixed.txt` again, with the same settings, changes nothing and applies nothing
     (ADR-010: the fixer is idempotent)."""
+    if "canonical" in case.settings:
+        return None  # the canonical form is not a capability of this package yet (spec 015)
     fixed = (case.dir / "fixed.txt").read_bytes()
     try:
         again = _run(case, fixed)

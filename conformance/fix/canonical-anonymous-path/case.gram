@@ -1,0 +1,4 @@
+/** A path through an anonymous node is written whole (ADR-021 section 2.2). */
+{requires: ["canonical-form"], settings: {canonical: true}}
+(:Applied {code: "canonical.drift", count: 1})
+(:Warning {code: "id.reference-only"})

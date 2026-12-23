@@ -100,6 +100,16 @@ relate-gram export --db ./people > people-out.gram
 relate-gram normalize people.gram        # the same, from a file, without a database
 ```
 
+A graph kept in git is better written in the canonical form (one property per line, in a fixed order), so that two
+edits to one element merge cleanly:
+
+```bash
+relate-gram normalize --canonical people.gram > people-canonical.gram
+relate-gram check --canonical people-canonical.gram    # reports a file that has drifted from it
+relate-gram fix --canonical people.gram                # writes the canonical text (comments are lost)
+relate-gram normalize --lines people.gram              # one element per line, for grep and other line tools
+```
+
 Exports are deterministic: the same database always gives the same text.
 
 ## Where next

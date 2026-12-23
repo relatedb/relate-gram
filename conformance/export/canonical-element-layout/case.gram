@@ -1,0 +1,2 @@
+/** The canonical form writes one property per line, keys in byte order, labels sorted, and a node with no labels and no properties as a definition (ADR-021 section 2.1). */
+{requires: ["canonical-form"], settings: {form: "canonical"}}

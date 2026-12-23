@@ -8,6 +8,8 @@ created: 2026-12-20
 
 # ADR-020: The Strict Check
 
+> Amended 2026-12-23: plain `check` no longer prints `id.reference-only` (ADR-001, section 2.3); `load` does, and the strict check reports the case as `id.undefined-reference`.
+
 ## 1. Context
 
 A gram graph kept in git is merged as text, and a text merge cannot see what the text means. Two branches can merge without a conflict into a graph that is wrong:
@@ -16,7 +18,7 @@ A gram graph kept in git is merged as text, and a text merge cannot see what the
 - one branch renames a node's identifier and the other writes a reference to the old one;
 - two branches each define the same identifier.
 
-Today `relate-gram check` cannot catch the first two, for two reasons. It reads one file at a time, so a graph divided into several files (the layout RFC-009 recommends) looks full of undefined references in every file. And a node that is only referenced and never defined is, by the load rules (ADR-001, section 2.3), not an error: the loader creates an empty node and lists the identifier in an `id.reference-only` warning. That is the right behaviour for a person who made a typo in one file, and the wrong one for a merge result, where an empty node is exactly the silent damage to detect. A relationship that is only referenced is already an error (`id.rel-never-defined`), since it has no type.
+Today `relate-gram check` cannot catch the first two, for two reasons. It reads one file at a time, so a graph divided into several files (the layout RFC-009 recommends) looks full of undefined references in every file. And a node that is only referenced and never defined is, by the load rules (ADR-001, section 2.3), not an error: the loader creates an empty node and lists the identifier in an `id.reference-only` warning, and `check` accepts it without a word. Gram reads a bare `(a)` as declaring the node, and files of toy elements such as `()` and `(a)` are ordinary interchange. That is the right behaviour for an imported file, and the wrong one for a merge result in a stored graph, where an empty node is exactly the silent damage to detect: the strict rules belong to graphs kept in files, not to the interchange of gram. A relationship that is only referenced is already an error (`id.rel-never-defined`), since it has no type.
 
 The merge scenarios measured for RFC-009 (the suite in `design/notes/2026-12-19-relate-gitops.md`, run in SPIKE-010 to SPIKE-015) show that a check with these cross-file findings removes every silent-damage case but one. In that case one branch changes a relationship's type while the other sets a property on the same relationship. The merged text is valid, and nothing in it shows that two edits met.
 
@@ -101,7 +103,7 @@ The Rust crate gets the feature first. The Python and TypeScript packages follow
 
 3.2. **A separate command (`verify` or `lint`).** Rejected: the work is the same read-and-plan pass as `check`, with the same options and diagnostics, and a second command would have to track every change to the first.
 
-3.3. **Make `id.reference-only` an error in the loader.** Rejected: ADR-001 chose a warning because in a single file a reference with no definition is most often a typo to report, and a divided graph needs the other files to tell it from a deliberate reference.
+3.3. **Make `id.reference-only` an error in the loader.** Rejected: gram reads a bare `(a)` as declaring the node, so interchange accepts it, and a divided graph needs the other files to tell a reference from a declaration.
 
 3.4. **A general option that turns every warning into an error.** Rejected: it would also fail on warnings that are not damage (a dropped tagged-string tag, a decimal that loses precision), and it could not tell a reference that is defined in another file from one that is defined nowhere.
 

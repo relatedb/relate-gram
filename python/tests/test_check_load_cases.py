@@ -20,8 +20,8 @@ def _warnings(text: str) -> set[tuple]:
     for m in re.finditer(r"\(:Warning \{([^}]*)\}\)", text):
         f = dict(re.findall(r'(\w+): ("?[^,"]*"?)', m.group(1)))
         c = f["code"].strip('"')
-        if c.startswith("load."):
-            continue
+        if c.startswith("load.") or c == "id.reference-only":
+            continue  # `load` reports these; `check` does not
         out.add((c, int(f["line"]), int(f["column"]), int(f["offset"])))
     return out
 

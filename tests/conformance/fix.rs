@@ -8,7 +8,7 @@ use super::case::{Case, Diag, Setting};
 use super::{expect, export::first_difference, settings};
 use std::collections::BTreeMap;
 
-const FIX_KEYS: [&str; 4] = ["relType", "direction", "octal", "annotate"];
+const FIX_KEYS: [&str; 5] = ["relType", "direction", "octal", "annotate", "canonical"];
 
 /// Run a `fix` case on its input and expected text.
 pub fn run_fix_text(case: &Case, input: &[u8], fixed: &[u8]) -> Result<(), String> {

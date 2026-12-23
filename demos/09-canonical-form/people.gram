@@ -1,0 +1,4 @@
+(ada:Person {name: Ada, role: engineer, age: 36, city: London})
+(bob:Person {name: Bob})
+(project:Project {name: Gram})
+(ada)-[w1:WORKS_ON {since: 2025}]->(project)

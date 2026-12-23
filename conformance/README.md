@@ -33,6 +33,7 @@ Details beyond ADR-015, found while converting the Rust tests:
 - Cypher in `start.cypher` has no `\r`, `\b` or `\f` string escapes (Relate keeps the backslash); use
   `\u000D`, `\u0008` and `\u000c`.
 - Annotation cases carry the marker text, message included, in `fixed.txt`.
+- The `form` setting of an `export` case (`canonical` or `lines`, ADR-021 section 2.6) and the `canonical` setting of a `fix` case (boolean, ADR-021 section 2.5) need the capability `canonical-form`, which an implementation declares until it offers the canonical writer. The Python and TypeScript packages declare it unsupported, so their runners skip these cases by name.
 - The `extensions` setting (ADR-019 section 2.1) is one string of extension names separated by commas,
   for a load or an export; a case that sets it requires the capability named for the extension
   (`annotations`), which an implementation declares until it offers the extension. In a `load` case the
@@ -124,4 +125,5 @@ Each diagnostic code of the library has a case, except these, each with its reas
 - `extension.unknown`: raised where a caller names the extensions (the command line, the settings of a case), never by a file, so a case file cannot reach it; `tests/cli.rs` and the settings unit test cover it.
 - `load.database-error`: a failure of the database itself while writing; no input makes Relate fail that way.
 - `id.undefined-reference`: reported only by the strict check over several inputs (ADR-020), which has no single-file case form in this collection; `tests/strict.rs` and `tests/cli_strict.rs` cover it. A multi-input case kind would amend ADR-015 and comes with the Python and TypeScript follow-up.
+- `canonical.drift`: reported only by `check --canonical` (ADR-021 section 2.5), which a reject case does not run; the fix that clears it is the `fix` cases `canonical-*`, and the unit and command tests are in `tests/canonical.rs`.
 - `id.missing`: reported only by the strict check with `--require-ids` (ADR-020); covered by `tests/strict.rs` and `tests/cli_strict.rs`, for the reason above.

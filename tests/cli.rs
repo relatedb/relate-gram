@@ -102,9 +102,9 @@ fn check_several_files_counts_them_all() {
 
 #[test]
 fn warnings_are_shown_unless_quiet() {
-    let path = fixture("valid/identity.gram");
+    let path = fixture("valid/record-only.gram");
     let loud = run(&["check", &path]);
-    assert!(text(&loud.stderr).contains("warning[id.reference-only]"));
+    assert!(text(&loud.stderr).contains("warning[file.record-not-stored]"));
     let quiet = run(&["check", "-q", &path]);
     assert!(!text(&quiet.stderr).contains("warning["));
     assert!(quiet.status.success());
@@ -616,4 +616,18 @@ fn an_unknown_extension_is_a_usage_error_and_fix_takes_none() {
     );
     let o = run(&["fix", p, "--extension", "annotations"]);
     assert_eq!(o.status.code(), Some(2));
+}
+
+#[test]
+fn a_node_that_is_only_referenced_is_not_reported_by_check() {
+    // Gram reads a bare `(a)` as declaring the node, so plain `check` accepts toy graphs quietly;
+    // only the strict check of a stored graph (`check --join`) asks for more.
+    let path = fixture("valid/identity.gram");
+    let o = run(&["check", &path]);
+    assert!(o.status.success());
+    assert!(
+        !text(&o.stderr).contains("id.reference-only"),
+        "{}",
+        text(&o.stderr)
+    );
 }
