@@ -92,13 +92,10 @@ fn block(head: &str, props: &[&Prop], tail: &str, multi: bool) -> String {
     let item = |p: &Prop| format!("{}: {}", names::name(&p.key), p.text);
     if multi {
         let mut out = format!("{head} {{\n");
-        for (i, p) in props.iter().enumerate() {
+        for p in props {
             out.push_str("  ");
-            if i > 0 {
-                out.push_str(", ");
-            }
             out.push_str(&item(p));
-            out.push('\n');
+            out.push_str(",\n");
         }
         out.push('}');
         out.push_str(tail);

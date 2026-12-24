@@ -61,8 +61,8 @@ fn the_canonical_form_merges_more_pairs_and_still_catches_the_damage() {
     ))
     .unwrap();
     assert_eq!(text, expected);
-    // Measured: 8 of 16 (specs/015-canonical-form), against 3 of 16 on today's export.
-    assert!(text.contains("merged without a conflict: 8 of 16"));
+    // Measured: 9 of 16 (specs/015-canonical-form, ADR-021 amended 2026-12-24), against 3 of 16 on today's export.
+    assert!(text.contains("merged without a conflict: 9 of 16"));
     assert!(text.contains("undetected damage (WRONG or MISS): 0"));
 }
 
@@ -85,8 +85,8 @@ fn the_layout_directory_merges_more_pairs_and_still_catches_the_damage() {
     ))
     .unwrap();
     assert_eq!(text, expected);
-    // Measured: 10 of 16 (specs/016-layout-directory), against 8 for the canonical single file.
-    assert!(text.contains("merged without a conflict: 10 of 16"));
+    // Measured: 11 of 16 (specs/016-layout-directory), against 9 for the canonical single file.
+    assert!(text.contains("merged without a conflict: 11 of 16"));
     assert!(text.contains("undetected damage (WRONG or MISS): 0"));
 }
 

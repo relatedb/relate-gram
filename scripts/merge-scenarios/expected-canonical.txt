@@ -4,7 +4,7 @@ A1   ok     set a property on two distant nodes
 A10  ok     delete a node with its relationships; edit its neighbor
 A11  FC     remove one property; set another on the same node
 A12  ok     make the same change on both branches
-A2   FC     set different properties of one node
+A2   ok     set different properties of one node
 A3   ok     set a property and add a label on one node
 A4   FC     both create a node
 A5   FC     both add a relationship of one type from one node
@@ -25,7 +25,7 @@ C4   ok     both create the same real-world person under different identifiers
 C5   c      merge a duplicate into its original; edit the duplicate
 C6   FC     change the name (the markdown vault's key); edit another property
 
-independent edit pairs merged without a conflict: 8 of 16
+independent edit pairs merged without a conflict: 9 of 16
 merged cleanly into a graph the check rejects: 2
 undetected damage (WRONG or MISS): 0
 accepted misses (ADR-020 section 2.4): 0

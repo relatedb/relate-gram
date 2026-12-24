@@ -81,7 +81,7 @@ fn the_root_file_is_the_record_in_the_canonical_form() {
     let out = export_layout(GRAPH, 256);
     assert_eq!(
         out.root,
-        "{\n  kind: composite-property-graph\n  , files: 256\n  , partition: sha256\n}\n"
+        "{\n  kind: composite-property-graph,\n  files: 256,\n  partition: sha256,\n}\n"
     );
 }
 
@@ -358,12 +358,12 @@ fn the_root_file_alone_names_the_directory_form() {
 #[test]
 fn layout_root_problems() {
     for (body, what) in [
-        ("{\n  kind: composite-property-graph\n  , partition: sha256\n}\n", "no `files`"),
-        ("{\n  kind: composite-property-graph\n  , files: 100\n  , partition: sha256\n}\n", "power of two"),
-        ("{\n  kind: composite-property-graph\n  , files: 4\n  , partition: md5\n}\n", "`md5`"),
-        ("{\n  kind: composite-property-graph\n  , files: 4\n}\n", "no `partition`"),
+        ("{\n  kind: composite-property-graph,\n  partition: sha256,\n}\n", "no `files`"),
+        ("{\n  kind: composite-property-graph,\n  files: 100,\n  partition: sha256,\n}\n", "power of two"),
+        ("{\n  kind: composite-property-graph,\n  files: 4,\n  partition: md5,\n}\n", "`md5`"),
+        ("{\n  kind: composite-property-graph,\n  files: 4,\n}\n", "no `partition`"),
         (
-            "{\n  kind: composite-property-graph\n  , files: 4\n  , partition: sha256\n}\n\n(a {})\n",
+            "{\n  kind: composite-property-graph,\n  files: 4,\n  partition: sha256,\n}\n\n(a {})\n",
             "record only",
         ),
     ] {
@@ -382,7 +382,7 @@ fn another_record_property_in_the_root_is_reported_as_not_stored() {
     put(
         &dir,
         "root.gram",
-        "{\n  kind: composite-property-graph\n  , files: 4\n  , name: people\n  , partition: sha256\n}\n",
+        "{\n  kind: composite-property-graph,\n  files: 4,\n  name: people,\n  partition: sha256,\n}\n",
     );
     let o = run(&["check", s(&dir)]);
     assert_eq!(o.status.code(), Some(0));
@@ -633,7 +633,7 @@ fn export_refuses_a_root_with_elements_and_keeps_it() {
     let db = load_into("rootel", GRAPH);
     let dir = scratch("rootel");
     let root =
-        "{\n  kind: composite-property-graph\n  , files: 2\n  , partition: sha256\n}\n(kept)\n";
+        "{\n  kind: composite-property-graph,\n  files: 2,\n  partition: sha256,\n}\n(kept)\n";
     put(&dir, "root.gram", root);
     let o = run(&["export", "--db", s(&db), "--dir", s(&dir)]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
