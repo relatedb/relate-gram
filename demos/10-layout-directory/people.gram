@@ -1,0 +1,7 @@
+(ada:Person {name: Ada, role: engineer})
+(bob:Person {name: Bob, role: designer})
+(cy:Person {name: Cy, role: analyst})
+(di:Person {name: Di, role: writer})
+(ada)-[`ada~k1`:KNOWS {since: 2020}]->(bob)
+(bob)-[`bob~k1`:KNOWS]->(cy)
+(cy)-[`cy~k1`:KNOWS]->(di)

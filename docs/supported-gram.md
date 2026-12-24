@@ -138,10 +138,29 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `(a)-[:R]->(b)` and `b` is defined in no input (`check --join`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
 | An element with no identifier (`check --require-ids`) | `id.missing` | Give every element an identifier |
 | A file that is not its own canonical text (`check --canonical`), such as `(a {x: 1})` on one line | `canonical.drift` | `relate-gram fix --canonical`, or `normalize --canonical`, writes the canonical text; comments are lost |
+| A `root.gram` of a layout directory with an element, no `files` or a `files` that is not a power of two from 1 to 65536, or a `partition` other than `sha256` (`check DIR`) | `layout.root` | Write the root file as `relate-gram export --dir` does |
+| In a layout directory, a `*.gram` file that is not `root.gram` or a partition file named for this `files` (`p00.gram` to `pff.gram` for 256), at any depth | `layout.file-name` | Move or rename the file; partition files are written only by `export --dir` |
+| In a layout directory, an element in a file other than the one its partition key selects, such as after a merge across a change of `files` | `layout.misplaced` | The message names both files; write the layout again with `export --dir` from a database loaded from the merged directory |
+| In a layout directory, a node identifier that contains `~` | `id.tilde-in-node` | `~` is reserved for relationship identifiers |
+| In a layout directory, a relationship identifier that is not `start~suffix` | `id.relationship-shape` | Name it after its start node: `` `ada~k1` `` |
+| In a layout directory, a relationship identifier whose text before `~` is not its start node | `id.source-mismatch` | Write the relationship from the node it starts at, or rename it |
+| In a layout directory, an identifier in the minted form (`w..._n.17`) whose root prefix is not `w` and 8 to 10 characters of `a-z2-7` | `id.prefix-shape` | That form is reserved for identifiers a tool mints |
 
-These are the codes `check`, `load` and `normalize` report. The rows marked `check --join`, `check --require-ids` and `check --canonical` are reported only with that option.
+These are the codes `check`, `load` and `normalize` report. The rows marked `check --join`, `check --require-ids` and `check --canonical` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
 
 `--canonical` and `--lines` (on `export` and `normalize`) write the canonical form of ADR-021 and its one-line stream; they do not cover the `annotations` extension, and combining them is a usage error.
+
+### Layout directories
+
+`relate-gram export --db PATH --dir DIR [--files N]` writes a graph as a directory (ADR-022): `root.gram` (the
+record `kind: composite-property-graph`, `files`, `partition: sha256`), one canonical partition file for each
+partition that has elements (`p000.gram` to `pfff.gram` for the default 4,096), and a `.gitignore` for the files
+Relate keeps beside a graph. An element is in the file that a hash of its identifier selects, and a relationship is
+in the file of its start node, so two people who change different elements rarely touch the same file. Every
+element needs an identifier, and a relationship's is its start node's identifier, a `~` and a suffix
+(`` `ada~k1` ``); export lists the elements that do not qualify. `check`, `load` and `normalize` take the
+directory and read it as one graph; `check DIR` adds the layout and identifier-shape rows above and implies
+`--require-ids`. The number of files changes only by `export --dir DIR --files N`, which rewrites the whole graph.
 
 ### Checking files as one graph
 

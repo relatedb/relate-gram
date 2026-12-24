@@ -653,6 +653,147 @@ fn classify(rels: &[ExRel], settings: &ExportSettings, errors: &mut Vec<Diagnost
     roles
 }
 
+/// The storage mode of export (ADR-023 section 2.6): every element has an identifier, and the
+/// identifier is one a layout can hold. Errors are added to `errors`, one per offending element.
+fn storage_mode(
+    nodes: &[ExNode],
+    rels: &[ExRel],
+    node_ident: &[Option<String>],
+    rel_ident: &[Option<String>],
+    errors: &mut Vec<Diagnostic>,
+) {
+    let known =
+        |errors: &[Diagnostic], who: &str| errors.iter().any(|e| e.message.starts_with(who));
+    let start_of: HashMap<i64, Option<&str>> = nodes
+        .iter()
+        .zip(node_ident)
+        .map(|(n, i)| (n.id, i.as_deref()))
+        .collect();
+    for (n, ident) in nodes.iter().zip(node_ident) {
+        let who = Kind::Node.label(n.id);
+        match ident {
+            None if !known(errors, &who) => errors.push(Diagnostic::error_without_span(
+                code::EXPORT_ID_MISSING,
+                format!(
+                    "{who} has no identifier; a layout directory holds only identified elements \
+                     (store the identifier as `@id`, or name a property with `--node-id-property`)"
+                ),
+            )),
+            Some(id) => {
+                for (_, m) in crate::layout::node_shape(id) {
+                    errors.push(Diagnostic::error_without_span(
+                        code::EXPORT_ID_UNUSABLE,
+                        format!("{who}: {m}"),
+                    ));
+                }
+            }
+            None => {}
+        }
+    }
+    for (r, ident) in rels.iter().zip(rel_ident) {
+        let who = Kind::Relationship.label(r.id);
+        match ident {
+            None if !known(errors, &who) => errors.push(Diagnostic::error_without_span(
+                code::EXPORT_ID_MISSING,
+                format!(
+                    "{who} has no identifier; a layout directory holds only identified elements \
+                     (a relationship identifier is its start node's identifier, `~`, and a suffix)"
+                ),
+            )),
+            Some(id) => {
+                let start = start_of.get(&r.start).copied().flatten();
+                for (_, m) in crate::layout::relationship_shape(id, start) {
+                    errors.push(Diagnostic::error_without_span(
+                        code::EXPORT_ID_UNUSABLE,
+                        format!("{who}: {m}"),
+                    ));
+                }
+            }
+            None => {}
+        }
+    }
+}
+
+/// The files of a layout of `files` partitions for a graph whose every element has an identifier
+/// that passed [`storage_mode`].
+fn layout_files(
+    nodes: &[ExNode],
+    rels: &[ExRel],
+    node_ident: &[Option<String>],
+    rel_ident: &[Option<String>],
+    files: u32,
+    errors: &mut Vec<Diagnostic>,
+) -> LayoutExport {
+    use crate::layout;
+    let by_id: HashMap<i64, &str> = nodes
+        .iter()
+        .zip(node_ident)
+        .map(|(n, i)| (n.id, i.as_deref().unwrap_or_default()))
+        .collect();
+    let mut docs: BTreeMap<u32, canonical::Document> = BTreeMap::new();
+    for (n, ident) in nodes.iter().zip(node_ident) {
+        let ident = ident.clone().unwrap_or_default();
+        docs.entry(layout::partition_of_identifier(&ident, files))
+            .or_default()
+            .units
+            .push(Unit::Node(Node {
+                labels: n.labels.clone(),
+                props: record_props(Kind::Node, n.id, &n.props, &n.temporal, errors),
+                defined: true,
+                id: Some(ident),
+            }));
+    }
+    for (r, ident) in rels.iter().zip(rel_ident) {
+        let ident = ident.clone().unwrap_or_default();
+        let end_of = |id: i64| End::Id(by_id.get(&id).copied().unwrap_or_default().to_string());
+        docs.entry(layout::partition_of_identifier(&ident, files))
+            .or_default()
+            .units
+            .push(Unit::Chain {
+                start: end_of(r.start),
+                hops: vec![Hop {
+                    id: Some(ident),
+                    ty: Some(r.ty.clone()),
+                    props: record_props(Kind::Relationship, r.id, &r.props, &r.temporal, errors),
+                    backward: false,
+                    to: end_of(r.end),
+                }],
+            });
+    }
+    let root = canonical::write(
+        &canonical::Document {
+            record: Some(vec![
+                prop("kind", layout::ROOT_KIND),
+                prop("files", &files.to_string()),
+                prop("partition", layout::PARTITION_RULE),
+            ]),
+            units: Vec::new(),
+        },
+        OutputForm::Canonical,
+    );
+    let files_out = docs
+        .into_iter()
+        .map(|(n, doc)| {
+            (
+                layout::file_name(n, files),
+                canonical::write(&doc, OutputForm::Canonical),
+            )
+        })
+        .collect();
+    LayoutExport {
+        root,
+        files: files_out,
+    }
+}
+
+fn prop(key: &str, text: &str) -> canonical::Prop {
+    canonical::Prop {
+        key: key.to_string(),
+        text: text.to_string(),
+        embedding: false,
+    }
+}
+
 /// A failed export. No text was produced.
 #[derive(Clone, Debug, thiserror::Error)]
 #[error("the export failed with {total} error(s)")]
@@ -668,8 +809,56 @@ impl ExportFailure {
     }
 }
 
+/// The files of a layout directory (ADR-022): the root file and the partition files that have
+/// elements, each as its name and canonical text.
+#[derive(Clone, Debug)]
+pub struct LayoutExport {
+    pub root: String,
+    pub files: Vec<(String, String)>,
+}
+
 /// Export the database behind `conn` as gram text (contracts/library-api.md).
 pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String, ExportFailure> {
+    match export_with(conn, settings, None)? {
+        Exported::Text(t) => Ok(t),
+        Exported::Layout(_) => unreachable!("a single file was asked for"),
+    }
+}
+
+/// Export the database behind `conn` as the files of a layout directory of `files` partitions
+/// (ADR-022 sections 2.2 to 2.5), in the storage mode of ADR-023 section 2.6: the export fails,
+/// listing the elements, for an element with no identifier, a duplicated identifier, or an
+/// identifier the layout cannot hold. Every file is in the canonical form (ADR-021).
+pub fn export_layout(
+    conn: &mut Connection,
+    settings: &ExportSettings,
+    files: u32,
+) -> Result<LayoutExport, ExportFailure> {
+    if !crate::layout::valid_files(files as u64) {
+        return Err(ExportFailure::new(vec![Diagnostic::error_without_span(
+            code::EXPORT_CONFIG,
+            format!(
+                "the number of files must be a power of two from 1 to {}",
+                crate::layout::MAX_FILES
+            ),
+        )]));
+    }
+    match export_with(conn, settings, Some(files))? {
+        Exported::Layout(l) => Ok(l),
+        Exported::Text(_) => unreachable!("a layout was asked for"),
+    }
+}
+
+enum Exported {
+    Text(String),
+    Layout(LayoutExport),
+}
+
+fn export_with(
+    conn: &mut Connection,
+    settings: &ExportSettings,
+    layout: Option<u32>,
+) -> Result<Exported, ExportFailure> {
     if conn.in_transaction() {
         return Err(ExportFailure::new(vec![Diagnostic::error_without_span(
             code::EXPORT_IN_TRANSACTION,
@@ -697,6 +886,21 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
             ));
         }
         _ => {}
+    }
+    if layout.is_some() {
+        if settings.identity == IdentityMode::Generate {
+            errors.push(Diagnostic::error_without_span(
+                code::EXPORT_CONFIG,
+                "a layout directory holds only identified elements; the `generate` mode writes \
+                 sequential identifiers, which no layout accepts",
+            ));
+        }
+        if settings.extensions.annotations() {
+            errors.push(Diagnostic::error_without_span(
+                code::EXPORT_CONFIG,
+                "a layout directory does not cover annotations; turn the `annotations` extension off",
+            ));
+        }
     }
     if settings.form != OutputForm::Interchange && settings.extensions.annotations() {
         errors.push(Diagnostic::error_without_span(
@@ -800,6 +1004,20 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
             ));
         }
     }
+    if let Some(files) = layout {
+        storage_mode(&nodes, &rels, &node_ident, &rel_ident, &mut errors);
+        if !errors.is_empty() {
+            return Err(ExportFailure::new(errors));
+        }
+        return Ok(Exported::Layout(layout_files(
+            &nodes,
+            &rels,
+            &node_ident,
+            &rel_ident,
+            files,
+            &mut errors,
+        )));
+    }
     if !errors.is_empty() {
         return Err(ExportFailure::new(errors));
     }
@@ -866,7 +1084,7 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
                 }],
             });
         }
-        return Ok(canonical::write(&doc, settings.form));
+        return Ok(Exported::Text(canonical::write(&doc, settings.form)));
     }
 
     let mut out = String::new();
@@ -935,5 +1153,5 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
         }
         out.push_str(&format!(" | {target}]\n"));
     }
-    Ok(out)
+    Ok(Exported::Text(out))
 }

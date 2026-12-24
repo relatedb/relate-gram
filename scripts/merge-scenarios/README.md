@@ -39,6 +39,15 @@ the same scenarios: `run.sh export NEWFORM` prints a section for each. `canonica
 (A1, A3, A7, A8, A9, A10, A12, C4), the damage cases are still caught, and the false conflicts left are the ones
 where both branches add a property or an element at the same place (A2, A4, A5, A6, A11, C1, C2, C6).
 
+`layout` writes a layout directory with `relate-gram export --dir` (ADR-022), 4,096 files unless `LAYOUT_FILES` says
+otherwise; its table is `expected-layout.txt`. Each scenario's relationships are renamed to `start~identifier` first,
+as ADR-023 requires. 10 of the 16 pairs merge cleanly (A1, A3, A4, A7, A8, A10, A12, C1, C2, C4), the same at 16
+files, and the damage cases B3 and C3 are still caught by `check` on the directory. SPIKE-019 measured 11 for partition
+files with one property per line at 16 files; it wrote the identifier as a property, which is the difference of
+ADR-021's amendment (A2 conflicts here). A4 and C1 (concurrent creations) merge now, since they fall in different
+files, and A9 (both create 100 nodes) and A5, A6 (both add a relationship from one node) still conflict, because the
+new elements share a file or sit side by side.
+
 ## The scenario files
 
 `scenarios/<id>/` holds `base.gram`, `ours.gram` and `theirs.gram` (the graph before and after each branch's

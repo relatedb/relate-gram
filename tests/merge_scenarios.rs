@@ -66,6 +66,30 @@ fn the_canonical_form_merges_more_pairs_and_still_catches_the_damage() {
     assert!(text.contains("undetected damage (WRONG or MISS): 0"));
 }
 
+#[test]
+fn the_layout_directory_merges_more_pairs_and_still_catches_the_damage() {
+    if !git_available() {
+        eprintln!("git not found; skipping");
+        return;
+    }
+    let root = env!("CARGO_MANIFEST_DIR");
+    let out = Command::new(format!("{root}/scripts/merge-scenarios/run.sh"))
+        .env("RELATE_GRAM", env!("CARGO_BIN_EXE_relate-gram"))
+        .arg("layout")
+        .output()
+        .expect("run the scenario script");
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    let expected = std::fs::read_to_string(format!(
+        "{root}/scripts/merge-scenarios/expected-layout.txt"
+    ))
+    .unwrap();
+    assert_eq!(text, expected);
+    // Measured: 10 of 16 (specs/016-layout-directory), against 8 for the canonical single file.
+    assert!(text.contains("merged without a conflict: 10 of 16"));
+    assert!(text.contains("undetected damage (WRONG or MISS): 0"));
+}
+
 fn writers(count: &str, forms: &[&str]) -> String {
     let root = env!("CARGO_MANIFEST_DIR");
     let out = Command::new(format!("{root}/scripts/merge-scenarios/writers.sh"))

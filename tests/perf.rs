@@ -217,3 +217,57 @@ fn the_strict_check_reads_a_hundred_thousand_elements_over_files() {
     );
     assert!(took < Duration::from_secs(5), "took {took:?}");
 }
+
+/// Spec 016 SC-003: a layout directory of 100,000 elements (50,000 nodes and 50,000 relationships
+/// over 4,096 partition files) is exported, and checked with the layout and storage rules, in
+/// about the time `check` takes on the same elements in one file (1.1 s, spec 015). The bound here
+/// is five seconds for the check.
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn a_layout_directory_of_a_hundred_thousand_elements_is_exported_and_checked() {
+    const NODES: usize = 50_000;
+    let mut src = String::new();
+    for i in 0..NODES {
+        src.push_str(&format!("(n{i}:L {{k: {i}, name: \"node {i}\"}})\n"));
+    }
+    for i in 0..NODES {
+        src.push_str(&format!(
+            "(n{i})-[`n{i}~r{i}`:T {{w: {i}}}]->(n{})\n",
+            (i * 7 + 1) % NODES
+        ));
+    }
+    let db = Database::open(":memory:").unwrap();
+    let mut conn = db.connect().unwrap();
+    relate_gram::load(&mut conn, src.as_bytes(), &Default::default()).expect("load");
+    let t = Instant::now();
+    let out = relate_gram::export_layout(&mut conn, &Default::default(), 4096).expect("export");
+    let exported = t.elapsed();
+    let mut names: Vec<String> = out.files.iter().map(|(n, _)| format!("d/{n}")).collect();
+    names.push("d/root.gram".to_string());
+    let mut texts: Vec<&[u8]> = out.files.iter().map(|(_, t)| t.as_bytes()).collect();
+    texts.push(out.root.as_bytes());
+    let inputs: Vec<relate_gram::Input> = names
+        .iter()
+        .zip(&texts)
+        .map(|(n, t)| relate_gram::Input { name: n, bytes: t })
+        .collect();
+    let t = Instant::now();
+    let report = relate_gram::check_set_layouts(
+        &inputs,
+        &Default::default(),
+        &relate_gram::SetOptions::default(),
+        &["d"],
+    )
+    .expect("accepted");
+    let took = t.elapsed();
+    println!(
+        "layout of 100,000 elements over {} files: export {exported:?}, check {took:?}",
+        out.files.len()
+    );
+    assert!(
+        !report.has_errors(),
+        "{:?}",
+        &report.diagnostics[..3.min(report.diagnostics.len())]
+    );
+    assert!(took < Duration::from_secs(5), "took {took:?}");
+}

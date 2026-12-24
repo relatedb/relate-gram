@@ -173,6 +173,13 @@ pub mod code {
     pub const ID_UNDEFINED_REFERENCE: &str = "id.undefined-reference";
     pub const ID_MISSING: &str = "id.missing";
     pub const CANONICAL_DRIFT: &str = "canonical.drift";
+    pub const LAYOUT_ROOT: &str = "layout.root";
+    pub const LAYOUT_FILE_NAME: &str = "layout.file-name";
+    pub const LAYOUT_MISPLACED: &str = "layout.misplaced";
+    pub const ID_TILDE_IN_NODE: &str = "id.tilde-in-node";
+    pub const ID_RELATIONSHIP_SHAPE: &str = "id.relationship-shape";
+    pub const ID_SOURCE_MISMATCH: &str = "id.source-mismatch";
+    pub const ID_PREFIX_SHAPE: &str = "id.prefix-shape";
     pub const ID_PROPERTY_MISSING: &str = "id.property-missing";
     pub const MATCH_KIND_DIFFERS: &str = "match.kind-differs";
     pub const MATCH_TYPE_DIFFERS: &str = "match.type-differs";
@@ -234,6 +241,13 @@ pub mod code {
         ID_UNDEFINED_REFERENCE,
         ID_MISSING,
         CANONICAL_DRIFT,
+        LAYOUT_ROOT,
+        LAYOUT_FILE_NAME,
+        LAYOUT_MISPLACED,
+        ID_TILDE_IN_NODE,
+        ID_RELATIONSHIP_SHAPE,
+        ID_SOURCE_MISMATCH,
+        ID_PREFIX_SHAPE,
         ID_PROPERTY_MISSING,
         MATCH_KIND_DIFFERS,
         MATCH_TYPE_DIFFERS,

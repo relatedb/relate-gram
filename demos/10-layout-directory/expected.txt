@@ -1,0 +1,38 @@
+== 1. Load the graph and write it as a layout directory of 16 partition files
+graph: wrote 4 partition file(s) of 16 and root.gram
+p2.gram
+p3.gram
+p8.gram
+pf.gram
+root.gram
+
+{
+  kind: composite-property-graph
+  , files: 16
+  , partition: sha256
+}
+
+== 2. A partition file is canonical gram: a node, and the relationships that start at it
+(ada:Person {
+  name: Ada
+  , role: engineer
+})
+
+(ada)-[`ada~k1`:KNOWS {
+  since: 2020
+}]->(bob)
+
+== 3. The directory is one graph
+checked 5 file(s): 0 error(s), 0 warning(s)
+exit status: 0
+
+== 4. Two branches edit different people; git merges the files without a conflict
+merged cleanly
+checked 5 file(s): 0 error(s), 0 warning(s)
+exit status: 0
+
+== 5. An element moved to the wrong file is reported, with both files
+error[layout.misplaced]: the node `bob` is in `p2.gram` but belongs in `p8.gram`
+error[layout.misplaced]: the relationship `bob~k1` is in `p2.gram` but belongs in `p8.gram`
+checked 4 file(s): 2 error(s), 0 warning(s)
+exit status: 1

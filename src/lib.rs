@@ -10,6 +10,7 @@ pub mod diagnostics;
 pub mod export;
 pub mod fix;
 pub(crate) mod fix_frame;
+pub mod layout;
 pub(crate) mod load;
 pub mod names;
 pub(crate) mod profile;
@@ -20,10 +21,12 @@ pub mod strict;
 pub mod typed;
 
 use diagnostics::{code, Diagnostic};
-pub use export::{export, ExportFailure};
+pub use export::{export, export_layout, ExportFailure, LayoutExport};
 use relate::Connection;
 use settings::LoadSettings;
-pub use strict::{check_set, missing_ids, Input, SetDiagnostic, SetOptions, SetReport};
+pub use strict::{
+    check_set, check_set_layouts, missing_ids, Input, SetDiagnostic, SetOptions, SetReport,
+};
 
 /// What a successful load did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

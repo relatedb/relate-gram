@@ -1,6 +1,6 @@
 //! The `relate-gram` command: check, load, export and normalize gram files.
 
-use relate::Database;
+use relate::{Connection, Database};
 use relate_gram::canonical::OutputForm;
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
@@ -17,6 +17,11 @@ USAGE
     relate-gram check --join INPUT...     Check files and directories as one graph (see below)
     relate-gram load FILE... --db PATH    Load files into the Relate database at PATH
     relate-gram export --db PATH          Write the database at PATH as gram to stdout
+    relate-gram export --db PATH --dir DIR [--files N]
+                                          Write the database as a layout directory: a root file and
+                                          canonical partition files (every element needs an identifier)
+    relate-gram check DIR                 Check a directory as one graph; a layout directory also gets
+                                          the layout and identifier-shape rules
     relate-gram normalize FILE            Print a file as canonical gram (load, then export,
                                           in a scratch in-memory database)
     relate-gram normalize --canonical|--lines FILE
@@ -25,7 +30,8 @@ USAGE
     relate-gram fix FILE [OPTIONS]        Correct the errors of a file that have a mechanical fix;
                                           writes FILE.fixed.gram and leaves FILE alone
 
-FILE may be `-` for standard input.
+FILE may be `-` for standard input. `check`, `load` and `normalize` also take a DIRECTORY: every
+`*.gram` file below it (names starting with a dot are skipped) is read as one graph.
 
 JOIN
     --join            Read every INPUT (a file, `-`, or a directory with its `*.gram` files below it)
@@ -48,6 +54,9 @@ OPTIONS
     --canonical                     `export`, `normalize`: write the canonical text; `check`: report drift
                                     from it; `fix`: write it (comments are lost)
     --lines                         `export`, `normalize`: one element per line, in canonical order
+    --dir DIR                       `export`: write a layout directory (ADR-022) instead of one file
+    --files N                       With --dir: the number of partition files, a power of two from 1 to
+                                    65536 (default 4096, or the count of an existing layout)
     --max-errors N                  List at most N errors (default 100)
     -o, --output FILE               Write export or normalize output to FILE instead of stdout
     -q, --quiet                     Do not print warnings
@@ -85,6 +94,8 @@ struct Options {
     require_ids: bool,
     canonical: bool,
     lines: bool,
+    dir: Option<String>,
+    files_n: Option<u32>,
     load: LoadSettings,
     export: ExportSettings,
     fix: FixOptions,
@@ -143,6 +154,19 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             "--require-ids" => o.require_ids = true,
             "--canonical" => o.canonical = true,
             "--lines" => o.lines = true,
+            "--dir" => o.dir = Some(value(&mut it, "--dir")?),
+            "--files" => {
+                let v = value(&mut it, "--files")?;
+                o.files_n = match v.parse::<u64>() {
+                    Ok(n) if relate_gram::layout::valid_files(n) => Some(n as u32),
+                    _ => {
+                        return usage(format!(
+                            "--files takes a power of two from 1 to {}, not `{v}`",
+                            relate_gram::layout::MAX_FILES
+                        ))
+                    }
+                }
+            }
             "--node-id-property" => {
                 let v = value(&mut it, &arg)?;
                 o.load.node_id_property = Some(v.clone());
@@ -235,6 +259,30 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             .map_err(|d| Usage(d.message))?;
         o.load.extensions = set;
         o.export.extensions = set;
+    }
+    if o.dir.is_some() {
+        if !matches!(command, Command::Export) {
+            return usage("--dir is an option of export");
+        }
+        if o.canonical || o.lines {
+            return usage(
+                "export --dir always writes the canonical form; --canonical and --lines do not apply",
+            );
+        }
+        if o.output.is_some() {
+            return usage("export --dir writes a directory; --output does not apply");
+        }
+        if !o.extensions.is_empty() {
+            return usage("export --dir does not cover the annotations extension");
+        }
+        if o.export.identity == IdentityMode::Generate {
+            return usage(
+                "export --dir holds only identified elements; --identity generate does not apply",
+            );
+        }
+    }
+    if o.files_n.is_some() && o.dir.is_none() {
+        return usage("--files is an option of export --dir");
     }
     if o.canonical && o.lines {
         return usage("--canonical and --lines are alternatives");
@@ -350,9 +398,46 @@ fn expand(args: &[String]) -> Result<Vec<String>, String> {
     Ok(all)
 }
 
-/// `check --join`: the inputs as one graph (ADR-020).
-fn run_join(o: &Options) -> Result<ExitCode, String> {
-    let names = expand(&o.files)?;
+/// The directories among `args` that are layout directories: they have a `root.gram` whose kind
+/// is the layout kind (ADR-022 section 2.2).
+fn layout_dirs(args: &[String]) -> Vec<String> {
+    args.iter()
+        .filter(|a| {
+            a.as_str() != "-"
+                && std::fs::read(std::path::Path::new(a).join(relate_gram::layout::ROOT_FILE))
+                    .map(|b| relate_gram::layout::is_root(&b))
+                    .unwrap_or(false)
+        })
+        .cloned()
+        .collect()
+}
+
+fn has_dir(args: &[String]) -> bool {
+    args.iter()
+        .any(|a| a != "-" && std::path::Path::new(a).is_dir())
+}
+
+/// What a check of a set of inputs found.
+struct SetOutcome {
+    files: usize,
+    errors: usize,
+    warnings: usize,
+}
+
+/// The inputs as one graph (ADR-020): `check --join`, and `check DIR`, `load DIR` and `normalize DIR`.
+/// A layout directory among them also gets the storage rules (ADR-020 section 7).
+fn set_check(args: &[String], o: &Options, drift: bool) -> Result<SetOutcome, String> {
+    if has_dir(args)
+        && (o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some())
+    {
+        return Err(
+            "--node-id-property and --relationship-id-property do not apply to a directory: a \
+             gram identifier resolves references within its own file only when identity comes \
+             from a property"
+                .to_string(),
+        );
+    }
+    let names = expand(args)?;
     let mut read_all = Vec::new();
     for file in &names {
         read_all.push(read(file)?);
@@ -361,12 +446,15 @@ fn run_join(o: &Options) -> Result<ExitCode, String> {
         .iter()
         .map(|(name, bytes)| relate_gram::Input { name, bytes })
         .collect();
-    let report = relate_gram::check_set(
+    let layouts = layout_dirs(args);
+    let layout_refs: Vec<&str> = layouts.iter().map(String::as_str).collect();
+    let report = relate_gram::check_set_layouts(
         &inputs,
         &o.load,
         &relate_gram::SetOptions {
             require_ids: o.require_ids,
         },
+        &layout_refs,
     )?;
     let (mut errors, mut warnings, mut shown, mut hidden) = (0, 0, 0, 0);
     for d in &report.diagnostics {
@@ -386,7 +474,7 @@ fn run_join(o: &Options) -> Result<ExitCode, String> {
         }
         eprintln!("{}", render(&d.diagnostic, bytes, name));
     }
-    if o.canonical {
+    if drift && o.canonical {
         for (name, bytes) in &read_all {
             if let Some(d) = relate_gram::canonical::drift(bytes) {
                 errors += 1;
@@ -405,15 +493,187 @@ fn run_join(o: &Options) -> Result<ExitCode, String> {
             o.load.max_diagnostics
         );
     }
-    println!(
-        "checked {} file(s): {errors} error(s), {warnings} warning(s)",
-        inputs.len()
-    );
-    Ok(if errors > 0 {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
+    Ok(SetOutcome {
+        files: inputs.len(),
+        errors,
+        warnings,
     })
+}
+
+/// The partition files of a directory read as a graph, in order: every file `expand` finds except
+/// the root file of a layout directory, which describes the layout and holds no elements.
+fn graph_files(dir: &str) -> Result<Vec<String>, String> {
+    let layout = !layout_dirs(&[dir.to_string()]).is_empty();
+    let root = std::path::Path::new(dir)
+        .join(relate_gram::layout::ROOT_FILE)
+        .display()
+        .to_string();
+    Ok(expand(&[dir.to_string()])?
+        .into_iter()
+        .filter(|f| !(layout && *f == root))
+        .collect())
+}
+
+/// The files of a directory read as a graph, as one text.
+fn joined_text(dir: &str) -> Result<Vec<u8>, String> {
+    let mut all = Vec::new();
+    for f in graph_files(dir)? {
+        all.extend_from_slice(&read(&f)?.1);
+        if !all.ends_with(b"\n") {
+            all.push(b'\n');
+        }
+    }
+    Ok(all)
+}
+
+/// Load a directory into the database: check it as one graph first (nothing is loaded when it has
+/// errors), then load its files in order. Returns whether it failed.
+fn load_dir(conn: &mut Connection, dir: &str, o: &Options, summary: bool) -> Result<bool, String> {
+    let outcome = set_check(&[dir.to_string()], o, true)?;
+    if outcome.errors > 0 {
+        eprintln!(
+            "{dir}: not loaded ({} error(s)); the database is unchanged\n",
+            outcome.errors
+        );
+        return Ok(true);
+    }
+    // The files are loaded as one text: the check above found what a single file cannot show, and
+    // a load per file costs a scan of the database for each of them (4,096 files took 4 minutes
+    // for 100,000 elements, against 3 seconds for one).
+    let all = joined_text(dir)?;
+    let mut settings = o.load.clone();
+    settings.file_name = None;
+    let total = match relate_gram::load(conn, &all, &settings) {
+        Ok(report) => {
+            let diags: Vec<Diagnostic> = report
+                .diagnostics
+                .into_iter()
+                .filter(|d| d.code != "id.reference-only" && d.is_error())
+                .collect();
+            show(&diags, &all, dir, o.quiet);
+            report.counts
+        }
+        Err(f) => {
+            show(&f.diagnostics, &all, dir, o.quiet);
+            eprintln!(
+                "{dir}: not loaded ({} error(s)); the database is unchanged\n",
+                f.total
+            );
+            return Ok(true);
+        }
+    };
+    if summary {
+        println!(
+            "{dir}: {} node(s) and {} relationship(s) created, {} and {} updated",
+            total.nodes_created,
+            total.relationships_created,
+            total.nodes_updated,
+            total.relationships_updated
+        );
+    }
+    Ok(false)
+}
+
+/// `export --dir`: write the database as a layout directory (ADR-022).
+fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
+    use relate_gram::layout;
+    let dir = std::path::Path::new(o.dir.as_deref().unwrap_or_default());
+    let mut existing: Option<u32> = None;
+    let mut is_layout = false;
+    if dir.exists() {
+        if !dir.is_dir() {
+            return Err(format!("{} is not a directory", dir.display()));
+        }
+        let root = dir.join(layout::ROOT_FILE);
+        let root_bytes = std::fs::read(&root).ok().filter(|b| layout::is_root(b));
+        if let Some(bytes) = root_bytes {
+            is_layout = true;
+            let (r, diags) = layout::check_root(&bytes);
+            if r.files.is_none() || diags.iter().any(|d| d.is_error()) {
+                show(&diags, &bytes, &root.display().to_string(), false);
+                return Err(format!(
+                    "{} is not a valid root file; correct it, or remove it and the partition files",
+                    root.display()
+                ));
+            }
+            existing = r.files;
+        } else {
+            let entries = std::fs::read_dir(dir)
+                .map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
+            let mut holds = false;
+            for e in entries {
+                let e = e.map_err(|e| e.to_string())?;
+                if !e.file_name().to_string_lossy().starts_with('.') {
+                    holds = true;
+                }
+            }
+            if holds {
+                return Err(format!(
+                    "{} holds files and no layout root (a `{}` of kind `{}`); \
+                     export --dir writes only into an empty directory or a layout directory",
+                    dir.display(),
+                    layout::ROOT_FILE,
+                    layout::ROOT_KIND
+                ));
+            }
+        }
+    }
+    let files = o.files_n.or(existing).unwrap_or(layout::DEFAULT_FILES);
+    let db = open(o.db.as_deref().unwrap_or_default())?;
+    let mut conn = db.connect().map_err(|e| e.to_string())?;
+    let out = match relate_gram::export_layout(&mut conn, &o.export, files) {
+        Ok(out) => out,
+        Err(f) => {
+            show(&f.diagnostics, b"", "", false);
+            eprintln!("not exported ({} error(s))", f.total);
+            return Ok(ExitCode::from(1));
+        }
+    };
+    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    let mut written: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for (name, text) in &out.files {
+        write_atomically(&dir.join(name), text.as_bytes(), None)?;
+        written.insert(name.clone());
+    }
+    write_atomically(&dir.join(layout::ROOT_FILE), out.root.as_bytes(), None)?;
+    let ignore = dir.join(".gitignore");
+    if !ignore.exists() {
+        write_atomically(&ignore, layout::GITIGNORE.as_bytes(), None)?;
+    }
+    // Partition files of the earlier layout (or of partitions that are now empty) are removed.
+    let mut removed = 0;
+    if is_layout {
+        for e in std::fs::read_dir(dir).map_err(|e| e.to_string())?.flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let partition_name = [Some(files), existing]
+                .into_iter()
+                .flatten()
+                .any(|f| layout::parse_file_name(&name, f).is_some());
+            if partition_name
+                && !written.contains(&name)
+                && e.file_type().map(|t| t.is_file()).unwrap_or(false)
+            {
+                std::fs::remove_file(e.path()).map_err(|e| format!("cannot remove {name}: {e}"))?;
+                removed += 1;
+            }
+        }
+    }
+    println!(
+        "{}: wrote {} partition file(s) of {files} and {}{}",
+        dir.display(),
+        out.files.len(),
+        layout::ROOT_FILE,
+        if removed > 0 {
+            format!("; removed {removed} file(s) of the earlier layout")
+        } else {
+            String::new()
+        }
+    );
+    Ok(ExitCode::SUCCESS)
+}
+
+fn is_dir(arg: &str) -> bool {
+    arg != "-" && std::path::Path::new(arg).is_dir()
 }
 
 fn show(diags: &[Diagnostic], source: &[u8], name: &str, quiet: bool) {
@@ -446,10 +706,25 @@ fn open(path: &str) -> Result<Database, String> {
 fn run(command: Command, o: Options) -> Result<ExitCode, String> {
     let mut failed = false;
     match command {
-        Command::Check if o.join => return run_join(&o),
+        Command::Check if o.join => {
+            let r = set_check(&o.files, &o, true)?;
+            println!(
+                "checked {} file(s): {} error(s), {} warning(s)",
+                r.files, r.errors, r.warnings
+            );
+            failed = r.errors > 0;
+        }
         Command::Check => {
-            let (mut errors, mut warnings) = (0, 0);
+            let (mut errors, mut warnings, mut checked) = (0, 0, 0);
             for file in &o.files {
+                if file != "-" && std::path::Path::new(file).is_dir() {
+                    let r = set_check(std::slice::from_ref(file), &o, true)?;
+                    errors += r.errors;
+                    warnings += r.warnings;
+                    checked += r.files;
+                    continue;
+                }
+                checked += 1;
                 let (name, bytes) = read(file)?;
                 let mut diagnostics = if o.canonical {
                     relate_gram::check_canonical(&bytes, &o.load)
@@ -466,16 +741,20 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                 errors += e;
                 warnings += w;
             }
-            println!(
-                "checked {} file(s): {errors} error(s), {warnings} warning(s)",
-                o.files.len()
-            );
+            println!("checked {checked} file(s): {errors} error(s), {warnings} warning(s)");
             failed = errors > 0;
         }
         Command::Load => {
             let db = open(o.db.as_deref().unwrap_or_default())?;
             let mut conn = db.connect().map_err(|e| e.to_string())?;
             for file in &o.files {
+                if file != "-" && std::path::Path::new(file).is_dir() {
+                    if load_dir(&mut conn, file, &o, true)? {
+                        failed = true;
+                        break;
+                    }
+                    continue;
+                }
                 let (name, bytes) = read(file)?;
                 let mut settings = o.load.clone();
                 settings.file_name = Some(name.clone());
@@ -509,6 +788,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                 }
             }
         }
+        Command::Export if o.dir.is_some() => return run_export_dir(&o),
         Command::Export => {
             let db = open(o.db.as_deref().unwrap_or_default())?;
             let mut conn = db.connect().map_err(|e| e.to_string())?;
@@ -522,6 +802,40 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             }
         }
         Command::Fix => return run_fix(o),
+        Command::Normalize if o.export.form != OutputForm::Interchange && is_dir(&o.files[0]) => {
+            // A directory is read as one graph (ADR-020 section 7) and written as one text.
+            let dir = &o.files[0];
+            let outcome = set_check(std::slice::from_ref(dir), &o, false)?;
+            if outcome.errors > 0 {
+                eprintln!("{dir}: not normalized ({} error(s))", outcome.errors);
+                failed = true;
+            } else {
+                let all = joined_text(dir)?;
+                match relate_gram::canonical::normalize(&all, o.export.form) {
+                    Ok(text) => emit(&text, &o.output)?,
+                    Err(diagnostics) => {
+                        show(&diagnostics, &all, dir, false);
+                        failed = true;
+                    }
+                }
+            }
+        }
+        Command::Normalize if is_dir(&o.files[0]) => {
+            let dir = &o.files[0];
+            let db = Database::open(":memory:").map_err(|e| e.to_string())?;
+            let mut conn = db.connect().map_err(|e| e.to_string())?;
+            if load_dir(&mut conn, dir, &o, false)? {
+                failed = true;
+            } else {
+                match relate_gram::export(&mut conn, &o.export) {
+                    Ok(text) => emit(&text, &o.output)?,
+                    Err(f) => {
+                        show(&f.diagnostics, b"", "", false);
+                        failed = true;
+                    }
+                }
+            }
+        }
         Command::Normalize if o.export.form != OutputForm::Interchange => {
             let (name, bytes) = read(&o.files[0])?;
             match relate_gram::canonical::normalize(&bytes, o.export.form) {
