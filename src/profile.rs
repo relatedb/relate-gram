@@ -348,6 +348,14 @@ fn kind_name(v: &GramValue) -> String {
 }
 
 fn kind_message(kind: &str) -> String {
+    if kind == crate::layout::ROOT_KIND {
+        return "this file describes a directory of partition files; pass the directory"
+            .to_string();
+    }
+    unsupported_kind_message(kind)
+}
+
+fn unsupported_kind_message(kind: &str) -> String {
     format!("relate-gram loads only kind '{SUPPORTED_KIND}'; this file is kind '{kind}'")
 }
 
@@ -413,7 +421,7 @@ impl Profile<'_> {
             if kind != SUPPORTED_KIND {
                 self.diags.push(Diagnostic::error_without_span(
                     code::FILE_KIND,
-                    kind_message(kind),
+                    unsupported_kind_message(kind),
                 ));
             }
         }
@@ -767,6 +775,8 @@ impl Profile<'_> {
         };
         let row = row.clone();
         let props = self.low.provenance.props_of(0).to_vec();
+        let layout_root = matches!(row.props.get("kind"),
+            Some(GramValue::String(k)) if k == crate::layout::ROOT_KIND);
         for p in &props {
             if p.key != "kind" {
                 continue;
@@ -789,6 +799,7 @@ impl Profile<'_> {
             .iter()
             .map(|(k, _)| k.as_str())
             .filter(|k| *k != "kind")
+            .filter(|k| !(layout_root && matches!(*k, "files" | "partition")))
             .collect();
         if !keys.is_empty() {
             let last = props.last().map(|p| p.value_span.end);

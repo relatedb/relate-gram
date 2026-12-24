@@ -8,6 +8,8 @@ created: 2026-11-06
 
 # ADR-002: Export Identity
 
+> Amended 2026-12-24 (spec 016): `export --dir DIR [--files N]` is the storage mode of ADR-023 section 2.6. It writes a layout directory (ADR-022) and never writes the sequential `n0`/`r0` identifiers of section 2.3: an element with no identifier, a duplicate, a `~` in a node identifier or a malformed relationship identifier fails the export, listing the elements, as section 2.7 does. The single-file export is unchanged.
+>
 > The amendments of 2026-11-08 (stored `@id` written as the identifier, shared settings with the load) took effect on 2026-11-08, when ADR-004 (which amends Constitution III) was accepted.
 >
 > Amended 2026-11-09: §2.5 now says how a label is written (with ADR-008), and §2.6 how a leading slash in a quoted name is written (ADR-006 §2.5).

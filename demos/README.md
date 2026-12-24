@@ -16,13 +16,14 @@ what the library does.
 | [07-csv-to-graph](07-csv-to-graph/) | **CSV to nodes and relationships.** Rows to nodes and a join table to relationships with awk; where quoting, types and identity make a real converter necessary. |
 | [08-merge-check](08-merge-check/) | **A merge git accepts and a check rejects.** Two branches edit different files of a graph, git merges them without a conflict, and `check --join` finds the relationship that ends at a node nobody defines. A CI gate or a `pre-merge-commit` hook. |
 | [09-canonical-form](09-canonical-form/) | **One property per line.** Two branches change different properties of one node: git conflicts on the one-line export and merges the canonical form. `check --canonical` reports a file that drifts from it, and `fix --canonical` writes the canonical text. |
+| [10-layout-directory](10-layout-directory/) | **A graph as a directory of files.** `export --dir` writes a root file and canonical partition files; two branches edit different people and git merges them; `check` on the directory gates the result and reports an element in the wrong file. |
 
 ## Running them
 
 From the repository root:
 
 ```bash
-cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08, 09)
+cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08, 09, 10)
 python -m venv .venv && . .venv/bin/activate
 pip install ./python                                   # the Python package (demos 01, 02, 04)
 npm --prefix typescript install && npm --prefix typescript run build

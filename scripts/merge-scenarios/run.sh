@@ -7,7 +7,11 @@
 # A scenario is a base graph and a change on each of two branches (scenarios/<id>/). A FORM says how a
 # graph is written into the repository, so later layouts add a form here and are measured on the same
 # scenarios. The forms: `export`, one file written as `relate-gram normalize` writes it (today's
-# export); `canonical`, one file written as `relate-gram normalize --canonical` writes it (ADR-021). Environment: RELATE_GRAM, the command (default target/release/relate-gram).
+# export); `canonical`, one file written as `relate-gram normalize --canonical` writes it (ADR-021);
+# `layout`, a layout directory written as `relate-gram export --dir` writes it (ADR-022), with
+# LAYOUT_FILES partition files (default 4096). The scenarios name relationships `w1`; the layout form
+# renames each to `start~w1` (and gives a relationship with no identifier one), as ADR-023 requires.
+# Environment: RELATE_GRAM, the command (default target/release/relate-gram).
 #
 # Results, per scenario:
 #   ok       merged without a conflict, passed the check, and is the graph a correct merge gives
@@ -32,9 +36,19 @@ export GIT_AUTHOR_NAME=scenario GIT_AUTHOR_EMAIL=scenario@example.invalid
 export GIT_COMMITTER_NAME=scenario GIT_COMMITTER_EMAIL=scenario@example.invalid
 export GIT_AUTHOR_DATE="2026-01-01T00:00:00Z" GIT_COMMITTER_DATE="2026-01-01T00:00:00Z"
 
+# layout_source FILE: the graph with relationship identifiers in the form of ADR-023 section 2.4.
+layout_source() {
+  sed -E \
+    -e 's/^\(([^)]+)\)-\[:([A-Za-z0-9_]+)([^]]*)\]->\(([^)]+)\)/(\1)-[`\1~to-\4-\2`:\2\3]->(\4)/' \
+    -e 's/^\(([^)]+)\)-\[([A-Za-z0-9_]+)([]:{ ])/(\1)-[`\1~\2`\3/' "$1"
+}
 # form_write FORM SOURCE DIR: write the graph in SOURCE into DIR as the form lays it out.
 form_write() {
   case $1 in
+    layout)
+      layout_source "$2" > "$work/layout-source.gram"
+      rm -rf "$work/layout-db" && "$RELATE_GRAM" load -q "$work/layout-source.gram" --db "$work/layout-db" >/dev/null &&
+        "$RELATE_GRAM" export --db "$work/layout-db" --dir "$3" --files "${LAYOUT_FILES:-4096}" >/dev/null ;;
     export) "$RELATE_GRAM" normalize -q "$2" -o "$3/graph.gram" ;;
     canonical) "$RELATE_GRAM" normalize -q --canonical "$2" -o "$3/graph.gram" ;;
     *) echo "run.sh: unknown form $1" >&2; exit 2 ;;
@@ -44,6 +58,14 @@ form_write() {
 form_join() {
   case $1 in
     export|canonical) cat "$2/graph.gram" ;;
+    layout) "$RELATE_GRAM" normalize -q --canonical "$2" ;;
+  esac
+}
+# form_expected FORM FILE: the expected graph, with identifiers as the form writes them.
+form_expected() {
+  case $1 in
+    layout) layout_source "$2" ;;
+    *) cat "$2" ;;
   esac
 }
 # canon TEXTFILE: the graph as sorted export lines, with generated relationship identifiers removed.
@@ -80,14 +102,15 @@ for form in ${@:-export}; do
       conflict)
         case $expect in clean) result=FC ;; *) result=c ;; esac ;;
       clean)
-        if ! "$RELATE_GRAM" check --join -q "$repo" >/dev/null 2>&1; then
+        if ! "$RELATE_GRAM" check -q "$repo" >/dev/null 2>&1; then
           result=caught
         else
           case $expect in
             conflict) if [ "$miss" = yes ]; then result='miss*'; else result=MISS; fi ;;
             *)
               form_join "$form" "$repo" > "$work/merged.gram"
-              if [ "$(canon "$work/merged.gram")" = "$(canon "$dir/expected.gram")" ]; then result=ok; else result=WRONG; fi ;;
+              form_expected "$form" "$dir/expected.gram" > "$work/expected.gram"
+              if [ "$(canon "$work/merged.gram")" = "$(canon "$work/expected.gram")" ]; then result=ok; else result=WRONG; fi ;;
           esac
         fi ;;
     esac

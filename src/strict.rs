@@ -7,6 +7,7 @@
 //! is involved.
 
 use crate::diagnostics::{code, Diagnostic, Span};
+use crate::layout;
 use crate::profile::{LoadPlan, PlannedNode, PlannedRel};
 use crate::read;
 use crate::settings::LoadSettings;
@@ -21,9 +22,14 @@ pub struct Input<'a> {
 
 /// Options of the strict check beyond the load settings (ADR-020 section 2.5).
 #[derive(Clone, Copy, Debug, Default)]
-pub struct SetOptions {
+pub struct SetOptions<'a> {
     /// Report every element that has no identifier as an error (`id.missing`).
     pub require_ids: bool,
+    /// The layout directories among the inputs (ADR-020 section 7). The inputs below such a
+    /// directory are read with the storage rules: `--require-ids`, the layout codes of ADR-022
+    /// section 2.6 and the identifier-shape codes of ADR-023 section 2.7. The directory's root
+    /// file is one of the inputs; it is checked as a root and not read as part of the graph.
+    pub layouts: &'a [&'a str],
 }
 
 /// A diagnostic and the input it belongs to.
@@ -63,6 +69,22 @@ fn at(inputs: &[Input], p: Place) -> String {
     format!("{}:{}:{}", inputs[p.input].name, p.span.line, p.span.column)
 }
 
+/// The path of `name` below `dir`, when it is below it.
+fn below<'a>(name: &'a str, dir: &str) -> Option<&'a str> {
+    let rest = name.strip_prefix(dir)?;
+    if dir.ends_with('/') {
+        Some(rest)
+    } else {
+        rest.strip_prefix('/')
+    }
+}
+
+/// A layout directory among the inputs: its path and the number of files its root file declares.
+struct Layout<'a> {
+    dir: &'a str,
+    files: Option<u32>,
+}
+
 fn endpoint_keys(plan: &LoadPlan, r: &PlannedRel) -> (Option<String>, Option<String>) {
     let key = |i: usize| plan.nodes.get(i).and_then(|n: &PlannedNode| n.key.clone());
     (key(r.start), key(r.end))
@@ -99,6 +121,61 @@ fn missing_ids_in(plan: &LoadPlan) -> Vec<Diagnostic> {
     out
 }
 
+/// The storage rules for one partition file of a layout: the identifier shape of every defined
+/// element (ADR-023 section 2.7) and, when the file is a partition file of a known layout, that
+/// every defined element is in the file its partition key selects (ADR-022 section 2.6).
+fn storage_rules(
+    plan: &LoadPlan,
+    files: Option<u32>,
+    partition: Option<u32>,
+    mut report: impl FnMut(Diagnostic),
+) {
+    let misplaced = |key: &str, what: &str, span: Span, report: &mut dyn FnMut(Diagnostic)| {
+        let (Some(files), Some(here)) = (files, partition) else {
+            return;
+        };
+        let belongs = layout::partition_of_identifier(key, files);
+        if belongs != here {
+            report(Diagnostic::error(
+                code::LAYOUT_MISPLACED,
+                span,
+                format!(
+                    "the {what} `{key}` is in `{}` but belongs in `{}`",
+                    layout::file_name(here, files),
+                    layout::file_name(belongs, files)
+                ),
+            ));
+        }
+    };
+    for n in plan.nodes.iter().filter(|n| n.defined) {
+        let Some(key) = &n.key else { continue };
+        let shape = layout::node_shape(key);
+        let tilde = shape.iter().any(|(c, _)| *c == code::ID_TILDE_IN_NODE);
+        for (c, m) in shape {
+            report(Diagnostic::error(c, n.span, m));
+        }
+        if !tilde {
+            misplaced(key, "node", n.span, &mut report);
+        }
+    }
+    for r in plan
+        .rels
+        .iter()
+        .filter(|r| r.defined && r.annotation.is_none())
+    {
+        let Some(key) = &r.key else { continue };
+        let start = plan.nodes.get(r.start).and_then(|n| n.key.as_deref());
+        let shape = layout::relationship_shape(key, start);
+        let bad = shape.iter().any(|(c, _)| *c != code::ID_PREFIX_SHAPE);
+        for (c, m) in shape {
+            report(Diagnostic::error(c, r.span, m));
+        }
+        if !bad {
+            misplaced(key, "relationship", r.span, &mut report);
+        }
+    }
+}
+
 /// The `id.missing` errors of one file read on its own (`check --require-ids` without `--join`,
 /// ADR-020 section 2.5). A file that does not read gives none; `check` already reports why.
 pub fn missing_ids(source: &[u8], settings: &LoadSettings) -> Vec<Diagnostic> {
@@ -125,10 +202,66 @@ pub fn check_set(
         );
     }
 
+    // The layout directories: each root file says how many files the layout has.
+    let mut layouts: Vec<Layout> = Vec::new();
+    let mut out: Vec<SetDiagnostic> = Vec::new();
+    let mut layout_of: Vec<Option<usize>> = vec![None; inputs.len()];
+    let mut is_root: Vec<bool> = vec![false; inputs.len()];
+    for dir in options.layouts {
+        let li = layouts.len();
+        let mut files = None;
+        for (i, input) in inputs.iter().enumerate() {
+            let Some(rel) = below(input.name, dir) else {
+                continue;
+            };
+            layout_of[i] = Some(li);
+            if rel == layout::ROOT_FILE {
+                is_root[i] = true;
+                let (root, diags) = layout::check_root(input.bytes);
+                files = root.files;
+                out.extend(diags.into_iter().map(|d| SetDiagnostic {
+                    input: i,
+                    diagnostic: d,
+                }));
+            }
+        }
+        layouts.push(Layout { dir, files });
+    }
+    // The name of every other file of a layout must be the name of one of its partitions.
+    let mut partition_of_file: Vec<Option<u32>> = vec![None; inputs.len()];
+    for (i, input) in inputs.iter().enumerate() {
+        let (Some(li), false) = (layout_of[i], is_root[i]) else {
+            continue;
+        };
+        let Some(files) = layouts[li].files else {
+            continue;
+        };
+        let rel = below(input.name, layouts[li].dir).unwrap_or(input.name);
+        match layout::parse_file_name(rel, files) {
+            Some(n) => partition_of_file[i] = Some(n),
+            None => out.push(SetDiagnostic {
+                input: i,
+                diagnostic: Diagnostic::error_without_span(
+                    code::LAYOUT_FILE_NAME,
+                    format!(
+                        "`{rel}` is not the name of a partition file of this layout of {files} \
+                         file(s), such as `{}`; a layout directory holds `{}` and files named like \
+                         that",
+                        layout::file_name(0, files),
+                        layout::ROOT_FILE
+                    ),
+                ),
+            }),
+        }
+    }
+
     // Read every input; keep what each says on its own.
     let mut plans: Vec<Option<LoadPlan>> = Vec::new();
-    let mut out: Vec<SetDiagnostic> = Vec::new();
     for (i, input) in inputs.iter().enumerate() {
+        if is_root[i] {
+            plans.push(None); // consumed as the description of the layout
+            continue;
+        }
         let mut s = settings.clone();
         s.file_name = Some(input.name.to_string());
         match read::read(input.bytes, &s) {
@@ -273,10 +406,15 @@ pub fn check_set(
             }
             push(&mut out, i, d.clone());
         }
-        if options.require_ids {
+        if options.require_ids || layout_of[i].is_some() {
             for d in missing_ids_in(plan) {
                 push(&mut out, i, d);
             }
+        }
+        if let Some(li) = layout_of[i] {
+            storage_rules(plan, layouts[li].files, partition_of_file[i], |d| {
+                push(&mut out, i, d)
+            });
         }
         for n in &plan.nodes {
             let Some(key) = &n.key else { continue };

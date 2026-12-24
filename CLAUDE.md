@@ -65,6 +65,8 @@ from `.claude/skills/`.
 
 - **Canonical form** (ADR-021, spec 015): `src/canonical.rs` is the one writer (`--canonical`, `--lines` on `export` and `normalize`; `check --canonical` reports `canonical.drift`; `fix --canonical` writes it). The default of `export` stays the interchange form until `export --dir` ships (increment 3). `scripts/merge-scenarios/run.sh canonical` measures it (8 of 16 pairs).
 
+- **Layout directory** (ADR-022, ADR-023 section 2.7, spec 016): `src/layout.rs` holds the pure rules (SHA-256 partition, file names, root file, identifier shape); `export --dir DIR [--files N]` writes a root file and canonical partition files (storage mode: every element needs an identifier); `check`, `load` and `normalize` read a directory as one graph, and `check` on a directory with a `root.gram` of kind `composite-property-graph` adds `layout.root`, `layout.file-name`, `layout.misplaced` and the identifier-shape codes. `scripts/merge-scenarios/run.sh layout` measures it (10 of 16 pairs); `conformance/layout-vectors.txt` carries the partition vectors.
+
 ## Command
 
 `relate-gram check|load|export|normalize|fix` (ADR-009 and ADR-010; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in

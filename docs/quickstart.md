@@ -112,6 +112,21 @@ relate-gram normalize --lines people.gram              # one element per line, f
 
 Exports are deterministic: the same database always gives the same text.
 
+## 8. Keep a graph in git as a directory
+
+For a graph that several people edit, write it as a directory of partition files. Every element needs an
+identifier, and a relationship's is its start node's identifier, a `~` and a suffix (`` `ada~k1` ``):
+
+```bash
+relate-gram export --db ./people --dir people-graph --files 16   # a root file and canonical partition files
+relate-gram check people-graph                                   # the directory is one graph
+relate-gram load people-graph --db ./copy                        # and loads as one
+```
+
+Commit the directory. Two branches that edit different elements merge with plain git, and `check people-graph`
+on the result reports anything a merge left in the wrong file (see
+[supported gram](supported-gram.md#layout-directories)).
+
 ## Where next
 
 - [What is supported, and why](supported-gram.md): every construct that is rejected, its error code,
