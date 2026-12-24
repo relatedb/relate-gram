@@ -439,9 +439,9 @@ dependencies = [
 
 [[package]]
 name = "gram-frame"
-version = "0.1.9"
+version = "0.1.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac074345b7daa90471479dd787c2b29bbfd93e2fa515e99fe0374bd6d5725006"
+checksum = "493f947d18c6d0e1d974b436718ae35b556d46ddba2df68b822ef132ec5040e8"
 dependencies = [
  "gram-value",
  "tree-sitter",
@@ -1748,9 +1748,9 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-gram"
-version = "0.7.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fae4808a449d060c112e2701876dff11c1c53d6d9e2a1350573093591e5f3ebf"
+checksum = "7d9ccb53469c62f46f2a10024aeaf5a7982565f2514b6817f29fec76b7697d4c"
 dependencies = [
  "cc",
  "tree-sitter-language",

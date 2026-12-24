@@ -75,14 +75,14 @@ const CHECKERS: [Checker; 2] = [
         args: &["lint", "--strict"],
         label: "lint",
         fails: "does not lint strictly",
-        install: "cargo install gram-data --locked --version 0.7.0",
+        install: "cargo install gram-data --locked --version 0.8.0",
     },
     Checker {
         program: "gram-frame",
         args: &["check", "--strict"],
         label: "frame",
         fails: "does not check strictly with gram-frame",
-        install: "cargo install gram-frame-cli --locked --version 0.1.9",
+        install: "cargo install gram-frame-cli --locked --version 0.1.10",
     },
 ];
 

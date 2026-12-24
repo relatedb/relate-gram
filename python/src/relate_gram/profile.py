@@ -42,7 +42,7 @@ THE LOAD PLAN (what load.py consumes; the shape of the Rust `LoadPlan`)
 
 Everything the profile needs beyond the rows (the arrow form, `::`, how a row was spelled, where a
 value, key or identifier was written, where each identifier is mentioned) is read from gram-frame's
-provenance (`lower_with_provenance`, gram-frame 0.1.9), as src/profile.rs reads it (ADR-016, ADR-017
+provenance (`lower_with_provenance`, gram-frame 0.1.10), as src/profile.rs reads it (ADR-016, ADR-017
 section 2.7). There is no scan of the text for any of it; the few helpers that look at bytes
 (`_has_record`, `_node_identifier`) answer questions the provenance does not, as the Rust ones do.
 """

@@ -24,8 +24,8 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 - Second phase: one Relate database holds several graphs, distinguished by named graphs, with membership recorded per element (RFC-003). Elements keep their `@id`, which
   round-trips to gram by becoming the element identifier. Also: managed multi-graph load, and merging
   graphs within one named graph.
-- Parser: `tree-sitter-gram` 0.7.0 is read directly, not through `gram-codec` (ADR-007, which also ignores all comments in
-  data files); tree-sitter-gram's corpus is the conformance reference. `gram-frame` (pinned `=0.1.9`, ADR-016) is the
+- Parser: `tree-sitter-gram` 0.8.0 is read directly, not through `gram-codec` (ADR-007, which also ignores all comments in
+  data files); tree-sitter-gram's corpus is the conformance reference. `gram-frame` (pinned `=0.1.10`, ADR-016) is the
   semantic layer that reads it: `src/read.rs` handles the input and `src/profile.rs` is the Relate profile that
   builds the load plan (stage 1, spec 007); the fixer reads gram-frame provenance through `src/fix_frame.rs`
   (stage 2, spec 008), so `tree-sitter` and `tree-sitter-gram` are dev-dependencies (the corpus and the grammar
@@ -36,9 +36,9 @@ ADR-0429/0431 upstream). It may be brought in-house later.
   order). If the id-property is missing on some elements or not unique, export errors and lists the offenders (no silent
   fallback). The property stays in the exported record. Non-symbol identifiers are quoted automatically.
 
-- **Python package** (ADR-017, spec 010 and 011): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `normalize`, `fix` over a `relate-db` connection), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel and its provenance (`lower_with_provenance`, pinned `==0.1.9`).
+- **Python package** (ADR-017, spec 010 and 011): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `normalize`, `fix` over a `relate-db` connection), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel and its provenance (`lower_with_provenance`, pinned `==0.1.10`).
 
-- **TypeScript package** (ADR-018, spec 012): `typescript/` is the `@relate/contrib-gram` package for Node (a contributed package, outside the primary distribution) (`check`, `load`, `export`, `normalize`, synchronous over a `@relate/relate` connection; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.9`).
+- **TypeScript package** (ADR-018, spec 012): `typescript/` is the `@relate/contrib-gram` package for Node (a contributed package, outside the primary distribution) (`check`, `load`, `export`, `normalize`, synchronous over a `@relate/relate` connection; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.10`).
 
 - **Demos** (`demos/`): three runnable workflows (a graph as source data in Python and Node, edit-and-review in git, a repair and CI gate), each with an `expected.txt`; `demos/run.sh` checks them and CI runs it. A change to output formats or diagnostics may change an `expected.txt`.
 
@@ -80,8 +80,8 @@ table in `docs/supported-gram.md`.
   `main.rs` (`tests/contract/`, `tests/positions/`, `tests/roundtrip/`); add a `mod` line when adding a test file.
 - The conformance collection (ADR-015, spec 006) is `conformance/`: `reject`, `load`, `export` and `fix` cases, read by
   `tests/conformance.rs` (the 16-bit flag is gone in Relate 1.7, so the crate runs one pass; the Python and TypeScript packages still run both against older Relate); `tests/conformance_checks.rs` checks the
-  collection itself and needs the `gram` tool (`cargo install gram-data --locked --version 0.7.0`) and the `gram-frame`
-  tool (`cargo install gram-frame-cli --locked --version 0.1.9`, the library's pin), and `CONFORMANCE_REQUIRE_LINT=1` to
+  collection itself and needs the `gram` tool (`cargo install gram-data --locked --version 0.8.0`) and the `gram-frame`
+  tool (`cargo install gram-frame-cli --locked --version 0.1.10`, the library's pin), and `CONFORMANCE_REQUIRE_LINT=1` to
   fail without them. A new rejection, load, export or fix example is a case, not a fixture;
   `conformance/README.md` has the form and the list of tests that stay in Rust.
 - `cargo test --release --test perf -- --ignored --nocapture` checks SC-006; `cargo bench --bench load_export` prints timings.
