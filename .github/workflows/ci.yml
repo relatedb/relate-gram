@@ -25,9 +25,9 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       # The conformance collection is linted with the gram tool (ADR-015 section 2.2); the version
       # is the one in conformance/GRAMMAR_VERSION.
-      - run: cargo install gram-data --locked --version 0.7.0
+      - run: cargo install gram-data --locked --version 0.8.0
       # The same files are checked with gram-frame (ADR-016 section 2.5); the version is the library's pin.
-      - run: cargo install gram-frame-cli --locked --version 0.1.9
+      - run: cargo install gram-frame-cli --locked --version 0.1.10
       - run: cargo test
         env:
           CONFORMANCE_REQUIRE_LINT: "1"

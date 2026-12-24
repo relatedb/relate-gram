@@ -1290,3 +1290,48 @@ file = "number_values.txt"
 name = "Number: leading zero before decimal magnitude is not a measurement"
 expect = "reject"
 codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "array_properties.txt"
+name = "Array: trailing comma"
+expect = "accept"
+
+[[case]]
+file = "array_properties.txt"
+name = "Array: a lone comma is not ok"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "array_properties.txt"
+name = "Array: doubled trailing comma is not ok"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "map_values.txt"
+name = "Map: trailing comma"
+expect = "reject"
+codes = ["value.map"]
+
+[[case]]
+file = "records.txt"
+name = "Record: trailing comma after one property"
+expect = "accept"
+
+[[case]]
+file = "records.txt"
+name = "Record: trailing comma after several properties"
+expect = "accept"
+
+[[case]]
+file = "records.txt"
+name = "Record: a lone comma is not ok"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "records.txt"
+name = "Record: doubled trailing comma is not ok"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
