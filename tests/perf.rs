@@ -252,13 +252,11 @@ fn a_layout_directory_of_a_hundred_thousand_elements_is_exported_and_checked() {
         .map(|(n, t)| relate_gram::Input { name: n, bytes: t })
         .collect();
     let t = Instant::now();
-    let report = relate_gram::check_set(
+    let report = relate_gram::check_set_layouts(
         &inputs,
         &Default::default(),
-        &relate_gram::SetOptions {
-            require_ids: false,
-            layouts: &["d"],
-        },
+        &relate_gram::SetOptions::default(),
+        &["d"],
     )
     .expect("accepted");
     let took = t.elapsed();

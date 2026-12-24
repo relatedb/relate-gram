@@ -680,13 +680,11 @@ fn storage_mode(
                 ),
             )),
             Some(id) => {
-                for (c, m) in crate::layout::node_shape(id) {
-                    if c != code::ID_PREFIX_SHAPE {
-                        errors.push(Diagnostic::error_without_span(
-                            code::EXPORT_ID_UNUSABLE,
-                            format!("{who}: {m}"),
-                        ));
-                    }
+                for (_, m) in crate::layout::node_shape(id) {
+                    errors.push(Diagnostic::error_without_span(
+                        code::EXPORT_ID_UNUSABLE,
+                        format!("{who}: {m}"),
+                    ));
                 }
             }
             None => {}
@@ -704,13 +702,11 @@ fn storage_mode(
             )),
             Some(id) => {
                 let start = start_of.get(&r.start).copied().flatten();
-                for (c, m) in crate::layout::relationship_shape(id, start) {
-                    if c != code::ID_PREFIX_SHAPE {
-                        errors.push(Diagnostic::error_without_span(
-                            code::EXPORT_ID_UNUSABLE,
-                            format!("{who}: {m}"),
-                        ));
-                    }
+                for (_, m) in crate::layout::relationship_shape(id, start) {
+                    errors.push(Diagnostic::error_without_span(
+                        code::EXPORT_ID_UNUSABLE,
+                        format!("{who}: {m}"),
+                    ));
                 }
             }
             None => {}

@@ -22,14 +22,9 @@ pub struct Input<'a> {
 
 /// Options of the strict check beyond the load settings (ADR-020 section 2.5).
 #[derive(Clone, Copy, Debug, Default)]
-pub struct SetOptions<'a> {
+pub struct SetOptions {
     /// Report every element that has no identifier as an error (`id.missing`).
     pub require_ids: bool,
-    /// The layout directories among the inputs (ADR-020 section 7). The inputs below such a
-    /// directory are read with the storage rules: `--require-ids`, the layout codes of ADR-022
-    /// section 2.6 and the identifier-shape codes of ADR-023 section 2.7. The directory's root
-    /// file is one of the inputs; it is checked as a root and not read as part of the graph.
-    pub layouts: &'a [&'a str],
 }
 
 /// A diagnostic and the input it belongs to.
@@ -194,6 +189,19 @@ pub fn check_set(
     settings: &LoadSettings,
     options: &SetOptions,
 ) -> Result<SetReport, String> {
+    check_set_layouts(inputs, settings, options, &[])
+}
+
+/// [`check_set`] with layout directories among the inputs (ADR-020 section 7). The inputs below
+/// such a directory are read with the storage rules: `--require-ids`, the layout codes of
+/// ADR-022 section 2.6 and the identifier-shape codes of ADR-023 section 2.7. The directory's
+/// root file is one of the inputs; it is checked as a root and not read as part of the graph.
+pub fn check_set_layouts(
+    inputs: &[Input],
+    settings: &LoadSettings,
+    options: &SetOptions,
+    layout_dirs: &[&str],
+) -> Result<SetReport, String> {
     if settings.node_id_property.is_some() || settings.relationship_id_property.is_some() {
         return Err(
             "the strict check does not take an identity property: a gram identifier resolves \
@@ -207,7 +215,7 @@ pub fn check_set(
     let mut out: Vec<SetDiagnostic> = Vec::new();
     let mut layout_of: Vec<Option<usize>> = vec![None; inputs.len()];
     let mut is_root: Vec<bool> = vec![false; inputs.len()];
-    for dir in options.layouts {
+    for dir in layout_dirs {
         let li = layouts.len();
         let mut files = None;
         for (i, input) in inputs.iter().enumerate() {

@@ -11,15 +11,7 @@ fn run(inputs: &[(&str, &str)], require_ids: bool) -> SetReport {
             bytes: t.as_bytes(),
         })
         .collect();
-    check_set(
-        &list,
-        &LoadSettings::default(),
-        &SetOptions {
-            require_ids,
-            ..SetOptions::default()
-        },
-    )
-    .expect("accepted")
+    check_set(&list, &LoadSettings::default(), &SetOptions { require_ids }).expect("accepted")
 }
 
 /// (input index, code, line) of every diagnostic.

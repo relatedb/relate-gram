@@ -426,7 +426,7 @@ struct SetOutcome {
 
 /// The inputs as one graph (ADR-020): `check --join`, and `check DIR`, `load DIR` and `normalize DIR`.
 /// A layout directory among them also gets the storage rules (ADR-020 section 7).
-fn set_check(args: &[String], o: &Options) -> Result<SetOutcome, String> {
+fn set_check(args: &[String], o: &Options, drift: bool) -> Result<SetOutcome, String> {
     if has_dir(args)
         && (o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some())
     {
@@ -448,13 +448,13 @@ fn set_check(args: &[String], o: &Options) -> Result<SetOutcome, String> {
         .collect();
     let layouts = layout_dirs(args);
     let layout_refs: Vec<&str> = layouts.iter().map(String::as_str).collect();
-    let report = relate_gram::check_set(
+    let report = relate_gram::check_set_layouts(
         &inputs,
         &o.load,
         &relate_gram::SetOptions {
             require_ids: o.require_ids,
-            layouts: &layout_refs,
         },
+        &layout_refs,
     )?;
     let (mut errors, mut warnings, mut shown, mut hidden) = (0, 0, 0, 0);
     for d in &report.diagnostics {
@@ -474,7 +474,7 @@ fn set_check(args: &[String], o: &Options) -> Result<SetOutcome, String> {
         }
         eprintln!("{}", render(&d.diagnostic, bytes, name));
     }
-    if o.canonical {
+    if drift && o.canonical {
         for (name, bytes) in &read_all {
             if let Some(d) = relate_gram::canonical::drift(bytes) {
                 errors += 1;
@@ -529,7 +529,7 @@ fn joined_text(dir: &str) -> Result<Vec<u8>, String> {
 /// Load a directory into the database: check it as one graph first (nothing is loaded when it has
 /// errors), then load its files in order. Returns whether it failed.
 fn load_dir(conn: &mut Connection, dir: &str, o: &Options, summary: bool) -> Result<bool, String> {
-    let outcome = set_check(&[dir.to_string()], o)?;
+    let outcome = set_check(&[dir.to_string()], o, true)?;
     if outcome.errors > 0 {
         eprintln!(
             "{dir}: not loaded ({} error(s)); the database is unchanged\n",
@@ -589,7 +589,7 @@ fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
         if let Some(bytes) = root_bytes {
             is_layout = true;
             let (r, diags) = layout::check_root(&bytes);
-            if r.files.is_none() {
+            if r.files.is_none() || diags.iter().any(|d| d.is_error()) {
                 show(&diags, &bytes, &root.display().to_string(), false);
                 return Err(format!(
                     "{} is not a valid root file; correct it, or remove it and the partition files",
@@ -707,7 +707,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
     let mut failed = false;
     match command {
         Command::Check if o.join => {
-            let r = set_check(&o.files, &o)?;
+            let r = set_check(&o.files, &o, true)?;
             println!(
                 "checked {} file(s): {} error(s), {} warning(s)",
                 r.files, r.errors, r.warnings
@@ -718,7 +718,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             let (mut errors, mut warnings, mut checked) = (0, 0, 0);
             for file in &o.files {
                 if file != "-" && std::path::Path::new(file).is_dir() {
-                    let r = set_check(std::slice::from_ref(file), &o)?;
+                    let r = set_check(std::slice::from_ref(file), &o, true)?;
                     errors += r.errors;
                     warnings += r.warnings;
                     checked += r.files;
@@ -805,7 +805,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
         Command::Normalize if o.export.form != OutputForm::Interchange && is_dir(&o.files[0]) => {
             // A directory is read as one graph (ADR-020 section 7) and written as one text.
             let dir = &o.files[0];
-            let outcome = set_check(std::slice::from_ref(dir), &o)?;
+            let outcome = set_check(std::slice::from_ref(dir), &o, false)?;
             if outcome.errors > 0 {
                 eprintln!("{dir}: not normalized ({} error(s))", outcome.errors);
                 failed = true;

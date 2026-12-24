@@ -24,7 +24,9 @@ use diagnostics::{code, Diagnostic};
 pub use export::{export, export_layout, ExportFailure, LayoutExport};
 use relate::Connection;
 use settings::LoadSettings;
-pub use strict::{check_set, missing_ids, Input, SetDiagnostic, SetOptions, SetReport};
+pub use strict::{
+    check_set, check_set_layouts, missing_ids, Input, SetDiagnostic, SetOptions, SetReport,
+};
 
 /// What a successful load did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

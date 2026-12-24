@@ -618,3 +618,52 @@ fn the_partition_vectors_of_the_collection_hold() {
     }
     assert!(n >= 100, "{n}");
 }
+
+fn load_into(name: &str, src: &str) -> PathBuf {
+    let db = scratch(&format!("{name}-db")).join("g");
+    let g = scratch(&format!("{name}-src"));
+    put(&g, "g.gram", src);
+    let o = run(&["load", s(&g.join("g.gram")), "--db", s(&db)]);
+    assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
+    db
+}
+
+#[test]
+fn export_refuses_a_root_with_elements_and_keeps_it() {
+    let db = load_into("rootel", GRAPH);
+    let dir = scratch("rootel");
+    let root =
+        "{\n  kind: composite-property-graph\n  , files: 2\n  , partition: sha256\n}\n(kept)\n";
+    put(&dir, "root.gram", root);
+    let o = run(&["export", "--db", s(&db), "--dir", s(&dir)]);
+    assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
+    assert_eq!(
+        std::fs::read_to_string(dir.join("root.gram")).unwrap(),
+        root
+    );
+}
+
+#[test]
+fn export_refuses_a_malformed_minted_prefix() {
+    let db = load_into("prefix", "(`w1.5`:Thing)\n");
+    let dir = scratch("prefix");
+    let o = run(&["export", "--db", s(&db), "--dir", s(&dir)]);
+    assert_ne!(o.status.code(), Some(0), "{}", text(&o.stderr));
+    assert!(!dir.join("root.gram").exists());
+}
+
+#[test]
+fn normalize_canonical_repairs_a_directory_with_drift() {
+    let dir = layout_dir("drift", GRAPH, 4);
+    let one = names(&dir)
+        .into_iter()
+        .find(|n| n.starts_with('p') && n.ends_with(".gram"))
+        .unwrap();
+    let body = std::fs::read_to_string(dir.join(&one)).unwrap();
+    put(&dir, &one, &body.replace('\n', "\r\n"));
+    let o = run(&["check", "--canonical", s(&dir)]);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o.stderr));
+    let o = run(&["normalize", "--canonical", s(&dir)]);
+    assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
+    assert!(text(&o.stdout).contains("(ada:Person"));
+}
