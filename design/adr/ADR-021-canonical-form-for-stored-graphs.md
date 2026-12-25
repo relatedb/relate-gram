@@ -10,6 +10,8 @@ created: 2026-12-23
 
 > Amended 2026-12-23: the figures of SPIKE-011 below (10 and 11 of 16) were measured with the identifier written as a first `id` property, which fixed the first line of every record. With the identifier in the head of the element, as gram writes it, the implemented form merges 8 of the 16 pairs cleanly (section 4).
 
+> Amended 2026-12-24: tree-sitter-gram 0.8.0 and gram-frame 0.1.10 accept a trailing comma (gram-data/tree-sitter-gram#47), and the form now ends every property line with one (sections 2.1, 2.2 and 3.3). The merge-scenario harness measures 9 of 16 pairs for a single file and 11 of 16 for a layout directory, against 8 and 10 with a comma at the start of a line (section 4). The form had not been released when it changed.
+
 ## 1. Context
 
 A graph kept as gram text in git is changed by many writers (tools, people and agents), and git merges by lines. Two writers who change different things in one element still conflict when the text puts both changes on the same line, or on lines that touch. A tool that writes a file in a different style from the one it was read in also changes lines nobody meant to change, and the difference spreads into every diff. Both problems have one remedy: every writer produces the same text for the same graph, laid out so that a small change to the graph is a small change to the text.
@@ -31,7 +33,7 @@ The surrounding decisions fix other parts of the text. ADR-022 fixes the order o
 A node is written as `(identifier:Label:Label {`, its properties, and `})`. A relationship is written as `(source)-[identifier:TYPE {`, its properties, and `}]->(target)`.
 
 - Labels follow the identifier in byte order of their names. A relationship has one type.
-- Each property is on its own line, indented by two spaces. The first has no comma. Each later one starts with a comma and a space (`, `).
+- Each property is on its own line, indented by two spaces, and ends with a comma, the last one included.
 - Properties are in byte order of the key's text, after unquoting, except for the embeddings of 2.3.
 - An element with no properties is written on one line: `(identifier:Label)`, `(identifier {})` or `(source)-[identifier:TYPE]->(target)`. A node with no labels and no properties is written `(identifier {})`, since the storage profile reads `(identifier)` as a reference and not a definition (gram reads it as declaring the node; see ADR-020).
 - A value is written as the value writer already writes it (ADR-006, 011, 013, 014); the form changes layout, not value text. A value is always on one line, and the line breaks of a string are `\n` escapes. Long text stays in its property on its own line, however long.
@@ -40,13 +42,13 @@ A node is written as `(identifier:Label:Label {`, its properties, and `})`. A re
 
 ```
 (ada:Admin:Person {
-  age: 36
-  , name: Ada
-  , tags: [x, y]
+  age: 36,
+  name: Ada,
+  tags: [x, y],
 })
 
 (ada)-[`ada~k7m2q4x`:KNOWS {
-  since: 2001
+  since: 2001,
 }]->(grace)
 
 (grace {})
@@ -55,13 +57,13 @@ A node is written as `(identifier:Label:Label {`, its properties, and `})`. A re
 ### 2.2 The text of a file
 
 - UTF-8 with no byte-order mark, `\n` line ends, no trailing spaces, no tab characters (a tab inside a string is written `\t`), and one final newline.
-- A top-level record, if there is one, comes first. It is written like the properties of an element between `{` and `}` on lines of their own, with `kind` first and the other keys in byte order, and a blank line follows it when elements follow. The root file of a layout directory (ADR-022, section 2.2) is a record and nothing else:
+- A top-level record, if there is one, comes first. It is written like the properties of an element between `{` and `}` on lines of their own, each ending with a comma, with `kind` first and the other keys in byte order, and a blank line follows it when elements follow. The root file of a layout directory (ADR-022, section 2.2) is a record and nothing else:
 
 ```
 {
-  kind: composite-property-graph
-  , files: 4096
-  , partition: sha256
+  kind: composite-property-graph,
+  files: 4096,
+  partition: sha256,
 }
 ```
 - Elements follow in the order of ADR-022, section 2.5 (byte order of the identifier, nodes and relationships together), with one blank line between two elements and no other blank line. A file outside a layout directory uses the same order. Elements without an identifier come after those that have one, in byte order of their own canonical text; a layout directory has none, since it requires identifiers. Where an anonymous node is the end of a relationship, as the middle node of `(a)-[:R]->(:N)-[:S]->(b)` is, the node has no identifier to refer to it from a second statement, so the unit written is the whole path, left to right as parsed, with each node and relationship in the form of 2.1 and an anonymous node inline. A path is ordered among the anonymous elements by its canonical text. A relationship whose ends all have identifiers is its own unit, and a longer path through identified nodes is written as separate relationships.
@@ -98,9 +100,9 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 
 3.2. **A blank line between properties.** Rejected: one more scenario merged cleanly in SPIKE-011 (11 of 16 against 10) for 45% more lines; the layout is not measured on the real implementation.
 
-3.3. **Commas at the end of a line.** Rejected: gram does not accept a trailing comma (a record that ends with one is a syntax error), so the last property would have no comma and a key added after it would rewrite the line before it. With leading commas the same cost falls on a key added before the first one. SPIKE-011 measured no difference between the styles in its scenarios, so the form follows the layout it measured. A request that tree-sitter-gram parse a trailing comma is open as [gram-data/tree-sitter-gram#47](https://github.com/gram-data/tree-sitter-gram/issues/47); if it is accepted, the form here stays valid, and whether to move to trailing commas is a later decision.
+3.3. **A comma at the start of a line.** Rejected: the first property has none and each later one starts with `, `, so a key added before the first one rewrites that line to give it a comma. A key that sorts first is the common case for a new property, and scenario A2 (two branches setting different properties of one node) conflicts on it. With a comma after every property, a key added anywhere is one new line and touches no other. This was the form of the first writer, chosen while gram rejected a trailing comma ([gram-data/tree-sitter-gram#47](https://github.com/gram-data/tree-sitter-gram/issues/47)); tree-sitter-gram 0.8.0 accepts it.
 
-3.4. **Properties in the order they were set.** Rejected: the order differs between writers, and a new key then lands next to the edited one (SPIKE-011, scenario A2). Sorted keys give a new key the same place on every branch, which removes that conflict unless the key sorts first (section 4).
+3.4. **Properties in the order they were set.** Rejected: the order differs between writers, and a new key then lands next to the edited one (SPIKE-011, scenario A2). Sorted keys give a new key the same place on every branch, which removes that conflict; with a comma after every property a key that sorts first no longer touches its neighbour (section 4).
 
 3.5. **Long text and vectors beside the structure, in other files.** Rejected: gram has no way to refer from an element to a file, so the element would no longer be complete in its file, and an edit to a vector and to its text would fall in different files.
 
@@ -113,13 +115,16 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 ## 4. Consequences
 
 - The text is larger and longer. Measured on SPIKE-021's synthetic graph (4,096 partition files): 75.8 bytes per element against 67.3 for one element per line at 100,000 elements, and 76.8 against 68.3 at 1,000,000, so 13% more; after gzip, which git applies, 13.3 against 12.9 and 13.6 against 13.3 bytes per element. Elements take 5.5 lines each. `check --join` over the canonical text took 1.10 s and 150 MB at 100,000 elements and 9.75 s and 1.60 GB at 1,000,000, within 2% of one element per line. Only size and the check were measured on this form. The other figures of SPIKE-021 (line-based merge costs, repartition line counts, growth of git history) were taken on one line per element and are not established for 5.5 lines per element.
-- Merge behaviour, measured on the implementation by the merge-scenario harness (`scripts/merge-scenarios/run.sh canonical`): 8 of 16 independent pairs merge cleanly (today's export: 3), and the damage cases B3 and C3 are still caught by `check --join`. SPIKE-011's 10 came from writing the identifier as a first `id` property, which anchored each record's first line; with the identifier in the head, a key that sorts first (A2) rewrites the first line, and that scenario conflicts. The other pairs that conflict are adjacent property lines (A11, C6), insertions at the same place between identifiers (A4, A5, A6, C1) and a rename against an edit (C2). A trailing comma in gram would restore A2 only, so about 9 of 16 is the ceiling of this layout.
+- Merge behaviour, measured on the implementation by the merge-scenario harness (`scripts/merge-scenarios/run.sh canonical`): 8 of 16 independent pairs merge cleanly (today's export: 3), and the damage cases B3 and C3 are still caught by `check --join`. SPIKE-011's 10 came from writing the identifier as a first `id` property, which anchored each record's first line; with the identifier in the head, a key that sorts first (A2) rewrites the first line, and that scenario conflicts. The other pairs that conflict are adjacent property lines (A11, C6), insertions at the same place between identifiers (A4, A5, A6, C1) and a rename against an edit (C2). With a comma after every property, A2 merges and nothing else changes: 9 of 16 for a single file, 11 of 16 for a layout directory (4096 or 16 files), and B3 and C3 are still caught. The remaining conflicts do not depend on commas, so 9 and 11 are the ceiling of this layout.
 - `grep` on the committed files finds property lines. Line tools use the stream of 2.6.
+- A reader of the canonical form needs tree-sitter-gram 0.8.0 or gram-frame 0.1.10 or later; earlier releases reject the trailing comma. The crate and both packages pin gram-frame 0.1.10.
+- `gram lint` reports the trailing comma as the warning `trailing-comma`, and `gram lint --strict` exits non-zero on it, with no option to switch that one warning off. The conformance collection's strict lint reads only its `case.gram` and `expected.gram` files, which are not in the canonical form (the canonical expectations are `.txt` files), so it is unaffected; a project that lints its stored graphs with `--strict` must filter that warning from the `--json` output.
 - Every rule here is part of the format. A change to any of them makes every existing file drift, so a change is one rewrite of the whole repository, made by the fixer.
 - A tool that writes gram must write this form for its files to pass the drift check. The Python and TypeScript packages need the writer of 2.4 and the conformance cases of `export` (ADR-015) for it.
 - Files lose comments when they are made canonical.
 - The change of the default of `export` alters the output that the demos' `expected.txt` files hold.
 - `canonical.drift` gets a row in `docs/supported-gram.md`. Writing a node with no labels and no properties as `(identifier {})` fulfils the consequence recorded in ADR-020.
+- The form changed while it was unreleased (it is not in 0.5.0), so the change costs this repository's expected files, fixtures and demos and no stored graph. The writer, the root file text, the canonical conformance cases, the demo outputs and the two merge-scenario expectations are regenerated together.
 - Follow-up work: the writer and `--canonical`, `--lines` and the drift check (increment 2 of the implementation plan), the conformance cases, the amendment of ADR-002 when the default changes, and the declared embedding index with the provenance beside a vector (RFC-009, 5.6). The layout cannot be built until this form is accepted.
 
 ## 5. Related
@@ -127,3 +132,4 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 - RFCs: RFC-009. Answers its goal G6 and its questions 7.3 (long text stays in its property) and 7.4 (the drift check); 7.3 is settled by the absence of a way to refer from an element to a file, not by a measurement. It settles the canonical-form and stream items of its section 5.8.
 - ADR-022 (order of elements; the root file), ADR-020 (the check, empty nodes as definitions), ADR-002 (export, identifier quoting), ADR-006, ADR-011, ADR-013, ADR-014 (value text), ADR-010 (fixes), ADR-015 (conformance), ADR-007 (comments).
 - SPIKE-011 (layouts), SPIKE-018 (swarms), SPIKE-021 (size and check time of the canonical text).
+- gram-data/tree-sitter-gram#47 (the trailing comma).

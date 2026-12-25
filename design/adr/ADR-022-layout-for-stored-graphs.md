@@ -37,13 +37,13 @@ The directory holds a gram file named `root.gram` that contains the graph's top-
 
 ```
 {
-  kind: composite-property-graph
-  , files: 4096
-  , partition: sha256
+  kind: composite-property-graph,
+  files: 4096,
+  partition: sha256,
 }
 ```
 
-The text is the canonical form of ADR-021: a record on lines of its own, `kind` first, then the keys in byte order, with the values as the value writer writes them. A reader accepts the quoted forms too.
+The text is the canonical form of ADR-021: a record on lines of its own, `kind` first, then the keys in byte order, each ending with a comma, with the values as the value writer writes them. A reader accepts the quoted forms too.
 
 The kind `composite-property-graph` says that the file describes a graph that is held in other files, and that the parts are of kind `property-graph`. The properties of the record are defined by the kind:
 

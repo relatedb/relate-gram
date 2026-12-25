@@ -63,9 +63,9 @@ from `.claude/skills/`.
   The constitution is `.specify/memory/constitution.md`; every plan checks itself against it.
 - Write design documents for a newcomer: name project artifacts on first use.
 
-- **Canonical form** (ADR-021, spec 015): `src/canonical.rs` is the one writer (`--canonical`, `--lines` on `export` and `normalize`; `check --canonical` reports `canonical.drift`; `fix --canonical` writes it). The default of `export` stays the interchange form until `export --dir` ships (increment 3). `scripts/merge-scenarios/run.sh canonical` measures it (8 of 16 pairs).
+- **Canonical form** (ADR-021, spec 015): `src/canonical.rs` is the one writer (`--canonical`, `--lines` on `export` and `normalize`; `check --canonical` reports `canonical.drift`; `fix --canonical` writes it). The default of `export` stays the interchange form until `export --dir` ships (increment 3). `scripts/merge-scenarios/run.sh canonical` measures it (9 of 16 pairs).
 
-- **Layout directory** (ADR-022, ADR-023 section 2.7, spec 016): `src/layout.rs` holds the pure rules (SHA-256 partition, file names, root file, identifier shape); `export --dir DIR [--files N]` writes a root file and canonical partition files (storage mode: every element needs an identifier); `check`, `load` and `normalize` read a directory as one graph, and `check` on a directory with a `root.gram` of kind `composite-property-graph` adds `layout.root`, `layout.file-name`, `layout.misplaced` and the identifier-shape codes. `scripts/merge-scenarios/run.sh layout` measures it (10 of 16 pairs); `conformance/layout-vectors.txt` carries the partition vectors.
+- **Layout directory** (ADR-022, ADR-023 section 2.7, spec 016): `src/layout.rs` holds the pure rules (SHA-256 partition, file names, root file, identifier shape); `export --dir DIR [--files N]` writes a root file and canonical partition files (storage mode: every element needs an identifier); `check`, `load` and `normalize` read a directory as one graph, and `check` on a directory with a `root.gram` of kind `composite-property-graph` adds `layout.root`, `layout.file-name`, `layout.misplaced` and the identifier-shape codes. `scripts/merge-scenarios/run.sh layout` measures it (11 of 16 pairs); `conformance/layout-vectors.txt` carries the partition vectors.
 
 ## Command
 

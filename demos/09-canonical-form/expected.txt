@@ -4,10 +4,10 @@
 
 == 2. The same graph in the canonical form: one property per line
 (ada:Person {
-  age: 36
-  , city: London
-  , name: Ada
-  , role: engineer
+  age: 36,
+  city: London,
+  name: Ada,
+  role: engineer,
 })
 
 (bob:Person {
@@ -32,6 +32,6 @@ exit status: 1
 
 == 6. fix --canonical writes the canonical text
 (ada:Person {
-  name: Ada
-  , role: lead
+  name: Ada,
+  role: lead,
 })

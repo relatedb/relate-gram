@@ -7,19 +7,19 @@ pf.gram
 root.gram
 
 {
-  kind: composite-property-graph
-  , files: 16
-  , partition: sha256
+  kind: composite-property-graph,
+  files: 16,
+  partition: sha256,
 }
 
 == 2. A partition file is canonical gram: a node, and the relationships that start at it
 (ada:Person {
-  name: Ada
-  , role: engineer
+  name: Ada,
+  role: engineer,
 })
 
 (ada)-[`ada~k1`:KNOWS {
-  since: 2020
+  since: 2020,
 }]->(bob)
 
 == 3. The directory is one graph

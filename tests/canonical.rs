@@ -46,20 +46,20 @@ fn an_element_is_one_property_per_line_in_byte_order() {
         text,
         "\
 (ada:Admin:Person {
-  age: 36
-  , name: Ada
-  , tags: [x, y]
+  age: 36,
+  name: Ada,
+  tags: [x, y],
 })
 
 (ada)-[`ada~k7m2q4x`:KNOWS {
-  since: 2001
+  since: 2001,
 }]->(grace)
 
 (empty {})
 
 (grace:Person {
-  born: 1906
-  , name: \"Grace Hopper\"
+  born: 1906,
+  name: \"Grace Hopper\",
 })
 "
     );
@@ -141,7 +141,7 @@ fn a_path_through_an_anonymous_node_is_one_unit() {
     let text = canon("(a {})\n(b {})\n(a)-[:R]->(:N {x: 1})-[:S]->(b)\n");
     assert_eq!(
         text,
-        "(a {})\n\n(b {})\n\n(a)-[:R]->(:N {\n  x: 1\n})-[:S]->(b)\n"
+        "(a {})\n\n(b {})\n\n(a)-[:R]->(:N {\n  x: 1,\n})-[:S]->(b)\n"
     );
     assert_eq!(canon(&text), text);
 }
@@ -176,12 +176,15 @@ fn embeddings_come_after_the_other_properties() {
 #[test]
 fn a_record_comes_first_with_kind_first() {
     let text = canon("{ z: 1, kind: property-graph, a: 2 }\n(a {})\n");
-    assert!(text.starts_with("{\n  kind: property-graph\n  , a: 2\n  , z: 1\n}\n\n(a {})\n"));
+    assert!(text.starts_with("{\n  kind: property-graph,\n  a: 2,\n  z: 1,\n}\n\n(a {})\n"));
 }
 
 #[test]
 fn comments_are_not_kept() {
-    assert_eq!(canon("// note\n(a {x: 1}) // tail\n"), "(a {\n  x: 1\n})\n");
+    assert_eq!(
+        canon("// note\n(a {x: 1}) // tail\n"),
+        "(a {\n  x: 1,\n})\n"
+    );
 }
 
 #[test]
@@ -256,7 +259,7 @@ fn the_command_checks_normalizes_and_rejects_bad_combinations() {
     );
 
     let o = run(&["normalize", "--canonical", &drifting]);
-    assert_eq!(String::from_utf8_lossy(&o.stdout), "(a {\n  x: 1\n})\n");
+    assert_eq!(String::from_utf8_lossy(&o.stdout), "(a {\n  x: 1,\n})\n");
     let good = scratch("good", &String::from_utf8_lossy(&o.stdout));
     assert_eq!(run(&["check", "--canonical", &good]).status.code(), Some(0));
     assert_eq!(
