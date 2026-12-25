@@ -24,7 +24,7 @@ A person has a gram file, or a layout directory, in which some elements have no 
 
 1. **Given** a file with an anonymous node, **When** `identify` runs, **Then** the node is written with an identifier of the minted form (ADR-023 section 2.3) under the writer's prefix, and nothing else about it changes.
 2. **Given** an anonymous relationship, **When** `identify` runs, **Then** its identifier is `source~suffix` (ADR-023 section 2.4) where the source is the identifier its start node has after the run, in the stored direction, and the suffix is minted under the same prefix.
-3. **Given** an anonymous path `(:A)-[:R]->(:B)-[:S]->(:C)`, **When** `identify` runs, **Then** each node and relationship of it is defined once with an identifier, the path is written whole in the canonical form (ADR-021), and the graph loaded from the output equals the graph loaded from the input.
+3. **Given** an anonymous path `(:A)-[:R]->(:B)-[:S]->(:C)`, **When** `identify` runs, **Then** each node and relationship of it is defined once with an identifier, in the canonical form (ADR-021), and the graph loaded from the output equals the graph loaded from the input.
 4. **Given** an element that has an identifier (`ada`, a uuid, `n7`, `r7`, or one that breaks the shape rules), **When** `identify` runs, **Then** it keeps the identifier exactly as written, every reference to it is untouched, and no judgment about its shape is made (`check` reports it).
 5. **Given** a graph in which every element has an identifier, **When** `identify` runs, **Then** the output is the canonical text of the input, no prefix is drawn and no counter is used.
 6. **Given** the same input, prefix and starting counter, **When** `identify` runs twice on the original input, **Then** the outputs are identical bytes; and running it on its own output changes nothing.
@@ -63,15 +63,16 @@ Each writer (a person's clone, an agent, a CI job) mints under its own prefix, s
 1. **Given** a writer with no prefix, **When** `identify` needs one, **Then** it draws a root prefix of ADR-023 section 2.3 from the system's random source, records it with the counter in the writer's own state (see Assumptions), and prints it in the report.
 2. **Given** a recorded prefix and counter, **When** `identify` runs again, **Then** it continues the counter, so identifiers from the two runs never repeat.
 3. **Given** `--prefix PREFIX` (and optionally `--start N`), **When** it runs, **Then** those are used and the recorded prefix and counter are neither read nor changed (a delegation is still recorded, story 3 scenario 4); this is how an agent that manages its own prefix, or a delegating writer (`w4k2m7qxa3c_2`), identifies.
-4. **Given** `--delegate`, **When** it runs with a recorded or given prefix, **Then** it prints the next sub-prefix of that prefix, records in the writer state which sub-prefix it gave so that the next call gives a different one, and exits without reading a graph, so a writer can hand it to a sub-agent.
+4. **Given** `--delegate`, **When** it runs with a recorded or given prefix, **Then** it prints the next sub-prefix of that prefix, records in the writer state which sub-prefix it gave so that the next call gives a different one (with a given `--prefix` and no state file, the file is created holding only that delegation), and exits without reading a graph, so a writer can hand it to a sub-agent.
 5. **Given** a prefix and counter that would produce an identifier already defined in the input, **When** it runs, **Then** it exits with an error that names the first such identifier and says to take a new prefix, and changes nothing (ADR-023 section 2.9).
 6. **Given** a prefix that is not a valid root or delegated prefix, **When** it is given, **Then** it is a usage error naming the rule.
+7. **Given** `--start N` without `--prefix`, **When** it runs, **Then** it is a usage error: a counter belongs to a prefix.
 
 ---
 
 ### User Story 4 - Identify a layout directory (Priority: P1)
 
-A person identifies a layout directory in place. Each new element is written in the file its identifier selects, and existing elements do not move.
+A person identifies a layout directory in place. Each new element is written in the file its identifier selects, and an element already in the file its identifier selects does not move; an element found in another file is moved to the right one and the report lists it.
 
 **Why this priority**: the layout directory is the storage form; the command must keep it valid.
 
@@ -134,8 +135,8 @@ The storage-mode export (`export --dir`) never writes sequential identifiers. Wh
 
 **Acceptance Scenarios**:
 
-1. **Given** a database with anonymous elements, **When** `export --dir` runs, **Then** it fails as before, lists the elements, and the message names two ways forward: export with `--identity property --node-id-property NAME` when the nodes have a key, or export to a file and run `relate-gram identify` on it (the file is the stored graph until `split` exists).
-2. **Given** the demo graph, **When** `export`, `identify` and `check` run in turn, **Then** each succeeds and the identified result loads to a graph equal to the database.
+1. **Given** a database with anonymous elements, **When** `export --dir` runs, **Then** it fails as before, lists the elements, and the message names two ways forward: export with `--identity property --node-id-property NAME` when the nodes have a key, or export to a file and run `relate-gram identify --all` on it (an export writes sequential identifiers, which `--all` replaces; the file is the stored graph until `split` exists).
+2. **Given** the demo graph, **When** `export`, `identify --all` and `check` run in turn, **Then** each succeeds and the identified result loads to a graph equal to the database.
 
 ---
 
@@ -167,6 +168,8 @@ A newcomer runs a demo that identifies a file, merges two writers' branches and 
 - A writer state file that is unreadable or malformed: an error naming the file; `--prefix` bypasses it.
 - A read-only input: the error names the file.
 - `--all` with `--delegate`, or `--delegate` with an input: usage errors.
+- A directory that holds files and no layout root: refused with the message `export --dir` gives for it; `identify` takes a layout directory only.
+- A layout directory whose elements break the shape rules or sit in the wrong file: the join rules decide whether it is accepted; the shape rules are `check`'s, so `identify` neither stops on them nor repairs them.
 - `-o` with a layout directory input: a usage error; a directory is rewritten in place only.
 - A partition file left with no element because its anonymous elements were named into other files is removed, as `export --dir` writes only partitions that hold elements.
 - `INPUT` is `-` (standard input): the result goes to standard output, or to `-o`; there is nothing to rewrite in place.
@@ -215,11 +218,11 @@ A newcomer runs a demo that identifies a file, merges two writers' branches and 
 
 ## Assumptions
 
-- **Writer state and its configuration.** ADR-023 says only that the writer records its prefix in its own configuration. Resolution order: `--prefix` (and `--start`), then the environment variable `RELATE_GRAM_WRITER` (a prefix, with the counter from `RELATE_GRAM_COUNTER` when set, else 1), then the state file `relate-gram/writer` in the user's configuration directory (`$XDG_CONFIG_HOME`, else `~/.config`), a two-line text file with the prefix and the next counter, updated after each successful write, with one more line per prefix for the delegations given (`--delegate`). The file is the writer's proof that its counter is current (ADR-023 section 2.9): a copy of it, a restore or an older state is a copied configuration, and the documentation says to take a new prefix then. With none of them, `identify` draws a prefix and creates the file. The state belongs to a user and a machine, not to a repository: every clone on a machine shares one writer, so the counter never repeats there, and a second machine draws its own prefix. The flag and the variable are for CI jobs and agents, whose state would be lost with the container. This is a first choice; the plan may revise it.
+- **Writer state and its configuration.** ADR-023 says only that the writer records its prefix in its own configuration. Resolution order: `--prefix` (and `--start`), then the environment variable `RELATE_GRAM_WRITER` (a prefix, with the counter from `RELATE_GRAM_COUNTER` when set, else 1), then the state file `relate-gram/writer` in the user's configuration directory (`$XDG_CONFIG_HOME`, else `~/.config`), a two-line text file with the prefix and the next counter, updated after each successful write, with one more line per prefix for the delegations given (`--delegate`); the prefix and counter lines are absent when only a delegation of a given `--prefix` was recorded. The file is the writer's proof that its counter is current (ADR-023 section 2.9): a copy of it, a restore or an older state is a copied configuration, and the documentation says to take a new prefix then. With none of them, `identify` draws a prefix and creates the file. The state belongs to a user and a machine, not to a repository: every clone on a machine shares one writer, so the counter never repeats there, and a second machine draws its own prefix. The flag and the variable are for CI jobs and agents, whose state would be lost with the container. This is a first choice; the plan may revise it.
 - Only `prefix-counter` and `property:NAME` exist as generators; the option exists so that others (derived from a namespace and a source key, ADR-023 section 2.5) can be added without changing the command.
 - ADR-023 sections 2.3, 2.4, 2.7 and 2.9 are accepted; the storage rules of `check` (`id.*` codes) exist from increment 3 and decide what is valid; `identify` does not apply them.
 - The layout, partition rule and canonical writer of increments 2 and 3 are reused unchanged.
-- The random source is the operating system's; no new dependency is added if one already present gives it, and the plan states the choice.
+- The random source is the operating system's; no new crate enters the build, and a crate already compiled through Relate's dependencies may be named directly; the plan states the choice.
 - The hub rule (ADR-023 section 2.4) cannot be detected from files; the documentation says to write relationships from the new element.
 - Python and TypeScript follow in a later increment; the conformance collection marks `identify` cases as requiring a capability they do not declare.
 

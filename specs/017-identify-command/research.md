@@ -33,4 +33,4 @@ A hop written `<-[:R]-` keeps its arrow in the canonical form but stores the rel
 
 ## D7. The error of `export --dir`
 
-`src/export.rs:678` and `:699` say "a layout directory holds only identified elements". The text gains the two ways forward of spec story 7; the codes and the exit status are unchanged, and the test that asserts the text is updated.
+`src/export.rs:678` and `:699` say "a layout directory holds only identified elements". The text gains the two ways forward of spec story 7 (a key property, or export to a file and `identify --all`, since an export writes sequential identifiers); the codes and the exit status are unchanged, and the test that asserts the text is updated.

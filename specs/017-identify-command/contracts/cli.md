@@ -6,7 +6,7 @@ relate-gram identify INPUT [-o FILE] [--all] [--generate prefix-counter|property
 relate-gram identify --delegate [--prefix PREFIX]
 ```
 
-`INPUT` is a gram file, `-` (standard input), or a layout directory.
+`INPUT` is a gram file, `-` (standard input), or a layout directory (a directory that holds files and no layout root is refused).
 
 ## Behavior
 
@@ -33,7 +33,7 @@ changed: people.gram
 | 0 | success, including nothing to do |
 | 2 | usage error, or an input error: parse error, join-check error, refused prefix, generator refusal, unreadable state |
 
-Usage errors: `--all` with `--delegate`; `--delegate` with an input; `-o` with a directory; `--prefix` that is not a prefix of ADR-023 2.3; `--mapping -` together with a graph on standard output; an unknown generator.
+Usage errors: `--start` without `--prefix`; an option the command does not have (`--some` among them); `--all` with `--delegate`; `--delegate` with an input; `-o` with a directory; `--prefix` that is not a prefix of ADR-023 2.3; `--mapping -` together with a graph on standard output; an unknown generator.
 
 ## Environment
 

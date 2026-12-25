@@ -7,7 +7,7 @@ Types are internal unless marked; names are indicative.
 | Name | Holds | Rule |
 |---|---|---|
 | `Prefix` | a root prefix `w` + 10 characters of `a-z2-7`, or a delegated prefix `<root>_N` (`_N` repeated) | ADR-023 2.3; a prefix given by `--prefix` must parse as one |
-| `WriterState` | the prefix, the next counter, and a map prefix to next delegation number | read from the state file; absent is "none" |
+| `WriterState` | optionally the prefix and the next counter, and a map prefix to next delegation number | read from the state file; absent is "none"; a file holding only delegations (written by `--prefix X --delegate`) has no prefix of its own |
 | `Source` | where the state came from: flag, environment, file, or drawn | decides whether the file is updated (a flag or environment prefix does not touch the file; a delegation is still recorded) |
 | `Counter` | the next decimal number of a prefix | grows by one per identifier written |
 
@@ -34,4 +34,5 @@ Invariants after a run: every element has an identifier; every identifier that w
 | `property:NAME`: missing property, unusable value, value used twice or equal to another node's identifier | the nodes, by position |
 | prefix and counter would reissue an identifier of the input | the first such identifier |
 | state file unreadable or malformed; lock held | the file |
-| `--prefix` that is not a root or delegated prefix | the rule |
+| `--prefix` that is not a root or delegated prefix; `--start` without `--prefix` | the rule |
+| a directory with files and no layout root | the directory |
