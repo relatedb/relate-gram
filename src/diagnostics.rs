@@ -181,6 +181,11 @@ pub mod code {
     pub const ID_SOURCE_MISMATCH: &str = "id.source-mismatch";
     pub const ID_PREFIX_SHAPE: &str = "id.prefix-shape";
     pub const ID_PROPERTY_MISSING: &str = "id.property-missing";
+    pub const IDENTIFY_PROPERTY_MISSING: &str = "identify.property-missing";
+    pub const IDENTIFY_PROPERTY_UNUSABLE: &str = "identify.property-unusable";
+    pub const IDENTIFY_PROPERTY_DUPLICATE: &str = "identify.property-duplicate";
+    pub const IDENTIFY_REISSUE: &str = "identify.reissue";
+    pub const IDENTIFY_INPUT: &str = "identify.input";
     pub const MATCH_KIND_DIFFERS: &str = "match.kind-differs";
     pub const MATCH_TYPE_DIFFERS: &str = "match.type-differs";
     pub const MATCH_DB_DUPLICATE: &str = "match.db-duplicate";
@@ -249,6 +254,11 @@ pub mod code {
         ID_SOURCE_MISMATCH,
         ID_PREFIX_SHAPE,
         ID_PROPERTY_MISSING,
+        IDENTIFY_PROPERTY_MISSING,
+        IDENTIFY_PROPERTY_UNUSABLE,
+        IDENTIFY_PROPERTY_DUPLICATE,
+        IDENTIFY_REISSUE,
+        IDENTIFY_INPUT,
         MATCH_KIND_DIFFERS,
         MATCH_TYPE_DIFFERS,
         MATCH_DB_DUPLICATE,

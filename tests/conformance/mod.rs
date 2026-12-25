@@ -13,6 +13,7 @@ pub mod export;
 pub mod fix;
 pub mod gramread;
 pub mod graph;
+pub mod identify;
 pub mod load;
 pub mod reject;
 pub mod results;

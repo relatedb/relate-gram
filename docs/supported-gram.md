@@ -145,8 +145,13 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | In a layout directory, a relationship identifier that is not `start~suffix` | `id.relationship-shape` | Name it after its start node: `` `ada~k1` `` |
 | In a layout directory, a relationship identifier whose text before `~` is not its start node | `id.source-mismatch` | Write the relationship from the node it starts at, or rename it |
 | In a layout directory, an identifier in the minted form (`w..._n.17`) whose root prefix is not `w` and 8 to 10 characters of `a-z2-7` | `id.prefix-shape` | That form is reserved for identifiers a tool mints |
+| `identify --generate property:NAME` on a node that lacks the property | `identify.property-missing` | Give the node the property, or name the node with an identifier of its own |
+| `identify --generate property:NAME` on a value that is not a string or an integer, is empty, contains `~`, or has the minted form | `identify.property-unusable` | Use a different property, or change the value |
+| `identify --generate property:NAME` with two nodes holding one value, or a value equal to another node's identifier | `identify.property-duplicate` | The message lists the nodes by position; the value must be unique |
+| `identify` with a prefix and counter that would issue an identifier the input already holds | `identify.reissue` | Take a later `--start`, or let the writer's own counter continue |
+| `identify` of input it cannot take (not one file or one layout directory, a partition file with a record, no writer prefix) | `identify.input` | Pass one file or one layout directory |
 
-These are the codes `check`, `load` and `normalize` report. The rows marked `check --join`, `check --require-ids` and `check --canonical` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
+These are the codes `check`, `load` and `normalize` report, and `identify` for the `identify.*` rows (none of them has a fix: naming an element is a choice of the writer, ADR-010 section 4). The rows marked `check --join`, `check --require-ids` and `check --canonical` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
 
 `--canonical` and `--lines` (on `export` and `normalize`) write the canonical form of ADR-021 and its one-line stream; they do not cover the `annotations` extension, and combining them is a usage error.
 
@@ -161,6 +166,43 @@ element needs an identifier, and a relationship's is its start node's identifier
 (`` `ada~k1` ``); export lists the elements that do not qualify. `check`, `load` and `normalize` take the
 directory and read it as one graph; `check DIR` adds the layout and identifier-shape rows above and implies
 `--require-ids`. The number of files changes only by `export --dir DIR --files N`, which rewrites the whole graph.
+
+### Naming elements: `identify`
+
+`relate-gram identify INPUT` gives an identifier to every element that has none, and writes the file in the
+canonical form (ADR-023 section 2.9). An identifier that is already there is kept byte for byte, whatever its
+shape, and a graph in which every element has one is only normalized. INPUT is a file, `-` or a layout directory;
+a directory is read as one graph and every changed element is written to the partition file its identifier selects.
+
+```bash
+relate-gram identify graph.gram                      # name what has no identifier; the file is rewritten
+relate-gram identify graph.gram -o named.gram        # to another file, or `-o -` to standard output
+relate-gram identify graph --all --mapping old.tsv   # rename everything; record `old<TAB>new`
+relate-gram identify graph.gram --generate property:uuid   # nodes take the value of their `uuid` property
+```
+
+- **Identifiers.** The default generator, `prefix-counter`, writes `<prefix>.<counter>` for a node and `source~<prefix>.<counter>`
+  for a relationship, where `source` is the final identifier of its start node in the stored direction.
+  `property:NAME` takes a node's identifier from its string or integer property `NAME` (the property stays in the
+  record), and mints only the suffix of relationships. Use a natural key when the graph already has one that is
+  unique and does not change; use the default for everything else.
+- **Writer.** The prefix is `w` and ten characters of `a-z2-7`, drawn on the first run that needs one and recorded
+  with the next counter in the writer's own state file (`relate-gram/writer` under `$XDG_CONFIG_HOME`, else
+  `~/.config`, else `%APPDATA%`); no gram file holds it. `--prefix P [--start N]` or `RELATE_GRAM_WRITER` and
+  `RELATE_GRAM_COUNTER` take it from the caller instead and leave the state file alone. A copy of the state file
+  (a cloned machine, a restored backup) would reissue identifiers, so a copy must take a new prefix: delete the
+  file. `identify --delegate` prints the next sub-prefix (`P_1`, `P_2`, ...) and records it, for a helper that
+  writes on this writer's behalf. A run that names nothing draws nothing and writes no state.
+- **Report.** On standard error: elements read, kept and named; the generator, prefix and counter range; the files
+  changed. `--json` prints the same as one object on standard output instead. `--all` says the old identifiers are not
+  recorded unless `--mapping FILE` (`-` for standard output, when the graph goes elsewhere) is given.
+- **Exit status.** 0 for success, including nothing to name; 2 for a refusal or a usage error, and then no file has
+  changed. The input must pass the join rules of `check --join` (without `--require-ids`) first.
+- **Limits.** A relationship from a shared node (a hub) is written beside the hub, so writers adding relationships
+  to one hub conflict in git; start relationships at the element being created. The same relationship typed twice
+  without an identifier is two relationships. `--all` on a graph other people hold renames what they refer to.
+  `identify` writes the canonical form, so a comment in the file is lost, and a path through an unnamed node is split
+  into single relationships.
 
 ### Checking files as one graph
 

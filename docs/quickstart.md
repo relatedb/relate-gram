@@ -127,6 +127,23 @@ Commit the directory. Two branches that edit different elements merge with plain
 on the result reports anything a merge left in the wrong file (see
 [supported gram](supported-gram.md#layout-directories)).
 
+## 9. Name new elements with `identify`
+
+Writers do not choose identifiers. Write an element with none, and let the command name it:
+
+```bash
+relate-gram export --db ./people -o graph.gram         # sequential identifiers: n0, r0, ...
+relate-gram identify graph.gram --all --mapping old.tsv  # one scheme for every element; old.tsv keeps the old ones
+echo '(:Memory {text: "a new note"})' >> graph.gram
+relate-gram identify graph.gram                        # names only the new element, under your writer prefix
+relate-gram check --join --require-ids graph.gram      # every element has an identifier
+```
+
+The first run that needs a prefix draws one (`w` and ten characters) and records it, with a counter, in
+`relate-gram/writer` in your configuration directory. Two writers have two prefixes, so their new elements never
+collide when branches merge. On a layout directory (`identify people-graph`) each element is also written to the
+file its identifier selects. See [supported gram](supported-gram.md#naming-elements-identify).
+
 ## Where next
 
 - [What is supported, and why](supported-gram.md): every construct that is rejected, its error code,

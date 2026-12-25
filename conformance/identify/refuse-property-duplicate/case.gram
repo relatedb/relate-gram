@@ -1,0 +1,2 @@
+{requires: ["identify"], settings: {generate: "property:key"}}
+(:Error {code: "identify.property-duplicate", line: 2, column: 1, offset: 16})

@@ -271,3 +271,53 @@ fn a_layout_directory_of_a_hundred_thousand_elements_is_exported_and_checked() {
     );
     assert!(took < Duration::from_secs(5), "took {took:?}");
 }
+
+/// Spec 017 SC-004: naming the anonymous elements of a graph of 100,000 elements takes no more
+/// than about 25% longer than writing its canonical form (`normalize --canonical`); the bound here
+/// is a factor of two, to keep the check stable on a loaded machine.
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn identify_costs_little_more_than_the_canonical_form() {
+    use relate_gram::canonical::OutputForm;
+    use relate_gram::identify::{identify, Minter, Options};
+    use relate_gram::writer::Prefix;
+    const NODES: usize = 50_000;
+    let mut text = String::new();
+    for i in 0..NODES {
+        if i % 2 == 0 {
+            text.push_str(&format!("(n{i}:L {{k: {i}, name: \"node {i}\"}})\n"));
+        } else {
+            text.push_str(&format!("(:L {{k: {i}, name: \"node {i}\"}})\n"));
+        }
+    }
+    for i in (0..NODES).step_by(2) {
+        text.push_str(&format!(
+            "(n{i})-[:T {{w: {i}}}]->(n{})\n",
+            (i * 7 + 2) % NODES / 2 * 2
+        ));
+    }
+    let t = Instant::now();
+    let canonical = relate_gram::canonical::normalize(text.as_bytes(), OutputForm::Canonical)
+        .expect("normalized");
+    let normalize = t.elapsed();
+    let inputs = [relate_gram::Input {
+        name: "g.gram",
+        bytes: text.as_bytes(),
+    }];
+    let minter = Minter {
+        prefix: Prefix::parse("w4k2m7qxa3c").unwrap(),
+        start: 1,
+    };
+    let t = Instant::now();
+    let done = identify(&inputs, &Options::default(), None, Some(&minter)).expect("identified");
+    let named = t.elapsed();
+    println!(
+        "normalize --canonical: {normalize:?}; identify ({} named): {named:?}; {} bytes",
+        done.report.named,
+        canonical.len()
+    );
+    assert!(
+        named < normalize * 2 + Duration::from_millis(500),
+        "{named:?} vs {normalize:?}"
+    );
+}

@@ -20,3 +20,4 @@
 (:Capability {name: "fix", how: "declared"})
 (:Capability {name: "annotations", how: "declared"})
 (:Capability {name: "canonical-form", how: "declared"})
+(:Capability {name: "identify", how: "declared"})

@@ -293,7 +293,7 @@ fn root_prefix_ok(p: &str) -> bool {
 
 /// The root prefix of an identifier in the minted form (`<prefix>.<digits>`, ADR-023 section 2.3):
 /// `Some(prefix before any `_`)` for a minted-form identifier, `None` for any other.
-fn minted_root(id: &str) -> Option<&str> {
+pub(crate) fn minted_root(id: &str) -> Option<&str> {
     let (prefix, digits) = id.rsplit_once('.')?;
     if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
         return None;
@@ -306,6 +306,11 @@ fn minted_root(id: &str) -> Option<&str> {
         return None;
     }
     Some(prefix.split('_').next().unwrap_or(prefix))
+}
+
+/// Whether `id` is in the minted form `<prefix>.<digits>` (ADR-023 section 2.3), whatever its prefix.
+pub fn is_minted_form(id: &str) -> bool {
+    minted_root(id).is_some()
 }
 
 /// The shape errors of an identifier (ADR-023 section 2.7): `id.prefix-shape` for a minted-form

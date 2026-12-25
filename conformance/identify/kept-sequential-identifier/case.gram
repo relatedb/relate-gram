@@ -1,0 +1,2 @@
+/** An identifier is kept as written, whatever its shape. */
+{requires: ["identify"]}

@@ -1,0 +1,2 @@
+/** A path through an unnamed node is split, so each element is defined once. */
+{requires: ["identify"]}

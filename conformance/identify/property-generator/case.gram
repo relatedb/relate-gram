@@ -1,0 +1,2 @@
+/** A node takes the value of the named property as its identifier. */
+{requires: ["identify"], settings: {generate: "property:key"}}

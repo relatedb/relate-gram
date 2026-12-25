@@ -269,6 +269,23 @@ fn export_refuses_a_directory_that_is_not_a_layout() {
 }
 
 #[test]
+fn export_of_unidentified_elements_names_the_ways_forward() {
+    let mut conn = db_with("(:P)\n(a:P)\n(a)-[:T]->(a)");
+    let f = relate_gram::export_layout(&mut conn, &ExportSettings::default(), 4).unwrap_err();
+    let all = f
+        .diagnostics
+        .iter()
+        .map(|d| d.message.clone())
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(
+        all.contains("--identity property --node-id-property NAME"),
+        "{all}"
+    );
+    assert!(all.contains("relate-gram identify"), "{all}");
+}
+
+#[test]
 fn export_lists_the_elements_a_layout_cannot_hold() {
     let mut conn = db_with("(a:P)\n(b:P)\n(a)-[:T]->(b)");
     // A node with no identifier and a relationship with none.

@@ -10,6 +10,7 @@ pub mod diagnostics;
 pub mod export;
 pub mod fix;
 pub(crate) mod fix_frame;
+pub mod identify;
 pub mod layout;
 pub(crate) mod load;
 pub mod names;
@@ -19,6 +20,7 @@ pub mod render;
 pub mod settings;
 pub mod strict;
 pub mod typed;
+pub mod writer;
 
 use diagnostics::{code, Diagnostic};
 pub use export::{export, export_layout, ExportFailure, LayoutExport};

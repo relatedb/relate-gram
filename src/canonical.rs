@@ -31,6 +31,18 @@ pub(crate) struct Prop {
     pub embedding: bool,
 }
 
+/// Where an element was written in its source text: byte offsets of its pattern. Two positions are
+/// always equal, so that a graph compares by what it holds and not by where it was written.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Pos(pub Option<(usize, usize)>);
+
+impl PartialEq for Pos {
+    fn eq(&self, _: &Pos) -> bool {
+        true
+    }
+}
+impl Eq for Pos {}
+
 /// One end of a relationship.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum End {
@@ -45,6 +57,7 @@ pub(crate) struct Node {
     pub labels: Vec<String>,
     pub props: Vec<Prop>,
     pub defined: bool,
+    pub pos: Pos,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,6 +69,7 @@ pub(crate) struct Hop {
     /// A hop of a chain written with a left arrow keeps it; otherwise the arrow points right.
     pub backward: bool,
     pub to: End,
+    pub pos: Pos,
 }
 
 /// One thing written as a statement.
@@ -168,7 +182,7 @@ fn unit_text(u: &Unit, multi: bool) -> String {
 }
 
 /// The identifier a unit is ordered by, and whether it is a definition (ADR-021 section 2.2).
-fn identity(u: &Unit) -> Option<(&str, bool)> {
+pub(crate) fn identity(u: &Unit) -> Option<(&str, bool)> {
     match u {
         Unit::Node(n) => n.id.as_deref().map(|id| (id, n.defined)),
         Unit::Chain { hops, .. } if hops.len() == 1 => {
@@ -183,26 +197,34 @@ fn identity(u: &Unit) -> Option<(&str, bool)> {
 /// The units in the order of ADR-021 section 2.2, each with its multi-line text.
 type Keyed<'a> = (Option<(&'a str, bool)>, String, &'a Unit);
 
-fn sorted_units(units: &[Unit]) -> Vec<&Unit> {
-    let mut keyed: Vec<Keyed> = units
+pub(crate) fn sorted_indices(units: &[Unit]) -> Vec<usize> {
+    let mut keyed: Vec<(usize, Keyed)> = units
         .iter()
-        .map(|u| {
+        .enumerate()
+        .map(|(i, u)| {
             let id = identity(u);
             let text = if id.is_none() {
                 unit_text(u, true)
             } else {
                 String::new()
             };
-            (id, text, u)
+            (i, (id, text, u))
         })
         .collect();
-    keyed.sort_by(|a, b| match (&a.0, &b.0) {
+    keyed.sort_by(|(_, a), (_, b)| match (&a.0, &b.0) {
         (Some((x, dx)), Some((y, dy))) => (x.as_bytes(), !dx).cmp(&(y.as_bytes(), !dy)),
         (Some(_), None) => std::cmp::Ordering::Less,
         (None, Some(_)) => std::cmp::Ordering::Greater,
         (None, None) => a.1.as_bytes().cmp(b.1.as_bytes()),
     });
-    keyed.into_iter().map(|(_, _, u)| u).collect()
+    keyed.into_iter().map(|(i, _)| i).collect()
+}
+
+fn sorted_units(units: &[Unit]) -> Vec<&Unit> {
+    sorted_indices(units)
+        .into_iter()
+        .map(|i| &units[i])
+        .collect()
 }
 
 fn record_text(props: &[Prop], multi: bool) -> String {
@@ -322,6 +344,7 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
             labels: row.labels.clone(),
             props: props_of(&row.props)?,
             defined,
+            pos: Pos(Some((prov[h].span.start, prov[h].span.end))),
         })
     };
     let end_of = |m: Handle| -> Result<End, String> {
@@ -385,6 +408,7 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
                 props: props_of(&row.props)?,
                 backward,
                 to: end_of(right)?,
+                pos: Pos(Some((prov[h].span.start, prov[h].span.end))),
             },
         });
     }

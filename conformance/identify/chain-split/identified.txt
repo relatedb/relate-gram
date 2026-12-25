@@ -1,0 +1,9 @@
+(a {})
+
+(a)-[`a~w4k2m7qxa3c.2`:R]->(w4k2m7qxa3c.1)
+
+(b {})
+
+(w4k2m7qxa3c.1:M)
+
+(w4k2m7qxa3c.1)-[`w4k2m7qxa3c.1~w4k2m7qxa3c.3`:R]->(b)

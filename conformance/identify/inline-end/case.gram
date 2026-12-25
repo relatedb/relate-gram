@@ -1,0 +1,2 @@
+/** A node written inside a relationship gets its own identifier and a definition. */
+{requires: ["identify"]}

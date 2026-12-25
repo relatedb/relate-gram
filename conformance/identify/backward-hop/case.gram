@@ -1,0 +1,2 @@
+/** A backward arrow is stored forward, and named from its stored source. */
+{requires: ["identify"]}

@@ -1,0 +1,25 @@
+== 1. A graph as a layout directory in git
+checked 5 file(s): 0 error(s), 0 warning(s)
+exit status: 0
+
+== 2. A writer types new elements with no identifiers
+})
+
+(:Memory {text: "Ada prefers short answers"})
+
+== 3. identify names them under the writer prefix and puts every element in its own file
+identify: 8 elements read, 7 kept, 1 named
+generator: prefix-counter, prefix wmemorya2c4, counter 1..1
+changed: p22.gram, p55.gram
+identify: 8 elements read, 7 kept, 1 named
+generator: prefix-counter, prefix wmemoryb7d3, counter 1..1
+
+== 4. Git merges the two branches without a conflict, and the directory is one valid graph
+merged cleanly
+checked 7 file(s): 0 error(s), 0 warning(s)
+exit status: 0
+(wmemorya2c4.1:Memory {
+(wmemoryb7d3.1:Memory {
+
+== 5. A second run changes nothing
+changed: nothing

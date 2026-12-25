@@ -1,0 +1,2 @@
+/** A relationship is named from its start node: `source~suffix`. */
+{requires: ["identify"]}

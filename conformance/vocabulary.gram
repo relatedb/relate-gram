@@ -26,3 +26,4 @@
 (:Capability {name: "fix"})
 (:Capability {name: "annotations"})
 (:Capability {name: "canonical-form"})
+(:Capability {name: "identify"})

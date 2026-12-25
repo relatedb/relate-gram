@@ -109,5 +109,6 @@ pub fn operations(case: &Case) -> Vec<&'static str> {
         Kind::Load => vec!["load"],
         Kind::Export => vec!["export"],
         Kind::Fix => vec!["fix"],
+        Kind::Identify => vec!["identify"],
     }
 }

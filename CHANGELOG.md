@@ -7,6 +7,17 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Added
+
+- `relate-gram identify` (ADR-023 section 2.9, spec 017): names the elements of a gram file or layout directory that have no identifier, keeps every other identifier, and writes the canonical form. `--all` renames every element (`--mapping FILE` records `old<TAB>new`), `--generate prefix-counter|property:NAME`, `--prefix`, `--start`, `--delegate`, `-o`, `--json`. The writer prefix and counter are kept in the writer's own state file (`relate-gram/writer` in the configuration directory), never in a gram file. New diagnostic codes `identify.property-missing`, `identify.property-unusable`, `identify.property-duplicate`, `identify.reissue` and `identify.input`.
+- The conformance case kind `identify` and the capability `identify` (declared; the Python and TypeScript packages declare it unsupported until their ports); the demo `demos/11-identify`; `IDENTIFY=1 scripts/merge-scenarios/writers.sh`.
+- Library: `relate_gram::identify` and `relate_gram::writer`.
+
+### Changed
+
+- `export --dir` names `--identity property --node-id-property NAME` and `identify` in its error for elements that have no identifier.
+- New dependency `getrandom` (the writer prefix is drawn from the operating system's random source).
+
 ### Internal
 
 - The `release` workflow now publishes the crate to crates.io as its last job, after the GitHub release; the separate `publish` workflow is gone.

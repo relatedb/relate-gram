@@ -81,6 +81,12 @@ The edits are independent, so every conflict is a false conflict, except where t
 | W5 copied prefix and counter | `c` | two writers minting under one prefix make a real conflict, which git reports |
 | W6 sequential identifiers | `FC`, 31 of 31 | today's `n300`, `n301`, ... collide for every pair of writers: the control |
 
+`IDENTIFY=1 scripts/merge-scenarios/writers.sh` has each writer type its new elements without identifiers and name
+them with `relate-gram identify` under its own `RELATE_GRAM_WRITER` (counter 1), instead of the script minting
+them; the rows are the same as above (W6, today's sequential identifiers, is unchanged). One known limit stays: a
+writer who adds the same relationship twice, unnamed, creates two relationships, since `identify` names what it is
+given and does not look for equal ones.
+
 Reading it: a conflicted merge is abandoned and the right-hand work is lost, so the `elements` column shows
 what survived against what was written. `DEBUG=1` prints each conflict and `ONLY=W2` runs one scenario.
 
