@@ -134,7 +134,7 @@ The storage-mode export (`export --dir`) never writes sequential identifiers. Wh
 
 **Acceptance Scenarios**:
 
-1. **Given** a database with anonymous elements, **When** `export --dir` runs, **Then** it fails as before, lists the elements, and the message names two ways forward: export with `--identity property --node-id-property NAME` when the nodes have a key, or export to a file and run `relate-gram identify` on it.
+1. **Given** a database with anonymous elements, **When** `export --dir` runs, **Then** it fails as before, lists the elements, and the message names two ways forward: export with `--identity property --node-id-property NAME` when the nodes have a key, or export to a file and run `relate-gram identify` on it (the file is the stored graph until `split` exists).
 2. **Given** the demo graph, **When** `export`, `identify` and `check` run in turn, **Then** each succeeds and the identified result loads to a graph equal to the database.
 
 ---
@@ -167,6 +167,9 @@ A newcomer runs a demo that identifies a file, merges two writers' branches and 
 - A writer state file that is unreadable or malformed: an error naming the file; `--prefix` bypasses it.
 - A read-only input: the error names the file.
 - `--all` with `--delegate`, or `--delegate` with an input: usage errors.
+- `-o` with a layout directory input: a usage error; a directory is rewritten in place only.
+- A partition file left with no element because its anonymous elements were named into other files is removed, as `export --dir` writes only partitions that hold elements.
+- `INPUT` is `-` (standard input): the result goes to standard output, or to `-o`; there is nothing to rewrite in place.
 
 ## Requirements *(mandatory)*
 
@@ -207,7 +210,7 @@ A newcomer runs a demo that identifies a file, merges two writers' branches and 
 - **SC-003**: On the 32-writer scenarios of `writers.sh` with `identify`, no merge has an identifier collision or a doubled relationship among relationships that differ, the clean-merge counts equal those of `expected-writers.txt`, and a copied writer state is caught by `check`.
 - **SC-004**: `identify` of 100,000 elements takes no more than 25% longer and 25% more memory than `normalize --canonical` of the same graph, in release mode.
 - **SC-005**: 10,000 draws of a root prefix in a test give 10,000 distinct values of the alphabet and length of ADR-023 section 2.3.
-- **SC-006**: A person can follow `demos/` and `docs/quickstart.md` from an exported graph to an identified, checked, committed directory with three commands.
+- **SC-006**: A person can follow `demos/` and `docs/quickstart.md` from an exported graph to an identified, checked file with three commands (a file becomes a layout directory with `split` in increment 5; until then a directory comes from `export --dir` with a key property, and `identify DIR` keeps it valid).
 - **SC-007**: `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` and `scripts/check-public-api.sh` pass, and the Python and TypeScript suites pass with the `identify` cases skipped by name.
 
 ## Assumptions
