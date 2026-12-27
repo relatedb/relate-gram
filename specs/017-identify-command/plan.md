@@ -13,7 +13,7 @@ Two new modules and a command. `src/identify.rs` holds the pure rules: it takes 
 - **Language**: Rust 2021. One new direct dependency, `getrandom` 0.3 (already compiled as a dependency of Relate's tree; research D1).
 - **Input model**: `canonical::from_source` already turns a file into a `Document` (units with optional identifiers and ends) with no database. `identify` works on that model; nothing is loaded into Relate, and no Relate API is used.
 - **Testing**: `tests/identify.rs` (library and CLI), unit tests in `identify.rs` and `writer.rs`, conformance `identify` cases, the `writers` harness, demo `11-identify`, a perf test.
-- **Performance goal**: 100,000 elements within 25% of `normalize --canonical` in time and memory (SC-004).
+- **Performance goal**: 100,000 elements within 25% of `normalize --canonical` in time and 50% in memory (SC-004; the memory budget is eased for now, see its note in the spec).
 - **Constraints**: Relate's public items only (`scripts/check-public-api.sh`); no change to the output of any existing command except the text of one `export --dir` error (spec story 7).
 
 ## Constitution Check

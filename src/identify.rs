@@ -362,8 +362,21 @@ pub fn prepare(
             ));
         }
     }
-    let report = strict::check_set(inputs, &LoadSettings::default(), &SetOptions::default())
-        .map_err(|m| Failure::message(code::IDENTIFY_INPUT, m))?;
+    // The gate reads each input; its parse is the one the canonical model is built from, so the
+    // input is read once and no lowering outlives its input.
+    let mut built: Vec<Option<Result<Document, String>>> =
+        (0..inputs.len()).map(|_| None).collect();
+    let report = strict::check_set_with(
+        inputs,
+        &LoadSettings::default(),
+        &SetOptions::default(),
+        &[],
+        &mut |i, low| {
+            let text = std::str::from_utf8(inputs[i].bytes).unwrap_or_default();
+            built[i] = Some(canonical::from_lowering(text, low));
+        },
+    )
+    .map_err(|m| Failure::message(code::IDENTIFY_INPUT, m))?;
     if report.has_errors() {
         return Err(Failure {
             items: report
@@ -382,12 +395,15 @@ pub fn prepare(
     let mut docs: Vec<Document> = Vec::new();
     for (i, input) in inputs.iter().enumerate() {
         let text = String::from_utf8_lossy(input.bytes).into_owned();
-        let doc = canonical::from_source(&text).map_err(|reason| {
-            Failure::one(
-                Some(i),
-                Diagnostic::error_without_span(code::CONSTRUCT_UNSUPPORTED, reason),
-            )
-        })?;
+        let doc = built[i]
+            .take()
+            .expect("an input without errors was read")
+            .map_err(|reason| {
+                Failure::one(
+                    Some(i),
+                    Diagnostic::error_without_span(code::CONSTRUCT_UNSUPPORTED, reason),
+                )
+            })?;
         if layout_files.is_some() && doc.record.is_some() {
             return Err(Failure::one(
                 Some(i),
