@@ -202,6 +202,19 @@ pub fn check_set_layouts(
     options: &SetOptions,
     layout_dirs: &[&str],
 ) -> Result<SetReport, String> {
+    check_set_with(inputs, settings, options, layout_dirs, &mut |_, _| {})
+}
+
+/// As [`check_set_layouts`], and `seen` is called with the index and the lowering of each input
+/// that was read, as it is read, so a caller can use the same parse without the set keeping
+/// every lowering alive at once.
+pub(crate) fn check_set_with(
+    inputs: &[Input],
+    settings: &LoadSettings,
+    options: &SetOptions,
+    layout_dirs: &[&str],
+    seen: &mut dyn FnMut(usize, &gram_frame::Lowering),
+) -> Result<SetReport, String> {
     if settings.node_id_property.is_some() || settings.relationship_id_property.is_some() {
         return Err(
             "the strict check does not take an identity property: a gram identifier resolves \
@@ -272,8 +285,9 @@ pub fn check_set_layouts(
         }
         let mut s = settings.clone();
         s.file_name = Some(input.name.to_string());
-        match read::read(input.bytes, &s) {
-            Ok(plan) => {
+        match read::read_lowered(input.bytes, &s) {
+            Ok((plan, low)) => {
+                seen(i, &low);
                 plans.push(Some(plan));
             }
             Err(m) => {
