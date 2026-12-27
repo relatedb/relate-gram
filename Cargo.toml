@@ -23,6 +23,9 @@ thiserror = "2"
 gram-value = "0.2"
 # The semantic layer that reads gram (ADR-016): exact pin while it is 0.x (ADR-016 section 2.4).
 gram-frame = "=0.1.10"
+# The operating system's random source, for a writer's root prefix (ADR-023 section 2.3; spec 017, research D1).
+# Already compiled through Relate's dependencies, so no new crate enters the build.
+getrandom = "0.3"
 
 [dev-dependencies]
 # The corpus and the grammar node-kind guard read the grammar (ADR-007 section 2.6, ADR-016 section 2.2);

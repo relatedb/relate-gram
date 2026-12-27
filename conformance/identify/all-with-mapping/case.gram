@@ -1,0 +1,2 @@
+/** --all renames every element and rewrites every reference; the mapping lists old and new. */
+{requires: ["identify"], settings: {all: true}}

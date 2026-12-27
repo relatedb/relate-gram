@@ -1,0 +1,2 @@
+/** A graph with every identifier is only put in canonical form. */
+{requires: ["identify"]}

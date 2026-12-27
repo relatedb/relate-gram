@@ -38,6 +38,8 @@ def run_case(case: Case) -> str | None:
             return load.run_load(case)
         if case.kind is Kind.EXPORT:
             return export.run_export(case)
+        if case.kind is Kind.IDENTIFY:
+            return "identify is not offered by this package"
         return fix.run_fix(case)
     except (ImportError, NotImplementedError) as e:
         return f"package: {type(e).__name__}: {e}"

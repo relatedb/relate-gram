@@ -171,3 +171,44 @@ pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
     }
     Ok(out)
 }
+
+/// The settings of an `identify` case: `prefix`, `start`, `generate` and `all`.
+pub struct IdentifySettings {
+    pub prefix: String,
+    pub start: u64,
+    pub generator: relate_gram::identify::Generator,
+    pub all: bool,
+}
+
+pub fn identify_settings(s: &Settings) -> Result<IdentifySettings, String> {
+    check_keys(
+        s,
+        &["prefix", "start", "generate", "all"],
+        "an identify case",
+    )?;
+    let prefix = string(s, "prefix")?.unwrap_or_else(|| "w4k2m7qxa3c".to_string());
+    let start = match s.get("start") {
+        None => 1,
+        Some(Setting::Int(i)) if *i >= 0 => *i as u64,
+        Some(other) => {
+            return Err(format!(
+                "setting `start` must be a non-negative integer, found {other:?}"
+            ))
+        }
+    };
+    let generator = match string(s, "generate")? {
+        None => relate_gram::identify::Generator::PrefixCounter,
+        Some(g) => relate_gram::identify::Generator::parse(&g)?,
+    };
+    let all = match s.get("all") {
+        None => false,
+        Some(Setting::Bool(b)) => *b,
+        Some(other) => return Err(format!("setting `all` must be a boolean, found {other:?}")),
+    };
+    Ok(IdentifySettings {
+        prefix,
+        start,
+        generator,
+        all,
+    })
+}

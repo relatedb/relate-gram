@@ -21,7 +21,11 @@
 #   MISS     a conflict was expected; merged cleanly and passed the check
 #   dup*     clean and valid, but writers created the same real-world thing under different identifiers;
 #            nothing in ADR-023 detects that
-# Environment: RELATE_GRAM, the command (default target/release/relate-gram); WRITERS (default 32).
+# Environment: RELATE_GRAM, the command (default target/release/relate-gram); WRITERS (default 32);
+# IDENTIFY=1 makes each writer write its elements without identifiers and name them with
+# `relate-gram identify` under its own RELATE_GRAM_WRITER (ADR-023 section 2.9, spec 017), instead of this
+# script minting them. The rows of expected-writers.txt hold in both modes; W6 (sequential identifiers, as
+# export writes them) is the same in both.
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 RELATE_GRAM=${RELATE_GRAM:-$root/target/release/relate-gram}
@@ -87,6 +91,55 @@ add_seq() {
   done
 }
 
+# --- the writers' own command: IDENTIFY=1 ------------------------------------------------------------------
+
+# anon_* WRITER: what a writer types, with no identifiers on the new elements.
+anon_own() {
+  n=0
+  while [ $n -lt 5 ]; do
+    printf '(:Memory {text: "w%s note %s"})-[:ABOUT]->(%s)\n' "$1" $n "$(base_node $(($1 * 8 + n)))"
+    n=$((n + 1))
+  done
+}
+anon_hub_in() {
+  n=0
+  while [ $n -lt 5 ]; do
+    printf '(hub)-[:ABOUT]->(:Memory {text: "w%s note %s"})-[:ABOUT]->(%s)\n' "$1" $n "$(base_node $(($1 * 8 + n)))"
+    n=$((n + 1))
+  done
+}
+anon_hub_out() {
+  n=0
+  while [ $n -lt 5 ]; do
+    printf '(hub)<-[:ABOUT]-(:Memory {text: "w%s note %s"})-[:ABOUT]->(%s)\n' "$1" $n "$(base_node $(($1 * 8 + n)))"
+    n=$((n + 1))
+  done
+}
+anon_person() { printf '(:Person {name: "Ada"})\n'; }
+
+# ident_ANON WRITER PREFIX: the records of the elements `identify` names for what the writer typed. The input is
+# the base graph and the new lines, so the references resolve.
+ident_run() {
+  { cut -f3 "$work/rec/base"; "$1" "$2"; } > "$work/rec/typed.gram"
+  if ! RELATE_GRAM_WRITER=$3 RELATE_GRAM_COUNTER=1 "$RELATE_GRAM" identify "$work/rec/typed.gram" -o - \
+      > "$work/rec/named.gram" 2> "$work/rec/identify.err"; then
+    echo "writers.sh: identify failed for writer prefix $3:" >&2; cat "$work/rec/identify.err" >&2; exit 2
+  fi
+  if ! "$RELATE_GRAM" normalize --lines "$work/rec/named.gram" > "$work/rec/named.lines" 2> "$work/rec/normalize.err"; then
+    echo "writers.sh: normalize failed for writer prefix $3:" >&2; cat "$work/rec/normalize.err" >&2; exit 2
+  fi
+  awk -F "$TAB" -v ids="$work/base.ids" 'BEGIN { while ((getline l < ids) > 0) base[l] = 1; base["hub"] = 1 }
+      /^\([^)]*\)-\[`/ { src = $0; sub(/^\(/, "", src); sub(/\).*/, "", src)
+                           rid = $0; sub(/^[^`]*`/, "", rid); sub(/`.*/, "", rid)
+                           print rid "\t" src "\t" $0; next }
+      { id = $0; sub(/^\(/, "", id); sub(/[: {)].*/, "", id); if (!(id in base)) print id "\t" id "\t" $0 }' "$work/rec/named.lines" |
+    awk -F "$TAB" -v ids="$work/base.ids" 'BEGIN { while ((getline l < ids) > 0) base[l] = 1; base["hub"] = 1 } !($1 in base)'
+}
+ident_add_own() { ident_run anon_own "$1" "$2"; }
+ident_add_hub_in() { ident_run anon_hub_in "$1" "$2"; }
+ident_add_hub_out() { ident_run anon_hub_out "$1" "$2"; }
+ident_add_person() { ident_run anon_person "$1" "$2"; }
+
 # --- forms ---------------------------------------------------------------------------------------------------
 
 # write_form FORM RECORDS DIR
@@ -124,7 +177,11 @@ run_scenario() {
     # a copied configuration: writer 5 mints under writer 4's prefix and counter
     [ "$expect" = same-id ] && [ "$w" = 5 ] && p=$(prefix 4)
     cp "$work/rec/base" "$work/rec/w"
-    "$add" "$w" "$p" >> "$work/rec/w"
+    if [ -n "${IDENTIFY:-}" ] && [ "$add" != add_seq ]; then
+      "ident_$add" "$w" "$p" > "$work/rec/new"; cat "$work/rec/new" >> "$work/rec/w"
+      # the two writers of the copied configuration: keep what each created, to check it together
+      if [ "$expect" = same-id ] && { [ "$w" = 4 ] || [ "$w" = 5 ]; }; then cut -f3 "$work/rec/new" > "$work/rec/same-$w.gram"; fi
+    else "$add" "$w" "$p" >> "$work/rec/w"; fi
     git checkout -q -b "w$w" main
     write_form "$form" "$work/rec/w" "$repo"
     git add -A && git commit -q -m "writer $w"
@@ -152,10 +209,18 @@ run_scenario() {
   lines=$(find . -name '*.gram' -not -path './.git/*' -exec cat {} + | wc -l | tr -d ' ')
   want=$((base_lines + W * per_writer))
   if "$RELATE_GRAM" check --join -q . >/dev/null 2>&1; then valid=yes; else valid=no; fi
-  names=$(find . -name '*.gram' -not -path './.git/*' -exec cat {} + | grep -c 'name: "Ada"')
+  # With identify, the two writers of one prefix also define the same identifiers: the join rules must say so,
+  # whatever git reports.
+  duplicates=ok
+  if [ -n "${IDENTIFY:-}" ] && [ "$expect" = same-id ] && [ "$W" -gt 5 ]; then
+    cut -f3 "$work/rec/base" > "$work/rec/same-base.gram"
+    "$RELATE_GRAM" check --join "$work/rec/same-base.gram" "$work/rec/same-4.gram" "$work/rec/same-5.gram" 2>&1 |
+      grep -q 'id.duplicate-definition' || duplicates=NODUP
+  fi
+  names=$(find . -name '*.gram' -not -path './.git/*' -exec cat {} + | grep -cE 'name: "?Ada"?[,}]')
   cd "$root" || exit 2
   if [ "$conflicts" -gt 0 ]; then
-    case $expect in same-id) result=c ;; *) result=FC ;; esac
+    case $expect in same-id) result=c; [ "$duplicates" = ok ] || result=$duplicates ;; *) result=FC ;; esac
   elif [ "$valid" = no ]; then result=caught
   elif [ "$expect" = same-id ]; then result=MISS
   elif [ "$lines" != "$want" ]; then result=WRONG

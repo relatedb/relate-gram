@@ -676,7 +676,9 @@ fn storage_mode(
                 code::EXPORT_ID_MISSING,
                 format!(
                     "{who} has no identifier; a layout directory holds only identified elements \
-                     (store the identifier as `@id`, or name a property with `--node-id-property`)"
+                     (name a property that holds it with `--identity property --node-id-property NAME`, \
+                     or export a file with `relate-gram export` and name every element with \
+                     `relate-gram identify --all`)"
                 ),
             )),
             Some(id) => {
@@ -697,7 +699,8 @@ fn storage_mode(
                 code::EXPORT_ID_MISSING,
                 format!(
                     "{who} has no identifier; a layout directory holds only identified elements \
-                     (a relationship identifier is its start node's identifier, `~`, and a suffix)"
+                     (a relationship identifier is its start node's identifier, `~`, and a suffix; \
+                     `relate-gram identify` names them in a file or directory)"
                 ),
             )),
             Some(id) => {
@@ -741,6 +744,7 @@ fn layout_files(
                 props: record_props(Kind::Node, n.id, &n.props, &n.temporal, errors),
                 defined: true,
                 id: Some(ident),
+                pos: Default::default(),
             }));
     }
     for (r, ident) in rels.iter().zip(rel_ident) {
@@ -757,6 +761,7 @@ fn layout_files(
                     props: record_props(Kind::Relationship, r.id, &r.props, &r.temporal, errors),
                     backward: false,
                     to: end_of(r.end),
+                    pos: Default::default(),
                 }],
             });
     }
@@ -1069,6 +1074,7 @@ fn export_with(
                 labels: n.labels.clone(),
                 props: record_props(Kind::Node, n.id, &n.props, &n.temporal, &mut sink),
                 defined: true,
+                pos: Default::default(),
             }));
         }
         for (i, r) in rels.iter().enumerate() {
@@ -1081,6 +1087,7 @@ fn export_with(
                     props: record_props(Kind::Relationship, r.id, &r.props, &r.temporal, &mut sink),
                     backward: false,
                     to: end_of(r.end),
+                    pos: Default::default(),
                 }],
             });
         }

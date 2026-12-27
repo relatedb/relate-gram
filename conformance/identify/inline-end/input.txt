@@ -1,0 +1,1 @@
+(a {})-[:KNOWS]->(:Person {name: "Bo"})

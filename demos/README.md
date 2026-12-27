@@ -1,6 +1,6 @@
 # Demos
 
-Eight small, runnable examples of what gram is for in Relate: a text form of a graph that you write, review
+Eleven small, runnable examples of what gram is for in Relate: a text form of a graph that you write, review
 in git, load into the database, query, and write back out. Each demo is tested: `demos/run.sh` runs them and
 compares their output with the `expected.txt` next to them, and CI does the same, so what you read here is
 what the library does.
@@ -17,13 +17,14 @@ what the library does.
 | [08-merge-check](08-merge-check/) | **A merge git accepts and a check rejects.** Two branches edit different files of a graph, git merges them without a conflict, and `check --join` finds the relationship that ends at a node nobody defines. A CI gate or a `pre-merge-commit` hook. |
 | [09-canonical-form](09-canonical-form/) | **One property per line.** Two branches change different properties of one node: git conflicts on the one-line export and merges the canonical form. `check --canonical` reports a file that drifts from it, and `fix --canonical` writes the canonical text. |
 | [10-layout-directory](10-layout-directory/) | **A graph as a directory of files.** `export --dir` writes a root file and canonical partition files; two branches edit different people and git merges them; `check` on the directory gates the result and reports an element in the wrong file. |
+| [11-identify](11-identify/) | **Writers name their own elements.** Two writers add elements without identifiers on two branches; `identify` names them under each writer's prefix and files them by partition; git merges without a conflict and `check` passes. |
 
 ## Running them
 
 From the repository root:
 
 ```bash
-cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08, 09, 10)
+cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08, 09, 10, 11)
 python -m venv .venv && . .venv/bin/activate
 pip install ./python                                   # the Python package (demos 01, 02, 04)
 npm --prefix typescript install && npm --prefix typescript run build

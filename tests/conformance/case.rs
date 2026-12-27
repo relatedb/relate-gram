@@ -10,10 +10,17 @@ pub enum Kind {
     Load,
     Export,
     Fix,
+    Identify,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 4] = [Kind::Reject, Kind::Load, Kind::Export, Kind::Fix];
+    pub const ALL: [Kind; 5] = [
+        Kind::Reject,
+        Kind::Load,
+        Kind::Export,
+        Kind::Fix,
+        Kind::Identify,
+    ];
 
     pub fn dir(self) -> &'static str {
         match self {
@@ -21,6 +28,7 @@ impl Kind {
             Kind::Load => "load",
             Kind::Export => "export",
             Kind::Fix => "fix",
+            Kind::Identify => "identify",
         }
     }
 
@@ -48,6 +56,10 @@ impl Kind {
             Kind::Fix => (
                 &["case.gram", "input.txt", "fixed.txt"],
                 &["case.gram", "input.txt", "fixed.txt"],
+            ),
+            Kind::Identify => (
+                &["case.gram", "input.txt", "identified.txt", "mapping.txt"],
+                &["case.gram", "input.txt"],
             ),
         }
     }

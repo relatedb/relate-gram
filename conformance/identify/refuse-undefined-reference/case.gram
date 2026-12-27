@@ -1,0 +1,4 @@
+/** Input that fails the join rules is refused with the rules' own codes. */
+{requires: ["identify"]}
+(:Error {code: "id.undefined-reference", line: 1, column: 1, offset: 0})
+(:Error {code: "id.undefined-reference", line: 1, column: 11, offset: 10})

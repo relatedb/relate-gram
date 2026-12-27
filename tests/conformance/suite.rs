@@ -5,10 +5,16 @@
 use super::capabilities::{applicable, apply_declared, operations, probe};
 use super::case::{read_case, Case, Kind};
 use super::results::{decide, known_failures, results_text, Status};
-use super::{collection, export, fix, load, reject};
+use super::{collection, export, fix, identify, load, reject};
 use std::path::PathBuf;
 
-const KINDS: [Kind; 4] = [Kind::Reject, Kind::Load, Kind::Export, Kind::Fix];
+const KINDS: [Kind; 5] = [
+    Kind::Reject,
+    Kind::Load,
+    Kind::Export,
+    Kind::Fix,
+    Kind::Identify,
+];
 
 fn run_case(case: &Case) -> Result<(), String> {
     match case.kind {
@@ -16,6 +22,7 @@ fn run_case(case: &Case) -> Result<(), String> {
         Kind::Load => load::run_load(case),
         Kind::Export => export::run_export(case),
         Kind::Fix => fix::run_fix(case),
+        Kind::Identify => identify::run_identify(case),
     }
 }
 

@@ -4,8 +4,10 @@ use relate::{Connection, Database};
 use relate_gram::canonical::OutputForm;
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
+use relate_gram::identify::{self, Generator, Minter};
 use relate_gram::render::render;
 use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings, TagPolicy};
+use relate_gram::writer::{self, Prefix};
 use std::io::{Read, Write};
 use std::process::ExitCode;
 
@@ -29,6 +31,9 @@ USAGE
                                           from the file's own parse, without a database
     relate-gram fix FILE [OPTIONS]        Correct the errors of a file that have a mechanical fix;
                                           writes FILE.fixed.gram and leaves FILE alone
+    relate-gram identify INPUT [OPTIONS]  Give the elements of a file or layout directory that have
+                                          no identifier one, and write the canonical form (see below)
+    relate-gram identify --delegate       Print the next sub-prefix of the writer, for a sub-agent
 
 FILE may be `-` for standard input. `check`, `load` and `normalize` also take a DIRECTORY: every
 `*.gram` file below it (names starting with a dot are skipped) is read as one graph.
@@ -62,6 +67,22 @@ OPTIONS
     -q, --quiet                     Do not print warnings
     -h, --help                      Show this help
     -V, --version                   Show the version
+
+IDENTIFY OPTIONS
+    --all                           Rename every element, not only those with no identifier, and
+                                    rewrite every reference (renaming makes new elements: use it once)
+    --generate NAME                 `prefix-counter` (default: `<prefix>.<counter>` under the writer's
+                                    prefix) or `property:NAME` (a node takes its property's value)
+    --prefix PREFIX, --start N      Use this writer prefix and first counter; the recorded state is
+                                    neither read nor changed
+    --mapping FILE                  With --all, write `old<TAB>new` for each renamed element (`-` is
+                                    standard output; not with --json); not a file identify reads or writes
+    --delegate                      Print the next sub-prefix of the writer and exit
+    --json                          Print the report as one JSON object on standard output
+    -o, --output FILE               Write the result there instead of in place (`-` for stdout)
+    A file or directory is rewritten in place. The writer's prefix and counter come from --prefix,
+    then RELATE_GRAM_WRITER and RELATE_GRAM_COUNTER, then the file relate-gram/writer in the user's
+    configuration directory; with none, a prefix is drawn and recorded there.
 
 FIX OPTIONS
     --rel-type NAME                 Give every untyped relationship the type NAME
@@ -103,6 +124,13 @@ struct Options {
     in_place: bool,
     no_backup: bool,
     force: bool,
+    all: bool,
+    generator: Option<Generator>,
+    prefix: Option<Prefix>,
+    start: Option<u64>,
+    delegate: bool,
+    mapping: Option<String>,
+    json: bool,
 }
 
 enum Command {
@@ -111,6 +139,7 @@ enum Command {
     Export,
     Normalize,
     Fix,
+    Identify,
 }
 
 struct Usage(String);
@@ -139,6 +168,7 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Some("export") => Command::Export,
         Some("normalize") => Command::Normalize,
         Some("fix") => Command::Fix,
+        Some("identify") => Command::Identify,
         Some(other) => return usage(format!("unknown command `{other}`")),
     };
     let mut o = Options::default();
@@ -216,6 +246,25 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
                     }
                 })
             }
+            "--all" => o.all = true,
+            "--generate" => {
+                let v = value(&mut it, &arg)?;
+                o.generator = Some(Generator::parse(&v).map_err(Usage)?);
+            }
+            "--prefix" => {
+                let v = value(&mut it, &arg)?;
+                o.prefix = Some(Prefix::parse(&v).map_err(Usage)?);
+            }
+            "--start" => {
+                let v = value(&mut it, &arg)?;
+                o.start = match v.parse::<u64>() {
+                    Ok(n) => Some(n),
+                    Err(_) => return usage(format!("--start takes a number, not `{v}`")),
+                }
+            }
+            "--delegate" => o.delegate = true,
+            "--mapping" => o.mapping = Some(value(&mut it, &arg)?),
+            "--json" => o.json = true,
             "--in-place" => o.in_place = true,
             "--no-backup" => o.no_backup = true,
             "--force" => o.force = true,
@@ -249,7 +298,63 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Command::Fix if o.in_place && o.files[0] == "-" => {
             return usage("--in-place needs a file, not standard input")
         }
+        Command::Identify if o.delegate => {
+            if !o.files.is_empty() {
+                return usage("--delegate takes no INPUT");
+            }
+            if o.all {
+                return usage("--all and --delegate cannot be used together");
+            }
+        }
+        Command::Identify if o.files.len() != 1 => {
+            return usage("identify needs exactly one INPUT (a file, `-` or a layout directory)")
+        }
+        Command::Identify => {
+            if o.start.is_some() && o.prefix.is_none() {
+                return usage("--start needs --prefix: a counter belongs to a prefix");
+            }
+            if is_dir(&o.files[0]) && o.output.is_some() {
+                return usage("a layout directory is rewritten in place; -o does not apply");
+            }
+            let graph_to_stdout = if is_dir(&o.files[0]) {
+                false
+            } else {
+                match o.output.as_deref() {
+                    Some(path) => path == "-",
+                    None => o.files[0] == "-",
+                }
+            };
+            if graph_to_stdout && o.json {
+                return usage("--json needs the graph to go to a file: standard output is taken");
+            }
+            if graph_to_stdout && o.mapping.as_deref() == Some("-") {
+                return usage(
+                    "--mapping - needs the graph to go to a file: standard output is taken",
+                );
+            }
+            if o.mapping.is_some() && !o.all {
+                return usage("--mapping records the renames of --all; give --all too");
+            }
+            if o.json && o.mapping.as_deref() == Some("-") {
+                return usage(
+                    "--json and --mapping - both take standard output; give --mapping a file",
+                );
+            }
+        }
         _ => {}
+    }
+    if !matches!(command, Command::Identify)
+        && (o.all
+            || o.generator.is_some()
+            || o.prefix.is_some()
+            || o.start.is_some()
+            || o.delegate
+            || o.mapping.is_some()
+            || o.json)
+    {
+        return usage(
+            "--all, --generate, --prefix, --start, --delegate, --mapping and --json are options of identify",
+        );
     }
     if !o.extensions.is_empty() {
         if let Command::Fix = command {
@@ -802,6 +907,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             }
         }
         Command::Fix => return run_fix(o),
+        Command::Identify => return run_identify(&o),
         Command::Normalize if o.export.form != OutputForm::Interchange && is_dir(&o.files[0]) => {
             // A directory is read as one graph (ADR-020 section 7) and written as one text.
             let dir = &o.files[0];
@@ -901,14 +1007,301 @@ fn write_atomically(
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let tmp = dir.join(format!(".{name}.relate-gram-{}.tmp", std::process::id()));
-    std::fs::write(&tmp, text).map_err(|e| format!("cannot write {}: {e}", tmp.display()))?;
-    if let Some(meta) = like {
-        let _ = std::fs::set_permissions(&tmp, meta.permissions());
-    }
+    relate_gram::replace::write_private(&tmp, text, like)?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         format!("cannot write {}: {e}", path.display())
     })
+}
+
+/// Whether `a` and `b` name the same file, or would once the missing one were created.
+fn same_path(a: &std::path::Path, b: &std::path::Path) -> bool {
+    fn resolved(path: &std::path::Path) -> std::path::PathBuf {
+        if let Ok(p) = std::fs::canonicalize(path) {
+            return p;
+        }
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(std::path::Path::new("."));
+        match (std::fs::canonicalize(parent), path.file_name()) {
+            (Ok(p), Some(n)) => p.join(n),
+            _ => path.to_path_buf(),
+        }
+    }
+    resolved(a) == resolved(b)
+}
+
+/// The partition files of a layout directory, as `(name, bytes)`, and the file count its root
+/// declares. Files that are not partition files are left out (ADR-022 section 2.6).
+/// A file's name and bytes.
+type NamedFile = (String, Vec<u8>);
+
+fn read_layout(dir: &std::path::Path) -> Result<(Vec<NamedFile>, u32), String> {
+    use relate_gram::layout;
+    let root = dir.join(layout::ROOT_FILE);
+    let bytes = std::fs::read(&root).ok().filter(|b| layout::is_root(b));
+    let Some(bytes) = bytes else {
+        return Err(format!(
+            "{} holds files and no layout root (a `{}` of kind `{}`); identify takes a file or a \
+             layout directory",
+            dir.display(),
+            layout::ROOT_FILE,
+            layout::ROOT_KIND
+        ));
+    };
+    let (r, diags) = layout::check_root(&bytes);
+    let Some(files) = r.files.filter(|_| !diags.iter().any(|d| d.is_error())) else {
+        show(&diags, &bytes, &root.display().to_string(), false);
+        return Err(format!("{} is not a valid root file", root.display()));
+    };
+    let mut out: Vec<(String, Vec<u8>)> = Vec::new();
+    for e in std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))? {
+        let e = e.map_err(|e| e.to_string())?;
+        let name = e.file_name().to_string_lossy().into_owned();
+        if name.starts_with('.')
+            || layout::parse_file_name(&name, files).is_none()
+            || !e.file_type().map(|t| t.is_file()).unwrap_or(false)
+        {
+            continue;
+        }
+        let bytes = std::fs::read(e.path())
+            .map_err(|er| format!("cannot read {}: {er}", e.path().display()))?;
+        out.push((name, bytes));
+    }
+    out.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+    Ok((out, files))
+}
+
+fn json_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The report as JSON; `written` names the files the command wrote.
+fn report_json(r: &identify::Report, written: &[String]) -> String {
+    let num = |v: Option<u64>| v.map_or("null".to_string(), |n| n.to_string());
+    let files: Vec<String> = written.iter().map(|f| json_string(f)).collect();
+    format!(
+        "{{\"read\":{},\"kept\":{},\"named\":{},\"generator\":{},\"prefix\":{},\"from\":{},\"to\":{},\"files\":[{}]}}",
+        r.read,
+        r.kept,
+        r.named,
+        json_string(&r.generator),
+        r.prefix.as_deref().map_or("null".to_string(), json_string),
+        num(r.counters.map(|c| c.0)),
+        num(r.counters.map(|c| c.1)),
+        files.join(",")
+    )
+}
+
+/// Refuse a `--mapping` file that is the input, the graph output, a file of the layout or the
+/// writer's state: it would be overwritten.
+fn check_mapping_target(
+    target: &str,
+    o: &Options,
+    directory: bool,
+    layout_files: Option<u32>,
+    env: &writer::Env,
+) -> Result<(), String> {
+    use relate_gram::layout;
+    use std::path::Path;
+    let target_path = Path::new(target);
+    let refuse = |what: &str| {
+        Err(format!(
+            "--mapping {target} would overwrite {what}; give --mapping another file"
+        ))
+    };
+    if !directory && o.files[0] != "-" && same_path(target_path, Path::new(&o.files[0])) {
+        return refuse("the input");
+    }
+    if let Some(out) = o.output.as_deref().filter(|p| *p != "-") {
+        if same_path(target_path, Path::new(out)) {
+            return refuse("the graph output");
+        }
+    }
+    if directory {
+        let dir = Path::new(&o.files[0]);
+        let name = target_path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let in_dir = target_path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        let inside = same_path(in_dir, dir);
+        let is_layout_file = name == layout::ROOT_FILE
+            || layout_files.is_some_and(|n| layout::parse_file_name(&name, n).is_some());
+        if inside && is_layout_file {
+            return refuse("a file of the layout");
+        }
+    }
+    if let Ok(state) = env.state_path() {
+        let lock = state.with_file_name("writer.lock");
+        if same_path(target_path, &state) || same_path(target_path, &lock) {
+            return refuse("the writer's state");
+        }
+    }
+    Ok(())
+}
+
+/// `identify`: name elements (ADR-023 section 2.9).
+fn run_identify(o: &Options) -> Result<ExitCode, String> {
+    let env = writer::Env::from_process();
+    if o.delegate {
+        let sub = writer::delegate(o.prefix.as_ref(), o.start, &env)?;
+        println!("{sub}");
+        return Ok(ExitCode::SUCCESS);
+    }
+    let input = &o.files[0];
+    let directory = is_dir(input);
+    let (named, layout_files): (Vec<NamedFile>, Option<u32>) = if directory {
+        let (files, n) = read_layout(std::path::Path::new(input))?;
+        (files, Some(n))
+    } else {
+        let (name, bytes) = read(input)?;
+        (vec![(name, bytes)], None)
+    };
+    let inputs: Vec<relate_gram::strict::Input> = named
+        .iter()
+        .map(|(name, bytes)| relate_gram::strict::Input { name, bytes })
+        .collect();
+    if let Some(target) = o.mapping.as_deref().filter(|t| *t != "-") {
+        check_mapping_target(target, o, directory, layout_files, &env)?;
+    }
+    let options = identify::Options {
+        all: o.all,
+        generator: o.generator.clone().unwrap_or(Generator::PrefixCounter),
+    };
+    let refused = |f: &identify::Failure| {
+        for item in &f.items {
+            match item.input {
+                Some(i) => eprintln!(
+                    "{}",
+                    render(&item.diagnostic, inputs[i].bytes, inputs[i].name)
+                ),
+                None => eprintln!("{}", render(&item.diagnostic, b"", "")),
+            }
+        }
+        eprintln!(
+            "not identified ({} error(s)); nothing was changed",
+            f.items.len()
+        );
+        ExitCode::from(2)
+    };
+    let prepared = match identify::prepare(&inputs, &options, layout_files) {
+        Ok(p) => p,
+        Err(f) => return Ok(refused(&f)),
+    };
+    // The writer is needed only when a minted identifier is.
+    let mut writer_session = None;
+    let minter = if prepared.mints_needed() > 0 {
+        let (w, session) = writer::resolve(o.prefix.as_ref(), o.start, &env)?;
+        let m = Minter {
+            prefix: w.prefix.clone(),
+            start: w.start,
+        };
+        writer_session = Some((w, session));
+        Some(m)
+    } else {
+        None
+    };
+    let identified = match prepared.finish(minter.as_ref()) {
+        Ok(i) => i,
+        Err(f) => return Ok(refused(&f)),
+    };
+    // Reserve the counters before any file is written: a failed write leaves a gap, never a reissue.
+    if let Some((w, session)) = writer_session.as_mut() {
+        session.reserve(w, identified.next_counter)?;
+    }
+
+    if let Some(target) = &o.mapping {
+        let text = identify::mapping_text(&identified.mapping);
+        if target == "-" {
+            print!("{text}");
+        } else {
+            std::fs::write(target, text).map_err(|e| format!("cannot write {target}: {e}"))?;
+        }
+    }
+
+    let mut wrote = String::new();
+    if directory {
+        relate_gram::replace::replace_partitions(std::path::Path::new(input), &identified.files)?;
+    } else {
+        let text = identified.text.clone().unwrap_or_default();
+        match o.output.as_deref() {
+            Some("-") => {
+                emit(&text, &None)?;
+                wrote = "wrote: standard output".to_string();
+            }
+            Some(path) => {
+                std::fs::write(path, &text).map_err(|e| format!("cannot write {path}: {e}"))?;
+                wrote = format!("wrote: {path}");
+            }
+            None if input == "-" => {
+                emit(&text, &None)?;
+                wrote = "wrote: standard output".to_string();
+            }
+            None => {
+                if !identified.files.is_empty() {
+                    let path = std::path::Path::new(input);
+                    let meta = std::fs::metadata(path).ok();
+                    write_atomically(path, text.as_bytes(), meta.as_ref())?;
+                }
+            }
+        }
+    }
+
+    let r = &identified.report;
+    if o.all && o.mapping.is_none() {
+        eprintln!("note: the old identifiers are not recorded; pass --mapping FILE to keep them");
+    }
+    if o.json {
+        let written: Vec<String> = if directory {
+            r.files.clone()
+        } else {
+            match o.output.as_deref() {
+                Some("-") => Vec::new(),
+                Some(path) => vec![path.to_string()],
+                None if input == "-" => Vec::new(),
+                None if identified.files.is_empty() => Vec::new(),
+                None => vec![input.clone()],
+            }
+        };
+        println!("{}", report_json(r, &written));
+    } else {
+        eprintln!(
+            "identify: {} elements read, {} kept, {} named",
+            r.read, r.kept, r.named
+        );
+        match (&r.prefix, r.counters) {
+            (Some(p), Some((a, b))) => {
+                eprintln!("generator: {}, prefix {p}, counter {a}..{b}", r.generator)
+            }
+            _ => eprintln!("generator: {}", r.generator),
+        }
+        if !wrote.is_empty() {
+            eprintln!("{wrote}");
+        } else if !r.files.is_empty() {
+            eprintln!("changed: {}", r.files.join(", "));
+        } else if input != "-" {
+            eprintln!("changed: nothing");
+        }
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 fn run_fix(o: Options) -> Result<ExitCode, String> {

@@ -1,0 +1,3 @@
+/** A counter range that would reissue an identifier of the input is refused. */
+{requires: ["identify"]}
+(:Error {code: "identify.reissue"})

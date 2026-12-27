@@ -91,8 +91,16 @@ fn the_layout_directory_merges_more_pairs_and_still_catches_the_damage() {
 }
 
 fn writers(count: &str, forms: &[&str]) -> String {
+    writers_in(count, forms, false)
+}
+
+fn writers_in(count: &str, forms: &[&str], identify: bool) -> String {
     let root = env!("CARGO_MANIFEST_DIR");
-    let out = Command::new(format!("{root}/scripts/merge-scenarios/writers.sh"))
+    let mut cmd = Command::new(format!("{root}/scripts/merge-scenarios/writers.sh"));
+    if identify {
+        cmd.env("IDENTIFY", "1");
+    }
+    let out = cmd
         .env("RELATE_GRAM", env!("CARGO_BIN_EXE_relate-gram"))
         .env("WRITERS", count)
         .args(forms)
@@ -152,4 +160,33 @@ fn thirty_two_writers_match_the_baseline() {
     ))
     .unwrap();
     assert_eq!(writers("32", &[]), expected);
+}
+
+/// The same table with every writer naming its elements through `identify` (spec 017, story 6):
+/// the rows are those of the script's own minting. Eight writers, both forms.
+#[test]
+#[ignore = "about 30 seconds; run with --ignored"]
+fn eight_writers_naming_through_identify_match_the_scenarios() {
+    if !git_available() {
+        eprintln!("git not found; skipping");
+        return;
+    }
+    let t = writers_in("8", &[], true);
+    for form in ["one-file", "partitioned"] {
+        for (id, want) in [
+            ("W1", "ok"),
+            ("W2", "FC"),
+            ("W3", "ok"),
+            ("W4", "dup*"),
+            ("W5", "c"),
+            ("W6", "FC"),
+        ] {
+            let got = t
+                .lines()
+                .find(|l| l.starts_with(id) && l.contains(form))
+                .and_then(|l| l.split_whitespace().nth(2))
+                .unwrap_or_else(|| panic!("no row {id} {form}\n{t}"));
+            assert_eq!(got, want, "{id} {form}\n{t}");
+        }
+    }
 }
