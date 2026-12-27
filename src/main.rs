@@ -76,7 +76,7 @@ IDENTIFY OPTIONS
     --prefix PREFIX, --start N      Use this writer prefix and first counter; the recorded state is
                                     neither read nor changed
     --mapping FILE                  With --all, write `old<TAB>new` for each renamed element (`-` is
-                                    standard output)
+                                    standard output; not with --json); not a file identify reads or writes
     --delegate                      Print the next sub-prefix of the writer and exit
     --json                          Print the report as one JSON object on standard output
     -o, --output FILE               Write the result there instead of in place (`-` for stdout)
@@ -330,6 +330,14 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             if graph_to_stdout && o.mapping.as_deref() == Some("-") {
                 return usage(
                     "--mapping - needs the graph to go to a file: standard output is taken",
+                );
+            }
+            if o.mapping.is_some() && !o.all {
+                return usage("--mapping records the renames of --all; give --all too");
+            }
+            if o.json && o.mapping.as_deref() == Some("-") {
+                return usage(
+                    "--json and --mapping - both take standard output; give --mapping a file",
                 );
             }
         }
@@ -999,14 +1007,29 @@ fn write_atomically(
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let tmp = dir.join(format!(".{name}.relate-gram-{}.tmp", std::process::id()));
-    std::fs::write(&tmp, text).map_err(|e| format!("cannot write {}: {e}", tmp.display()))?;
-    if let Some(meta) = like {
-        let _ = std::fs::set_permissions(&tmp, meta.permissions());
-    }
+    relate_gram::replace::write_private(&tmp, text, like)?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         format!("cannot write {}: {e}", path.display())
     })
+}
+
+/// Whether `a` and `b` name the same file, or would once the missing one were created.
+fn same_path(a: &std::path::Path, b: &std::path::Path) -> bool {
+    fn resolved(path: &std::path::Path) -> std::path::PathBuf {
+        if let Ok(p) = std::fs::canonicalize(path) {
+            return p;
+        }
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(std::path::Path::new("."));
+        match (std::fs::canonicalize(parent), path.file_name()) {
+            (Ok(p), Some(n)) => p.join(n),
+            _ => path.to_path_buf(),
+        }
+    }
+    resolved(a) == resolved(b)
 }
 
 /// The partition files of a layout directory, as `(name, bytes)`, and the file count its root
@@ -1067,9 +1090,10 @@ fn json_string(s: &str) -> String {
     out
 }
 
-fn report_json(r: &identify::Report) -> String {
+/// The report as JSON; `written` names the files the command wrote.
+fn report_json(r: &identify::Report, written: &[String]) -> String {
     let num = |v: Option<u64>| v.map_or("null".to_string(), |n| n.to_string());
-    let files: Vec<String> = r.files.iter().map(|f| json_string(f)).collect();
+    let files: Vec<String> = written.iter().map(|f| json_string(f)).collect();
     format!(
         "{{\"read\":{},\"kept\":{},\"named\":{},\"generator\":{},\"prefix\":{},\"from\":{},\"to\":{},\"files\":[{}]}}",
         r.read,
@@ -1081,6 +1105,57 @@ fn report_json(r: &identify::Report) -> String {
         num(r.counters.map(|c| c.1)),
         files.join(",")
     )
+}
+
+/// Refuse a `--mapping` file that is the input, the graph output, a file of the layout or the
+/// writer's state: it would be overwritten.
+fn check_mapping_target(
+    target: &str,
+    o: &Options,
+    directory: bool,
+    layout_files: Option<u32>,
+    env: &writer::Env,
+) -> Result<(), String> {
+    use relate_gram::layout;
+    use std::path::Path;
+    let target_path = Path::new(target);
+    let refuse = |what: &str| {
+        Err(format!(
+            "--mapping {target} would overwrite {what}; give --mapping another file"
+        ))
+    };
+    if !directory && o.files[0] != "-" && same_path(target_path, Path::new(&o.files[0])) {
+        return refuse("the input");
+    }
+    if let Some(out) = o.output.as_deref().filter(|p| *p != "-") {
+        if same_path(target_path, Path::new(out)) {
+            return refuse("the graph output");
+        }
+    }
+    if directory {
+        let dir = Path::new(&o.files[0]);
+        let name = target_path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let in_dir = target_path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        let inside = same_path(in_dir, dir);
+        let is_layout_file = name == layout::ROOT_FILE
+            || layout_files.is_some_and(|n| layout::parse_file_name(&name, n).is_some());
+        if inside && is_layout_file {
+            return refuse("a file of the layout");
+        }
+    }
+    if let Ok(state) = env.state_path() {
+        let lock = state.with_file_name("writer.lock");
+        if same_path(target_path, &state) || same_path(target_path, &lock) {
+            return refuse("the writer's state");
+        }
+    }
+    Ok(())
 }
 
 /// `identify`: name elements (ADR-023 section 2.9).
@@ -1104,6 +1179,9 @@ fn run_identify(o: &Options) -> Result<ExitCode, String> {
         .iter()
         .map(|(name, bytes)| relate_gram::strict::Input { name, bytes })
         .collect();
+    if let Some(target) = o.mapping.as_deref().filter(|t| *t != "-") {
+        check_mapping_target(target, o, directory, layout_files, &env)?;
+    }
     let options = identify::Options {
         all: o.all,
         generator: o.generator.clone().unwrap_or(Generator::PrefixCounter),
@@ -1151,10 +1229,7 @@ fn run_identify(o: &Options) -> Result<ExitCode, String> {
     }
 
     if let Some(target) = &o.mapping {
-        let mut text = String::new();
-        for (old, new) in &identified.mapping {
-            text.push_str(&format!("{old}\t{new}\n"));
-        }
+        let text = identify::mapping_text(&identified.mapping);
         if target == "-" {
             print!("{text}");
         } else {
@@ -1164,43 +1239,7 @@ fn run_identify(o: &Options) -> Result<ExitCode, String> {
 
     let mut wrote = String::new();
     if directory {
-        let dir = std::path::Path::new(input);
-        let mut temps: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
-        let result = (|| -> Result<(), String> {
-            for f in &identified.files {
-                if let Some(text) = &f.text {
-                    let target = dir.join(&f.name);
-                    let tmp = dir.join(format!(
-                        ".{}.relate-gram-{}.tmp",
-                        f.name,
-                        std::process::id()
-                    ));
-                    std::fs::write(&tmp, text)
-                        .map_err(|e| format!("cannot write {}: {e}", tmp.display()))?;
-                    temps.push((tmp, target));
-                }
-            }
-            Ok(())
-        })();
-        if let Err(e) = result {
-            for (tmp, _) in &temps {
-                let _ = std::fs::remove_file(tmp);
-            }
-            return Err(e);
-        }
-        for (tmp, target) in &temps {
-            std::fs::rename(tmp, target).map_err(|e| {
-                format!(
-                    "cannot write {}: {e} (some files may already be written)",
-                    target.display()
-                )
-            })?;
-        }
-        for f in identified.files.iter().filter(|f| f.text.is_none()) {
-            let target = dir.join(&f.name);
-            std::fs::remove_file(&target)
-                .map_err(|e| format!("cannot remove {}: {e}", target.display()))?;
-        }
+        relate_gram::replace::replace_partitions(std::path::Path::new(input), &identified.files)?;
     } else {
         let text = identified.text.clone().unwrap_or_default();
         match o.output.as_deref() {
@@ -1227,8 +1266,22 @@ fn run_identify(o: &Options) -> Result<ExitCode, String> {
     }
 
     let r = &identified.report;
+    if o.all && o.mapping.is_none() {
+        eprintln!("note: the old identifiers are not recorded; pass --mapping FILE to keep them");
+    }
     if o.json {
-        println!("{}", report_json(r));
+        let written: Vec<String> = if directory {
+            r.files.clone()
+        } else {
+            match o.output.as_deref() {
+                Some("-") => Vec::new(),
+                Some(path) => vec![path.to_string()],
+                None if input == "-" => Vec::new(),
+                None if identified.files.is_empty() => Vec::new(),
+                None => vec![input.clone()],
+            }
+        };
+        println!("{}", report_json(r, &written));
     } else {
         eprintln!(
             "identify: {} elements read, {} kept, {} named",
@@ -1246,11 +1299,6 @@ fn run_identify(o: &Options) -> Result<ExitCode, String> {
             eprintln!("changed: {}", r.files.join(", "));
         } else if input != "-" {
             eprintln!("changed: nothing");
-        }
-        if o.all && o.mapping.is_none() {
-            eprintln!(
-                "note: the old identifiers are not recorded; pass --mapping FILE to keep them"
-            );
         }
     }
     Ok(ExitCode::SUCCESS)

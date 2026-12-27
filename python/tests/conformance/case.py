@@ -19,6 +19,7 @@ class Kind(enum.Enum):
     LOAD = "load"
     EXPORT = "export"
     FIX = "fix"
+    IDENTIFY = "identify"
 
     @property
     def dir(self) -> str:
@@ -35,10 +36,12 @@ class Kind(enum.Enum):
             )
         if self is Kind.EXPORT:
             return ("case.gram", "start.cypher", "exported.txt"), ("case.gram", "start.cypher")
+        if self is Kind.IDENTIFY:
+            return ("case.gram", "input.txt", "identified.txt", "mapping.txt"), ("case.gram", "input.txt")
         return ("case.gram", "input.txt", "fixed.txt"), ("case.gram", "input.txt", "fixed.txt")
 
 
-ALL_KINDS = (Kind.REJECT, Kind.LOAD, Kind.EXPORT, Kind.FIX)
+ALL_KINDS = (Kind.REJECT, Kind.LOAD, Kind.EXPORT, Kind.FIX, Kind.IDENTIFY)
 
 
 @dataclass(frozen=True)

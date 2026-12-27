@@ -89,5 +89,7 @@ export function operations(c: Pick<Case, "kind" | "dir">, hasExported: boolean):
       return ["export"];
     case "fix":
       return ["fix"];
+    case "identify":
+      return ["identify"];
   }
 }

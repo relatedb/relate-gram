@@ -369,8 +369,14 @@ pub fn delegate(
         state = read_state(&path)?.unwrap_or_default();
     }
     let n = state.delegations.get(&writer.prefix).copied().unwrap_or(1);
+    let Some(after) = n.checked_add(1) else {
+        return Err(format!(
+            "the prefix {} has handed out every sub-prefix number; take a new prefix",
+            writer.prefix
+        ));
+    };
     let sub = writer.prefix.delegate(n);
-    state.delegations.insert(writer.prefix.clone(), n + 1);
+    state.delegations.insert(writer.prefix.clone(), after);
     if writer.source == Source::Drawn {
         state.prefix = Some(writer.prefix.clone());
         state.next = 1;

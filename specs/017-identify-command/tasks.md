@@ -24,7 +24,7 @@
 
 ## Phase 3: User Story 1 - Name the anonymous elements of a file (P1)
 
-**Goal**: `identify FILE` names every element with no identifier under a prefix, keeps every other identifier byte for byte, and writes the canonical text.
+**Goal**: `identify FILE` names every element with no identifier under a prefix, keeps every other identifier, and writes the canonical text.
 **Independent test**: a file with anonymous nodes, an anonymous relationship, an inline anonymous end and an element with an identifier; run with `--prefix` and `--start`; read the result; run `check --join --require-ids`; run again.
 
 - [X] T009 [US1] Write failing tests in `tests/identify.rs` for scenarios 1 to 6 of story 1: anonymous node gets `<prefix>.N`; anonymous relationship gets `source~<prefix>.N` with the source's identifier after the run; kept identifiers are untouched ("valid or not", no shape judgment); a graph in which every element has an identifier gives the canonical text with no prefix drawn and no counter used; same input, prefix and start give identical bytes, and the result of a run is unchanged by another run; an anonymous path `(:A)-[:R]->(:B)-[:S]->(:C)` has each element defined once and the loaded output equals the loaded input in labels, types, properties, endpoints and element count (scenario 3; FR-011)
@@ -109,7 +109,7 @@
 
 ## Phase 11: Polish and cross-cutting
 
-- [X] T042 Perf: add an ignored test to `tests/perf.rs` for SC-004 (100,000 elements, release): `identify` takes no more than 25% longer and 25% more memory than `normalize --canonical`, and add the SC-001 check on the same graph (export to a file, `identify --all`, `check --join --require-ids`, load, compare with the database in labels, types, properties and endpoints); run `cargo test --release --test perf -- --ignored --nocapture` and record the numbers in the plan's notes
+- [ ] T042 Perf (open: the SC-004 test exists and fails, 2.04 times the time and 1.50 times the memory of `normalize --canonical` at 100,000 elements, until the input is read once; the SC-001 check at 100,000 elements is not written, only at 300 nodes in `tests/identify.rs`): add an ignored test to `tests/perf.rs` for SC-004 (100,000 elements, release): `identify` takes no more than 25% longer and 25% more memory than `normalize --canonical`, and add the SC-001 check on the same graph (export to a file, `identify --all`, `check --join --require-ids`, load, compare with the database in labels, types, properties and endpoints); run `cargo test --release --test perf -- --ignored --nocapture` and record the numbers in the plan's notes
 - [X] T043 Add `CHANGELOG.md` `[Unreleased]` entries: the `identify` command, the `identify` case kind, the changed `export --dir` message, the `getrandom` dependency
 - [X] T044 Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `CONFORMANCE_REQUIRE_LINT=1 cargo test --no-fail-fast`, `scripts/check-public-api.sh`, `demos/run.sh`, `scripts/merge-scenarios/run.sh canonical` and `layout` (9 and 11 of 16 unchanged) and the `writers.sh` rows; tick every task above; note in the PR any step that could not run locally (Python `relate` module)
 - [X] T045 Run `/speckit-analyze` again, resolve findings, then update the RFC-009 progress memory and the plan note's increment 4 status

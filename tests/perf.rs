@@ -272,9 +272,9 @@ fn a_layout_directory_of_a_hundred_thousand_elements_is_exported_and_checked() {
     assert!(took < Duration::from_secs(5), "took {took:?}");
 }
 
-/// Spec 017 SC-004: naming the anonymous elements of a graph of 100,000 elements takes no more
-/// than about 25% longer than writing its canonical form (`normalize --canonical`); the bound here
-/// is a factor of two, to keep the check stable on a loaded machine.
+/// A smoke test for `identify` on 75,000 elements: it takes less than about twice as long as
+/// writing the canonical form (`normalize --canonical`). The budgets of spec 017 SC-004 are
+/// checked by `identify_stays_within_the_budgets_of_the_canonical_form` below.
 #[test]
 #[ignore = "performance check; run with --ignored"]
 fn identify_costs_little_more_than_the_canonical_form() {
@@ -319,5 +319,106 @@ fn identify_costs_little_more_than_the_canonical_form() {
     assert!(
         named < normalize * 2 + Duration::from_millis(500),
         "{named:?} vs {normalize:?}"
+    );
+}
+
+/// Run the command and return its best wall time of three runs and the peak memory of the last
+/// (bytes), as measured by `/usr/bin/time`.
+fn measured(args: &[&str]) -> (Duration, u64) {
+    let bin = env!("CARGO_BIN_EXE_relate-gram");
+    let flag = if cfg!(target_os = "macos") {
+        "-l"
+    } else {
+        "-v"
+    };
+    let mut best = Duration::MAX;
+    let mut peak = 0;
+    for _ in 0..3 {
+        let t = Instant::now();
+        let out = std::process::Command::new("/usr/bin/time")
+            .arg(flag)
+            .arg(bin)
+            .args(args)
+            .env(
+                "XDG_CONFIG_HOME",
+                std::env::temp_dir().join("relate-gram-perf-config"),
+            )
+            .output()
+            .expect("run /usr/bin/time");
+        best = best.min(t.elapsed());
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{args:?}: {err}");
+        peak = err
+            .lines()
+            .find_map(|l| {
+                let l = l.trim();
+                if cfg!(target_os = "macos") {
+                    l.strip_suffix("maximum resident set size")
+                        .and_then(|n| n.trim().parse::<u64>().ok())
+                } else {
+                    l.strip_prefix("Maximum resident set size (kbytes):")
+                        .and_then(|n| n.trim().parse::<u64>().ok())
+                        .map(|k| k * 1024)
+                }
+            })
+            .expect("a peak memory in the output of /usr/bin/time");
+    }
+    (best, peak)
+}
+
+/// Spec 017 SC-004 (task T042): on a graph of 100,000 elements, `identify` takes no more than
+/// 25% longer and 25% more memory than `normalize --canonical`. Release build only:
+/// `cargo test --release --test perf -- --ignored --nocapture`.
+#[test]
+#[ignore = "performance check; run with --ignored, in a release build"]
+fn identify_stays_within_the_budgets_of_the_canonical_form() {
+    const NODES: usize = 50_000;
+    let mut text = String::new();
+    for i in 0..NODES {
+        if i % 2 == 0 {
+            text.push_str(&format!("(n{i}:L {{k: {i}, name: \"node {i}\"}})\n"));
+        } else {
+            text.push_str(&format!("(:L {{k: {i}, name: \"node {i}\"}})\n"));
+        }
+    }
+    // 50,000 relationships between the identified nodes: 100,000 elements in all.
+    for i in (0..NODES).step_by(2) {
+        let to = (i * 7 + 2) % NODES / 2 * 2;
+        text.push_str(&format!("(n{i})-[:T {{w: {i}}}]->(n{to})\n"));
+        text.push_str(&format!("(n{i})-[:U {{w: {i}}}]->(n{to})\n"));
+    }
+    let dir = std::env::temp_dir().join(format!("relate-gram-perf-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let input = dir.join("g.gram");
+    std::fs::write(&input, &text).unwrap();
+    let (input, out) = (input.to_str().unwrap(), dir.join("out.gram"));
+    let out = out.to_str().unwrap();
+
+    let (normalize_time, normalize_mem) = measured(&["normalize", "--canonical", input, "-o", out]);
+    let (identify_time, identify_mem) = measured(&[
+        "identify",
+        input,
+        "-o",
+        out,
+        "--prefix",
+        "w4k2m7qxa3c",
+        "--start",
+        "1",
+    ]);
+    let time_ratio = identify_time.as_secs_f64() / normalize_time.as_secs_f64();
+    let mem_ratio = identify_mem as f64 / normalize_mem as f64;
+    println!(
+        "100,000 elements: normalize --canonical {normalize_time:?}, {} MB; identify {identify_time:?}, {} MB; \
+         ratios: time {time_ratio:.2}, memory {mem_ratio:.2} (budget 1.25 each)",
+        normalize_mem / 1_000_000,
+        identify_mem / 1_000_000
+    );
+    assert!(
+        time_ratio <= 1.25,
+        "time ratio {time_ratio:.2} is over the 25% budget"
+    );
+    assert!(
+        mem_ratio <= 1.25,
+        "memory ratio {mem_ratio:.2} is over the 25% budget"
     );
 }

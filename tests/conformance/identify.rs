@@ -44,11 +44,7 @@ pub fn run_identify(case: &Case) -> Result<(), String> {
             if got != want {
                 problems.push(first_difference(&want, &got));
             }
-            let mapping: String = done
-                .mapping
-                .iter()
-                .map(|(a, b)| format!("{a}\t{b}\n"))
-                .collect();
+            let mapping = relate_gram::identify::mapping_text(&done.mapping);
             match std::fs::read_to_string(case.dir.join("mapping.txt")) {
                 Ok(m) if m != mapping => {
                     problems.push(format!("mapping.txt: expected {m:?}, got {mapping:?}"))

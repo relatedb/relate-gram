@@ -17,6 +17,7 @@ pub mod names;
 pub(crate) mod profile;
 pub(crate) mod read;
 pub mod render;
+pub mod replace;
 pub mod settings;
 pub mod strict;
 pub mod typed;

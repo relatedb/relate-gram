@@ -70,16 +70,22 @@ fn shape(text: &str) -> Vec<String> {
     let db = Database::open(":memory:").unwrap();
     let mut conn = db.connect().unwrap();
     relate_gram::load(&mut conn, text.as_bytes(), &LoadSettings::default()).unwrap();
+    shape_of(&mut conn)
+}
+
+/// The same for a database: the labels and properties of every node, and the type and properties
+/// of every relationship with the names of its ends.
+fn shape_of(conn: &mut relate::Connection) -> Vec<String> {
     let mut rows: Vec<String> = Vec::new();
     for r in conn
-        .query("MATCH (n) RETURN labels(n) AS l, n.name AS name")
+        .query("MATCH (n) RETURN labels(n) AS l, n.name AS name, n.k AS k")
         .unwrap()
         .rows
     {
         rows.push(format!("node {r:?}"));
     }
     for r in conn
-        .query("MATCH (a)-[r]->(b) RETURN a.name AS a, type(r) AS t, b.name AS b")
+        .query("MATCH (a)-[r]->(b) RETURN a.name AS a, type(r) AS t, r.w AS w, b.name AS b")
         .unwrap()
         .rows
     {
@@ -111,6 +117,28 @@ fn usage_errors() {
             "-",
             "-o",
             "-",
+        ],
+        // a mapping records the renames of --all
+        vec![
+            "identify",
+            s(&f),
+            "--prefix",
+            "w4k2m7qxa3c",
+            "--mapping",
+            "m.tsv",
+        ],
+        // standard output cannot hold both the mapping and the JSON report
+        vec![
+            "identify",
+            s(&f),
+            "--all",
+            "--prefix",
+            "w4k2m7qxa3c",
+            "--mapping",
+            "-",
+            "--json",
+            "-o",
+            s(&f.with_extension("out")),
         ],
     ] {
         let out = run(&args);
@@ -820,7 +848,7 @@ fn an_export_identified_with_all_passes_the_strict_check_and_loads_to_the_same_g
     let dir = scratch("roundtrip");
     let mut src = String::new();
     for i in 0..300 {
-        src.push_str(&format!("(n{i}:P {{name: \"p{i}\"}})\n"));
+        src.push_str(&format!("(n{i}:P {{name: \"p{i}\", k: {i}}})\n"));
     }
     for i in 0..300 {
         src.push_str(&format!(
@@ -828,7 +856,14 @@ fn an_export_identified_with_all_passes_the_strict_check_and_loads_to_the_same_g
             (i * 7 + 1) % 300
         ));
     }
-    let f = put(&dir, "g.gram", &src);
+    // From a database: its real export is what identify reads.
+    let db = Database::open(":memory:").unwrap();
+    let mut conn = db.connect().unwrap();
+    relate_gram::load(&mut conn, src.as_bytes(), &LoadSettings::default()).unwrap();
+    let before = shape_of(&mut conn);
+    assert_eq!(before.len(), 600);
+    let exported = relate_gram::export(&mut conn, &Default::default()).unwrap();
+    let f = put(&dir, "g.gram", &exported);
     let out = run(&[
         "identify",
         s(&f),
@@ -841,5 +876,233 @@ fn an_export_identified_with_all_passes_the_strict_check_and_loads_to_the_same_g
     assert!(out.status.success(), "{}", text(&out.stderr));
     let check = run(&["check", "--join", "--require-ids", s(&f)]);
     assert!(check.status.success(), "{}", text(&check.stderr));
-    assert_eq!(shape(&read(&f)), shape(&src));
+    let identified = read(&f);
+    assert!(identified.contains(PREFIX), "{identified}");
+    // Loaded again, the labels, types, properties and connections are those of the database.
+    let again = Database::open(":memory:").unwrap();
+    let mut conn2 = again.connect().unwrap();
+    relate_gram::load(&mut conn2, identified.as_bytes(), &LoadSettings::default()).unwrap();
+    assert_eq!(shape_of(&mut conn2), before);
+}
+
+// ---- the review of PR 55 ------------------------------------------------------------------------------
+
+#[test]
+fn a_mapping_never_overwrites_the_graph_the_layout_or_the_writer_state() {
+    let dir = scratch("mapping-collisions");
+    layout_root(&dir, 4);
+    let name0 = relate_gram::layout::file_name(0, 4);
+    let part = put(&dir, &name0, "(a:P {})\n(a)-[:R]->(:P {})\n");
+    let root = dir.join("root.gram");
+    let root_before = read(&root);
+    let part_before = read(&part);
+    for target in [&root, &part] {
+        let out = run(&[
+            "identify",
+            s(&dir),
+            "--all",
+            "--prefix",
+            PREFIX,
+            "--start",
+            "1",
+            "--mapping",
+            s(target),
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{}", text(&out.stderr));
+        assert!(
+            text(&out.stderr).contains("would overwrite"),
+            "{}",
+            text(&out.stderr)
+        );
+    }
+    assert_eq!(read(&root), root_before);
+    assert_eq!(read(&part), part_before);
+
+    let f = put(&dir, "g.gram", "(a:P {})\n");
+    for args in [
+        vec!["--mapping", s(&f)],
+        vec!["--mapping", s(&f), "-o", s(&f)],
+    ] {
+        let mut full = vec!["identify", s(&f), "--all", "--prefix", PREFIX];
+        full.extend(args.iter());
+        let out = run(&full);
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "{full:?}: {}",
+            text(&out.stderr)
+        );
+    }
+    assert_eq!(read(&f), "(a:P {})\n");
+
+    // the writer's state file
+    let config = scratch("mapping-state-config");
+    let state = config.join("relate-gram").join("writer");
+    std::fs::create_dir_all(state.parent().unwrap()).unwrap();
+    std::fs::write(&state, format!("{PREFIX}\n5\n")).unwrap();
+    let out = run_in(
+        &config,
+        &["identify", s(&f), "--all", "--mapping", s(&state)],
+    );
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stderr));
+    assert_eq!(read(&state), format!("{PREFIX}\n5\n"));
+}
+
+#[test]
+fn a_mapping_escapes_tabs_and_newlines_in_identifiers() {
+    let dir = scratch("mapping-escape");
+    let f = put(&dir, "g.gram", "(`a\\tb`:P {})\n");
+    let m = dir.join("m.tsv");
+    let out = run(&[
+        "identify",
+        s(&f),
+        "--all",
+        "--prefix",
+        PREFIX,
+        "--start",
+        "1",
+        "--mapping",
+        s(&m),
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let mapping = read(&m);
+    let line = mapping.lines().next().unwrap();
+    assert_eq!(line.matches('\t').count(), 1, "{mapping:?}");
+}
+
+#[test]
+fn all_says_the_old_identifiers_are_not_recorded_in_json_mode_too() {
+    let dir = scratch("json-note");
+    let f = put(&dir, "g.gram", "(a:P {})\n");
+    let out = run(&["identify", s(&f), "--all", "--prefix", PREFIX, "--json"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("not recorded"),
+        "{}",
+        text(&out.stderr)
+    );
+    let json = text(&out.stdout);
+    assert!(
+        json.trim_start().starts_with('{') && json.trim().lines().count() == 1,
+        "{json}"
+    );
+}
+
+#[test]
+fn the_json_report_names_the_file_written() {
+    let dir = scratch("json-files");
+    let f = put(&dir, "g.gram", "(:P {})\n");
+    let to = dir.join("named.gram");
+    let out = run(&[
+        "identify",
+        s(&f),
+        "-o",
+        s(&to),
+        "--prefix",
+        PREFIX,
+        "--start",
+        "1",
+        "--json",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let json = text(&out.stdout);
+    assert!(
+        json.contains(&format!("\"files\":[\"{}\"]", s(&to))),
+        "{json}"
+    );
+    assert_eq!(read(&f), "(:P {})\n", "the input is untouched");
+}
+
+#[test]
+fn all_keeps_a_reference_a_reference() {
+    let dir = scratch("keep-reference");
+    // `(a)` on its own line only refers to the node defined above it.
+    let f = put(
+        &dir,
+        "g.gram",
+        "(a:P {name: \"A\"})\n(a)\n(a)-[:R]->(b:P {name: \"B\"})\n",
+    );
+    let out = run(&[
+        "identify",
+        s(&f),
+        "--all",
+        "--prefix",
+        PREFIX,
+        "--start",
+        "1",
+    ]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let check = run(&["check", "--join", "--require-ids", s(&f)]);
+    assert!(
+        check.status.success(),
+        "{}{}",
+        read(&f),
+        text(&check.stderr)
+    );
+}
+
+#[test]
+fn a_property_key_equal_to_another_elements_identifier_is_refused_with_all() {
+    let dir = scratch("key-collides");
+    // a has key b, and b has key c: a would take the identifier b, which another node has now
+    let src = "(a:P {key: \"b\"})\n(b:P {key: \"c\"})\n";
+    let f = put(&dir, "g.gram", src);
+    let out = run(&["identify", s(&f), "--all", "--generate", "property:key"]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("identify.property-duplicate"),
+        "{}",
+        text(&out.stderr)
+    );
+    assert_eq!(read(&f), src);
+}
+
+#[test]
+fn a_counter_at_the_end_of_its_range_is_refused() {
+    let dir = scratch("overflow");
+    let f = put(&dir, "g.gram", "(:P {})\n(:P {})\n");
+    let max = u64::MAX.to_string();
+    let out = run(&["identify", s(&f), "--prefix", PREFIX, "--start", &max]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("counter"),
+        "{}",
+        text(&out.stderr)
+    );
+    assert_eq!(read(&f), "(:P {})\n(:P {})\n");
+}
+
+#[test]
+fn a_delegation_counter_at_the_end_of_its_range_is_refused() {
+    let config = scratch("delegate-overflow");
+    let state = config.join("relate-gram").join("writer");
+    std::fs::create_dir_all(state.parent().unwrap()).unwrap();
+    let text_in = format!("{PREFIX}\n1\n{PREFIX} {}\n", u64::MAX);
+    std::fs::write(&state, &text_in).unwrap();
+    let out = run_in(&config, &["identify", "--delegate"]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out.stderr));
+    assert_eq!(read(&state), text_in, "the state file is not changed");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_rewritten_partition_keeps_its_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch("dir-perms");
+    layout_root(&dir, 4);
+    let name0 = relate_gram::layout::file_name(0, 4);
+    let f = put(&dir, &name0, "(:P {})\n");
+    std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let out = run(&["identify", s(&dir), "--prefix", PREFIX, "--start", "1"]);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    let mode = |p: &Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
+    if f.exists() {
+        assert_eq!(mode(&f), 0o600);
+    }
+    for e in std::fs::read_dir(&dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().is_some_and(|x| x == "gram") && p.file_name().unwrap() != "root.gram" {
+            assert!(mode(&p) & 0o077 == 0 || p != f, "{p:?}");
+        }
+    }
 }

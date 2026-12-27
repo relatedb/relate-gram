@@ -170,8 +170,8 @@ directory and read it as one graph; `check DIR` adds the layout and identifier-s
 ### Naming elements: `identify`
 
 `relate-gram identify INPUT` gives an identifier to every element that has none, and writes the file in the
-canonical form (ADR-023 section 2.9). An identifier that is already there is kept byte for byte, whatever its
-shape, and a graph in which every element has one is only normalized. INPUT is a file, `-` or a layout directory;
+canonical form (ADR-023 section 2.9). An identifier that is already there is kept, whatever its
+shape (the canonical writer drops backticks an identifier does not need), and a graph in which every element has one is only normalized. INPUT is a file, `-` or a layout directory;
 a directory is read as one graph and every changed element is written to the partition file its identifier selects.
 
 ```bash
@@ -194,8 +194,10 @@ relate-gram identify graph.gram --generate property:uuid   # nodes take the valu
   file. `identify --delegate` prints the next sub-prefix (`P_1`, `P_2`, ...) and records it, for a helper that
   writes on this writer's behalf. A run that names nothing draws nothing and writes no state.
 - **Report.** On standard error: elements read, kept and named; the generator, prefix and counter range; the files
-  changed. `--json` prints the same as one object on standard output instead. `--all` says the old identifiers are not
-  recorded unless `--mapping FILE` (`-` for standard output, when the graph goes elsewhere) is given.
+  changed. `--json` prints the same as one object on standard output instead. `--all` says on standard error that the old identifiers are not
+  recorded unless `--mapping FILE` (`-` for standard output, when the graph goes elsewhere and `--json` is not given) is
+  given. `--mapping` needs `--all`, writes `old<TAB>new` with backslash, tab, newline and carriage return escaped as `\\`,
+  `\t`, `\n` and `\r`, and is refused when the file is the input, the graph output, a file of the layout or the writer's state.
 - **Exit status.** 0 for success, including nothing to name; 2 for a refusal or a usage error, and then no file has
   changed. The input must pass the join rules of `check --join` (without `--require-ids`) first.
 - **Limits.** A relationship from a shared node (a hub) is written beside the hub, so writers adding relationships

@@ -3,6 +3,8 @@
 # `identify` names them under the writer's own prefix, so git merges the two branches without a conflict and
 # `check` passes. Uses the relate-gram command ($RELATE_GRAM, default: relate-gram on the PATH) and git.
 BIN=${RELATE_GRAM:-relate-gram}
+# A path to the command is taken from here, whatever directory the demo changes to; a bare name stays on the PATH.
+case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d) && trap 'rm -rf "$work"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1

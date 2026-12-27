@@ -22,7 +22,7 @@ Two new modules and a command. `src/identify.rs` holds the pure rules: it takes 
 |---|---|
 | I (design before code) | Pass: ADR-023 2.9 is accepted and reviewed; the plan names sections and does not restate them; commits cite ADR-023. |
 | II (strict subset, loud failures) | Pass: an input the join check rejects stops the command with those errors; a generator that cannot name an element fails listing it; nothing is approximated. Constructs the canonical form does not cover are refused as `normalize` refuses them. |
-| III (identity preserved), as amended by ADR-004 | Pass: an identifier already written is kept byte for byte; new identifiers are written into the file and become the identity; `--all` is the one explicit renaming, and `--mapping FILE` records it. |
+| III (identity preserved), as amended by ADR-004 | Pass: an identifier already written is kept (the canonical writer may spell it differently); new identifiers are written into the file and become the identity; `--all` is the one explicit renaming, and `--mapping FILE` records it. |
 | IV (round-trip fidelity) | Pass: the loaded output equals the loaded input in labels, types, properties, endpoints and element count (FR-011), and the output is byte-stable (SC-002). |
 | V (Relate's public API only) | Pass: the command reads no database. |
 | VI (test-first) | Pass: tasks order the failing tests before each module; position tests for each refusal that has a source position. |

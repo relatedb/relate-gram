@@ -90,4 +90,6 @@ def operations(case: Case) -> list[str]:
         return ["load", "export"] if (case.dir / "exported.txt").exists() else ["load"]
     if case.kind is Kind.EXPORT:
         return ["export"]
+    if case.kind is Kind.IDENTIFY:
+        return ["identify"]
     return ["fix"]

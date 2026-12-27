@@ -5,7 +5,7 @@
 //! the writer's prefix and first counter.
 //!
 //! By default the command names the elements that have no identifier and keeps every other
-//! identifier exactly as written. With `--all` every element is renamed and every reference
+//! identifier (the canonical writer may spell it differently). With `--all` every element is renamed and every reference
 //! rewritten. The work is done on the canonical model of a file (`canonical::Document`), so the
 //! result is the canonical text (ADR-021) by construction.
 //!
@@ -288,13 +288,44 @@ fn touches(u: &Unit, all: bool) -> bool {
     }
 }
 
-/// The error at `node`'s position in input `file`.
-fn at(texts: &[String], file: usize, pos: Pos, code: &'static str, message: String) -> FailureItem {
-    let diagnostic = match pos.0 {
-        Some((start, end)) => {
-            let index = LineIndex::new(texts[file].as_bytes(), 0);
-            Diagnostic::error(code, index.span(start, end), message)
+/// One field of a mapping line, with backslash, tab, newline and carriage return written as `\\`,
+/// `\t`, `\n` and `\r`, so that a line splits into its two fields at the one tab.
+pub fn escape_mapping_field(field: &str) -> String {
+    let mut out = String::with_capacity(field.len());
+    for c in field.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\t' => out.push_str("\\t"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            c => out.push(c),
         }
+    }
+    out
+}
+
+/// The text of a mapping file: `old<TAB>new` per line, each field escaped.
+pub fn mapping_text(mapping: &[(String, String)]) -> String {
+    let mut text = String::new();
+    for (old, new) in mapping {
+        text.push_str(&escape_mapping_field(old));
+        text.push('\t');
+        text.push_str(&escape_mapping_field(new));
+        text.push('\n');
+    }
+    text
+}
+
+/// The error at `node`'s position in input `file`. `indexes` holds one line index per input.
+fn at(
+    indexes: &[LineIndex],
+    file: usize,
+    pos: Pos,
+    code: &'static str,
+    message: String,
+) -> FailureItem {
+    let diagnostic = match pos.0 {
+        Some((start, end)) => Diagnostic::error(code, indexes[file].span(start, end), message),
         None => Diagnostic::error_without_span(code, message),
     };
     FailureItem {
@@ -319,6 +350,17 @@ pub fn prepare(
             code::IDENTIFY_INPUT,
             "identify takes one file or one layout directory",
         ));
+    }
+    if let Some(n) = layout_files {
+        if !layout::valid_files(u64::from(n)) {
+            return Err(Failure::message(
+                code::IDENTIFY_INPUT,
+                format!(
+                    "a layout has a power of two from 1 to {} partition files, found {n}",
+                    layout::MAX_FILES
+                ),
+            ));
+        }
     }
     let report = strict::check_set(inputs, &LoadSettings::default(), &SetOptions::default())
         .map_err(|m| Failure::message(code::IDENTIFY_INPUT, m))?;
@@ -362,6 +404,10 @@ pub fn prepare(
         texts.push(text);
         docs.push(doc);
     }
+    let indexes: Vec<LineIndex> = texts
+        .iter()
+        .map(|t| LineIndex::new(t.as_bytes(), 0))
+        .collect();
     let record = if layout_files.is_none() {
         docs[0].record.clone()
     } else {
@@ -517,17 +563,26 @@ pub fn prepare(
     let mut failure = Failure::default();
     if let Generator::Property(name) = &options.generator {
         let mut taken: HashMap<String, usize> = HashMap::new();
+        // The node a renamed identifier is read from: its defining occurrence, else the first.
+        let mut by_old: HashMap<&str, usize> = HashMap::new();
+        for (i, n) in nodes.iter().enumerate() {
+            if let Some(id) = n.orig.as_deref() {
+                match by_old.get(id) {
+                    Some(&j) if nodes[j].node.defined || !n.node.defined => {}
+                    _ => {
+                        by_old.insert(id, i);
+                    }
+                }
+            }
+        }
         for slot in node_slots.iter_mut() {
+            let own_old: Option<String> = match &slot.0 {
+                NodeSlot::Old(id) => Some(id.clone()),
+                NodeSlot::Anon(_) => None,
+            };
             let ni: Option<usize> = match &slot.0 {
                 NodeSlot::Anon(i) => Some(*i),
-                NodeSlot::Old(id) => nodes
-                    .iter()
-                    .position(|n| n.orig.as_deref() == Some(id.as_str()) && n.node.defined)
-                    .or_else(|| {
-                        nodes
-                            .iter()
-                            .position(|n| n.orig.as_deref() == Some(id.as_str()))
-                    }),
+                NodeSlot::Old(id) => by_old.get(id.as_str()).copied(),
             };
             let Some(ni) = ni else {
                 if let NodeSlot::Old(id) = &slot.0 {
@@ -546,7 +601,7 @@ pub fn prepare(
             let (file, pos) = (nodes[ni].file, nodes[ni].node.pos);
             let Some(prop) = nodes[ni].node.props.iter().find(|p| &p.key == name) else {
                 failure.items.push(at(
-                    &texts,
+                    &indexes,
                     file,
                     pos,
                     code::IDENTIFY_PROPERTY_MISSING,
@@ -556,7 +611,7 @@ pub fn prepare(
             };
             match identifier_of(prop) {
                 Err(why) => failure.items.push(at(
-                    &texts,
+                    &indexes,
                     file,
                     pos,
                     code::IDENTIFY_PROPERTY_UNUSABLE,
@@ -565,18 +620,18 @@ pub fn prepare(
                 Ok(v) => {
                     if let Some(&first) = taken.get(&v) {
                         failure.items.push(at(
-                            &texts,
+                            &indexes,
                             file,
                             pos,
                             code::IDENTIFY_PROPERTY_DUPLICATE,
                             format!(
                                 "the value `{v}` of `{name}` is also taken by the node at {}",
-                                position(&texts, nodes[first].file, nodes[first].node.pos)
+                                position(&indexes, nodes[first].file, nodes[first].node.pos)
                             ),
                         ));
-                    } else if !options.all && existing.contains(&v) {
+                    } else if existing.contains(&v) && own_old.as_deref() != Some(v.as_str()) {
                         failure.items.push(at(
-                            &texts,
+                            &indexes,
                             file,
                             pos,
                             code::IDENTIFY_PROPERTY_DUPLICATE,
@@ -614,10 +669,10 @@ pub fn prepare(
     })
 }
 
-fn position(texts: &[String], file: usize, pos: Pos) -> String {
+fn position(indexes: &[LineIndex], file: usize, pos: Pos) -> String {
     match pos.0 {
         Some((start, end)) => {
-            let s = LineIndex::new(texts[file].as_bytes(), 0).span(start, end);
+            let s = indexes[file].span(start, end);
             format!("line {}, column {}", s.line, s.column)
         }
         None => "an earlier position".to_string(),
@@ -645,6 +700,18 @@ impl Prepared {
                 code::IDENTIFY_INPUT,
                 "a writer prefix is needed to name these elements",
             ));
+        }
+        if let Some(m) = minter {
+            if needed > 0 && m.start.checked_add(needed).is_none() {
+                return Err(Failure::message(
+                    code::IDENTIFY_INPUT,
+                    format!(
+                        "the counter {} cannot number {needed} more element(s) without running \
+                         out of counters; take a new prefix (--prefix)",
+                        m.start
+                    ),
+                ));
+            }
         }
         let mut counter = minter.map_or(0, |m| m.start);
         let mut take = |m: &Minter| -> String {
@@ -737,7 +804,9 @@ impl Prepared {
                     id: Some(node_id(i)),
                     labels: n.node.labels.clone(),
                     props: n.node.props.clone(),
-                    defined: true,
+                    // A reference to an identifier stays one; only an element that had no
+                    // identifier becomes a definition.
+                    defined: n.node.defined || n.orig.is_none(),
                     pos: n.node.pos,
                 }),
             ));
@@ -912,6 +981,13 @@ mod tests {
             out.contains("(a {})") && out.contains("(w4k2m7qxa3c.1:B)"),
             "{out}"
         );
+    }
+
+    #[test]
+    fn mapping_fields_escape_what_would_break_a_line() {
+        let text = mapping_text(&[("a\tb\nc\\d\re".to_string(), "x".to_string())]);
+        assert_eq!(text, "a\\tb\\nc\\\\d\\re\tx\n");
+        assert_eq!(text.matches('\t').count(), 1);
     }
 
     #[test]
