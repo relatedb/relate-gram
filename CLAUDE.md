@@ -55,6 +55,7 @@ from `.claude/skills/`.
 
 - **RFC** (`design/rfc/RFC-NNN-*.md`, `/rfc-create`, `/rfc-review`): the WHAT and WHY, with candidate directions. No implementation detail.
 - **Spike** (`design/spikes/SPIKE-NNN-*/SPIKE.md`, `/spike-create`): a time-boxed investigation of one empirical question.
+- **Problem demo** (`demos/NN-<topic>/`): before an ADR about how a tool behaves, a demo whose first half runs plain shell tools against fixtures and pins in `expected.txt` what works and what fails. The ADR cites it as evidence; the implementation adds the tool's half to the same `run.sh`. The process reads RFC, problem demo, ADR, spec, implementation (design note 2026-12-28, section 6).
 - **ADR** (`design/adr/ADR-NNN-*.md`, `/adr-create`, `/adr-review`): one technical decision, always with a parent RFC.
 - **Notes** (`design/notes/YYYY-MM-DD-*.md`): freeform, non-binding.
 - Don't hand-edit the index tables in the `design/*/README.md` files; the skills maintain them.
@@ -77,6 +78,7 @@ table in `docs/supported-gram.md`.
 
 ## Build and test
 
+- `scripts/dev-setup.sh` builds all three languages locally: the Rust crate, the Python package into `.venv` (with pytest) and the TypeScript package, plus the Node demo's dependencies. After it, `demos/run.sh` uses `.venv` by itself and the Python tests run with `.venv/bin/pytest python/tests`.
 - `git submodule update --init external/tree-sitter-gram` fetches the grammar corpus (needed by `tests/corpus.rs`).
 - `cargo test` runs the unit, contract, position, round-trip, corpus and conformance tests. A test target in a folder needs
   `main.rs` (`tests/contract/`, `tests/positions/`, `tests/roundtrip/`); add a `mod` line when adding a test file.

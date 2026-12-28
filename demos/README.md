@@ -18,13 +18,16 @@ what the library does.
 | [09-canonical-form](09-canonical-form/) | **One property per line.** Two branches change different properties of one node: git conflicts on the one-line export and merges the canonical form. `check --canonical` reports a file that drifts from it, and `fix --canonical` writes the canonical text. |
 | [10-layout-directory](10-layout-directory/) | **A graph as a directory of files.** `export --dir` writes a root file and canonical partition files; two branches edit different people and git merges them; `check` on the directory gates the result and reports an element in the wrong file. |
 | [11-identify](11-identify/) | **Writers name their own elements.** Two writers add elements without identifiers on two branches; `identify` names them under each writer's prefix and files them by partition; git merges without a conflict and `check` passes. |
+| [12-compose-without-tools](12-compose-without-tools/) | **Problem demo: putting graphs together with `cat` and `sed`.** Where `cat` works (disjoint identifiers), and how it fails (two header records, one identifier in two files, canonical drift), and `sed` prefixing that rewrites a property value. The half with `join` is added when it ships. |
+| [13-views-with-line-tools](13-views-with-line-tools/) | **Problem demo: line tools on the canonical form and on the stream.** `grep`, `sort` and `split -l` on one property per line, then on one element per line, with `normalize` to move between the views. |
+| [14-split-without-tools](14-split-without-tools/) | **Problem demo: cutting a graph into pieces with `awk`.** Pieces that refer to elements they do not hold, and a file name taken from an identifier that leaves the output directory. The half with `split --by-prefix` is added when it ships. |
 
 ## Running them
 
-From the repository root:
+From the repository root, `scripts/dev-setup.sh` does all of the following in one step (and `demos/run.sh` then uses its `.venv`). By hand:
 
 ```bash
-cargo build --release                                  # the relate-gram command (demos 03, 05, 06, 07, 08, 09, 10, 11)
+cargo build --release                                  # the relate-gram command (demos 03, 05 to 14)
 python -m venv .venv && . .venv/bin/activate
 pip install ./python                                   # the Python package (demos 01, 02, 04)
 npm --prefix typescript install && npm --prefix typescript run build

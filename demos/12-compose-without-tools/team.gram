@@ -1,0 +1,3 @@
+(cy:Person {name: "Cy"})
+(dee:Person {name: "Dee"})
+(cy)-[`cy~k1`:KNOWS]->(dee)

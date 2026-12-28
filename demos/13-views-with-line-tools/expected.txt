@@ -1,0 +1,37 @@
+== 1. Without the tool: grep on the canonical form finds property lines, not elements
+2:  city: London,
+9:  city: London,
+
+== 2. Without the tool: sort scrambles the canonical form
+error[parse.error]: syntax error
+
+== 3. Without the tool: split -l cuts the canonical form through elements
+piece-aa: error[parse.error]: syntax error
+piece-ab: error[parse.error]: syntax error
+piece-ac: checked 1 file(s): 0 error(s), 0 warning(s)
+
+== 4. With line tools on the stream: one element per line
+6
+(ada:Person {city: London, name: Ada})
+(cy:Person {city: London, name: Cy})
+
+== 5. With line tools on the stream: a selection is a graph again
+checked 1 file(s): 0 error(s), 0 warning(s)
+
+== 6. With line tools on the stream: sort -r, then back to canonical, gives the canonical text
+same as the canonical form
+
+== 7. With line tools on the stream: split -l gives pieces that are each valid, and valid together
+part-aa: checked 1 file(s): 0 error(s), 0 warning(s)
+part-ab: checked 1 file(s): 0 error(s), 0 warning(s)
+-- joined as one graph
+checked 2 file(s): 0 error(s), 0 warning(s)
+-- one piece alone refers to elements in another (plain check does not resolve references; only check --join reports them)
+error[id.undefined-reference]: `grace` is referenced but no input defines it; define the node, or remove the reference (`(grace {})` defines a node with no content)
+
+== 8. The header record is one line in the stream, so it can be skipped, and it must stay first
+{kind: property-graph, name: team}
+-- skipped with tail, the rest is a graph
+checked 1 file(s): 0 error(s), 0 warning(s)
+-- sorted, the header record is no longer first
+error[parse.error]: syntax error

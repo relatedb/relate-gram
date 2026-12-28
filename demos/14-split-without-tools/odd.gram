@@ -1,0 +1,2 @@
+(p1.ada:Person {name: "Ada"})
+(`../escaped.n1`:Person {name: "Mallory"})

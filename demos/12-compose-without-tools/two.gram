@@ -1,0 +1,2 @@
+{kind: "property-graph", name: "two"}
+(b:Person {name: "B"})
