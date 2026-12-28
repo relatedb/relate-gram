@@ -1,0 +1,189 @@
+# Views of a graph, and joining and splitting graphs, by example
+
+Status: exploration, binds no decision. Written 2026-12-28, before ADR-024 (composition and division) is drafted.
+
+relate-gram keeps a graph as gram text, and RFC-009 ("Graphs in git") keeps it in files that people and git edit directly. The same graph can be written in several shapes, and tools move it between them. This note separates two kinds of operation that RFC-009 names together. A **conversion** gives the same graph another shape: a single file, a one-element-per-line stream, a directory of partition files. A **composition or division** changes which graph is in hand: `join` makes one graph of several, `split` makes several of one. Each is shown first with `cat`, `sed`, `split`, `sort`, `grep` and `awk` as they behave today, then with what a tool adds. The aim is that ADR-024 decides something we can both point at, and so that the conversions, which need no new decision, are not mixed into it.
+
+The tools are structure aware and meant to sit in a pipeline with ordinary shell tools, not to replace them. Where `cat` is enough, `cat` stays the answer.
+
+Everything under "Today" was run on 2026-12-28 with the release build of `main` (`e397fda`). Everything under "Proposed" is a proposal.
+
+## 1. One graph, several views
+
+| View | Written as | Good for | Poor for |
+|---|---|---|---|
+| Interchange | one gram file, written for `load` and `export` (ADR-002) | handing a graph to someone else; reading by eye | merging: element order is the creation order |
+| Canonical | one gram file, one property per line, sorted (ADR-021) | committing to git: a small change to the graph is a small change to the text, and 10 to 11 of 16 independent edits merge cleanly (SPIKE-011) | line tools: a line is a property, not an element |
+| Stream | gram, one element per line, canonical order (`normalize --lines`, ADR-021 section 2.6) | `grep`, `sort`, `comm`, `wc -l`, `head`, `split` | merging: one conflict spans a whole element |
+| Layout directory | a root file and partition files named by a hash of the identifier (ADR-022) | graphs too large for one file; merges that touch few files | reading as a whole |
+
+Each row is the same graph. Which one a person works in is a choice about the task, and a tool should make changing the choice cheap. That is the answer to a fair reading of the failures in section 3: they are not an argument against committing the canonical form, only against working in it with line tools.
+
+## 2. Conversions
+
+### 2.1 What exists
+
+| From | To | Command | Checked |
+|---|---|---|---|
+| any gram file | canonical | `normalize --canonical FILE` | yes |
+| any gram file | stream | `normalize --lines FILE` | yes |
+| stream or canonical | canonical | `normalize --canonical -` | yes: `... \| sort -r \| normalize --canonical -` gives the canonical text again |
+| layout directory | one file, canonical or stream | `normalize --canonical DIR`, `normalize --lines DIR` | yes: the result equals the canonical text of the same graph as a file |
+| a database | layout directory | `export --db PATH --dir DIR --files N` | yes |
+
+### 2.2 What is missing
+
+**A file to a layout directory.** There is no command for it. The route today is two steps through a database: `load g.gram --db X`, then `export --db X --dir DIR --files 4`. It works, and the result read back with `normalize --canonical DIR` equals the original, but it needs a database and a name for it, and every element must have an identifier (the storage rule of ADR-023).
+
+### 2.3 Proposed
+
+- `split INPUT --files N -o DIR` is the missing conversion: file to layout directory, no database.
+- `join DIR` is `normalize --canonical DIR` under a name that matches `split`.
+
+Both belong with the layout (ADR-022), not with ADR-024: the graph does not change, so there is no identifier to rewrite and no reference that leaves a piece. They need a name and a place in the help text. The open points are only these: whether the names `split` and `join` are used for conversions as well as for composition and division (section 4), and whether `join DIR -o FILE` is worth a name when `normalize` already does it. If the same names carry both meanings, the help text has to say which a call is by its inputs: a directory alone is a conversion, several inputs are a composition.
+
+### 2.4 Ideas for making conversion automatic
+
+Not proposals; each has a cost that should be seen first.
+
+- **A wrapper.** `relate-gram through FILE -- sort -r` converts to the stream, runs the command and converts back. Today the same is `normalize --lines FILE | sort -r | normalize --canonical -`. Whether the pipeline is already comfortable enough is the question to answer before adding a command.
+- **A git clean and smudge filter.** The working tree holds the stream and the repository holds the canonical form, so a person runs `grep` on whole elements and never converts by hand. The cost: it needs `relate-gram` on every machine, while RFC-009's goal G10 asks that an acceptable result need no tool, and what a person sees in the tree is no longer what git stores. It would have to be an option for those who want it.
+
+## 3. What canonical gives up with line tools, and what the stream gives back
+
+On the canonical form, with one property per line:
+
+```
+$ grep -n Ada gc.gram
+3:  name: Ada,                        # a property line, not an element
+
+$ sort gc.gram > sorted.gram ; relate-gram check sorted.gram
+error[parse.error]: syntax error     # sort scrambled the lines
+
+$ split -l 8 gc.gram piece-          # a 19-line file
+piece-ab: error[parse.missing]: expected )
+piece-ac: error[parse.error]: syntax error
+```
+
+On the stream, the same tools work on whole elements:
+
+```
+$ relate-gram normalize --lines g.gram | grep Ada
+(ada:Person {born: 1815, name: Ada})
+
+$ relate-gram normalize --lines g.gram | grep -v '^(grace:' | relate-gram normalize --canonical -
+...                                  # grace is gone; the rest is canonical again
+
+$ relate-gram normalize --lines g.gram | split -l 2 - sp-
+sp-aa ... sp-ac                      # every piece is valid gram; each cut falls between elements
+```
+
+So a person who wants line tools converts to the stream and back, and nothing is lost: a stream put through `sort -r` and back to canonical gives the canonical text, because the order comes from the tool and not from `sort`. What the stream does not fix is the second problem, in section 4.2: the pieces made by cutting have references that leave them.
+
+`awk` can flatten a canonical file without the tool, one element per paragraph onto one line, and the result round-trips on a small file. It leans on the canonical form's blank lines and was not tried with long values or escapes; the stream is the supported form.
+
+## 4. Composition and division (ADR-024)
+
+### 4.1 `join`: several graphs into one
+
+**What works with `cat`.** Files with disjoint identifiers and no header record concatenate. `cat ada.gram team.gram > ab.gram` is valid, and `check --join` agrees. A file without a final newline joins too. Demo 05 shows the same for `load`. `join` must give the same graph as `cat` here.
+
+**What fails with `cat`, and how:**
+
+- **A header record in each file.** The concatenation is refused:
+
+  ```
+  error[parse.error]: syntax error
+   --> r12.gram:1:1
+  1 | {kind: "property-graph", name: "one"}
+  ```
+
+  The error points at the first record and does not say a second record is the problem.
+- **The same identifier defined in two files.** The failure is reported at the second definition, with a line in the combined file, which is no longer either input:
+
+  ```
+  error[id.duplicate-definition]: this node is defined twice; ...
+   --> c.gram:4:2
+  ```
+
+- **Two clones of one writer.** A writer's state is copied to a second machine, and both run `identify` under one prefix. Each file is valid; the concatenation has `id.duplicate-definition` on `wsamewri2k.1`. ADR-023 treats the join check as the backstop for exactly this. For `join` it raises the question of whether a clash is an error or a request: composing two graphs never meant to meet is different from two branches of one graph that did.
+- **Canonical files do not stay canonical.** `cat` of two canonical files fails `check --canonical` with `canonical.drift`. `cat a b | relate-gram normalize --canonical -` is the plain pipeline for what `join` does when nothing clashes.
+- **Prefixing with `sed`.** To compose graphs whose identifiers clash, one gets a prefix:
+
+  ```
+  $ sed 's/a\([12]\)/x.a\1/g' pre.gram
+  (x.a1:Person {name: "x.a1 is my badge"})
+  (x.a2:Person)
+  (x.a1)-[`x.a1~k1`:KNOWS]->(x.a2)
+  ```
+
+  The identifiers and references changed consistently, and `check --join` reports nothing. The `name` property was rewritten too, silently. A pattern that avoids it has to know where an identifier can occur and where a string is, which a parser knows and `sed` does not. This case most clearly asks for a tool.
+
+**Proposed:**
+
+```
+relate-gram join INPUT... [-o FILE]
+```
+
+- Reads files and layout directories, as `check --join` does, and gives one graph in canonical form. With disjoint identifiers it gives what `cat | normalize --canonical` gives.
+- A duplicate definition is an error that names both inputs and their lines; nothing is written.
+- Prefixing is explicit: structure-aware rewriting of identifiers and of references to them, leaving property values, labels and types alone. When inputs are prefixed, each can be recovered from the result by its prefix (RFC-009 goal G2): `join` followed by `split --by-prefix` gives the inputs back.
+
+**Open for ADR-024:**
+
+1. How prefixing is requested (per input on the command line, or a separate `relate-gram prefix`), and whether `join` ever prefixes by itself. Prefixing by itself on a clash would turn an error that protects a merge into a silent rename; this note leans to never.
+2. What becomes of header records: keep one, merge the properties, or refuse.
+3. Whether an input may be a layout directory (it reads as one graph under `check --join`, so probably yes).
+
+### 4.2 `split`: one graph into several
+
+**What works with shell tools.** Cutting the stream with `split -l` falls between elements, as section 3 shows, and `awk` with `RS=""` cuts a canonical file between elements too.
+
+**What fails: a piece with references to elements it does not hold.** Cut a five-element graph in two; the first piece holds a relationship that refers to an element in the second:
+
+```
+$ relate-gram check --join odd.gram
+error[id.undefined-reference]: `grace` is referenced but no input defines it; ...
+$ relate-gram check --join odd.gram even.gram
+checked 2 file(s): 0 error(s), 0 warning(s)
+```
+
+Each piece is incomplete alone and the pair is whole. This is intended: RFC-009 goal G3 asks for pieces that "can be read, edited and checked on their own", and a piece with outside references can be read and edited, and is checked on its own only with a statement of what it expects from outside. Shell tools cut without saying so.
+
+**Proposed:**
+
+```
+relate-gram split INPUT --by-prefix -o DIR
+```
+
+- One piece per identifier prefix, the inverse of a prefixing `join`. Every element lands in exactly one piece, and the pieces joined give the input.
+- Reports each reference that leaves a piece. A piece with outside references is reported as incomplete by default; `--allow-external` accepts it for pieces meant to be edited and joined back.
+- **File names from prefixes.** A prefix is text taken from the data, and `--by-prefix` makes it part of a path. A piece is named only after its prefix passes validation; a prefix that is not a safe file name is refused with a located error and nothing is written. A safe prefix is a nonempty run of letters, digits, `.`, `_` and `-` that does not begin with `.`; a path separator (`/` or `\`), a `..` component, a NUL byte, a drive prefix or an empty component never passes. Writer prefixes (ADR-023, section 2.3) already have this shape. Files are written only inside the output directory, and the command does not follow a symbolic link at a piece's path. The partition names of a layout (`p0.gram`) are computed from a count and carry no text from the data, so the conversion in section 2.3 has no such case.
+
+**Open for ADR-024:**
+
+1. Whether `split` also cuts by query or neighbourhood. RFC-009 (5.2) says partitions are storage shards and not units of work, so a cut for an agent to work on is a different operation, and this note leaves it out.
+2. The default for external references (report, or refuse), and the wording of the report.
+3. Whether `--by-prefix` takes the prefix list or finds the prefixes, and the exact set of characters a piece name may hold.
+
+## 5. Showing the problem before the decision
+
+The next ADR is about to decide how these operations behave, and so far the only description of the problems is prose. A demo that shows them is stronger.
+
+**Proposal: a problem demo precedes the ADR, and the same demo gains the tool's half when the tool ships.**
+
+1. A demo directory `demos/NN-<topic>/` with `run.sh` and `expected.txt`, as the existing demos are. Its first half ("without the tool") runs plain `cat`, `sed`, `split` and `grep` against fixture files and records, in `expected.txt`, what works and what fails. `demos/run.sh` and CI already run every demo, so the problem is pinned: if a later change to the canonical form or the check changes what `cat` does, CI says so.
+2. The ADR cites the demo in its Context, as the evidence. The ADR does not have to argue that a problem exists; it points at the output.
+3. The implementation adds the second half ("with `join`") to the same `run.sh` and updates `expected.txt`. The first half stays, unchanged, as the record of why the tool exists. The cases the first half shows failing succeed in the second.
+4. Cases that matter beyond a demo become conformance cases when the tool ships (ADR-015), as `identify` did.
+
+How this differs from the existing steps. A spike answers an open empirical question with a measurement and is limited in scope. A problem demo shows a behaviour to a reader, stays in the tree, runs in CI and grows. It is closer to a failing test written first. The RFC says what and why; the demo says "look"; the ADR says what to do.
+
+To adopt it, three small changes: a line in `CLAUDE.md` (the process now reads RFC, problem demo, ADR, spec, implementation), an "Evidence" pointer in the ADR template's Context (`/adr-create`), and a first entry.
+
+## 6. Order of work
+
+1. Settle this note's open points that block ADR-024: sections 4.1 and 4.2.
+2. Build `demos/12-compose-without-tools` (section 4.1) and `demos/13-views-with-line-tools` (sections 2 and 3, which already works with `normalize --lines`), and `demos/14-split-without-tools` (section 4.2), each with the "without the tool" half only, and run in CI.
+3. Draft ADR-024 on `join` and `split --by-prefix`, citing the demos.
+4. Implement the conversions of section 2.3 with the layout (ADR-022) and the operations of ADR-024 after it, each adding its half to its demo.
