@@ -1,0 +1,6 @@
+(p1.ada:Person {name: "Ada"})
+(p1.grace:Person {name: "Grace"})
+(p2.cy:Person {name: "Cy"})
+(p2.dee:Person {name: "Dee"})
+(p1.ada)-[`p1.ada~k1`:KNOWS]->(p1.grace)
+(p1.grace)-[`p1.grace~k1`:KNOWS]->(p2.cy)

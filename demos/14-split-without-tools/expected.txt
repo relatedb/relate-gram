@@ -1,0 +1,17 @@
+== 1. Without the tool: an awk split of the stream by the identifier prefix (the text before the last dot)
+p1.gram: 4 line(s), checked 1 file(s): 0 error(s), 0 warning(s)
+p2.gram: 2 line(s), checked 1 file(s): 0 error(s), 0 warning(s)
+-- the relationships start with a parenthesis too, so they are cut by their start node's prefix
+
+== 2. Without the tool: each piece alone refers to elements it does not hold
+p1.gram: error[id.undefined-reference]: `p2.cy` is referenced but no input defi
+p2.gram: checked 1 file(s): 0 error(s), 0 warning(s)
+-- both pieces together
+checked 2 file(s): 0 error(s), 0 warning(s)
+
+== 3. Without the tool: the pieces joined by cat give the graph again
+same graph as the input
+== 4. Without the tool: a file name taken from an identifier can leave the output directory
+inside out/: p1.gram 
+outside:     escaped.gram
+-- the identifier `../escaped.n1` named a file outside the output directory; a tool has to refuse such a prefix first

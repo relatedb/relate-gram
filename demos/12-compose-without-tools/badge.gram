@@ -1,0 +1,3 @@
+(a1:Person {name: "a1 is my badge"})
+(a2:Person)
+(a1)-[`a1~k1`:KNOWS]->(a2)

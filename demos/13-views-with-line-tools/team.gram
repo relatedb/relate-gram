@@ -1,0 +1,6 @@
+(ada:Person {name: "Ada", city: "London"})
+(grace:Person {name: "Grace", city: "New York"})
+(cy:Person {name: "Cy", city: "London"})
+(dee:Person {name: "Dee", city: "Paris"})
+(ada)-[`ada~k1`:KNOWS]->(grace)
+(grace)-[`grace~k1`:KNOWS]->(cy)
