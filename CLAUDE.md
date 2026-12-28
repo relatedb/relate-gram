@@ -77,6 +77,7 @@ table in `docs/supported-gram.md`.
 
 ## Build and test
 
+- `scripts/dev-setup.sh` builds all three languages locally: the Rust crate, the Python package into `.venv` (with pytest) and the TypeScript package, plus the Node demo's dependencies. After it, `demos/run.sh` uses `.venv` by itself and the Python tests run with `.venv/bin/pytest python/tests`.
 - `git submodule update --init external/tree-sitter-gram` fetches the grammar corpus (needed by `tests/corpus.rs`).
 - `cargo test` runs the unit, contract, position, round-trip, corpus and conformance tests. A test target in a folder needs
   `main.rs` (`tests/contract/`, `tests/positions/`, `tests/roundtrip/`); add a `mod` line when adding a test file.

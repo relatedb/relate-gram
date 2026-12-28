@@ -24,7 +24,7 @@ what the library does.
 
 ## Running them
 
-From the repository root:
+From the repository root, `scripts/dev-setup.sh` does all of the following in one step (and `demos/run.sh` then uses its `.venv`). By hand:
 
 ```bash
 cargo build --release                                  # the relate-gram command (demos 03, 05 to 14)
