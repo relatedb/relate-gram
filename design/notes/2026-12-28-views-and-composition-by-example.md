@@ -214,9 +214,52 @@ For ADR-024:
 2. **`split` and header records.** Partition files carry none (`identify` already refuses one in a partition file). The graph's header record goes in the layout's root file.
 3. **Where the graph's own keys live in a layout.** ADR-022 puts the layout keys (`kind`, `files`, `partition`) in `root.gram` and says other keys are handled as ADR-003 and ADR-005 say, but does not say that graph keys such as `name` may sit beside them, or how `split` and `join DIR` carry them. This should be settled with ADR-024, or ADR-022 amended, before `split` writes a root file.
 
-### 5.4 Labels for the file-level element
+### 5.4 Labels for the file-level element: options for the grammar
 
-Not proposed for us to build, listed because the model has the slot. A header written as a subject with a head, for example `[:Roster {name: "team"}]` before the elements, would give the file a label. It would need tree-sitter-gram to accept it and gram-frame to lower it into row 0, and a decision on whether `kind` becomes the label or stays a property. That is a request to the grammar's owner, and the draft of it would be ours to write only when you say so. Until then `kind` carries what a label would.
+Not decided, and not ours to build here: the grammar belongs to tree-sitter-gram and its reader to gram-frame. The frame row already has an identifier and labels in its data model (section 5.1); only the syntax is missing. The header record would get special syntax that is sugar for a pattern, in the way gram has other reminders of special cases, while the semantics stay "everything is a pattern".
+
+What is true today (tested with the grammar in `main`): `[[:SocialGraph {k: 42}]]` and `@@:SocialGraph {k: 42}` are both syntax errors, so the grammar can claim either without invalidating a file. `@name(value) pattern` is an annotation on the pattern that follows. `[:SocialGraph {k: 42}]` already parses as a pattern with a head and no members. A closing `]]` already occurs legitimately, as in `[g:G | [h:H | (a)]]`.
+
+**Option A: a double-bracket header.**
+
+```
+[[:SocialGraph:Personal { k: 42 }]]
+(a:Person {name: "Ada"})
+```
+
+- Sugar for the existing head, `[id:Labels {record}]`, with doubled brackets as the marker for the file.
+- Room for an identifier, `[[social:SocialGraph {...}]]`, which could carry the graph's name.
+- Opens with `[[`, which no pattern can start with; the close stays two `]` tokens.
+- Brackets delimit it, so a multi-line header in the canonical form has a clear end.
+- Questions: how a header reads in the stream (one line, as now); whether members may follow the head inside the brackets.
+- Neighbours: TOML writes headers as `[table]` and `[[array]]`; there double brackets mean an array element.
+
+**Option B: an `@@` header line.**
+
+```
+@@:SocialGraph { k: 42 }
+(a:Person {name: "Ada"})
+```
+
+- A one-line marker with no closing delimiter, so `head -1`, `grep '^@@'` and `awk` find it as they find a CSV header.
+- A new sigil with one use. `@` already starts an annotation, which describes the pattern after it; the rule would be that `@@` is the exception, and the only record that may carry labels.
+- In this project `@@` is already the name of the reserved graph for `Graph` meta nodes (ADR-005, proposed). The header and that graph could be the same thing, or a source of confusion; that is our decision, not the grammar's.
+- Questions: whether an identifier is allowed (`@@social:SocialGraph`); how it reads next to an annotation extension (ADR-019) that also uses `@`.
+
+**Other candidates noted, not worked through:**
+
+- **Status quo.** The header stays a bare record and `kind` stands in for a label. Costs nothing; labels stay inexpressible.
+- **Labels before a bare record.** `:SocialGraph {k: 42}`, no brackets or sigil. A leading `:` cannot start a pattern, so it is unambiguous and `{k: 42}` stays valid. It has no marker that says "this is the file".
+- **A first pattern marked by position.** `[:SocialGraph {k: 42}]` already parses; the rule would be that the first such pattern with no members is the header. No new syntax, and an ordinary pattern can no longer be written there.
+
+**What every option has to satisfy, for us:**
+
+1. A bare `{...}` header stays valid as the case with no labels, since existing files and the canonical form (ADR-021) depend on it.
+2. One canonical spelling for the writer, and a one-line stream form.
+3. At most one per file, and first.
+4. A meaning for the labels on our side. One candidate is labels on the `Graph` meta node of a later phase; until then they would be reported as not stored, as the header's properties are today.
+
+**Open for the design, whichever option:** whether the header takes an identifier (and so whether the graph name moves from a `name` property to the identifier); whether `kind` becomes a label or stays a property; whether members may be written inside the header.
 
 ## 6. Showing the problem before the decision
 
