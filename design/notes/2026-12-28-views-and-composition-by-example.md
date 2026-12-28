@@ -132,7 +132,7 @@ relate-gram join INPUT... [-o FILE]
 **Open for ADR-024:**
 
 1. How prefixing is requested (per input on the command line, or a separate `relate-gram prefix`), and whether `join` ever prefixes by itself. Prefixing by itself on a clash would turn an error that protects a merge into a silent rename; this note leans to never.
-2. What becomes of header records: keep one, merge the properties, or refuse.
+2. What becomes of header records (section 5.3).
 3. Whether an input may be a layout directory (it reads as one graph under `check --join`, so probably yes).
 
 ### 4.2 `split`: one graph into several
@@ -166,7 +166,59 @@ relate-gram split INPUT --by-prefix -o DIR
 2. The default for external references (report, or refuse), and the wording of the report.
 3. Whether `--by-prefix` takes the prefix list or finds the prefixes, and the exact set of characters a piece name may hold.
 
-## 5. Showing the problem before the decision
+## 5. The header record
+
+A gram file may open with one record, `{kind: "property-graph", name: "team"}`, before any element. The gram grammar and ADR-003 call it the top-level record; this note and the commands call it the **header record**, which is what most people will call it, by analogy with the header row of a CSV file. The analogy is close: it comes first, there is at most one, it describes the file and not any one row, and a tool that reads the rows has to decide what to do with it.
+
+### 5.1 What the header record is
+
+In gram-frame (0.1.10) a file is a frame: a table of elements in which row 0 is "the frame itself", the outermost pattern, and every other element is implicitly a member of it. The header record is that row's record, which is why a file has one and why it comes first. Nothing in this repository says so; ADR-003 (the first phase: the `kind` is checked and the other properties are reported as not stored), ADR-005 (where they are stored later), ADR-021 (where the canonical form writes it) and ADR-022 (the root file of a layout) each cover a part. The file-level element is the idea that joins them, and the idea is not written down.
+
+The frame row has an identifier and labels in the data model, but the grammar's root is a bare record (`seq(optional(record), repeat(pattern))`), so they are always empty. A file has properties and no labels, and `kind` is used where a label would be. Giving the file-level element labels needs a change to tree-sitter-gram and gram-frame; it is not ours to make here (section 5.4).
+
+### 5.2 Today
+
+```
+$ relate-gram normalize --lines rec.gram
+{kind: property-graph, name: team, owner: ada}
+(a1:Person {name: Ada})
+(a2:Person {name: Grace})
+(a1)-[:KNOWS]->(a2)
+
+$ relate-gram normalize --lines rec.gram | tail -n +2 | relate-gram check -
+checked 1 file(s): 0 error(s), 0 warning(s)
+```
+
+In the stream the header record is one line, and skipping it with `tail -n +2` gives a valid headerless graph, as skipping a CSV header does. Three things are missing:
+
+- **No way to know a header is there.** A stream with no header record starts with an element, so a blind `tail -n +2` drops it. A script has to test that line 1 begins with `{`.
+- **The canonical form spans several lines.** The header runs from `{` to `}` with a blank line after it, so a line count does not skip it.
+- **It cannot sit anywhere but first.** `cat team.gram rec.gram` is a syntax error at line 1 (section 4.1).
+
+### 5.3 Proposed
+
+Flags on the commands that write gram (`normalize`, `export`, and `join` and `split` once they exist):
+
+| Flag | Gives | CSV analogue |
+|---|---|---|
+| `--no-header` | the graph without its header record | `tail -n +2` |
+| `--header-only` | the header record alone, as a gram file of one record | `head -1` |
+
+Together they make the two halves addressable: `normalize --lines g.gram --no-header | sort | ...` for the rows, `normalize g.gram --header-only` for the header. Both read the same parse the other commands do, so neither depends on where the header ends.
+
+Terminology follows: help text, messages and docs say "header record"; the parser and the ADRs may keep "top-level record" and say once that they mean the same. Diagnostic codes keep their names (`file.record-not-stored` is a code people may match on); a message may say "header record".
+
+For ADR-024:
+
+1. **`join` and header records.** Inputs with no header record, or with equal ones, give a result with that header record. Inputs whose header records differ are an error that names both files and the keys that differ, not today's unlocated syntax error. `--header FILE` sets the result's header record (and replaces any), and `--no-header` writes none. This is the CSV problem: concatenating files with header rows is wrong unless each header after the first is dropped, and the tool is the place that does it.
+2. **`split` and header records.** Partition files carry none (`identify` already refuses one in a partition file). The graph's header record goes in the layout's root file.
+3. **Where the graph's own keys live in a layout.** ADR-022 puts the layout keys (`kind`, `files`, `partition`) in `root.gram` and says other keys are handled as ADR-003 and ADR-005 say, but does not say that graph keys such as `name` may sit beside them, or how `split` and `join DIR` carry them. This should be settled with ADR-024, or ADR-022 amended, before `split` writes a root file.
+
+### 5.4 Labels for the file-level element
+
+Not proposed for us to build, listed because the model has the slot. A header written as a subject with a head, for example `[:Roster {name: "team"}]` before the elements, would give the file a label. It would need tree-sitter-gram to accept it and gram-frame to lower it into row 0, and a decision on whether `kind` becomes the label or stays a property. That is a request to the grammar's owner, and the draft of it would be ours to write only when you say so. Until then `kind` carries what a label would.
+
+## 6. Showing the problem before the decision
 
 The next ADR is about to decide how these operations behave, and so far the only description of the problems is prose. A demo that shows them is stronger.
 
@@ -181,9 +233,9 @@ How this differs from the existing steps. A spike answers an open empirical ques
 
 To adopt it, three small changes: a line in `CLAUDE.md` (the process now reads RFC, problem demo, ADR, spec, implementation), an "Evidence" pointer in the ADR template's Context (`/adr-create`), and a first entry.
 
-## 6. Order of work
+## 7. Order of work
 
-1. Settle this note's open points that block ADR-024: sections 4.1 and 4.2.
+1. Settle this note's open points that block ADR-024: sections 4.1, 4.2 and 5.3.
 2. Build `demos/12-compose-without-tools` (section 4.1) and `demos/13-views-with-line-tools` (sections 2 and 3, which already works with `normalize --lines`), and `demos/14-split-without-tools` (section 4.2), each with the "without the tool" half only, and run in CI.
 3. Draft ADR-024 on `join` and `split --by-prefix`, citing the demos.
 4. Implement the conversions of section 2.3 with the layout (ADR-022) and the operations of ADR-024 after it, each adding its half to its demo.
