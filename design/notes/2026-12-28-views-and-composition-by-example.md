@@ -13,7 +13,7 @@ Everything under "Today" was run on 2026-12-28 with the release build of `main` 
 | View | Written as | Good for | Poor for |
 |---|---|---|---|
 | Interchange | one gram file, written for `load` and `export` (ADR-002) | handing a graph to someone else; reading by eye | merging: element order is the creation order |
-| Canonical | one gram file, one property per line, sorted (ADR-021) | committing to git: a small change to the graph is a small change to the text, and 10 to 11 of 16 independent edits merge cleanly (SPIKE-011) | line tools: a line is a property, not an element |
+| Canonical | one gram file, one property per line, sorted (ADR-021) | committing to git: a small change to the graph is a small change to the text, and 9 of 16 independent edits merge cleanly (11 of 16 as a layout directory; ADR-021 section 4) | line tools: a line is a property, not an element |
 | Stream | gram, one element per line, canonical order (`normalize --lines`, ADR-021 section 2.6) | `grep`, `sort`, `comm`, `wc -l`, `head`, `split` | merging: one conflict spans a whole element |
 | Layout directory | a root file and partition files named by a hash of the identifier (ADR-022) | graphs too large for one file; merges that touch few files | reading as a whole |
 
@@ -126,14 +126,20 @@ relate-gram join INPUT... [-o FILE]
 ```
 
 - Reads files and layout directories, as `check --join` does, and gives one graph in canonical form. With disjoint identifiers it gives what `cat | normalize --canonical` gives.
-- A duplicate definition is an error that names both inputs and their lines; nothing is written.
+- A duplicate definition is an error that names both inputs and their lines; nothing is written. `join` writes all of the result or none of it, as `identify` does (ADR-023 section 2.9).
+- Anonymous elements (no identifier) are kept: two anonymous nodes from different inputs are two elements, which is right for a union, though nothing can refer to them afterwards. Whether `join` reports them, and whether a join meant for later splitting refuses them (RFC-009 section 5.2 says files meant for composition give every element an identifier and that a check can report the ones that have none), is open point 4.
+- Fidelity: the result is the canonical form, so comments in the inputs do not survive (ADR-007 ignores comments in data files). Annotations are not silently dropped: with the `annotations` extension off the check already refuses them (`construct.annotation`), and `join` inherits that; with it on they are carried. A person who edits these files by hand (G1) should be told once in the help text that `join` rewrites the file and removes comments.
+- Round trip: `join` followed by `split --by-prefix` gives back the same graph, not the same bytes, since order and spelling are re-derived. The header record is carried separately (section 5.3), so the round trip holds for inputs without one or with `--header` passed again.
+- Scale: `join` holds all inputs as one graph, as `check --join` and `identify` do, so its memory follows the 100,000-element band of RFC-009 and inherits the open memory gap recorded for `identify` (spec 017, T042).
 - Prefixing is explicit: structure-aware rewriting of identifiers and of references to them, leaving property values, labels and types alone. When inputs are prefixed, each can be recovered from the result by its prefix (RFC-009 goal G2): `join` followed by `split --by-prefix` gives the inputs back.
 
 **Open for ADR-024:**
 
-1. How prefixing is requested (per input on the command line, or a separate `relate-gram prefix`), and whether `join` ever prefixes by itself. Prefixing by itself on a clash would turn an error that protects a merge into a silent rename; this note leans to never.
+1. How prefixing is requested (per input on the command line, or a separate `relate-gram prefix`), and whether `join` ever prefixes by itself. Prefixing by itself on a clash would turn an error that protects a merge into a silent rename; this note leans to never. The contrast that matters is with RDF 1.1, whose graph merge standardizes blank nodes apart, so renaming on a clash is the classic answer in the graph world. It is safe there because a blank node is scoped to its graph and nothing outside can name it. A gram identifier is durable and can be referenced from another branch (RFC-009 section 5.2), so a rename breaks references the joiner never saw.
 2. What becomes of header records (section 5.3).
 3. Whether an input may be a layout directory (it reads as one graph under `check --join`, so probably yes).
+4. The policy toward anonymous elements (above).
+5. What `join` guarantees beyond `cat`, in two situations. Disjoint inputs: the same graph, canonical. Inputs whose references resolve only across inputs (a bridge file, RFC-009 section 5.5): `check --join` accepts them, and RFC-009 says such a file "is joined like a merge, not composed". Both go through `join` here. The distinction RFC-009 draws is about intent, and the tool can say it in the result: when every input defines its own elements and no identifier is defined twice, the join is a disjoint union that needs no merge base, whichever input holds the references.
 
 ### 4.2 `split`: one graph into several
 
@@ -156,15 +162,31 @@ Each piece is incomplete alone and the pair is whole. This is intended: RFC-009 
 relate-gram split INPUT --by-prefix -o DIR
 ```
 
-- One piece per identifier prefix, the inverse of a prefixing `join`. Every element lands in exactly one piece, and the pieces joined give the input.
+- One piece per identifier prefix, the inverse of a prefixing `join`. Every element with an identifier lands in exactly one piece, and the pieces joined give the input. An anonymous element has no prefix, so `--by-prefix` has no rule for it: `split` refuses an input that has them and lists them, as RFC-009 section 5.2 expects. It writes all files or none (ADR-023 section 2.9).
 - Reports each reference that leaves a piece. A piece with outside references is reported as incomplete by default; `--allow-external` accepts it for pieces meant to be edited and joined back.
+- **Why report rather than replicate.** gram writes a reference to another piece inline: a bare `(grace)` is a reference, so a piece is not syntactically incomplete, and the incompleteness is in the checking only. Graph partitioners that cut by vertex (vertex-cut, as in PowerGraph) replicate the cut vertex into every piece that touches it. In gram that would write the definition twice, which the one-definition rule makes an error. Reporting the reference, and naming the other piece, is the form that fits the rule.
 - **File names from prefixes.** A prefix is text taken from the data, and `--by-prefix` makes it part of a path. A piece is named only after its prefix passes validation; a prefix that is not a safe file name is refused with a located error and nothing is written. A safe prefix is a nonempty run of letters, digits, `.`, `_` and `-` that does not begin with `.`; a path separator (`/` or `\`), a `..` component, a NUL byte, a drive prefix or an empty component never passes. Writer prefixes (ADR-023, section 2.3) already have this shape. Files are written only inside the output directory, and the command does not follow a symbolic link at a piece's path. The partition names of a layout (`p0.gram`) are computed from a count and carry no text from the data, so the conversion in section 2.3 has no such case.
 
 **Open for ADR-024:**
 
-1. Whether `split` also cuts by query or neighbourhood. RFC-009 (5.2) says partitions are storage shards and not units of work, so a cut for an agent to work on is a different operation, and this note leaves it out.
+1. Whether `split` also cuts by query or neighbourhood. RFC-009 (5.1) says partitions are storage shards and not units of work, and (5.5) hands parts to an agent by query or neighbourhood, so a cut for an agent to work on is a different operation, and this note leaves it out.
 2. The default for external references (report, or refuse), and the wording of the report.
 3. Whether `--by-prefix` takes the prefix list or finds the prefixes, and the exact set of characters a piece name may hold.
+
+### 4.3 Names
+
+`join` and `split` are working names. Two collisions are known: both are also the names of the conversions in section 2.3, and a reader who knows SQL parses `join` as combining rows on a key, where this operation is a disjoint union, nearer `UNION ALL` across graphs. RFC-009 itself says "composition". The candidates, side by side:
+
+| Name | Reads as | Collides with | Pairs with |
+|---|---|---|---|
+| `join` | assemble the inputs | SQL join (combine on a key); `check --join`, which uses the same word for reading inputs as one graph | `split` |
+| `union` | graphs as sets of elements | SQL `UNION`; says nothing about a clash policy | `partition`, `split` |
+| `compose` | RFC-009's word (G2) | function composition; sounds like it changes elements | `decompose`, `divide`, `split` |
+| `merge` | combine into one | RFC-009's G4 (merge by identity) and git merge | `split` |
+| `concat` | what `cat` does, with checks | implies order and no checks | none |
+| `combine` | neutral | none known | `separate`, `split` |
+
+For the other direction: `split` (a Unix word, also GNU `split`), `divide`, `separate`, and `partition`, which collides with the layout's partitions (ADR-022). Whether the conversions and the operations share names is part of the same choice: sharing means one verb per direction and a rule by inputs (section 2.3); separate names (`split`/`join` for conversions, other verbs for composition) mean no rule, and two verbs per direction.
 
 ## 5. The header record
 
@@ -232,7 +254,7 @@ What is true today (tested with the grammar in `main`): `[[:SocialGraph {k: 42}]
 - Opens with `[[`, which no pattern can start with; the close stays two `]` tokens.
 - Brackets delimit it, so a multi-line header in the canonical form has a clear end.
 - Questions: how a header reads in the stream (one line, as now); whether members may follow the head inside the brackets.
-- Neighbours: TOML writes headers as `[table]` and `[[array]]`; there double brackets mean an array element.
+- Neighbours: TOML writes headers as `[table]` and `[[array]]`; there double brackets mean an array element. Markdown vaults (the survey in RFC-009) put file-level data in a YAML front matter block between `---` lines at the top, which is a header with a closing delimiter; it is read by tools that find the first two `---` lines, not by one-line tools.
 
 **Option B: an `@@` header line.**
 
@@ -274,11 +296,11 @@ The next ADR is about to decide how these operations behave, and so far the only
 
 How this differs from the existing steps. A spike answers an open empirical question with a measurement and is limited in scope. A problem demo shows a behaviour to a reader, stays in the tree, runs in CI and grows. It is closer to a failing test written first. The RFC says what and why; the demo says "look"; the ADR says what to do.
 
-To adopt it, three small changes: a line in `CLAUDE.md` (the process now reads RFC, problem demo, ADR, spec, implementation), an "Evidence" pointer in the ADR template's Context (`/adr-create`), and a first entry.
+Adopting it changes the process for all later work, so the adoption is a separate change with its own review and is not part of this note's PR. The three small changes it needs: a line in `CLAUDE.md` (the process now reads RFC, problem demo, ADR, spec, implementation), an "Evidence" pointer in the ADR template's Context (`/adr-create`), and a first entry.
 
 ## 7. Order of work
 
-1. Settle this note's open points that block ADR-024: sections 4.1, 4.2 and 5.3.
+1. Settle this note's open points that block ADR-024: sections 4.1, 4.2, 4.3 (the names) and 5.3. Section 5.4 does not block it. The header record's grammar belongs to tree-sitter-gram and gram-frame; ADR-024 can decide the flags and the join and split policy for the header record as it is today (a bare record), and a grammar change that adds labels arrives later as an upstream request that RFC-009 tracks as an open question. Each open point lists its candidates, so ADR-024 reacts to proposals instead of starting blank; the note does not choose among them.
 2. Build `demos/12-compose-without-tools` (section 4.1) and `demos/13-views-with-line-tools` (sections 2 and 3, which already works with `normalize --lines`), and `demos/14-split-without-tools` (section 4.2), each with the "without the tool" half only, and run in CI.
 3. Draft ADR-024 on `join` and `split --by-prefix`, citing the demos.
 4. Implement the conversions of section 2.3 with the layout (ADR-022) and the operations of ADR-024 after it, each adding its half to its demo.
