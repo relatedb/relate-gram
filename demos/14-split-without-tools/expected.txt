@@ -4,6 +4,7 @@ p2.gram: 2 line(s), checked 1 file(s): 0 error(s), 0 warning(s)
 -- the relationships start with a parenthesis too, so they are cut by their start node's prefix
 
 == 2. Without the tool: each piece alone refers to elements it does not hold
+(plain check does not resolve references, so step 1 is clean; only check --join reports them)
 p1.gram: error[id.undefined-reference]: `p2.cy` is referenced but no input defi
 p2.gram: checked 1 file(s): 0 error(s), 0 warning(s)
 -- both pieces together

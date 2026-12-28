@@ -3,6 +3,7 @@
 # are put together, with relate-gram only checking the result. Where `cat` works, it works; where it fails, the
 # demo records how. The tool's half is added when `join` ships. Uses $RELATE_GRAM (default: relate-gram on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
+export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d) && trap 'rm -rf "$work"' EXIT

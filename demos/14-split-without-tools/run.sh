@@ -17,6 +17,7 @@ echo "-- the relationships start with a parenthesis too, so they are cut by thei
 
 echo
 echo "== 2. Without the tool: each piece alone refers to elements it does not hold"
+echo "(plain check does not resolve references, so step 1 is clean; only check --join reports them)"
 for p in p?.gram; do echo "$p: $("$BIN" check --join "$p" 2>&1 | head -1 | cut -c1-70)"; done
 echo "-- both pieces together"
 "$BIN" check --join p?.gram 2>&1

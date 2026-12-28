@@ -26,5 +26,12 @@ part-aa: checked 1 file(s): 0 error(s), 0 warning(s)
 part-ab: checked 1 file(s): 0 error(s), 0 warning(s)
 -- joined as one graph
 checked 2 file(s): 0 error(s), 0 warning(s)
--- one piece alone refers to elements in another
+-- one piece alone refers to elements in another (plain check does not resolve references; only check --join reports them)
 error[id.undefined-reference]: `grace` is referenced but no input defines it; define the node, or remove the reference (`(grace {})` defines a node with no content)
+
+== 8. The header record is one line in the stream, so it can be skipped, and it must stay first
+{kind: property-graph, name: team}
+-- skipped with tail, the rest is a graph
+checked 1 file(s): 0 error(s), 0 warning(s)
+-- sorted, the header record is no longer first
+error[parse.error]: syntax error

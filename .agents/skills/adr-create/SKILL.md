@@ -87,7 +87,7 @@ Cross-references are navigation, never load-bearing: every sentence must still p
 
    ## 1. Context
 
-   Technical context, constraints, and forces at play — elaborates on the parent RFC's high-level approach with the specifics needed to build it. Per "Voice and audience" rule 2, open on the forces themselves; the parent RFC reference belongs after a reader knows what is being decided and why.
+   Technical context, constraints, and forces at play — elaborates on the parent RFC's high-level approach with the specifics needed to build it. Per "Voice and audience" rule 2, open on the forces themselves; the parent RFC reference belongs after a reader knows what is being decided and why. When the decision is about how a tool behaves, point at the problem demo (`demos/NN-<topic>/`) as the evidence for the problem, instead of arguing from prose that it exists.
 
    ## 2. Decision
 

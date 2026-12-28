@@ -32,7 +32,7 @@ grep London team.stream.gram
 
 echo
 echo "== 5. With line tools on the stream: a selection is a graph again"
-grep -v '^{' team.stream.gram | grep -v Paris | "$BIN" normalize --canonical - | "$BIN" check --canonical - 2>&1
+grep -v Paris team.stream.gram | "$BIN" normalize --canonical - | "$BIN" check --canonical - 2>&1
 
 echo
 echo "== 6. With line tools on the stream: sort -r, then back to canonical, gives the canonical text"
@@ -44,5 +44,15 @@ split -l 3 team.stream.gram part-
 for p in part-*; do echo "$p: $("$BIN" check "$p" 2>&1 | head -1)"; done
 echo "-- joined as one graph"
 "$BIN" check --join part-* 2>&1
-echo "-- one piece alone refers to elements in another"
+echo "-- one piece alone refers to elements in another (plain check does not resolve references; only check --join reports them)"
 "$BIN" check --join part-aa 2>&1 | head -1
+
+echo
+echo "== 8. The header record is one line in the stream, so it can be skipped, and it must stay first"
+printf '{kind: "property-graph", name: "team"}\n' > withheader.gram; cat team.gram >> withheader.gram
+"$BIN" normalize --lines withheader.gram > withheader.stream.gram
+head -1 withheader.stream.gram
+echo "-- skipped with tail, the rest is a graph"
+tail -n +2 withheader.stream.gram | "$BIN" check - 2>&1
+echo "-- sorted, the header record is no longer first"
+sort withheader.stream.gram | "$BIN" check - 2>&1 | head -1
