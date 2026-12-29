@@ -1,4 +1,4 @@
-form: canonical
+form: multiline
 id   result edit
 A1   ok     set a property on two distant nodes
 A10  ok     delete a node with its relationships; edit its neighbor

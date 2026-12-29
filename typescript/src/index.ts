@@ -24,7 +24,7 @@ export interface RelateGram {
   load(conn: Connection, text: string | Uint8Array, settings?: LoadSettings): LoadReport;
   /** Export the database as gram text; throws `ExportFailure`. */
   export(conn: Connection, settings?: ExportSettings): string;
-  /** Rewrite gram text in the package's canonical form. */
+  /** Rewrite gram text in the interchange form. */
   normalize(text: string | Uint8Array, settings?: LoadSettings, exportSettings?: ExportSettings): string;
 }
 

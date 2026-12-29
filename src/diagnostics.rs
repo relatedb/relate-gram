@@ -172,7 +172,7 @@ pub mod code {
     pub const ID_REFERENCE_ONLY: &str = "id.reference-only";
     pub const ID_UNDEFINED_REFERENCE: &str = "id.undefined-reference";
     pub const ID_MISSING: &str = "id.missing";
-    pub const CANONICAL_DRIFT: &str = "canonical.drift";
+    pub const FORMAT_DRIFT: &str = "format.drift";
     pub const LAYOUT_ROOT: &str = "layout.root";
     pub const LAYOUT_FILE_NAME: &str = "layout.file-name";
     pub const LAYOUT_MISPLACED: &str = "layout.misplaced";
@@ -245,7 +245,7 @@ pub mod code {
         ID_REFERENCE_ONLY,
         ID_UNDEFINED_REFERENCE,
         ID_MISSING,
-        CANONICAL_DRIFT,
+        FORMAT_DRIFT,
         LAYOUT_ROOT,
         LAYOUT_FILE_NAME,
         LAYOUT_MISPLACED,

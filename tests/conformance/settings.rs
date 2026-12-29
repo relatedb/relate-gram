@@ -83,7 +83,7 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
             "nodeIdProperty",
             "relationshipIdProperty",
             "extensions",
-            "form",
+            "format",
         ],
         "an export",
     )?;
@@ -93,13 +93,13 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
         extensions: extensions(s)?,
         ..ExportSettings::default()
     };
-    if let Some(f) = string(s, "form")? {
+    if let Some(f) = string(s, "format")? {
         out.form = match f.as_str() {
-            "canonical" => relate_gram::canonical::OutputForm::Canonical,
+            "multiline" => relate_gram::canonical::OutputForm::Multiline,
             "lines" => relate_gram::canonical::OutputForm::Lines,
             other => {
                 return Err(format!(
-                    "setting `form` is `canonical` or `lines`, found `{other}`"
+                    "setting `format` is `multiline` or `lines`, found `{other}`"
                 ))
             }
         };
@@ -122,7 +122,7 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
 pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
     check_keys(
         s,
-        &["relType", "direction", "octal", "annotate", "canonical"],
+        &["relType", "direction", "octal", "annotate", "format"],
         "a fix",
     )?;
     let mut out = FixOptions {
@@ -151,14 +151,15 @@ pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
             }
         });
     }
-    match s.get("canonical") {
-        None => {}
-        Some(Setting::Bool(b)) => out.canonical = *b,
-        Some(other) => {
-            return Err(format!(
-                "setting `canonical` must be a boolean, found {other:?}"
-            ))
-        }
+    if let Some(f) = string(s, "format")? {
+        out.format = match relate_gram::canonical::OutputForm::from_name(&f) {
+            Some(form) => Some(form),
+            None => {
+                return Err(format!(
+                    "setting `format` is `multiline` or `lines`, found `{f}`"
+                ))
+            }
+        };
     }
     match s.get("annotate") {
         None => {}

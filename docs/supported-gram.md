@@ -137,7 +137,7 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `{kind: "schema"}` | `file.kind` | Only `property-graph` files are loaded |
 | `(a)-[:R]->(b)` and `b` is defined in no input (`check --join`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
 | An element with no identifier (`check --require-ids`) | `id.missing` | Give every element an identifier |
-| A file that is not its own canonical text (`check --canonical`), such as `(a {x: 1})` on one line | `canonical.drift` | `relate-gram fix --canonical`, or `normalize --canonical`, writes the canonical text; comments are lost |
+| A file that is not written in the multiline format (`check --format multiline`), such as `(a {x: 1})` on one line | `format.drift` | `relate-gram fix --format multiline`, or `normalize --format multiline`, writes the multiline text; comments are lost |
 | A `root.gram` of a layout directory with an element, no `files` or a `files` that is not a power of two from 1 to 65536, or a `partition` other than `sha256` (`check DIR`) | `layout.root` | Write the root file as `relate-gram export --dir` does |
 | In a layout directory, a `*.gram` file that is not `root.gram` or a partition file named for this `files` (`p00.gram` to `pff.gram` for 256), at any depth | `layout.file-name` | Move or rename the file; partition files are written only by `export --dir` |
 | In a layout directory, an element in a file other than the one its partition key selects, such as after a merge across a change of `files` | `layout.misplaced` | The message names both files; write the layout again with `export --dir` from a database loaded from the merged directory |
@@ -151,14 +151,14 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `identify` with a prefix and counter that would issue an identifier the input already holds | `identify.reissue` | Take a later `--start`, or let the writer's own counter continue |
 | `identify` of input it cannot take (not one file or one layout directory, a partition file with a record, no writer prefix) | `identify.input` | Pass one file or one layout directory |
 
-These are the codes `check`, `load` and `normalize` report, and `identify` for the `identify.*` rows (none of them has a fix: naming an element is a choice of the writer, ADR-010 section 4). The rows marked `check --join`, `check --require-ids` and `check --canonical` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
+These are the codes `check`, `load` and `normalize` report, and `identify` for the `identify.*` rows (none of them has a fix: naming an element is a choice of the writer, ADR-010 section 4). The rows marked `check --join`, `check --require-ids` and `check --format multiline` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
 
-`--canonical` and `--lines` (on `export` and `normalize`) write the canonical form of ADR-021 and its one-line stream; they do not cover the `annotations` extension, and combining them is a usage error.
+`--format multiline` and `--format lines` (or `--lines`) on `export` and `normalize` write one property or one element per line (ADR-021); they do not cover the `annotations` extension, and combining them is a usage error.
 
 ### Layout directories
 
 `relate-gram export --db PATH --dir DIR [--files N]` writes a graph as a directory (ADR-022): `root.gram` (the
-record `kind: composite-property-graph`, `files`, `partition: sha256`), one canonical partition file for each
+record `kind: composite-property-graph`, `files`, `partition: sha256`), one multiline partition file for each
 partition that has elements (`p000.gram` to `pfff.gram` for the default 4,096), and a `.gitignore` for the files
 Relate keeps beside a graph. An element is in the file that a hash of its identifier selects, and a relationship is
 in the file of its start node, so two people who change different elements rarely touch the same file. Every
@@ -170,8 +170,8 @@ directory and read it as one graph; `check DIR` adds the layout and identifier-s
 ### Naming elements: `identify`
 
 `relate-gram identify INPUT` gives an identifier to every element that has none, and writes the file in the
-canonical form (ADR-023 section 2.9). An identifier that is already there is kept, whatever its
-shape (the canonical writer drops backticks an identifier does not need), and a graph in which every element has one is only normalized. INPUT is a file, `-` or a layout directory;
+multiline form (ADR-023 section 2.9). An identifier that is already there is kept, whatever its
+shape (the multiline writer drops backticks an identifier does not need), and a graph in which every element has one is only normalized. INPUT is a file, `-` or a layout directory;
 a directory is read as one graph and every changed element is written to the partition file its identifier selects.
 
 ```bash
@@ -203,7 +203,7 @@ relate-gram identify graph.gram --generate property:uuid   # nodes take the valu
 - **Limits.** A relationship from a shared node (a hub) is written beside the hub, so writers adding relationships
   to one hub conflict in git; start relationships at the element being created. The same relationship typed twice
   without an identifier is two relationships. `--all` on a graph other people hold renames what they refer to.
-  `identify` writes the canonical form, so a comment in the file is lost, and a path through an unnamed node is split
+  `identify` writes the multiline form, so a comment in the file is lost, and a path through an unnamed node is split
   into single relationships.
 
 ### Checking files as one graph

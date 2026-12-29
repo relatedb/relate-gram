@@ -24,8 +24,8 @@ echo "-- both pieces together"
 
 echo
 echo "== 3. Without the tool: the pieces joined by cat give the graph again"
-"$BIN" normalize --canonical team.gram > whole.canonical.gram
-cat p?.gram | "$BIN" normalize --canonical - | cmp - whole.canonical.gram && echo "same graph as the input"
+"$BIN" normalize --format multiline team.gram > whole.multiline.gram
+cat p?.gram | "$BIN" normalize --format multiline - | cmp - whole.multiline.gram && echo "same graph as the input"
 
 echo "== 4. Without the tool: a file name taken from an identifier can leave the output directory"
 mkdir out && cd out

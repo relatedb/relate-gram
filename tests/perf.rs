@@ -273,7 +273,7 @@ fn a_layout_directory_of_a_hundred_thousand_elements_is_exported_and_checked() {
 }
 
 /// A smoke test for `identify` on 75,000 elements: it takes less than about twice as long as
-/// writing the canonical form (`normalize --canonical`). The budgets of spec 017 SC-004 are
+/// writing the multiline format (`normalize --format multiline`). The budgets of spec 017 SC-004 are
 /// checked by `identify_stays_within_the_budgets_of_the_canonical_form` below.
 #[test]
 #[ignore = "performance check; run with --ignored"]
@@ -297,7 +297,7 @@ fn identify_costs_little_more_than_the_canonical_form() {
         ));
     }
     let t = Instant::now();
-    let canonical = relate_gram::canonical::normalize(text.as_bytes(), OutputForm::Canonical)
+    let canonical = relate_gram::canonical::normalize(text.as_bytes(), OutputForm::Multiline)
         .expect("normalized");
     let normalize = t.elapsed();
     let inputs = [relate_gram::Input {
@@ -312,7 +312,7 @@ fn identify_costs_little_more_than_the_canonical_form() {
     let done = identify(&inputs, &Options::default(), None, Some(&minter)).expect("identified");
     let named = t.elapsed();
     println!(
-        "normalize --canonical: {normalize:?}; identify ({} named): {named:?}; {} bytes",
+        "normalize --format multiline: {normalize:?}; identify ({} named): {named:?}; {} bytes",
         done.report.named,
         canonical.len()
     );
@@ -367,7 +367,7 @@ fn measured(args: &[&str]) -> (Duration, u64) {
 }
 
 /// Spec 017 SC-004 (task T042): on a graph of 100,000 elements, `identify` takes no more than
-/// 25% longer and 50% more memory than `normalize --canonical` (the memory budget is eased from
+/// 25% longer and 50% more memory than `normalize --format multiline` (the memory budget is eased from
 /// 25% for now; it measures about 1.40). Release build only:
 /// `cargo test --release --test perf -- --ignored --nocapture`.
 #[test]
@@ -395,7 +395,8 @@ fn identify_stays_within_the_budgets_of_the_canonical_form() {
     let (input, out) = (input.to_str().unwrap(), dir.join("out.gram"));
     let out = out.to_str().unwrap();
 
-    let (normalize_time, normalize_mem) = measured(&["normalize", "--canonical", input, "-o", out]);
+    let (normalize_time, normalize_mem) =
+        measured(&["normalize", "--format", "multiline", input, "-o", out]);
     let (identify_time, identify_mem) = measured(&[
         "identify",
         input,
@@ -409,7 +410,7 @@ fn identify_stays_within_the_budgets_of_the_canonical_form() {
     let time_ratio = identify_time.as_secs_f64() / normalize_time.as_secs_f64();
     let mem_ratio = identify_mem as f64 / normalize_mem as f64;
     println!(
-        "100,000 elements: normalize --canonical {normalize_time:?}, {} MB; identify {identify_time:?}, {} MB; \
+        "100,000 elements: normalize --format multiline {normalize_time:?}, {} MB; identify {identify_time:?}, {} MB; \
          ratios: time {time_ratio:.2}, memory {mem_ratio:.2} (budgets 1.25 time, 1.50 memory)",
         normalize_mem / 1_000_000,
         identify_mem / 1_000_000

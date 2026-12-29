@@ -1,4 +1,4 @@
-//! The canonical form, its writer, the drift check and the stream (ADR-021, spec 015).
+//! The multiline and lines formats, their writer, the drift check (ADR-021, spec 015).
 use relate::Database;
 use relate_gram::canonical::{drift, normalize, OutputForm};
 use relate_gram::fix::{fix, FixOptions};
@@ -13,7 +13,7 @@ const GRAPH: &str = "\
 ";
 
 fn canon(src: &str) -> String {
-    normalize(src.as_bytes(), OutputForm::Canonical).expect("canonical")
+    normalize(src.as_bytes(), OutputForm::Multiline).expect("canonical")
 }
 
 fn db_with(src: &str) -> relate::Connection {
@@ -84,7 +84,7 @@ fn the_text_parses_to_the_graph_it_was_written_from() {
 #[test]
 fn a_database_and_a_file_give_the_same_text() {
     let mut conn = db_with(GRAPH);
-    assert_eq!(export(&mut conn, OutputForm::Canonical), canon(GRAPH));
+    assert_eq!(export(&mut conn, OutputForm::Multiline), canon(GRAPH));
     assert_eq!(
         export(&mut conn, OutputForm::Lines),
         normalize(GRAPH.as_bytes(), OutputForm::Lines).unwrap()
@@ -190,21 +190,24 @@ fn comments_are_not_kept() {
 #[test]
 fn an_empty_file_stays_empty_and_a_syntax_error_has_no_text() {
     assert_eq!(canon(""), "");
-    assert!(normalize(b"(a", OutputForm::Canonical).is_err());
+    assert!(normalize(b"(a", OutputForm::Multiline).is_err());
 }
 
 #[test]
 fn drift_names_the_first_line_and_the_line_expected() {
-    let d = drift(b"(a {x: 1})\n").expect("drift");
-    assert_eq!(d.code, "canonical.drift");
+    let d = drift(b"(a {x: 1})\n", OutputForm::Multiline).expect("drift");
+    assert_eq!(d.code, "format.drift");
     assert!(
         d.message.contains("line 1 should be `(a {`"),
         "{}",
         d.message
     );
-    assert_eq!(drift(canon("(a {x: 1})").as_bytes()).map(|d| d.code), None);
+    assert_eq!(
+        drift(canon("(a {x: 1})").as_bytes(), OutputForm::Multiline).map(|d| d.code),
+        None
+    );
     assert!(
-        drift(b"(a").is_none(),
+        drift(b"(a", OutputForm::Multiline).is_none(),
         "a syntax error is reported as itself, not as drift"
     );
 }
@@ -220,12 +223,12 @@ fn fix_writes_the_canonical_text_only_when_asked() {
     .unwrap();
     assert_eq!(plain.text, src.as_bytes());
     let o = FixOptions {
-        canonical: true,
+        format: Some(OutputForm::Multiline),
         ..FixOptions::default()
     };
     let out = fix(src.as_bytes(), &LoadSettings::default(), &o).unwrap();
     assert_eq!(String::from_utf8(out.text.clone()).unwrap(), canon(src));
-    assert_eq!(out.applied.last().unwrap().code, "canonical.drift");
+    assert_eq!(out.applied.last().unwrap().code, "format.drift");
     let again = fix(&out.text, &LoadSettings::default(), &o).unwrap();
     assert!(again.applied.is_empty());
 }
@@ -248,9 +251,9 @@ fn scratch(name: &str, body: &str) -> String {
 #[test]
 fn the_command_checks_normalizes_and_rejects_bad_combinations() {
     let drifting = scratch("drift", "(a {x: 1})\n");
-    let o = run(&["check", "--canonical", &drifting]);
+    let o = run(&["check", "--format", "multiline", &drifting]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&o.stderr).contains("canonical.drift"));
+    assert!(String::from_utf8_lossy(&o.stderr).contains("format.drift"));
     let o = run(&["check", &drifting]);
     assert_eq!(
         o.status.code(),
@@ -258,18 +261,23 @@ fn the_command_checks_normalizes_and_rejects_bad_combinations() {
         "without the option nothing changes"
     );
 
-    let o = run(&["normalize", "--canonical", &drifting]);
+    let o = run(&["normalize", "--format", "multiline", &drifting]);
     assert_eq!(String::from_utf8_lossy(&o.stdout), "(a {\n  x: 1,\n})\n");
     let good = scratch("good", &String::from_utf8_lossy(&o.stdout));
-    assert_eq!(run(&["check", "--canonical", &good]).status.code(), Some(0));
     assert_eq!(
-        run(&["check", "--canonical", "--join", &good])
+        run(&["check", "--format", "multiline", &good])
             .status
             .code(),
         Some(0)
     );
     assert_eq!(
-        run(&["check", "--canonical", "--join", &drifting])
+        run(&["check", "--format", "multiline", "--join", &good])
+            .status
+            .code(),
+        Some(0)
+    );
+    assert_eq!(
+        run(&["check", "--format", "multiline", "--join", &drifting])
             .status
             .code(),
         Some(1)
@@ -279,16 +287,23 @@ fn the_command_checks_normalizes_and_rejects_bad_combinations() {
     assert_eq!(String::from_utf8_lossy(&o.stdout), "(a {x: 1})\n");
 
     assert_eq!(
-        run(&["normalize", "--canonical", "--lines", &good])
+        run(&["normalize", "--format", "multiline", "--lines", &good])
             .status
             .code(),
         Some(2)
     );
-    assert_eq!(run(&["check", "--lines", &good]).status.code(), Some(2));
+    // `--lines` is `--format lines` on every command that takes a format.
+    assert_eq!(run(&["check", "--lines", &good]).status.code(), Some(1));
+    assert_eq!(run(&["load", "--lines", &good]).status.code(), Some(2));
+    assert_eq!(
+        run(&["check", "--format", "tall", &good]).status.code(),
+        Some(2)
+    );
     assert_eq!(
         run(&[
             "normalize",
-            "--canonical",
+            "--format",
+            "multiline",
             "--extension",
             "annotations",
             &good

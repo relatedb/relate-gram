@@ -1,6 +1,6 @@
 # 10: a graph as a layout directory
 
-A graph kept in git as a directory (ADR-022): `export --dir` writes a root file and one canonical file for each
+A graph kept in git as a directory (ADR-022): `export --dir` writes a root file and one multiline file for each
 partition that has elements; a node and the relationships that start at it are in one file. Two branches that
 edit different people merge with plain git, `check` on the directory reads it as one graph, and an element that
 ends up in the wrong file (the case after a merge across a change of file count) is reported with both files.

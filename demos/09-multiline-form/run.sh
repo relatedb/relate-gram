@@ -1,6 +1,6 @@
 #!/bin/sh
 # Two branches edit different properties of one node. git conflicts on the one-line-per-element export and
-# merges the canonical form without a conflict; `check --canonical` then gates files that drift from it.
+# merges the multiline form without a conflict; `check --format multiline` then gates files that drift from it.
 # Uses the relate-gram command ($RELATE_GRAM, default: relate-gram on the PATH) and git.
 BIN=${RELATE_GRAM:-relate-gram}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -14,7 +14,7 @@ try() {
   rm -rf "$work/$1" && mkdir "$work/$1" && cd "$work/$1" || exit 2
   case $1 in
     export) "$BIN" normalize -q "$here/people.gram" -o graph.gram ;;
-    canonical) "$BIN" normalize -q --canonical "$here/people.gram" -o graph.gram ;;
+    multiline) "$BIN" normalize -q --format multiline "$here/people.gram" -o graph.gram ;;
   esac
   git init -q && git symbolic-ref HEAD refs/heads/main && git add -A && git commit -q -m "the graph"
   git checkout -q -b birthday && sed -i.bak 's/age: 36/age: 37/' graph.gram && rm graph.gram.bak
@@ -28,24 +28,24 @@ try() {
 echo "== 1. The graph as export writes it: one element per line"
 "$BIN" normalize -q "$here/people.gram" | head -2
 echo
-echo "== 2. The same graph in the canonical form: one property per line"
-"$BIN" normalize -q --canonical "$here/people.gram" | head -8
+echo "== 2. The same graph in the multiline form: one property per line"
+"$BIN" normalize -q --format multiline "$here/people.gram" | head -8
 
 echo
 echo "== 3. One branch changes ada's age, the other her role"
 printf 'export form:    '; try export
-printf 'canonical form: '; try canonical
+printf 'multiline form: '; try multiline
 
 echo
-echo "== 4. The merged canonical file passes the check"
-cd "$work/canonical" && "$BIN" check --canonical graph.gram 2>&1; echo "exit status: $?"
+echo "== 4. The merged multiline file passes the check"
+cd "$work/multiline" && "$BIN" check --format multiline graph.gram 2>&1; echo "exit status: $?"
 
 echo
 echo "== 5. A hand edit that puts a node on one line drifts, and the check shows the line"
 printf '(ada:Person {name: Ada, role: lead})\n' > hand.gram
-"$BIN" check --canonical hand.gram 2>&1
+"$BIN" check --format multiline hand.gram 2>&1
 echo "exit status: $?"
 
 echo
-echo "== 6. fix --canonical writes the canonical text"
-"$BIN" fix --canonical hand.gram -o - 2>/dev/null
+echo "== 6. fix --format multiline writes the multiline text"
+"$BIN" fix --format multiline hand.gram -o - 2>/dev/null

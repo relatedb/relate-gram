@@ -6,7 +6,7 @@ A graph in a database is hard to review; a graph in a text file is a diff. This 
 2. Ordinary Cypher changes the data: a status, a role, and a new relationship.
 3. `export` writes the database back as gram in a stable order, and the demo prints the difference from the
    original export. Three small changes are three small hunks, which is what a reviewer reads in a pull request.
-4. `normalize` shows how hand-written text looks in canonical form, so files edited by hand and files written by
+4. `normalize` shows how hand-written text looks in multiline form, so files edited by hand and files written by
    `export` share one shape.
 
 ```bash

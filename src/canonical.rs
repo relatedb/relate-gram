@@ -17,9 +17,9 @@ pub enum OutputForm {
     /// The interchange form of ADR-002: one element per line, in the order of Relate's ids.
     #[default]
     Interchange,
-    /// The canonical text of ADR-021 sections 2.1 to 2.3.
-    Canonical,
-    /// The stream: the same elements in the same order, one per line, no blank line.
+    /// `multiline`: each property on its own line, in identifier order (ADR-021 sections 2.1 to 2.3).
+    Multiline,
+    /// `lines`: the same elements in the same order, one per line, no blank line.
     Lines,
 }
 
@@ -240,7 +240,7 @@ fn record_text(props: &[Prop], multi: bool) -> String {
 
 /// The text of a file in the given form.
 pub(crate) fn write(doc: &Document, form: OutputForm) -> String {
-    let multi = form == OutputForm::Canonical;
+    let multi = form == OutputForm::Multiline;
     let sep = if multi { "\n\n" } else { "\n" };
     let mut parts: Vec<String> = Vec::new();
     if let Some(r) = &doc.record {
@@ -326,7 +326,9 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
             Spelling::Bracket | Spelling::AnnotationShorthand
         )
     }) {
-        return Err("a bracket pattern or an annotation has no canonical form".to_string());
+        return Err(
+            "a bracket pattern or an annotation cannot be written in this format".to_string(),
+        );
     }
 
     let node_of = |h: usize| -> Result<Node, String> {
@@ -467,22 +469,45 @@ fn first_difference(found: &str, expected: &str) -> Option<(usize, String, Strin
     }
 }
 
-/// `canonical.drift` for a file that is not its own canonical text; none for a file that is, and
-/// none for a file that has no canonical text (it reports its own errors).
-pub fn drift(source: &[u8]) -> Option<Diagnostic> {
+impl OutputForm {
+    /// The form a `--format` name selects.
+    pub fn from_name(name: &str) -> Option<OutputForm> {
+        match name {
+            "multiline" => Some(OutputForm::Multiline),
+            "lines" => Some(OutputForm::Lines),
+            _ => None,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            OutputForm::Interchange => "interchange",
+            OutputForm::Multiline => "multiline",
+            OutputForm::Lines => "lines",
+        }
+    }
+}
+
+/// `format.drift` for a file that is not written in `form`; none for a file that is, and none for
+/// a file that cannot be written in it (it reports its own errors).
+pub fn drift(source: &[u8], form: OutputForm) -> Option<Diagnostic> {
     let text = std::str::from_utf8(source).ok()?;
-    let expected = text_of(text, OutputForm::Canonical).ok()?;
-    drift_from(source, text, &expected)
+    let expected = text_of(text, form).ok()?;
+    drift_from(source, text, &expected, form)
 }
 
 /// The drift of `source`, from a lowering already made of it.
-pub(crate) fn drift_of(source: &[u8], low: &gram_frame::Lowering) -> Option<Diagnostic> {
+pub(crate) fn drift_of(
+    source: &[u8],
+    low: &gram_frame::Lowering,
+    form: OutputForm,
+) -> Option<Diagnostic> {
     let text = std::str::from_utf8(source).ok()?;
-    let expected = write(&from_lowering(text, low).ok()?, OutputForm::Canonical);
-    drift_from(source, text, &expected)
+    let expected = write(&from_lowering(text, low).ok()?, form);
+    drift_from(source, text, &expected, form)
 }
 
-fn drift_from(source: &[u8], text: &str, expected: &str) -> Option<Diagnostic> {
+fn drift_from(source: &[u8], text: &str, expected: &str, form: OutputForm) -> Option<Diagnostic> {
     let (line, found, want) = first_difference(text, expected)?;
     let index = LineIndex::new(source, 0);
     let start: usize = text.split('\n').take(line - 1).map(|l| l.len() + 1).sum();
@@ -495,9 +520,12 @@ fn drift_from(source: &[u8], text: &str, expected: &str) -> Option<Diagnostic> {
         format!("`{want}`")
     };
     Some(Diagnostic::error(
-        code::CANONICAL_DRIFT,
+        code::FORMAT_DRIFT,
         span,
-        format!("the file is not in the canonical form; line {line} should be {shown}"),
+        format!(
+            "the file is not in the {} format; line {line} should be {shown}",
+            form.name()
+        ),
     ))
 }
 

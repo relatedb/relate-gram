@@ -10,7 +10,7 @@
 @@ -9,0 +10 @@
 +(grace)-[r3:WORKS_ON {since: date`2026-01-12`}]->(gram)
 
-== normalize: hand-written text in canonical form
+== normalize: hand-written text in multiline form
 (a:Person {name: Ada, role: x})
 (b:Person {name: Bo})
 

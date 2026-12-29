@@ -21,18 +21,18 @@ USAGE
     relate-gram export --db PATH          Write the database at PATH as gram to stdout
     relate-gram export --db PATH --dir DIR [--files N]
                                           Write the database as a layout directory: a root file and
-                                          canonical partition files (every element needs an identifier)
+                                          multiline partition files (every element needs an identifier)
     relate-gram check DIR                 Check a directory as one graph; a layout directory also gets
                                           the layout and identifier-shape rules
-    relate-gram normalize FILE            Print a file as canonical gram (load, then export,
+    relate-gram normalize FILE            Print a file as normalized gram (load, then export,
                                           in a scratch in-memory database)
-    relate-gram normalize --canonical|--lines FILE
-                                          Print a file as the canonical text or as one element per line,
+    relate-gram normalize --format multiline|lines FILE
+                                          Print a file with one property or one element per line,
                                           from the file's own parse, without a database
     relate-gram fix FILE [OPTIONS]        Correct the errors of a file that have a mechanical fix;
                                           writes FILE.fixed.gram and leaves FILE alone
     relate-gram identify INPUT [OPTIONS]  Give the elements of a file or layout directory that have
-                                          no identifier one, and write the canonical form (see below)
+                                          no identifier one, and write the multiline format (see below)
     relate-gram identify --delegate       Print the next sub-prefix of the writer, for a sub-agent
 
 FILE may be `-` for standard input. `check`, `load` and `normalize` also take a DIRECTORY: every
@@ -44,7 +44,7 @@ JOIN
                       a node no input defines, an identifier defined twice, an identifier used as
                       both a node and a relationship, a relationship whose appearances disagree.
     --require-ids     Report every element that has no identifier (with --join, across all inputs).
-    --canonical       Also report each file that is not in the canonical form (`canonical.drift`).
+    --format NAME     Also report each file that is not written in that format (`format.drift`).
     --join does not take --node-id-property or --relationship-id-property.
 
 OPTIONS
@@ -56,9 +56,10 @@ OPTIONS
     --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --identity auto|generate|property
                                     How `export` and `normalize` choose identifiers (default auto)
-    --canonical                     `export`, `normalize`: write the canonical text; `check`: report drift
-                                    from it; `fix`: write it (comments are lost)
-    --lines                         `export`, `normalize`: one element per line, in canonical order
+    --format multiline|lines        `export`, `normalize`: write that format, each property or each
+                                    element on its own line, in identifier order; `check`: report
+                                    drift from it; `fix`: write it (comments are lost)
+    --lines                         The same as --format lines
     --dir DIR                       `export`: write a layout directory (ADR-022) instead of one file
     --files N                       With --dir: the number of partition files, a power of two from 1 to
                                     65536 (default 4096, or the count of an existing layout)
@@ -113,8 +114,7 @@ struct Options {
     quiet: bool,
     join: bool,
     require_ids: bool,
-    canonical: bool,
-    lines: bool,
+    format: Option<OutputForm>,
     dir: Option<String>,
     files_n: Option<u32>,
     load: LoadSettings,
@@ -182,8 +182,23 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             "-q" | "--quiet" => o.quiet = true,
             "--join" => o.join = true,
             "--require-ids" => o.require_ids = true,
-            "--canonical" => o.canonical = true,
-            "--lines" => o.lines = true,
+            "--format" => {
+                let v = value(&mut it, "--format")?;
+                let form = match OutputForm::from_name(&v) {
+                    Some(f) => f,
+                    None => return usage(format!("--format takes multiline or lines, not `{v}`")),
+                };
+                if o.format.is_some_and(|f| f != form) {
+                    return usage("two different formats were asked for");
+                }
+                o.format = Some(form);
+            }
+            "--lines" => {
+                if o.format.is_some_and(|f| f != OutputForm::Lines) {
+                    return usage("two different formats were asked for");
+                }
+                o.format = Some(OutputForm::Lines);
+            }
             "--dir" => o.dir = Some(value(&mut it, "--dir")?),
             "--files" => {
                 let v = value(&mut it, "--files")?;
@@ -369,9 +384,9 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         if !matches!(command, Command::Export) {
             return usage("--dir is an option of export");
         }
-        if o.canonical || o.lines {
+        if o.format.is_some() {
             return usage(
-                "export --dir always writes the canonical form; --canonical and --lines do not apply",
+                "export --dir always writes the multiline format; --format and --lines do not apply",
             );
         }
         if o.output.is_some() {
@@ -389,32 +404,20 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
     if o.files_n.is_some() && o.dir.is_none() {
         return usage("--files is an option of export --dir");
     }
-    if o.canonical && o.lines {
-        return usage("--canonical and --lines are alternatives");
+    if o.format.is_some() && matches!(command, Command::Load | Command::Identify) {
+        return usage("--format is an option of check, export, normalize and fix");
     }
-    if o.lines && !matches!(command, Command::Export | Command::Normalize) {
-        return usage("--lines is an option of export and normalize");
-    }
-    if o.canonical && matches!(command, Command::Load) {
-        return usage("--canonical is an option of check, export, normalize and fix");
-    }
-    if (o.canonical || o.lines)
+    if o.format.is_some()
         && !o.extensions.is_empty()
         && matches!(command, Command::Export | Command::Normalize)
     {
-        return usage("--canonical and --lines do not cover the annotations extension");
+        return usage("--format and --lines do not cover the annotations extension");
     }
     match command {
         Command::Export | Command::Normalize => {
-            o.export.form = if o.canonical {
-                OutputForm::Canonical
-            } else if o.lines {
-                OutputForm::Lines
-            } else {
-                OutputForm::Interchange
-            };
+            o.export.form = o.format.unwrap_or_default();
         }
-        Command::Fix => o.fix.canonical = o.canonical,
+        Command::Fix => o.fix.format = o.format,
         _ => {}
     }
     if o.join && !matches!(command, Command::Check) {
@@ -579,9 +582,9 @@ fn set_check(args: &[String], o: &Options, drift: bool) -> Result<SetOutcome, St
         }
         eprintln!("{}", render(&d.diagnostic, bytes, name));
     }
-    if drift && o.canonical {
+    if let Some(form) = o.format.filter(|_| drift) {
         for (name, bytes) in &read_all {
-            if let Some(d) = relate_gram::canonical::drift(bytes) {
+            if let Some(d) = relate_gram::canonical::drift(bytes, form) {
                 errors += 1;
                 if shown < o.load.max_diagnostics {
                     shown += 1;
@@ -831,10 +834,9 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                 }
                 checked += 1;
                 let (name, bytes) = read(file)?;
-                let mut diagnostics = if o.canonical {
-                    relate_gram::check_canonical(&bytes, &o.load)
-                } else {
-                    relate_gram::check(&bytes, &o.load)
+                let mut diagnostics = match o.format {
+                    Some(form) => relate_gram::check_format(&bytes, &o.load, form),
+                    None => relate_gram::check(&bytes, &o.load),
                 }
                 .diagnostics;
                 if o.require_ids {
