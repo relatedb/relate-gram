@@ -46,5 +46,5 @@ Not part of the request.
 
 - **Canonical form (ADR-021).** The writer would spell these identifiers without backticks, so stored files would drift once. Every relationship identifier under the storage profile has a `~`.
 - **Storage profile (ADR-023).** `~` is reserved as the relationship separator, and a node identifier that holds one is `id.tilde-in-node`. A path such as `/~user` is valid gram but not valid in storage.
-- **`sum` (RFC-009 7.21).** A colliding identifier gets a counter after `#`. It works today in backticks, so nothing waits on this request. An identifier that already holds `#`, such as a path with a fragment, gives `page#section#2`, and the original cannot be recovered by reading it.
+- **`sum` (RFC-009 7.21).** The first renaming strategy to be built is a counter after `#`. It works today in backticks, so nothing waits on this request. An identifier that already holds `#`, such as a path with a fragment, gives `page#section#2`, and the original cannot be recovered by reading it.
 - **Readers.** The Rust, Python and TypeScript implementations pin their gram versions and would upgrade together.

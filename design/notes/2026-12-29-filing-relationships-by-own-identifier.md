@@ -15,7 +15,7 @@ Embedding the source buys co-location of a node with its outgoing relationships.
 - Relationships from a busy node would no longer sort next to each other, so writers might not need to create relationships from the new element to avoid conflicts. This is reasoning, not a measurement.
 - A change to a node and its relationships would spread over more files.
 
-SPIKE-020 compared filing under the source with filing under the minter's own identifier and found about a 10% difference in files touched.
+SPIKE-020 (E3) compared the two placements with 32 writers and 4096 files. Filing with the source touched 27 files per writer and 74 to 85 shared files; filing by the relationship's own, writer-prefixed identifier touched 30 and 89 to 105. The spike calls the difference small. These are model estimates from a simulation, not validated against real git merges.
 
 ## What would settle it
 

@@ -89,6 +89,7 @@ The goals:
 - **`merge` joins by identity.** Identical definitions of one element collapse into one. Definitions that differ are a conflict, reported and never combined silently. It takes no merge base, unlike the line merge of G4.
 - **Plain tools cover the case without collisions.** Files whose identifiers are already disjoint can be joined with `cat`; renaming on collision needs a tool.
 - **Why both.** Graphs extracted from unstructured sources repeat identifiers that may or may not mean the same thing: an `akollegger` found in writing about Neo4j need not be the `akollegger` found in writing about Austrian academia. `sum` keeps both, and resolving entities is a later step with rules of its own domain.
+- **The strict check is neither operation.** `check --join` (ADR-020) holds a set of files to the one-definition rule, so it reports a duplicate definition even when the two are identical, which `merge` would collapse and `sum` would rename.
 - Graph membership, and bridges that relate elements of separate graphs, belong to named graphs, which are later work.
 
 3.3. **Divisible (G3).** `partition` (`part` for short) divides a graph into parts at element boundaries. Each part can be read, edited and checked on its own.
@@ -251,7 +252,7 @@ The direction leaves these choices to ADRs, with the evidence above as their sta
 - the layout: the default number of files and the rule that derives file names from identifiers (7.11), and where a relationship is written, with its source node as measured or elsewhere (7.2);
 - the canonical form: key order, line breaks and the place of long values, and the derived stream file and how it is made;
 - identity: how identifiers are minted under a writer's prefix and delegated to sub-agents, replacing the sequential identifiers of ADR-002, and the form of an alias;
-- composition and division: how `sum`, `merge` and `partition` behave (G2, G3), and how a part that refers to elements in other parts is treated when it is loaded or checked alone;
+- composition and division: how `sum`, `merge` and `partition` behave (G2, G3), and how a part that refers to elements in other parts is treated when it is loaded or checked alone, and how the join check relates to each operation;
 - the strict check: which findings are errors after a merge, and where it runs, such as a gate in continuous integration;
 - the merge driver: whether to build it (7.15), and its rules for renames;
 - owned graphs: the form of a proposal log and how an owner applies it;
@@ -346,7 +347,7 @@ The spike used one synthetic workload shape. Its overlap and insert-conflict cou
 
 7.20. What `partition` cuts by. Candidates: a hash (the layout of 5.1), an identifier prefix, a label or property, a query and its neighbourhood.
 
-7.21. How `sum` renames a colliding identifier, which input keeps the original, and whether the original is recorded for later entity resolution. Candidates: a prefix per input, which repeats exactly and grows with repeated combining; freshly minted identifiers, which differ between runs unless the prefix and counter are fixed. A relationship identifier embeds its source (5.2), so renaming a node renames its relationships.
+7.21. How `sum` renames a colliding identifier, which input keeps the original, and whether the original is recorded for later entity resolution. Candidates: a prefix per input, which repeats exactly and grows with repeated combining; freshly minted identifiers, which differ between runs unless the prefix and counter are fixed. A relationship identifier embeds its source (5.2), so renaming a node renames its relationships. The first strategy to be built is a third: a counter after `#` (`ada#2`, written in backticks). Others follow as the need arises; which input keeps the original and whether it is recorded stay open.
 
 7.22. What `sum`, `merge` and `partition` do with the header record, the record that may open a file and describes the graph as a whole.
 

@@ -42,7 +42,7 @@ Each row is the same graph. Which one a person works in is a choice about the ta
 - `split INPUT --files N -o DIR` is the missing conversion: file to layout directory, no database.
 - `join DIR` is `normalize --canonical DIR` under a name that matches `split`.
 
-Both belong with the layout (ADR-022), not with ADR-024: the graph does not change. The open points are their names and whether `join DIR -o FILE` is worth a name when `normalize` already does it. `split` and `join` are no longer wanted for composition and division (section 4), so they are free for conversions. A layout is also one particular `partition` of a graph, cut by a hash of the identifier (RFC-009 5.1), so `part INPUT --files N` is another candidate for the first.
+The graph does not change in either direction. The open points are their names, whether `join DIR -o FILE` is worth a name when `normalize` already does it, and which decision owns the first: it is a conversion of the layout (ADR-022) if it has a name of its own, and part of ADR-024 if it is `partition` cut by hash. `split` and `join` are no longer wanted for composition and division (section 4), so they are free for conversions. A layout is also one particular `partition` of a graph, cut by a hash of the identifier (RFC-009 5.1), so `part INPUT --files N` is another candidate for the first.
 
 ### 2.4 Ideas for making conversion automatic
 
@@ -140,7 +140,7 @@ Output is the canonical form, so comments in the inputs do not survive (ADR-007)
 
 **Open for ADR-024:**
 
-1. How `sum` renames: a prefix per input, or freshly minted identifiers; which input keeps the original; whether the original is recorded for later entity resolution (RFC-009 7.21). A rename breaks references made from outside the inputs, such as on another branch. A relationship identifier embeds its source, so renaming a node renames its relationships.
+1. How `sum` renames. The first strategy is a counter after `#` (`ada#2`), with others as the need arises. Still open: which input keeps the original; whether the original is recorded for later entity resolution (RFC-009 7.21). A rename breaks references made from outside the inputs, such as on another branch. A relationship identifier embeds its source, so renaming a node renames its relationships.
 2. Anonymous elements under `merge` (RFC-009 7.19): `merge(A, A)` would hold each twice. One candidate is to require identifiers and point to `identify`; `merge(part(A)) = A` would then hold only for graphs with no anonymous elements.
 3. What becomes of header records (section 5.3).
 4. Whether an input may be a layout directory.
