@@ -1,7 +1,7 @@
 #!/bin/sh
-# The problem demo for `split` (design note 2026-12-28, section 4.2): cutting one graph into several with the
+# The problem demo for `partition` (design note 2026-12-28, section 4.2): cutting one graph into several with the
 # shell, the pieces that refer to elements they do not hold, and a split by identifier prefix that names files
-# after data. The tool's half is added when `split --by-prefix` ships. Uses $RELATE_GRAM (default: on the PATH).
+# after data. The tool's half is added when `partition` ships. Uses $RELATE_GRAM (default: on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
 export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac

@@ -8,6 +8,8 @@ adrs: [ADR-020, ADR-021, ADR-022, ADR-023]
 
 # RFC-009: Graphs in Git
 
+> Amended 2026-12-29 (sections 3.2, 3.3, 5.1, 5.5, 5.8, 6.12, 7): combining and dividing graphs are stated as three operations, `sum`, `merge` and `partition`.
+
 ## 1. Summary
 
 A property graph kept as text files in a git repository can be read, searched, edited and reviewed with the same tools as code. It is only useful if git can also combine work done on separate branches. Plain git merges lines, not graphs. When two branches stay apart for a long time, as they routinely do when agents do the work, text forms of a graph fail in one of two ways:
@@ -76,16 +78,24 @@ The goals:
 
 3.1. **Editable with ordinary tools (G1).** One element is readable and editable without special software. Searching finds whole elements, line edits change what they appear to change, and the first or last lines of a file are valid on their own.
 
-3.2. **Composable (G2).** Joining valid files whose identifiers are disjoint gives a valid file that Relate loads as one graph: the disjoint union of theirs. When identifiers are prefixed, each input can be recovered from the result.
-- Identifiers are kept disjoint by prefixing each input's into its own space, written in the files themselves so that plain tools can join them. The prefix also records which input each element came from.
-- Identifiers that happen not to overlap compose too, but are checked: an identifier defined in two inputs is reported as an error, never combined.
-- Every element needs an identifier, since generated ones collide across inputs.
-- Rejoining fragments of one graph by identity is a merge (G4), not composition. Graph membership, and bridges that relate elements of separate graphs, belong to named graphs, which are later work.
+3.2. **Composable (G2).** Graphs combine by an operation whose treatment of identifiers is stated, not left to whether they happen to collide. There are two:
 
-3.3. **Divisible (G3).** Splitting a valid file at element boundaries gives pieces that can be read, edited and checked on their own.
-- A piece may refer by identifier to elements defined in other pieces. Loaded alone, such references are reported; how they are treated otherwise is left to an ADR.
-- Rejoining the pieces is a merge by identity (G4), not composition (G2), since two pieces may refer to one element. It gives back the original graph.
-- A split that leaves no reference crossing between pieces gives valid files whose identifiers are disjoint, and those compose under G2.
+| Operation | Inputs | The same identifier in two inputs means | `A` with a copy of `A` gives |
+| --- | --- | --- | --- |
+| `sum` | closed graphs: every reference resolves inside its own input | two different elements | two copies of every element |
+| `merge` | graphs or parts of one identifier space | the same element | `A` |
+
+- **`sum` keeps every element of every input distinct.** Identifiers are local to their input. An identifier changes only when it collides or depends on one that does: a relationship identifier that embeds its start node's (5.2) changes when that node is renamed. References within the input change with it. A reference never resolves in another input. Which input an element came from need not be recoverable.
+- **`merge` joins by identity.** Identical definitions of one element collapse into one. Definitions that differ are a conflict, reported and never combined silently. It takes no merge base, unlike the line merge of G4.
+- **Plain tools cover the case without collisions.** Files whose identifiers are already disjoint can be joined with `cat`; renaming on collision needs a tool.
+- **Why both.** Graphs extracted from unstructured sources repeat identifiers that may or may not mean the same thing: an `akollegger` found in writing about Neo4j need not be the `akollegger` found in writing about Austrian academia. `sum` keeps both, and resolving entities is a later step with rules of its own domain.
+- **The strict check is neither operation.** `check --join` (ADR-020) holds a set of files to the one-definition rule, so it reports a duplicate definition even when the two are identical, which `merge` would collapse and `sum` would rename.
+- Graph membership, and bridges that relate elements of separate graphs, belong to named graphs, which are later work.
+
+3.3. **Divisible (G3).** `partition` (`part` for short) divides a graph into parts at element boundaries. Each part can be read, edited and checked on its own.
+- Every element is defined in exactly one part. A part may refer by identifier to elements defined in other parts, so a part is in general a partial graph. Loaded alone, such references are reported; how they are treated otherwise is left to an ADR.
+- **`merge` of all the parts gives back the original graph**, however it was divided: `merge(part(A)) = A`, with equal canonical text, comments and the header record aside.
+- `sum(part(A)) = A` holds only when no reference crosses between parts, since `sum` never connects one input to another.
 
 3.4. **Mergeable (G4).**
 - Independent edits merge without conflict.
@@ -175,7 +185,7 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 - Up to a few thousand files open for a query as fast as one, in 1.2 to 1.3 s at 100,000 elements. Packed, they take a quarter of the space of one file per element or less: 3.4 MB against 14.3 MB at 4,096 files, after a short history.
 - 100,000 files took 2.75 s to open, committed three times slower, and need rules for file names that are not safe on every file system.
 
-**Partitions are storage.** A partition file is a shard of one graph. Its boundary follows the identifier prefix and carries no meaning for the data: the elements in it are not a coherent subgraph, and nothing should load, edit or own a single partition as if it were a graph. Parts of a graph are handed out by another route (5.5): a query or neighbourhood for an agent's task, or a graph of its own for data with one owner. The division of G3 splits a file deliberately, at element boundaries a person chose, and is a different thing from sharding. Where named graphs exist, files are laid out by graph first and by partition within the graph, so a partition never spans graphs; this is the form that fits whichever way RFC-003's question 7.1 is answered.
+**The layout's partitions are storage.** A partition file is a shard of one graph, one particular `partition` (G3), cut by identifier for storage. Its boundary follows the identifier prefix and carries no meaning for the data: the elements in it are not a coherent subgraph, and nothing should load, edit or own a single one as if it were a graph. Other ways of partitioning may give parts that are meaningful units of work. Parts of a graph are handed out by another route (5.5): a query or neighbourhood for an agent's task, or a graph of its own for data with one owner. A partition chosen for its meaning, at element boundaries a person or a query chose, is a different thing from sharding. Where named graphs exist, files are laid out by graph first and by partition within the graph, so a partition never spans graphs; this is the form that fits whichever way RFC-003's question 7.1 is answered.
 
 **Line tools.** One element per line is the form in which `grep`, `head` and `split` see whole elements. Because every layout is gram that `cat` joins, that form is derived from the files: a single stream file, sorted by identifier, for line tools, exchange, pipes and agents writing in bulk. It is not the committed form. G1 is therefore a partial miss. On the committed files, `grep` finds property lines rather than whole elements, and the stream file that meets G1 in full is made by a tool, while G10 asks that an acceptable result need none (7.12). One committed file failed at scale: every merge rewrote 6 MB, and listing one element's history took 16 s.
 
@@ -206,8 +216,8 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 **How an agent takes a part of one shared graph.** An agent works on a topic, a neighbourhood or the result of a query, and the elements it edits are spread over every partition. Scattered edits are therefore the case to plan for, and the measurements of them (SPIKE-018) are the ones that matter: one property per line removes most false conflicts, and a merge driver the rest. Handing each agent a contiguous slice of identifiers, as some simulated swarm runs did, models work that real tasks do not look like.
 
 - **For data with one natural writer** (generated, imported, or delegated to one agent), the dataset is divided into graphs, each written by one owner. A writer changes another owner's graph only by proposing the change, with the old value, in a log it owns. The owner applies the proposal if the old value still holds, and reports a conflict otherwise.
-- **Composing owned graphs.** Each owned graph is closed: it refers only to its own elements, and its identifiers carry the graph's prefix. Owned graphs therefore compose under G2, as a disjoint union that Relate loads as one graph and from which each graph can be recovered.
-- **Relationships between owned graphs** belong to bridges. In the spikes, a bridge was a file of relationships whose endpoints, named with the prefixed identifiers, lie in the graphs it joins. Such a file is not valid alone, so joining it to those graphs is checked like a merge, not a composition. Bridges as a model of their own (what they contain, how membership in a graph is recorded, and how a query reads across them) wait for named graphs, which are later work.
+- **Composing owned graphs.** Each owned graph is closed: it refers only to its own elements, and its identifiers carry the graph's prefix. Their `sum` (G2) therefore renames nothing: it is a disjoint union that Relate loads as one graph, and the prefixes show which graph each element came from.
+- **Relationships between owned graphs** belong to bridges. In the spikes, a bridge was a file of relationships whose endpoints, named with the prefixed identifiers, lie in the graphs it joins. Such a file is not valid alone, so combining it with those graphs is a `merge`, not a `sum`. Bridges as a model of their own (what they contain, how membership in a graph is recorded, and how a query reads across them) wait for named graphs, which are later work.
 - **Results.** In the scenario suite this gave no git conflict and no silent damage. It needed no database support: it is a convention over files plus a tool that applies proposals.
 - **Costs.** Its costs are steps (a proposal, a merge and the owner's commit per change to a neighbour) and an owner who is present. Where many writers edit the same elements, one shared graph under the layout of 5.1 fits better.
 - **Annotations**, which relate-gram loads through an opt-in extension (RFC-008, ADR-019), fit as a graph of their own.
@@ -242,7 +252,7 @@ The direction leaves these choices to ADRs, with the evidence above as their sta
 - the layout: the default number of files and the rule that derives file names from identifiers (7.11), and where a relationship is written, with its source node as measured or elsewhere (7.2);
 - the canonical form: key order, line breaks and the place of long values, and the derived stream file and how it is made;
 - identity: how identifiers are minted under a writer's prefix and delegated to sub-agents, replacing the sequential identifiers of ADR-002, and the form of an alias;
-- divided files: how a piece that refers to elements in other pieces is treated when it is loaded or checked alone (G3);
+- composition and division: how `sum`, `merge` and `partition` behave (G2, G3), and how a part that refers to elements in other parts is treated when it is loaded or checked alone, and how the join check relates to each operation;
 - the strict check: which findings are errors after a merge, and where it runs, such as a gate in continuous integration;
 - the merge driver: whether to build it (7.15), and its rules for renames;
 - owned graphs: the form of a proposal log and how an owner applies it;
@@ -284,6 +294,8 @@ The direction leaves these choices to ADRs, with the evidence above as their sta
 
 Its layout lesson, one property per line, is kept in 5.1.
 
+6.12. **A `sum` that resolves a reference in another input** when its own input does not define it. It would make `sum(part(A)) = A` hold for every partition. Rejected: an unrelated input that happens to define the identifier would be connected to the reference without a word. `merge` is the operation that connects by identity.
+
 ## 7. Open Questions
 
 Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An answered question says so, with the answer.
@@ -302,9 +314,9 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 
 7.7. Whether the rule that an element is defined only once can stay as it is. *Answered:* yes. Property-level merging needs the merge base, which a merge driver has (5.3).
 
-7.8. What a bridge between graphs may contain, who owns it, and how it stays valid while the graphs it joins change. *Open, deferred to named graphs.* The spikes measured a file of relationships between owned graphs, with its own owner; the check reported endpoints that no longer existed (5.5). That file is not valid alone, so it is joined like a merge, not composed. What a bridge is as a model of its own, how it records the graphs it joins, and whether a graph may sit in several bridges, are questions for named graphs. Statements that two elements in two graphs are the same thing were not tested.
+7.8. What a bridge between graphs may contain, who owns it, and how it stays valid while the graphs it joins change. *Open, deferred to named graphs.* The spikes measured a file of relationships between owned graphs, with its own owner; the check reported endpoints that no longer existed (5.5). That file is not valid alone, so it is combined by `merge`, not `sum`. What a bridge is as a model of its own, how it records the graphs it joins, and whether a graph may sit in several bridges, are questions for named graphs. Statements that two elements in two graphs are the same thing were not tested.
 
-7.9. How a query sees several graphs: one at a time, as a union, or by following bridges. *Partly answered:* graphs whose identifiers carry their graph's prefix join as a disjoint union (G2), which Relate loads and queries as one graph, with each element still distinct. Querying one graph at a time, and following bridges between graphs, need named graphs, which are later work.
+7.9. How a query sees several graphs: one at a time, as a union, or by following bridges. *Partly answered:* graphs whose identifiers carry their graph's prefix `sum` to a disjoint union with nothing renamed (G2), which Relate loads and queries as one graph, with each element still distinct. Querying one graph at a time, and following bridges between graphs, need named graphs, which are later work.
 
 7.10. Whether annotations stay in the graph of the element they annotate, or become a graph of their own joined by a bridge. *Answered:* a graph of their own fits, with no proposals needed (5.5).
 
@@ -330,6 +342,14 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 The spike used one synthetic workload shape. Its overlap and insert-conflict counts are simulation estimates that were not checked against real git merges; only the repartitioning result was measured with git. The ADRs should treat the numbers as direction, not as guarantees.
 
 7.18. Whether identity from a property can be part of the storage profile. *Answered (ADR-023, section 2.6):* no. Identity from a property applies to a single file only, and storage writes the natural key as the written identifier; `check --join` keeps refusing the identity-property options (ADR-020). Background: export already writes a configured property's value as the identifier when it is present and unique, so a natural key can be the identifier in the files. Loading does not require that the identifier equal the property, so the two can differ, and cross-file checks then cannot rely on either. One answer is to allow identity from a property in the strict check and report an identifier that differs from the property as an error. SPIKE-020 spot-checked the current behaviour: with identity from a property, a gram identifier still resolves references within its own file, but means nothing in another file, and repeating the property value on a second distinct definition is a duplicate definition; the join check refuses the combination because cross-file references cannot resolve (ADR-020). The direction is that identity from a property is an interchange feature and storage writes the natural key as the identifier (7.17).
+
+7.19. What `merge` does with anonymous elements. Nothing identifies them, so `merge(A, A)` would hold each twice, and collapsing elements that look alike is unsafe, since one graph may hold two identical relationships. One candidate: `merge` requires every element to have an identifier. The law of 3.3 would then hold only for graphs whose elements all have one, since a part holding an anonymous element would be refused. Another candidate keeps anonymous elements as distinct elements, so the law holds for every graph and `merge(A, A) = A` only for identified ones.
+
+7.20. What `partition` cuts by. Candidates: a hash (the layout of 5.1), an identifier prefix, a label or property, a query and its neighbourhood.
+
+7.21. How `sum` renames a colliding identifier, which input keeps the original, and whether the original is recorded for later entity resolution. Candidates: a prefix per input, which repeats exactly and grows with repeated combining; freshly minted identifiers, which differ between runs unless the prefix and counter are fixed. A relationship identifier embeds its source (5.2), so renaming a node renames its relationships. The first strategy to be built is a third: a counter after `#` (`ada#2`, written in backticks). Others follow as the need arises; which input keeps the original and whether it is recorded stay open.
+
+7.22. What `sum`, `merge` and `partition` do with the header record, the record that may open a file and describes the graph as a whole.
 
 ## 8. ADRs
 
