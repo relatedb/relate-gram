@@ -9,6 +9,8 @@ created: 2026-12-20
 # ADR-020: The Strict Check
 
 > Amended 2026-12-23: plain `check` no longer prints `id.reference-only` (ADR-001, section 2.3); `load` does, and the strict check reports the case as `id.undefined-reference`.
+>
+> Amendment proposed by ADR-024, in force when that decision is accepted: as an input to `sum`, `merge` or `part`, a layout directory's root file also contributes its other record keys as the graph's header record.
 
 ## 1. Context
 

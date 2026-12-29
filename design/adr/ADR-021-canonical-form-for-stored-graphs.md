@@ -12,6 +12,13 @@ created: 2026-12-23
 
 > Amended 2026-12-24: tree-sitter-gram 0.8.0 and gram-frame 0.1.10 accept a trailing comma (gram-data/tree-sitter-gram#47), and the form now ends every property line with one (sections 2.1, 2.2 and 3.3). The merge-scenario harness measures 9 of 16 pairs for a single file and 11 of 16 for a layout directory, against 8 and 10 with a comma at the start of a line (section 4). The form had not been released when it changed.
 
+> Amendment 2026-12-29 (proposed, not yet implemented): the form this decision calls canonical is named for what it looks like, since it is a chosen default and not the only true spelling.
+>
+> - `export`, `normalize`, `check` and `fix` take `--format NAME`. The first two names are `multiline`, each property on its own line (the form of this decision), and `lines`, each element on its own line (the stream). `--lines` stays as a shorthand for `--format lines`. `--canonical`, which no release has carried, is removed.
+> - The diagnostic `canonical.drift` becomes `format.drift`.
+> - In prose, "canonical order" is **identifier order** and "canonical spelling" is **standard spelling**.
+> - `check` and `fix` accept both names, so checking and fixing the `lines` format are new.
+
 ## 1. Context
 
 A graph kept as gram text in git is changed by many writers (tools, people and agents), and git merges by lines. Two writers who change different things in one element still conflict when the text puts both changes on the same line, or on lines that touch. A tool that writes a file in a different style from the one it was read in also changes lines nobody meant to change, and the difference spreads into every diff. Both problems have one remedy: every writer produces the same text for the same graph, laid out so that a small change to the graph is a small change to the text.

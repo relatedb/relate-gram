@@ -40,3 +40,9 @@ echo "== 5. Without the tool: sed prefixing rewrites a property value too, and c
 sed 's/a\([12]\)/x.a\1/g' badge.gram | tee prefixed.gram
 "$BIN" check prefixed.gram 2>&1
 echo "(the name property \"a1 is my badge\" became \"x.a1 is my badge\")"
+
+echo
+echo "== 6. Without the tool: two accounts of one node, each with its own properties, cannot be combined"
+cat older.gram newer.gram > accounts.gram
+"$BIN" check accounts.gram 2>&1 | head -1
+echo "(each file is valid; nothing short of editing by hand gives one node with both sets of properties)"

@@ -28,3 +28,7 @@ checked 1 file(s): 0 error(s), 0 warning(s)
 (x.a1)-[`x.a1~k1`:KNOWS]->(x.a2)
 checked 1 file(s): 0 error(s), 0 warning(s)
 (the name property "a1 is my badge" became "x.a1 is my badge")
+
+== 6. Without the tool: two accounts of one node, each with its own properties, cannot be combined
+error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`
+(each file is valid; nothing short of editing by hand gives one node with both sets of properties)
