@@ -53,11 +53,12 @@ RFC-009 question 7.17 lists what the exploration left open: how identifiers beco
 - **Exercise.** The concurrent-creation scenarios from SPIKE-013: two writers create elements, merge, expect no collision and no doubled relationship.
 - **Status (2026-12-25).** Implemented in Rust on the increment 4 branch (spec 017). The writers scenarios give the same rows with `IDENTIFY=1`. Measured at 100,000 elements (50,000 nodes and 50,000 relationships, release, `cargo test --release --test perf identify_stays_within_the_budgets_of_the_canonical_form -- --ignored --nocapture`), `identify` first took 2.04 times the time and 1.50 times the memory of `normalize --canonical`, since the join-rule gate read the input once more. It now reads the input once (the gate hands its parse to the canonical model): 1.19 times the time and about 1.40 times the memory. SC-004 asked for 1.25 for each; the memory budget is eased to 1.50 for now. Later optimization: a lean plan for the gate (the gate alone peaks above the budget) and no second copy of the document while naming.
 
-### Increment 5: split, join and the stream file
+### Increment 5: sum, merge and partition
 
-- **ADR-024, composition and division** (3.2, 3.3, 5.8). Prefixing on join, the error for an identifier defined twice, how a piece with outside references is treated alone (reported by default, `--allow-external` for pieces), and the derived stream file (one element per line, sorted).
-- **Build.** `relate-gram join`, `split` and `stream`. `stream` is the line-tool form (G1 partial miss, 7.12).
-- **Exercise.** Split a graph, edit pieces, join, and compare with the original; compose two graphs with disjoint prefixes and load them as one.
+- **ADR-024, composition and division** (RFC-009 3.2, 3.3, 5.8). The three operations: `sum` (every element stays distinct), `merge` (same identifier, same element) and `partition` (each element in one part). Open: RFC-009 7.19 to 7.22, and how a part with outside references is treated alone.
+- **Build.** The three operations, and the file-to-layout conversion (ADR-022). The stream form already exists as `normalize --lines`.
+- **Exercise.** `merge(part(A))` gives `A`; `sum(A, A)` gives two copies; `merge(A, A)` gives `A`.
+- **Leaves out.** Entity resolution, and named graphs.
 
 ### Gate: use it for a while
 

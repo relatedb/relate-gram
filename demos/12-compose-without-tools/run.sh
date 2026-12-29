@@ -1,7 +1,7 @@
 #!/bin/sh
-# The problem demo for `join` (design note 2026-12-28, section 4.1): what plain `cat` and `sed` do when graphs
+# The problem demo for `sum` and `merge` (design note 2026-12-28, section 4.1): what plain `cat` and `sed` do when graphs
 # are put together, with relate-gram only checking the result. Where `cat` works, it works; where it fails, the
-# demo records how. The tool's half is added when `join` ships. Uses $RELATE_GRAM (default: relate-gram on the PATH).
+# demo records how. The tool's half is added when they ship. Uses $RELATE_GRAM (default: relate-gram on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
 export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
