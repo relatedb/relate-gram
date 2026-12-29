@@ -152,7 +152,7 @@ pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
         });
     }
     if let Some(f) = string(s, "format")? {
-        out.format = match relate_gram::canonical::OutputForm::from_name(&f) {
+        out.format = match relate_gram::canonical::TextFormat::from_name(&f) {
             Some(form) => Some(form),
             None => {
                 return Err(format!(

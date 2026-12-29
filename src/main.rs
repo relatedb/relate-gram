@@ -1,7 +1,7 @@
 //! The `relate-gram` command: check, load, export and normalize gram files.
 
 use relate::{Connection, Database};
-use relate_gram::canonical::OutputForm;
+use relate_gram::canonical::{OutputForm, TextFormat};
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
 use relate_gram::identify::{self, Generator, Minter};
@@ -114,7 +114,7 @@ struct Options {
     quiet: bool,
     join: bool,
     require_ids: bool,
-    format: Option<OutputForm>,
+    format: Option<TextFormat>,
     dir: Option<String>,
     files_n: Option<u32>,
     load: LoadSettings,
@@ -184,7 +184,7 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             "--require-ids" => o.require_ids = true,
             "--format" => {
                 let v = value(&mut it, "--format")?;
-                let form = match OutputForm::from_name(&v) {
+                let form = match TextFormat::from_name(&v) {
                     Some(f) => f,
                     None => return usage(format!("--format takes multiline or lines, not `{v}`")),
                 };
@@ -194,10 +194,10 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
                 o.format = Some(form);
             }
             "--lines" => {
-                if o.format.is_some_and(|f| f != OutputForm::Lines) {
+                if o.format.is_some_and(|f| f != TextFormat::Lines) {
                     return usage("two different formats were asked for");
                 }
-                o.format = Some(OutputForm::Lines);
+                o.format = Some(TextFormat::Lines);
             }
             "--dir" => o.dir = Some(value(&mut it, "--dir")?),
             "--files" => {
@@ -415,7 +415,7 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
     }
     match command {
         Command::Export | Command::Normalize => {
-            o.export.form = o.format.unwrap_or_default();
+            o.export.form = o.format.map(OutputForm::from).unwrap_or_default();
         }
         Command::Fix => o.fix.format = o.format,
         _ => {}

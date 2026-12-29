@@ -1,6 +1,6 @@
 //! The multiline and lines formats, their writer, the drift check (ADR-021, spec 015).
 use relate::Database;
-use relate_gram::canonical::{drift, normalize, OutputForm};
+use relate_gram::canonical::{drift, normalize, OutputForm, TextFormat};
 use relate_gram::fix::{fix, FixOptions};
 use relate_gram::settings::{ExportSettings, LoadSettings};
 use std::process::{Command, Output};
@@ -195,7 +195,7 @@ fn an_empty_file_stays_empty_and_a_syntax_error_has_no_text() {
 
 #[test]
 fn drift_names_the_first_line_and_the_line_expected() {
-    let d = drift(b"(a {x: 1})\n", OutputForm::Multiline).expect("drift");
+    let d = drift(b"(a {x: 1})\n", TextFormat::Multiline).expect("drift");
     assert_eq!(d.code, "format.drift");
     assert!(
         d.message.contains("line 1 should be `(a {`"),
@@ -203,11 +203,11 @@ fn drift_names_the_first_line_and_the_line_expected() {
         d.message
     );
     assert_eq!(
-        drift(canon("(a {x: 1})").as_bytes(), OutputForm::Multiline).map(|d| d.code),
+        drift(canon("(a {x: 1})").as_bytes(), TextFormat::Multiline).map(|d| d.code),
         None
     );
     assert!(
-        drift(b"(a", OutputForm::Multiline).is_none(),
+        drift(b"(a", TextFormat::Multiline).is_none(),
         "a syntax error is reported as itself, not as drift"
     );
 }
@@ -223,7 +223,7 @@ fn fix_writes_the_canonical_text_only_when_asked() {
     .unwrap();
     assert_eq!(plain.text, src.as_bytes());
     let o = FixOptions {
-        format: Some(OutputForm::Multiline),
+        format: Some(TextFormat::Multiline),
         ..FixOptions::default()
     };
     let out = fix(src.as_bytes(), &LoadSettings::default(), &o).unwrap();
@@ -312,4 +312,22 @@ fn the_command_checks_normalizes_and_rejects_bad_combinations() {
         .code(),
         Some(2)
     );
+}
+
+#[test]
+fn the_command_fixes_into_the_lines_format() {
+    let source = "// who\n(b {y: 2, x: 1})\n(a {})\n";
+    for flags in [&["--format", "lines"][..], &["--lines"][..]] {
+        let path = scratch("fix-lines", source);
+        let mut args = vec!["fix"];
+        args.extend_from_slice(flags);
+        args.extend_from_slice(&[&path, "-o", "-"]);
+        let o = run(&args);
+        assert_eq!(o.status.code(), Some(0), "{flags:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&o.stdout),
+            "(a {})\n(b {x: 1, y: 2})\n",
+            "{flags:?}"
+        );
+    }
 }

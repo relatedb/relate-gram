@@ -102,20 +102,20 @@ pub fn check(source: &[u8], settings: &LoadSettings) -> CheckReport {
     check_inner(source, settings, None)
 }
 
-/// [`check`], and `format.drift` for a file that is not written in `form` (ADR-021 section 2.5).
+/// [`check`], and `format.drift` for a file that is not written in `format` (ADR-021 section 2.5).
 /// The file is read once for both.
 pub fn check_format(
     source: &[u8],
     settings: &LoadSettings,
-    form: canonical::OutputForm,
+    format: canonical::TextFormat,
 ) -> CheckReport {
-    check_inner(source, settings, Some(form))
+    check_inner(source, settings, Some(format))
 }
 
 fn check_inner(
     source: &[u8],
     settings: &LoadSettings,
-    format: Option<canonical::OutputForm>,
+    format: Option<canonical::TextFormat>,
 ) -> CheckReport {
     let (plan, low) = match read::read_lowered(source, settings) {
         Ok(p) => p,
@@ -128,8 +128,8 @@ fn check_inner(
     // A node that is only referenced is not reported: gram reads a bare `(a)` as declaring the
     // node, and only the strict check of a stored graph asks for more (`check --join`).
     let mut diagnostics = plan.diagnostics.clone();
-    if let Some(form) = format {
-        diagnostics.extend(canonical::drift_of(source, &low, form));
+    if let Some(format) = format {
+        diagnostics.extend(canonical::drift_of(source, &low, format));
     }
     diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
     CheckReport { diagnostics }
