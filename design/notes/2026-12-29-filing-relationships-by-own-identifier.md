@@ -1,6 +1,6 @@
 # Filing relationships by their own identifier
 
-An alternative to one rule of the storage layout, recorded so it is not lost. relate-gram keeps a graph in git as gram files split by a hash of each element's identifier. A relationship's identifier begins with its start node's, `source~suffix`, so the relationship is filed with that node (ADR-022, ADR-023 section 2.4). The alternative files each relationship by its own identifier. Nothing is decided, and no work is planned. Written 2026-12-29.
+An alternative to one rule of the storage layout, recorded so it is not lost. relate-gram keeps a graph in git as gram files split by a hash of each element's partition key (ADR-022, ADR-023 section 2.4). A node's key is its identifier. A relationship's identifier is `source~suffix`, and its key is only the text before the `~`, the start node's identifier, so the relationship is filed with that node. The alternative hashes a relationship's whole identifier, which needs no `~`. Nothing is decided, and no work is planned. Written 2026-12-29.
 
 ## Why it came up
 

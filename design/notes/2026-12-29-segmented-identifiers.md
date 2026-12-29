@@ -37,7 +37,7 @@ Such identifiers can be written today in backticks. The gain is legibility where
 
 1. **Identifiers only, or every symbol?** `symbol` is also labels, property keys, tags, annotation keys and unquoted string values. The trial widened all of them: `{path: docs/page}` becomes a valid unquoted string.
 2. **`:`** is left out, since it starts a label. A URL with a scheme (`https://...`) therefore stays quoted.
-3. **Room for later syntax.** `#`, `~` and `/` have no other use in the grammar today. Is any of them reserved for something planned?
+3. **Room for later syntax.** `~` is already part of relationship arrows and `/` of comments, outside symbols; `#` has no use in the grammar today. The trial's corpus pass covers these uses only as far as the corpus does. Is any of the three reserved for something planned?
 4. **Compatibility.** A file that uses the new forms bare does not parse with an older grammar.
 
 ## What it would mean for relate-gram

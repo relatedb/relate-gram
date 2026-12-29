@@ -88,7 +88,7 @@ So a person who wants line tools converts to the stream and back, and nothing is
 
 | Operation | Rule | Law |
 |---|---|---|
-| `sum` | Inputs are closed (every reference resolves inside its own input). Every element stays distinct; an identifier changes only on collision. | `sum(A, A)` holds two copies of `A` |
+| `sum` | Inputs are closed (every reference resolves inside its own input). Every element stays distinct; an identifier changes only on collision, or with the start node it embeds. | `sum(A, A)` holds two copies of `A` |
 | `merge` | The same identifier is the same element. Identical definitions collapse; differing ones conflict. No merge base. | `merge(A, A) = A` |
 | `partition` (`part`) | Each element is defined in exactly one part; references may cross parts. | `merge(part(A)) = A`; `sum(part(A)) = A` when no reference crosses |
 
@@ -141,7 +141,7 @@ Output is the canonical form, so comments in the inputs do not survive (ADR-007)
 **Open for ADR-024:**
 
 1. How `sum` renames: a prefix per input, or freshly minted identifiers; which input keeps the original; whether the original is recorded for later entity resolution (RFC-009 7.21). A rename breaks references made from outside the inputs, such as on another branch. A relationship identifier embeds its source, so renaming a node renames its relationships.
-2. Anonymous elements under `merge` (RFC-009 7.19): `merge(A, A)` would hold each twice. One candidate is to require identifiers and point to `identify`.
+2. Anonymous elements under `merge` (RFC-009 7.19): `merge(A, A)` would hold each twice. One candidate is to require identifiers and point to `identify`; `merge(part(A)) = A` would then hold only for graphs with no anonymous elements.
 3. What becomes of header records (section 5.3).
 4. Whether an input may be a layout directory.
 
