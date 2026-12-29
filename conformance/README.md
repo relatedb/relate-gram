@@ -43,8 +43,8 @@ Details beyond ADR-015, found while converting the Rust tests:
 
 ## Comparing graphs and values
 
-Both sides of a graph comparison reduce each property value to a gram-value `Value` and compare standard-text
-lines as multisets, ignoring generated identifiers. The database side reads a property with
+Both sides of a graph comparison reduce each property value to a gram-value `Value` and compare their standard
+spellings as multisets, ignoring generated identifiers. The database side reads a property with
 `valueType()` and `toString()` (neither side uses the exporter):
 
 |---|---|---|
