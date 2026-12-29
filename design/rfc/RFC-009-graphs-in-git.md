@@ -96,7 +96,7 @@ The goals:
 
 3.3. **Divisible (G3).** `partition` (`part` for short) divides a graph into parts at element boundaries. Each part can be read, edited and checked on its own.
 - Every element is defined in exactly one part. A part may refer by identifier to elements defined in other parts, so a part is in general a partial graph. Loaded alone, such references are reported; how they are treated otherwise is left to an ADR.
-- **`merge` of all the parts gives back the original graph**, however it was divided: `merge(part(A)) = A`, with equal canonical text, comments and the header record aside.
+- **`merge` of all the parts gives back the original graph**, however it was divided: `merge(part(A)) = A`, with equal text in the multiline format, comments and the header record aside.
 - `sum(part(A)) = A` holds only when no reference crosses between parts, since `sum` never connects one input to another.
 
 3.4. **Mergeable (G4).**
@@ -106,7 +106,7 @@ The goals:
 
 3.5. **Small, local diffs (G5).** A change to one property is a one-line change, and nothing else in the files moves.
 
-3.6. **A stable canonical form (G6).** Writing an unchanged graph gives the same bytes, and a small change to the graph gives a small change to the text.
+3.6. **A stable written form (G6).** Writing an unchanged graph gives the same bytes, and a small change to the graph gives a small change to the text.
 
 3.7. **Parallel agents (G7).** Many agents can each take a part, work apart and return changes that combine cheaply. The cost of combining grows with the size of the changes, not with the number of agents or the size of the graph.
 
@@ -134,7 +134,7 @@ The goals:
 | R5 | composition as a disjoint union (G2) |
 | R6 | division |
 | R7 | diff locality |
-| R8 | canonical stability |
+| R8 | form stability |
 | R9 | concurrent identity |
 | R10 | parallel agents |
 | R11 | query from files |
@@ -167,7 +167,7 @@ A suite of merge scenarios makes the criteria measurable. It is written as graph
 
 The problem has five independent axes, and a direction makes a choice on each (5.1 to 5.5). Opaque values such as vectors cut across all five (5.6). The direction below is the one the measurements support. The full scores and the evidence are in section 5 of the design note `design/notes/2026-12-19-relate-gitops.md`; the spikes hold the data.
 
-**Storage and interchange.** relate-gram's loading and export rules were written for interchange: a file is a complete graph that stands on its own, like a JSON file, and can be read with or without a database. Its identifiers only have to wire that one file together and may be throwaway (`n0`, `r0`), anonymous elements are allowed, and a reference with no definition in the file is a warning. Files kept in git as the source of truth are storage, and need more: when one graph is split over several files, every element has a durable identifier that cannot collide across them, the files together are the whole graph so every reference resolves, and the text is canonical. It is the same gram read under a stricter profile, not a second format. The strict check (ADR-020) is the test that a set of files meets that profile, and most of the decisions below (5.2, 5.4) replace an interchange default with a storage one. Identity taken from a property (ADR-001) belongs to interchange as it stands: in storage the written identifier is the identity, and 7.18 asks how the two meet.
+**Storage and interchange.** relate-gram's loading and export rules were written for interchange: a file is a complete graph that stands on its own, like a JSON file, and can be read with or without a database. Its identifiers only have to wire that one file together and may be throwaway (`n0`, `r0`), anonymous elements are allowed, and a reference with no definition in the file is a warning. Files kept in git as the source of truth are storage, and need more: when one graph is split over several files, every element has a durable identifier that cannot collide across them, the files together are the whole graph so every reference resolves, and the text is in one fixed form. It is the same gram read under a stricter profile, not a second format. The strict check (ADR-020) is the test that a set of files meets that profile, and most of the decisions below (5.2, 5.4) replace an interchange default with a storage one. Identity taken from a property (ADR-001) belongs to interchange as it stands: in storage the written identifier is the identity, and 7.18 asks how the two meet.
 
 The direction applies to graphs in one identifier space, which is what Relate queries today. Graph membership, identity as a pair of graph and identifier, and reloading files that changed are the subject of RFC-003 (named graphs). Prefixed identifiers (G2) are the form that works before named graphs exist. Whether they remain one afterwards is RFC-003's open question 7.1, which asks how an element records its graph: as a property, a label, a relationship to the graph's meta node, or as part of its identifier.
 
@@ -206,9 +206,9 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 - **The rule that an element is defined in one place stays.** relate-gram loads an element from one definition and treats every other mention as a reference (ADR-001, ADR-004). Merging property by property needs the merge base. Relaxing the one-definition rule would not give it, and would hide duplicate definitions.
 - **A merge driver, as an optional upgrade.** A merge driver is a program git calls to merge files of one type. A gram-aware driver with the merge base merges element by element and property by property, and names the conflicting field. It merged every independent edit in every layout. It must recognize renames only by identical content, never by similarity, which moved an edit onto the wrong element. Hosting services and some git front ends do not run custom drivers, so it improves merges made in a clone and is never relied on. A bare repository merging with `git merge-tree` does not run it either.
 
-### 5.4 Workflow: tools keep the files canonical, and Relate reads them in place
+### 5.4 Workflow: tools keep the files in one form, and Relate reads them in place
 
-- Whatever writes the files (export, a database checkpoint, a formatter) writes the canonical layout. A check reports drift, so that a hand edit's reformatting does not spread into unrelated diffs.
+- Whatever writes the files (export, a database checkpoint, a formatter) writes the multiline format. A check reports drift, so that a hand edit's reformatting does not spread into unrelated diffs.
 - Relate opens the files through a plug-in that reads them when the database opens and writes changes back. There is no import step. Queries then run as fast as from Relate's own store.
 - Nothing derived from the data lives in the edited files: no index, counters, digests or generated views.
 - Swarms, many agents working on parallel branches, need a repository that integrates their branches cheaply and is maintained, since git's default background maintenance corrupted five of six repositories that committed every 100 ms.
@@ -245,14 +245,14 @@ The direction applies to graphs in one identifier space, which is what Relate qu
 
 The R10 score for prefix files includes runs where each agent edited a contiguous slice of identifiers, which is how a planner would hand out partitions. With scattered edits, the likely case (5.5), partition files with one element per line did no better than one file (SPIKE-018). One property per line kept false conflicts low (47 regions at 10,000 agents), and the merge driver removed the rest in the runs up to 1,000 agents. The score therefore holds only if it does not depend on work being handed out by partition.
 
-The other criteria tie across these forms. Composition scores 3 when identifiers carry their graph's prefix, since joining the files is then a disjoint union; diff locality and fidelity score 3; canonical stability scores 2, since it holds only while the files are canonical.
+The other criteria tie across these forms. Composition scores 3 when identifiers carry their graph's prefix, since joining the files is then a disjoint union; diff locality and fidelity score 3; form stability scores 2, since it holds only while the files stay in that form.
 
 ### 5.8 Decisions left to ADRs
 
 The direction leaves these choices to ADRs, with the evidence above as their starting point:
 - identifier scheme and partition assignment, together with the layout, after the spike of 7.17;
 - the layout: the default number of files and the rule that derives file names from identifiers (7.11), and where a relationship is written, with its source node as measured or elsewhere (7.2);
-- the canonical form: key order, line breaks and the place of long values, and the derived stream file and how it is made;
+- the multiline format: key order, line breaks and the place of long values, and the derived stream file and how it is made;
 - identity: how identifiers are minted under a writer's prefix and delegated to sub-agents, replacing the sequential identifiers of ADR-002, and the form of an alias;
 - composition and division: how `sum`, `merge` and `partition` behave (G2, G3), and how a part that refers to elements in other parts is treated when it is loaded or checked alone, and how the join check relates to each operation;
 - the strict check: which findings are errors after a merge, and where it runs, such as a gate in continuous integration;
@@ -308,7 +308,7 @@ Questions 7.1 to 7.10 were posed before the spikes and keep their numbers. An an
 
 7.3. Whether long text belongs in the same file as the structure or beside it. *Answered:* in the same file, in its property; gram has no way to refer from an element to a file (ADR-021, 3.5).
 
-7.4. Whether the canonical form is enforced by a check or a hook, or only produced by export. *Answered:* produced by every writer and reported by a check; a hook is a team's choice (5.4).
+7.4. Whether the written form is enforced by a check or a hook, or only produced by export. *Answered:* produced by every writer and reported by a check; a hook is a team's choice (5.4).
 
 7.5. How opaque values such as vectors are kept from spoiling the files for everything else. *Answered:* a declared index for derived embeddings; other vectors last, on their own lines, with their provenance (5.6).
 

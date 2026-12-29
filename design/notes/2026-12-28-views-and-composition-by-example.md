@@ -15,11 +15,11 @@ Everything under "Today" was run on 2026-12-28 with the release build of `main` 
 | View | Written as | Good for | Poor for |
 |---|---|---|---|
 | Interchange | one gram file, written for `load` and `export` (ADR-002) | handing a graph to someone else; reading by eye | merging: element order is the creation order |
-| Canonical | one gram file, one property per line, sorted (ADR-021) | committing to git: a small change to the graph is a small change to the text, and 9 of 16 independent edits merge cleanly (11 of 16 as a layout directory; ADR-021 section 4) | line tools: a line is a property, not an element |
-| Stream | gram, one element per line, canonical order (`normalize --lines`, ADR-021 section 2.6) | `grep`, `sort`, `comm`, `wc -l`, `head`, `split` | merging: one conflict spans a whole element |
+| Multiline | one gram file, one property per line, sorted (ADR-021) | committing to git: a small change to the graph is a small change to the text, and 9 of 16 independent edits merge cleanly (11 of 16 as a layout directory; ADR-021 section 4) | line tools: a line is a property, not an element |
+| Stream | gram, one element per line, identifier order (`normalize --lines`, ADR-021 section 2.6) | `grep`, `sort`, `comm`, `wc -l`, `head`, `split` | merging: one conflict spans a whole element |
 | Layout directory | a root file and partition files named by a hash of the identifier (ADR-022) | graphs too large for one file; merges that touch few files | reading as a whole |
 
-Each row is the same graph. Which one a person works in is a choice about the task, and a tool should make changing the choice cheap. That is the answer to a fair reading of the failures in section 3: they are not an argument against committing the canonical form, only against working in it with line tools.
+Each row is the same graph. Which one a person works in is a choice about the task, and a tool should make changing the choice cheap. That is the answer to a fair reading of the failures in section 3: they are not an argument against committing the multiline format, only against working in it with line tools.
 
 ## 2. Conversions
 
@@ -27,20 +27,20 @@ Each row is the same graph. Which one a person works in is a choice about the ta
 
 | From | To | Command | Checked |
 |---|---|---|---|
-| any gram file | canonical | `normalize --canonical FILE` | yes |
+| any gram file | multiline | `normalize --format multiline FILE` | yes |
 | any gram file | stream | `normalize --lines FILE` | yes |
-| stream or canonical | canonical | `normalize --canonical -` | yes: `... \| sort -r \| normalize --canonical -` gives the canonical text again |
-| layout directory | one file, canonical or stream | `normalize --canonical DIR`, `normalize --lines DIR` | yes: the result equals the canonical text of the same graph as a file |
+| stream or multiline | multiline | `normalize --format multiline -` | yes: `... \| sort -r \| normalize --format multiline -` gives the multiline text again |
+| layout directory | one file, multiline or stream | `normalize --format multiline DIR`, `normalize --lines DIR` | yes: the result equals the multiline text of the same graph as a file |
 | a database | layout directory | `export --db PATH --dir DIR --files N` | yes |
 
 ### 2.2 What is missing
 
-**A file to a layout directory.** There is no command for it. The route today is two steps through a database: `load g.gram --db X`, then `export --db X --dir DIR --files 4`. It works, and the result read back with `normalize --canonical DIR` equals the original, but it needs a database and a name for it, and every element must have an identifier (the storage rule of ADR-023).
+**A file to a layout directory.** There is no command for it. The route today is two steps through a database: `load g.gram --db X`, then `export --db X --dir DIR --files 4`. It works, and the result read back with `normalize --format multiline DIR` equals the original, but it needs a database and a name for it, and every element must have an identifier (the storage rule of ADR-023).
 
 ### 2.3 Proposed
 
 - `split INPUT --files N -o DIR` is the missing conversion: file to layout directory, no database.
-- `join DIR` is `normalize --canonical DIR` under a name that matches `split`.
+- `join DIR` is `normalize --format multiline DIR` under a name that matches `split`.
 
 The graph does not change in either direction. The open points are their names, whether `join DIR -o FILE` is worth a name when `normalize` already does it, and which decision owns the first: it is a conversion of the layout (ADR-022) if it has a name of its own, and part of ADR-024 if it is `partition` cut by hash. `split` and `join` are no longer wanted for composition and division (section 4), so they are free for conversions. A layout is also one particular `partition` of a graph, cut by a hash of the identifier (RFC-009 5.1), so `part INPUT --files N` is another candidate for the first.
 
@@ -48,12 +48,12 @@ The graph does not change in either direction. The open points are their names, 
 
 Not proposals; each has a cost that should be seen first.
 
-- **A wrapper.** `relate-gram through FILE -- sort -r` converts to the stream, runs the command and converts back. Today the same is `normalize --lines FILE | sort -r | normalize --canonical -`. Whether the pipeline is already comfortable enough is the question to answer before adding a command.
-- **A git clean and smudge filter.** The working tree holds the stream and the repository holds the canonical form, so a person runs `grep` on whole elements and never converts by hand. The cost: it needs `relate-gram` on every machine, while RFC-009's goal G10 asks that an acceptable result need no tool, and what a person sees in the tree is no longer what git stores. It would have to be an option for those who want it.
+- **A wrapper.** `relate-gram through FILE -- sort -r` converts to the stream, runs the command and converts back. Today the same is `normalize --lines FILE | sort -r | normalize --format multiline -`. Whether the pipeline is already comfortable enough is the question to answer before adding a command.
+- **A git clean and smudge filter.** The working tree holds the stream and the repository holds the multiline format, so a person runs `grep` on whole elements and never converts by hand. The cost: it needs `relate-gram` on every machine, while RFC-009's goal G10 asks that an acceptable result need no tool, and what a person sees in the tree is no longer what git stores. It would have to be an option for those who want it.
 
-## 3. What canonical gives up with line tools, and what the stream gives back
+## 3. What the multiline format gives up with line tools, and what the stream gives back
 
-On the canonical form, with one property per line:
+On the multiline format, with one property per line:
 
 ```
 $ grep -n Ada gc.gram
@@ -73,16 +73,16 @@ On the stream, the same tools work on whole elements:
 $ relate-gram normalize --lines g.gram | grep Ada
 (ada:Person {born: 1815, name: Ada})
 
-$ relate-gram normalize --lines g.gram | grep -v '^(grace:' | relate-gram normalize --canonical -
-...                                  # grace is gone; the rest is canonical again
+$ relate-gram normalize --lines g.gram | grep -v '^(grace:' | relate-gram normalize --format multiline -
+...                                  # grace is gone; the rest is in the multiline format again
 
 $ relate-gram normalize --lines g.gram | split -l 2 - sp-
 sp-aa ... sp-ac                      # every piece is valid gram; each cut falls between elements
 ```
 
-So a person who wants line tools converts to the stream and back, and nothing is lost: a stream put through `sort -r` and back to canonical gives the canonical text, because the order comes from the tool and not from `sort`. What the stream does not fix is the second problem, in section 4.2: the pieces made by cutting have references that leave them.
+So a person who wants line tools converts to the stream and back, and nothing is lost: a stream put through `sort -r` and back to multiline gives the multiline text, because the order comes from the tool and not from `sort`. What the stream does not fix is the second problem, in section 4.2: the pieces made by cutting have references that leave them.
 
-`awk` can flatten a canonical file without the tool, one element per paragraph onto one line, and the result round-trips on a small file. It leans on the canonical form's blank lines and was not tried with long values or escapes; the stream is the supported form.
+`awk` can flatten a multiline file without the tool, one element per paragraph onto one line, and the result round-trips on a small file. It leans on the multiline format's blank lines and was not tried with long values or escapes; the stream is the supported form.
 
 ## 4. Composition and division (ADR-024)
 
@@ -92,7 +92,7 @@ So a person who wants line tools converts to the stream and back, and nothing is
 | `merge` | The same identifier is the same element. Identical definitions collapse; differing ones conflict. No merge base. | `merge(A, A) = A` |
 | `partition` (`part`) | Each element is defined in exactly one part; references may cross parts. | `merge(part(A)) = A`; `sum(part(A)) = A` when no reference crosses |
 
-Equality means equal canonical text, comments and the header record aside. These are not git's line merge, and `merge` here is not the merge driver of RFC-009 5.3.
+Equality means equal text in the multiline format, comments and the header record aside. These are not git's line merge, and `merge` here is not the merge driver of RFC-009 5.3.
 
 ### 4.1 `sum` and `merge`: several graphs into one
 
@@ -117,7 +117,7 @@ Equality means equal canonical text, comments and the header record aside. These
   ```
 
 - **Two clones of one writer.** A writer's state is copied to a second machine, and both run `identify` under one prefix. Each file is valid; the concatenation has `id.duplicate-definition` on `wsamewri2k.1`. ADR-023 treats the join check as the backstop for exactly this. The two operations answer it differently: `sum` keeps both elements and renames one, `merge` treats them as one element and reports a conflict if the definitions differ.
-- **Canonical files do not stay canonical.** `cat` of two canonical files fails `check --canonical` with `canonical.drift`. `cat a b | relate-gram normalize --canonical -` is the plain pipeline for what `sum` and `merge` do when nothing clashes.
+- **Multiline files do not stay in that format.** `cat` of two multiline files fails `check --format multiline` with `format.drift`. `cat a b | relate-gram normalize --format multiline -` is the plain pipeline for what `sum` and `merge` do when nothing clashes.
 - **Prefixing with `sed`.** To compose graphs whose identifiers clash, one gets a prefix:
 
   ```
@@ -136,7 +136,7 @@ Equality means equal canonical text, comments and the header record aside. These
 - Errors that name both inputs and their lines. Nothing is written unless all of it can be.
 - Reading layout directories as inputs, as `check --join` does (open point 4).
 
-Output is the canonical form, so comments in the inputs do not survive (ADR-007). With the `annotations` extension off, annotations are refused (`construct.annotation`); with it on they are carried. Memory follows the 100,000-element band of RFC-009, with the gap recorded for `identify` (spec 017, T042).
+Output is in the multiline format, so comments in the inputs do not survive (ADR-007). With the `annotations` extension off, annotations are refused (`construct.annotation`); with it on they are carried. Memory follows the 100,000-element band of RFC-009, with the gap recorded for `identify` (spec 017, T042).
 
 **Open for ADR-024:**
 
@@ -147,7 +147,7 @@ Output is the canonical form, so comments in the inputs do not survive (ADR-007)
 
 ### 4.2 `partition`: one graph into several
 
-**What works with shell tools.** Cutting the stream with `split -l` falls between elements, as section 3 shows, and `awk` with `RS=""` cuts a canonical file between elements too.
+**What works with shell tools.** Cutting the stream with `split -l` falls between elements, as section 3 shows, and `awk` with `RS=""` cuts a multiline file between elements too.
 
 **What fails: a piece with references to elements it does not hold.** Cut a five-element graph in two; the first piece holds a relationship that refers to an element in the second:
 
@@ -178,7 +178,7 @@ A gram file may open with one record, `{kind: "property-graph", name: "team"}`, 
 
 ### 5.1 What the header record is
 
-In gram-frame (0.1.10) a file is a frame: a table of elements in which row 0 is "the frame itself", the outermost pattern, and every other element is implicitly a member of it. The header record is that row's record, which is why a file has one and why it comes first. Nothing in this repository says so; ADR-003 (the first phase: the `kind` is checked and the other properties are reported as not stored), ADR-005 (where they are stored later), ADR-021 (where the canonical form writes it) and ADR-022 (the root file of a layout) each cover a part. The file-level element is the idea that joins them, and the idea is not written down.
+In gram-frame (0.1.10) a file is a frame: a table of elements in which row 0 is "the frame itself", the outermost pattern, and every other element is implicitly a member of it. The header record is that row's record, which is why a file has one and why it comes first. Nothing in this repository says so; ADR-003 (the first phase: the `kind` is checked and the other properties are reported as not stored), ADR-005 (where they are stored later), ADR-021 (where the multiline format writes it) and ADR-022 (the root file of a layout) each cover a part. The file-level element is the idea that joins them, and the idea is not written down.
 
 The frame row has an identifier and labels in the data model, but the grammar's root is a bare record (`seq(optional(record), repeat(pattern))`), so they are always empty. A file has properties and no labels, and `kind` is used where a label would be. Giving the file-level element labels needs a change to tree-sitter-gram and gram-frame; it is not ours to make here (section 5.4).
 
@@ -198,7 +198,7 @@ checked 1 file(s): 0 error(s), 0 warning(s)
 In the stream the header record is one line, and skipping it with `tail -n +2` gives a valid headerless graph, as skipping a CSV header does. Three things are missing:
 
 - **No way to know a header is there.** A stream with no header record starts with an element, so a blind `tail -n +2` drops it. A script has to test that line 1 begins with `{`.
-- **The canonical form spans several lines.** The header runs from `{` to `}` with a blank line after it, so a line count does not skip it.
+- **The multiline format spans several lines.** The header runs from `{` to `}` with a blank line after it, so a line count does not skip it.
 - **It cannot sit anywhere but first.** `cat team.gram rec.gram` is a syntax error at line 1 (section 4.1).
 
 ### 5.3 Proposed
@@ -236,7 +236,7 @@ What is true today (tested with the grammar in `main`): `[[:SocialGraph {k: 42}]
 - Sugar for the existing head, `[id:Labels {record}]`, with doubled brackets as the marker for the file.
 - Room for an identifier, `[[social:SocialGraph {...}]]`, which could carry the graph's name.
 - Opens with `[[`, which no pattern can start with; the close stays two `]` tokens.
-- Brackets delimit it, so a multi-line header in the canonical form has a clear end.
+- Brackets delimit it, so a multi-line header in the multiline format has a clear end.
 - Questions: how a header reads in the stream (one line, as now); whether members may follow the head inside the brackets.
 - Neighbours: TOML writes headers as `[table]` and `[[array]]`; there double brackets mean an array element. Markdown vaults (the survey in RFC-009) put file-level data in a YAML front matter block between `---` lines at the top, which is a header with a closing delimiter; it is read by tools that find the first two `---` lines, not by one-line tools.
 
@@ -260,8 +260,8 @@ What is true today (tested with the grammar in `main`): `[[:SocialGraph {k: 42}]
 
 **What every option has to satisfy, for us:**
 
-1. A bare `{...}` header stays valid as the case with no labels, since existing files and the canonical form (ADR-021) depend on it.
-2. One canonical spelling for the writer, and a one-line stream form.
+1. A bare `{...}` header stays valid as the case with no labels, since existing files and the multiline format (ADR-021) depend on it.
+2. One standard spelling for the writer, and a one-line stream form.
 3. At most one per file, and first.
 4. A meaning for the labels on our side. One candidate is labels on the `Graph` meta node of a later phase; until then they would be reported as not stored, as the header's properties are today.
 
@@ -273,7 +273,7 @@ The next ADR is about to decide how these operations behave, and so far the only
 
 **Proposal: a problem demo precedes the ADR, and the same demo gains the tool's half when the tool ships.**
 
-1. A demo directory `demos/NN-<topic>/` with `run.sh` and `expected.txt`, as the existing demos are. Its first half ("without the tool") runs plain `cat`, `sed`, `split` and `grep` against fixture files and records, in `expected.txt`, what works and what fails. `demos/run.sh` and CI already run every demo, so the problem is pinned: if a later change to the canonical form or the check changes what `cat` does, CI says so.
+1. A demo directory `demos/NN-<topic>/` with `run.sh` and `expected.txt`, as the existing demos are. Its first half ("without the tool") runs plain `cat`, `sed`, `split` and `grep` against fixture files and records, in `expected.txt`, what works and what fails. `demos/run.sh` and CI already run every demo, so the problem is pinned: if a later change to the multiline format or the check changes what `cat` does, CI says so.
 2. The ADR cites the demo in its Context, as the evidence. The ADR does not have to argue that a problem exists; it points at the output.
 3. The implementation adds the second half ("with `join`") to the same `run.sh` and updates `expected.txt`. The first half stays, unchanged, as the record of why the tool exists. The cases the first half shows failing succeed in the second.
 4. Cases that matter beyond a demo become conformance cases when the tool ships (ADR-015), as `identify` did.
