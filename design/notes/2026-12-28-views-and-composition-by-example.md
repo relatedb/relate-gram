@@ -2,7 +2,7 @@
 
 Status: exploration, binds no decision. Written 2026-12-28, before ADR-024 (composition and division) is drafted.
 
-Updated 2026-12-29: the operations are now `sum`, `merge` and `partition` (short `part`), as RFC-009 sections 3.2 and 3.3 state them. Section 4 is rewritten for them. The evidence under "Today" is unchanged.
+Updated 2026-12-29: the operations are now `sum`, `merge` and `partition` (short `part`), as RFC-009 sections 3.2 and 3.3 state them. Section 4 is rewritten for them. The evidence under "Today" is unchanged. ADR-024 has since settled the open points; where this note differs, the ADR holds.
 
 relate-gram keeps a graph as gram text, and RFC-009 ("Graphs in git") keeps it in files that people and git edit directly. The same graph can be written in several shapes, and tools move it between them. This note separates two kinds of operation that RFC-009 names together. A **conversion** gives the same graph another shape: a single file, a one-element-per-line stream, a directory of partition files. A **composition or division** changes which graph is in hand: `sum` and `merge` make one graph of several, `partition` makes several of one. Each is shown first with `cat`, `sed`, `split`, `sort`, `grep` and `awk` as they behave today, then with what a tool adds. The aim is that ADR-024 decides something we can both point at, and so that the conversions, which need no new decision, are not mixed into it.
 
