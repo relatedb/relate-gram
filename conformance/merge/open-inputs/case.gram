@@ -1,0 +1,4 @@
+/** Inputs need not be closed: what no input defines stays a reference, with a warning. */
+{requires: ["merge"]}
+(:Warning {code: "id.undefined-reference", line: 1, column: 1, offset: 0})
+(:Warning {code: "id.rel-never-defined", line: 1, column: 1, offset: 0})

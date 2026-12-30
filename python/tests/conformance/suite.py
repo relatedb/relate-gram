@@ -40,6 +40,8 @@ def run_case(case: Case) -> str | None:
             return export.run_export(case)
         if case.kind is Kind.IDENTIFY:
             return "identify is not offered by this package"
+        if case.kind in (Kind.SUM, Kind.MERGE, Kind.PART):
+            return f"{case.kind.value} is not offered by this package"
         return fix.run_fix(case)
     except (ImportError, NotImplementedError) as e:
         return f"package: {type(e).__name__}: {e}"

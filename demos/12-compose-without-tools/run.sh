@@ -1,7 +1,7 @@
 #!/bin/sh
 # The problem demo for `sum` and `merge` (design note 2026-12-28, section 4.1): what plain `cat` and `sed` do when graphs
 # are put together, with relate-gram only checking the result. Where `cat` works, it works; where it fails, the
-# demo records how. The tool's half is added when they ship. Uses $RELATE_GRAM (default: relate-gram on the PATH).
+# demo records how. The last two cases use `sum` and `merge` (ADR-024). Uses $RELATE_GRAM (default: relate-gram on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
 export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
@@ -46,3 +46,14 @@ echo "== 6. Without the tool: two accounts of one node, each with its own proper
 cat older.gram newer.gram > accounts.gram
 "$BIN" check accounts.gram 2>&1 | head -1
 echo "(each file is valid; nothing short of editing by hand gives one node with both sets of properties)"
+
+echo
+echo "== 7. With the tool: sum keeps every element of both, renaming the identifiers that collide"
+"$BIN" sum left.gram right.gram -o summed.gram 2>&1
+cat summed.gram
+"$BIN" check --join summed.gram 2>&1 | tail -1
+
+echo
+echo "== 8. With the tool: merge combines the two accounts of one node, and two header records"
+"$BIN" merge older.gram newer.gram 2>&1
+"$BIN" merge one.gram two.gram 2>&1

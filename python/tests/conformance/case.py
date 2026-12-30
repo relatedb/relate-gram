@@ -20,6 +20,9 @@ class Kind(enum.Enum):
     EXPORT = "export"
     FIX = "fix"
     IDENTIFY = "identify"
+    SUM = "sum"
+    MERGE = "merge"
+    PART = "part"
 
     @property
     def dir(self) -> str:
@@ -38,10 +41,22 @@ class Kind(enum.Enum):
             return ("case.gram", "start.cypher", "exported.txt"), ("case.gram", "start.cypher")
         if self is Kind.IDENTIFY:
             return ("case.gram", "input.txt", "identified.txt", "mapping.txt"), ("case.gram", "input.txt")
+        if self in (Kind.SUM, Kind.MERGE, Kind.PART):
+            inputs = ("input-1.txt", "input-2.txt", "input-3.txt")
+            return ("case.gram", *inputs, "composed.txt"), ("case.gram", "input-1.txt")
         return ("case.gram", "input.txt", "fixed.txt"), ("case.gram", "input.txt", "fixed.txt")
 
 
-ALL_KINDS = (Kind.REJECT, Kind.LOAD, Kind.EXPORT, Kind.FIX, Kind.IDENTIFY)
+ALL_KINDS = (
+    Kind.REJECT,
+    Kind.LOAD,
+    Kind.EXPORT,
+    Kind.FIX,
+    Kind.IDENTIFY,
+    Kind.SUM,
+    Kind.MERGE,
+    Kind.PART,
+)
 
 
 @dataclass(frozen=True)

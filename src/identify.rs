@@ -371,6 +371,7 @@ pub fn prepare(
         &LoadSettings::default(),
         &SetOptions::default(),
         &[],
+        layout_files.map(|_| crate::layout::ROOT_FILE),
         &mut |i, low| {
             let text = std::str::from_utf8(inputs[i].bytes).unwrap_or_default();
             built[i] = Some(canonical::from_lowering(text, low));
@@ -404,19 +405,6 @@ pub fn prepare(
                     Diagnostic::error_without_span(code::CONSTRUCT_UNSUPPORTED, reason),
                 )
             })?;
-        if layout_files.is_some() && doc.record.is_some() {
-            return Err(Failure::one(
-                Some(i),
-                Diagnostic::error_without_span(
-                    code::IDENTIFY_INPUT,
-                    format!(
-                        "the partition file {} holds a top-level record; a layout directory keeps \
-                         its record in the root file",
-                        input.name
-                    ),
-                ),
-            ));
-        }
         texts.push(text);
         docs.push(doc);
     }

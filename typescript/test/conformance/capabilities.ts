@@ -91,5 +91,9 @@ export function operations(c: Pick<Case, "kind" | "dir">, hasExported: boolean):
       return ["fix"];
     case "identify":
       return ["identify"];
+    case "sum":
+    case "merge":
+    case "part":
+      return [c.kind];
   }
 }

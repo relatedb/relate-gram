@@ -27,3 +27,6 @@
 (:Capability {name: "annotations"})
 (:Capability {name: "multiline-form"})
 (:Capability {name: "identify"})
+(:Capability {name: "sum"})
+(:Capability {name: "merge"})
+(:Capability {name: "part"})

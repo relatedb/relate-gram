@@ -32,3 +32,39 @@ checked 1 file(s): 0 error(s), 0 warning(s)
 == 6. Without the tool: two accounts of one node, each with its own properties, cannot be combined
 error[id.duplicate-definition]: this node is defined twice; define it once and refer to it elsewhere as `(id)`
 (each file is valid; nothing short of editing by hand gives one node with both sets of properties)
+
+== 7. With the tool: sum keeps every element of both, renaming the identifiers that collide
+renamed 1 identifier(s)
+(a1:Person {
+  name: Ada,
+})
+
+(`a1#2`:Person {
+  name: Cy,
+})
+
+(a1)-[`a1~k1`:KNOWS]->(a2)
+
+(a2:Person {
+  name: Grace,
+})
+checked 1 file(s): 0 error(s), 0 warning(s)
+
+== 8. With the tool: merge combines the two accounts of one node, and two header records
+(ada:Author:Person {
+  born: 1815,
+  name: "Ada Lovelace",
+})
+replaced 1 property value(s) and 0 relationship type(s)
+{
+  kind: property-graph,
+  name: two,
+}
+
+(a:Person {
+  name: A,
+})
+
+(b:Person {
+  name: B,
+})

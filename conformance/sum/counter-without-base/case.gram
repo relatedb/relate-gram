@@ -1,0 +1,3 @@
+/** A colliding identifier that already ends in a counter has it incremented, with a warning when no input has the name before it. */
+{requires: ["sum"]}
+(:Warning {code: "id.counter-without-base", line: 1, column: 1, offset: 0})

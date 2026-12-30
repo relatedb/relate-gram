@@ -1,0 +1,27 @@
+{
+  name: people,
+}
+
+(ada:Person {
+  name: Ada,
+})
+
+(`ada#2`:Person {
+  name: Ada,
+})
+
+(bo:Person)
+
+(`bo#2`:Person)
+
+(ada)-[k1:KNOWS]->(bo)
+
+(`ada#2`)-[`k1#2`:KNOWS]->(`bo#2`)
+
+(:Note {
+  by: ada,
+})
+
+(:Note {
+  by: ada,
+})

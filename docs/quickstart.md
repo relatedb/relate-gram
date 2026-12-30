@@ -54,8 +54,9 @@ A graph kept as several files, or the result of a git merge, can be checked as o
 relate-gram check --join graph/        # every *.gram file below graph/, as one graph
 ```
 
-Without `--join` a reference to a node that is defined in another file is only a warning in the file that has it;
-with it, the reference must resolve across the files (see [supported gram](supported-gram.md#checking-files-as-one-graph)).
+A reference to a node that no file defines is an error here. A single file checked alone does not report it, and
+loading that file creates an empty node, with a warning (see
+[supported gram](supported-gram.md#checking-files-as-one-graph)).
 
 ## 4. Load it
 
@@ -97,7 +98,7 @@ An element written without an identifier cannot be recognized, so it is created 
 
 ```bash
 relate-gram export --db ./people > people-out.gram
-relate-gram normalize people.gram        # the same, from a file, without a database
+relate-gram normalize people.gram        # the same, from a file, without your database
 ```
 
 A graph kept in git is better written in the multiline form (one property per line, in a fixed order), so that two
@@ -115,13 +116,20 @@ Exports are deterministic: the same database always gives the same text.
 ## 8. Keep a graph in git as a directory
 
 For a graph that several people edit, write it as a directory of partition files. Every element needs an
-identifier, and a relationship's is its start node's identifier, a `~` and a suffix (`` `ada~k1` ``):
+identifier, and a relationship's is its start node's identifier, a `~` and a suffix (`` `ada~k1` ``). The names
+`k1` and `k2` above do not have that form, so rename the elements first:
 
 ```bash
-relate-gram export --db ./people --dir people-graph --files 16   # a root file and multiline partition files
+relate-gram export --db ./people -o stored.gram
+relate-gram identify stored.gram --all                           # new identifiers in that form (see section 9)
+relate-gram part stored.gram --files 16 -o people-graph          # a root file and multiline partition files
 relate-gram check people-graph                                   # the directory is one graph
 relate-gram load people-graph --db ./copy                        # and loads as one
 ```
+
+Renamed elements are new ones to a database that already holds the graph, so load the directory into a new
+database, as here. A database whose identifiers already have that form is written in one step, with
+`relate-gram export --db PATH --dir DIR`.
 
 Commit the directory. Two branches that edit different elements merge with plain git, and `check people-graph`
 on the result reports anything a merge left in the wrong file (see
@@ -143,6 +151,17 @@ The first run that needs a prefix draws one (`w` and ten characters) and records
 `relate-gram/writer` in your configuration directory. Two writers have two prefixes, so their new elements never
 collide when branches merge. On a layout directory (`identify people-graph`) each element is also written to the
 file its identifier selects. See [supported gram](supported-gram.md#naming-elements-identify).
+
+## 10. Combine and divide graphs
+
+```bash
+relate-gram sum a.gram b.gram -o both.gram     # keep everything; rename identifiers that collide
+relate-gram merge a.gram b.gram -o one.gram    # one element per identifier; later values win
+relate-gram part graph.gram -o graph-dir       # a layout directory, with no database
+```
+
+`part` accepts any identifiers, but `check` and `load` take the directory only when they have the form of
+section 8. See [supported gram](supported-gram.md#combining-and-dividing-graphs-sum-merge-part).
 
 ## Where next
 

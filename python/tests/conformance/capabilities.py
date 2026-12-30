@@ -92,4 +92,6 @@ def operations(case: Case) -> list[str]:
         return ["export"]
     if case.kind is Kind.IDENTIFY:
         return ["identify"]
+    if case.kind in (Kind.SUM, Kind.MERGE, Kind.PART):
+        return [case.kind.value]
     return ["fix"]

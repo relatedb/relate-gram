@@ -1,0 +1,5 @@
+{name: "people"}
+(ada:Person {name: "Ada"})
+(bo:Person)
+(ada)-[k1:KNOWS]->(bo)
+(:Note {by: "ada"})

@@ -16,6 +16,7 @@ A case is a directory `conformance/<kind>/<id>/`. The kinds:
 | `export` | `case.gram`, `start.cypher`, `exported.txt` or `Error` nodes | `export` |
 | `fix` | `case.gram`, `input.txt`, `fixed.txt` | `fix` |
 | `identify` | `case.gram`, `input.txt`, `identified.txt` or `Error` nodes, optional `mapping.txt` | `identify` on one file |
+| `sum`, `merge`, `part` | `case.gram`, `input-1.txt` and up to two more, `composed.txt` or `Error` nodes | the command of ADR-024 on the inputs; `part` reads several as one directory and `composed.txt` holds each file under a `== name` line; setting `files` |
 
 `case.gram` has a header record with `requires` (capabilities), optional `settings` (lowerCamelCase
 keys) and optional `transaction: true`, then expectation nodes: `Error`, `Warning`, `Counts`,

@@ -424,3 +424,50 @@ fn identify_stays_within_the_budgets_of_the_canonical_form() {
         "memory ratio {mem_ratio:.2} is over the 50% budget"
     );
 }
+
+/// Spec 018 SC-005: each composition command takes at most 2.5 times as long as
+/// `normalize --format multiline` on the same 100,000 elements.
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn composition_stays_near_normalize_on_100_000_elements() {
+    use relate_gram::compose::{merge, part, sum, Source};
+    use relate_gram::strict::Input;
+    let text = gram(50_000, 50_000, false);
+    let t = Instant::now();
+    relate_gram::canonical::normalize(
+        text.as_bytes(),
+        relate_gram::canonical::OutputForm::Multiline,
+    )
+    .expect("normalize");
+    let base = t.elapsed();
+    let source = || Source {
+        files: vec![Input {
+            name: "g.gram",
+            bytes: text.as_bytes(),
+        }],
+        root: None,
+    };
+    let settings = Default::default();
+    let runs: [(&str, &dyn Fn() -> bool); 3] = [
+        ("sum", &|| {
+            sum(&[source()], &settings).unwrap().text.is_some()
+        }),
+        ("merge", &|| {
+            merge(&[source()], &settings).unwrap().text.is_some()
+        }),
+        ("part", &|| {
+            part(&source(), &settings, 4096).unwrap().layout.is_some()
+        }),
+    ];
+    println!("normalize: {base:?}");
+    for (name, run) in runs {
+        let t = Instant::now();
+        assert!(run(), "{name}");
+        let took = t.elapsed();
+        println!("{name}: {took:?}");
+        assert!(
+            took < base.mul_f64(2.5),
+            "{name} took {took:?}, normalize {base:?}"
+        );
+    }
+}

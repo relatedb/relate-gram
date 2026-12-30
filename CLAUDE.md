@@ -70,9 +70,11 @@ from `.claude/skills/`.
 
 - **Identify** (ADR-023 section 2.9, spec 017): `src/identify.rs` holds the naming rules (gate with the join rules, plan on the multiline model, assign `prefix-counter` or `property:NAME` identifiers, group by partition for a directory); `src/writer.rs` holds the writer prefix and counter state (flags, `RELATE_GRAM_WRITER`, the state file `relate-gram/writer`, the lock); `src/main.rs` `run_identify` reads, reserves the counter, then writes. The conformance kind is `identify` (capability `identify`, declared; Python and TypeScript declare it unsupported until their ports), the demo is `demos/11-identify`, and `IDENTIFY=1 scripts/merge-scenarios/writers.sh` has the writers use it.
 
+- **Composition** (ADR-024, spec 018): `src/compose.rs` holds `sum`, `merge` and `part` over the multiline writer's model (`canonical::Document`), with no database; each input passes the join rules first. `strict.rs` holds the one-header-record rule (`file.duplicate-record`, ADR-020 section 8), and `main.rs` prints the repair commands. The conformance kinds are `sum`, `merge` and `part` (declared; Python and TypeScript declare them unsupported), the demos `demos/12` and `demos/14`.
+
 ## Command
 
-`relate-gram check|load|export|normalize|fix|identify` (ADR-009 and ADR-010; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
+`relate-gram check|load|export|normalize|fix|identify|sum|merge|part` (ADR-009 and ADR-010; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
 `docs/`: `quickstart.md` and `supported-gram.md`. When a rejection rule or a diagnostic code changes, update the
 table in `docs/supported-gram.md`.
 

@@ -6,6 +6,7 @@ pub mod capabilities;
 pub mod case;
 pub mod checks;
 pub mod collection;
+pub mod compose;
 pub mod db;
 pub mod expect;
 pub mod expected;

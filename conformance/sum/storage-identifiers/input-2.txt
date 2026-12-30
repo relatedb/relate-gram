@@ -1,0 +1,4 @@
+(ada {note: "ada~k1"})
+(`ada#2` {})
+(bo {})
+(ada)-[`ada~k1`:KNOWS]->(bo)

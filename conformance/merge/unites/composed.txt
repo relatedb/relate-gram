@@ -1,0 +1,15 @@
+{
+  name: b,
+}
+
+(ada:Author:Person {
+  born: 1815,
+  name: "Ada L",
+})
+
+(bo {})
+
+(ada)-[k:FRIEND {
+  since: 1,
+  w: 2,
+}]->(bo)

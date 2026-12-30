@@ -1,0 +1,2 @@
+/** A graph whose elements all have identifiers merged with itself is the same graph. */
+{requires: ["merge"]}

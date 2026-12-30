@@ -1,0 +1,10 @@
+== root.gram
+{
+  kind: composite-property-graph,
+  files: 4,
+  partition: sha256,
+}
+== p2.gram
+(`a~b` {})
+== p3.gram
+(a {})

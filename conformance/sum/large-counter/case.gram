@@ -1,0 +1,3 @@
+/** A counter has no largest value. */
+{requires: ["sum"]}
+(:Warning {code: "id.counter-without-base", line: 1, column: 1, offset: 0})

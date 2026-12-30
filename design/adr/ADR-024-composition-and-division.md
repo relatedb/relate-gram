@@ -1,7 +1,7 @@
 ---
 id: ADR-024
 title: "Composition and Division: sum, merge and part"
-status: proposed
+status: accepted
 rfcs: [RFC-009]
 created: 2026-12-29
 ---
@@ -101,11 +101,11 @@ Hashing is the only scheme. The root file's `partition: sha256` names it, so ano
 
 - A node with an identifier, and every relationship from it, go to the partition of its identifier.
 - **Anonymous nodes go to partition 0.** A relationship that touches an anonymous node is written with that node, since nothing else can refer to it; a chain of relationships through anonymous nodes stays together. An anonymous relationship between identified nodes goes with its start node.
-- The header record's keys other than `kind` are written in `root.gram` beside `files` and `partition`. An input header that uses either of those two keys is an error.
+- The header record's keys other than `kind` are written in `root.gram` beside `files` and `partition`. An input header that uses either of those two keys is an error. Their values follow the rules of any header record, and every command that reads a layout directory refuses a value that breaks them.
 
 Read as an input to any of the three commands, a layout directory contributes a header record only when `root.gram` has keys beyond `kind`, `files` and `partition`: those keys and `kind: property-graph`. So `merge DIR` gives back the graph that `part` was given, header included.
 
-A directory that holds anonymous elements does not meet the **storage profile** (ADR-023), the stricter rules for files kept in git, which require every element to have an identifier: `check` reports `id.missing`, and `layout.misplaced` for identified relationships that were kept with an anonymous node. The user documentation says to run `identify` before `part` to spread such elements over the partitions and pass the check.
+A directory that holds anonymous elements does not meet the **storage profile** (ADR-023), the stricter rules for files kept in git, which require every element to have an identifier: `check` reports `id.missing`, and `layout.misplaced` for identified relationships that were kept with an anonymous node. `load` and `normalize` apply the same rules to a layout directory, so they refuse such a directory too; `sum`, `merge` and `part` read it. The same holds for relationship identifiers that are not of the storage shape. The user documentation says to run `identify` before `part` to spread such elements over the partitions and pass the check.
 
 `part` treats an existing directory as `export --dir` does (ADR-022, section 2.7).
 
@@ -136,6 +136,7 @@ The Rust crate comes first, over the graph model that `normalize` and `identify`
 
 - `merge` depends on input order, and `sum` does too, in which input keeps a name and in the order of header lists. Neither promises the same identifiers under a different grouping of inputs.
 - `merge` differs from `load` into a database (ADR-001, section 2.7), which also unites labels and lets the file's values win, but refuses a changed relationship type. Within one file, ADR-001's one-definition rule is unaffected.
+- The summary of `merge` counts what it replaced and does not name it. A listing of each replaced key with both positions would make a repair by `merge` easier to review; it is left out for now and needs no change to the result.
 - `merge` is not git's line merge and uses no merge base.
 - A `sum` result spells renamed identifiers in backticks, since `#` is not an unquoted symbol character in gram.
 - A layout made from a graph with anonymous elements is readable and fails the storage check.

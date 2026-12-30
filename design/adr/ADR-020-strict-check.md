@@ -10,9 +10,9 @@ created: 2026-12-20
 
 > Amended 2026-12-23: plain `check` no longer prints `id.reference-only` (ADR-001, section 2.3); `load` does, and the strict check reports the case as `id.undefined-reference`.
 >
-> Amendment proposed by ADR-024, in force when that decision is accepted: as an input to `sum`, `merge` or `part`, a layout directory's root file also contributes its other record keys as the graph's header record.
+> Amended 2026-12-30 by ADR-024: as an input to `sum`, `merge` or `part`, a layout directory's root file also contributes its other record keys as the graph's header record.
 >
-> Amended 2026-12-30 (section 8, not yet implemented): a graph read from several files has one header record. A second one is an error that says how to repair it.
+> Amended 2026-12-30 (section 8): a graph read from several files has one header record. A second one is an error that says how to repair it.
 
 ## 1. Context
 

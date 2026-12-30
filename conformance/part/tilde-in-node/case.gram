@@ -1,0 +1,2 @@
+/** The partition key of a node is its whole identifier. */
+{requires: ["part"], settings: {files: 4}}

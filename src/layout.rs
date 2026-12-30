@@ -5,6 +5,7 @@
 //! and the checks a layout directory adds. Reading and writing files is the command's job.
 
 use crate::diagnostics::{code, Diagnostic, LineIndex};
+use crate::settings::LoadSettings;
 use gram_frame::lower;
 use gram_value::Value;
 
@@ -176,6 +177,23 @@ pub fn is_root(bytes: &[u8]) -> bool {
         .is_some_and(|v| matches!(v, Value::String(s) if s == ROOT_KIND))
 }
 
+/// The properties of a root file beyond the three that describe the layout: the header record of
+/// the graph the directory holds, when it has one (ADR-024 section 2.4).
+pub(crate) fn root_header(bytes: &[u8]) -> Vec<(String, Value)> {
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return Vec::new();
+    };
+    let low = lower(text);
+    let Some(row) = low.frame.row(0) else {
+        return Vec::new();
+    };
+    row.props
+        .iter()
+        .filter(|(k, _)| !matches!(k.as_str(), "kind" | "files" | "partition"))
+        .map(|(k, v)| (k.to_string(), v.clone()))
+        .collect()
+}
+
 /// Read a root file and report what is wrong with it (`layout.root`, ADR-022 section 2.6), and
 /// any other record property as not stored (`file.record-not-stored`, ADR-003 section 2.3).
 pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
@@ -245,6 +263,16 @@ pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
             code::LAYOUT_ROOT,
             format!("the root file has no `partition`; this tool knows only `{PARTITION_RULE}`"),
         )),
+    }
+    // The other keys are the graph's header record (ADR-024 section 2.4): their values follow
+    // the rules of any file's record. The kind is the layout's, which no graph file may have.
+    // A root with a syntax error reports that where it is read as a file.
+    if let Ok(plan) = crate::read::read(bytes, &LoadSettings::default()) {
+        out.extend(
+            plan.diagnostics
+                .into_iter()
+                .filter(|d| d.is_error() && d.code != code::FILE_KIND),
+        );
     }
     // The root file holds no elements.
     if low.frame.rows().len() > 1 {

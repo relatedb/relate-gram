@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod canonical;
+pub mod compose;
 pub mod diagnostics;
 pub mod export;
 pub mod fix;
@@ -28,7 +29,8 @@ pub use export::{export, export_layout, ExportFailure, LayoutExport};
 use relate::Connection;
 use settings::LoadSettings;
 pub use strict::{
-    check_set, check_set_layouts, missing_ids, Input, SetDiagnostic, SetOptions, SetReport,
+    check_set, check_set_layouts, has_record, joined_text, missing_ids, Input, SetDiagnostic,
+    SetOptions, SetReport,
 };
 
 /// What a successful load did.
