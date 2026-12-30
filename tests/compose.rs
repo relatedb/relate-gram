@@ -52,7 +52,10 @@ fn ok(o: &Output) {
 fn part_then_merge_gives_the_graph_again_and_the_directory_checks() {
     let d = scratch("part");
     put(&d, "g.gram", STORED);
-    ok(&run(&d, &["part", "g.gram", "--files", "4", "-o", "out"]));
+    let made = run(&d, &["part", "g.gram", "--files", "4", "-o", "out"]);
+    ok(&made);
+    assert!(made.stdout.is_empty(), "{}", text(&made.stdout));
+    assert!(text(&made.stderr).contains("out: wrote "));
     ok(&run(&d, &["check", "out"]));
     let back = run(&d, &["merge", "out"]);
     ok(&back);

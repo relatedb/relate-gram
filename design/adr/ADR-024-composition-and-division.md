@@ -136,6 +136,7 @@ The Rust crate comes first, over the graph model that `normalize` and `identify`
 
 - `merge` depends on input order, and `sum` does too, in which input keeps a name and in the order of header lists. Neither promises the same identifiers under a different grouping of inputs.
 - `merge` differs from `load` into a database (ADR-001, section 2.7), which also unites labels and lets the file's values win, but refuses a changed relationship type. Within one file, ADR-001's one-definition rule is unaffected.
+- The summary of `merge` counts what it replaced and does not name it. A listing of each replaced key with both positions would make a repair by `merge` easier to review; it is left out for now and needs no change to the result.
 - `merge` is not git's line merge and uses no merge base.
 - A `sum` result spells renamed identifiers in backticks, since `#` is not an unquoted symbol character in gram.
 - A layout made from a graph with anonymous elements is readable and fails the storage check.

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       perf:
-        description: "Run the ignored performance test (SC-006)"
+        description: "Run the ignored performance test (SC-006, and spec 018 SC-005)"
         type: boolean
         default: false
 jobs:

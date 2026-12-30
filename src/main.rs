@@ -883,7 +883,10 @@ fn run_compose(command: &Command, o: &Options) -> Result<ExitCode, String> {
     }
     if let Some(out) = &result.layout {
         let count = o.files_n.or(existing.0).unwrap_or(layout::DEFAULT_FILES);
-        write_layout(&target, count, existing, out, o.quiet)?;
+        let summary = write_layout(&target, count, existing, out)?;
+        if !o.quiet {
+            eprintln!("{summary}");
+        }
     }
     if !o.quiet {
         match command {
@@ -988,14 +991,14 @@ fn layout_target(dir: &std::path::Path, command: &str) -> Result<(Option<u32>, b
     Ok((None, false))
 }
 
-/// Write the files of a layout of `files` partitions into `dir` (ADR-022 section 2.7).
+/// Write the files of a layout of `files` partitions into `dir` (ADR-022 section 2.7). Returns
+/// the summary line: `export --dir` prints it on standard output, `part` on standard error.
 fn write_layout(
     dir: &std::path::Path,
     files: u32,
     (existing, is_layout): (Option<u32>, bool),
     out: &relate_gram::LayoutExport,
-    quiet: bool,
-) -> Result<(), String> {
+) -> Result<String, String> {
     use relate_gram::layout;
     std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     let mut written: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -1026,20 +1029,17 @@ fn write_layout(
             }
         }
     }
-    if !quiet {
-        println!(
-            "{}: wrote {} partition file(s) of {files} and {}{}",
-            dir.display(),
-            out.files.len(),
-            layout::ROOT_FILE,
-            if removed > 0 {
-                format!("; removed {removed} file(s) of the earlier layout")
-            } else {
-                String::new()
-            }
-        );
-    }
-    Ok(())
+    Ok(format!(
+        "{}: wrote {} partition file(s) of {files} and {}{}",
+        dir.display(),
+        out.files.len(),
+        layout::ROOT_FILE,
+        if removed > 0 {
+            format!("; removed {removed} file(s) of the earlier layout")
+        } else {
+            String::new()
+        }
+    ))
 }
 
 /// `export --dir`: write the database as a layout directory (ADR-022).
@@ -1058,7 +1058,7 @@ fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
             return Ok(ExitCode::from(1));
         }
     };
-    write_layout(dir, files, existing, &out, false)?;
+    println!("{}", write_layout(dir, files, existing, &out)?);
     Ok(ExitCode::SUCCESS)
 }
 

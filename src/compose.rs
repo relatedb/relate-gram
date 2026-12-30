@@ -1,7 +1,7 @@
 //! `sum`, `merge` and `part`: graphs combined and divided as text, with no database (ADR-024).
 //!
 //! An input is one file or one directory. Each input is first held to the join rules of
-//! `check --join` (ADR-020), its files are parsed into the elements of the canonical writer
+//! `check --join` (ADR-020), its files are parsed into the elements of the multiline writer
 //! (ADR-021), and the elements of all inputs are then renamed (`sum`), combined by identifier
 //! (`merge`), or divided into the partition files of a layout directory (`part`).
 

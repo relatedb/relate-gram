@@ -1,6 +1,6 @@
 # Research and decisions
 
-- **Model.** Combine `canonical::Document`s, one per file. Rejected: combining load plans, which hold Relate values and lose the written spelling the canonical writer keeps.
+- **Model.** Combine `canonical::Document`s, one per file. Rejected: combining load plans, which hold Relate values and lose the written spelling the multiline writer keeps.
 - **Gate.** `strict::check_set_with` per input, so a directory is held to the same rules as under `check --join`.
 - **Header values.** Accumulated as `gram_value::Value`s taken from the parse, so types are compared as values, not as text.
 - **Where the header rule lives.** In the strict check, which every "read as one graph" path already calls.
