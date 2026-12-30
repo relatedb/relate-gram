@@ -193,7 +193,7 @@ def check_set(
         for d in plan.diagnostics:
             if d.code == code.ID_REL_NEVER_DEFINED:
                 prefix = "the relationship `"
-                if d.message.startswith(prefix) and d.message[len(prefix) :].split("`")[0] in rel_defs:
+                if d.message.startswith(prefix) and d.message[len(prefix) :].rpartition("` is referenced")[0] in rel_defs:
                     continue  # defined in another file
             out.append(SetDiagnostic(i, d))
         for n in plan.nodes:

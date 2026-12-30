@@ -76,6 +76,9 @@ def check_root(data: bytes) -> list[Diagnostic]:
     at = {p.key: p.value_span for p in provenance.props if p.row == 0}
     out: list[Diagnostic] = []
 
+    kind = entries.get("kind")
+    if not (isinstance(kind, StringValue) and kind.value == ROOT_KIND):
+        out.append(error(f"the root file's `kind` must be `{ROOT_KIND}`", at.get("kind")))
     files = entries.get("files")
     if files is None:
         out.append(error("the root file has no `files`: the number of partition files"))

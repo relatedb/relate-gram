@@ -59,7 +59,8 @@ interface RelDef {
 /** The identifier in an `id.rel-never-defined` message ("the relationship `r` is referenced ..."). */
 function neverDefinedKey(message: string): string | null {
   const prefix = "the relationship `";
-  return message.startsWith(prefix) ? message.slice(prefix.length).split("`")[0] : null;
+  const end = message.lastIndexOf("` is referenced");
+  return message.startsWith(prefix) && end >= prefix.length ? message.slice(prefix.length, end) : null;
 }
 
 function endpointKeys(plan: LoadPlan, r: PlannedRel): [string | null, string | null] {

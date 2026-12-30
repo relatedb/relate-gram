@@ -14,6 +14,7 @@ export async function load() {
       for (const text of inputs) {
         const n = Buffer.byteLength(text);
         const p = x.gc_alloc(n) >>> 0;
+        if (p === 0) throw new Error(`the module could not allocate ${n} bytes for an input`);
         new TextEncoder().encodeInto(text, new Uint8Array(x.memory.buffer, p, n));
         x.gc_input(p, n);
       }

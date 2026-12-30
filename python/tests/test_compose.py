@@ -38,3 +38,28 @@ def test_usage_errors():
         rg.merge(["(a)\n"], rg.LoadSettings(node_id_property="k"))
     with pytest.raises(TypeError):
         rg.sum("(a)\n")
+
+
+def test_a_syntax_error_is_reported_when_no_diagnostics_are_wanted():
+    zero = rg.LoadSettings(max_diagnostics=0)
+    done = rg.merge(["(a:A)\n", "(b:B\n"], zero)
+    assert done.has_errors() and done.text is None
+    assert rg.check("(b:B\n", zero).has_errors()
+
+
+def test_an_identifier_with_a_backtick_is_found_in_another_file():
+    directory = rg.Source(
+        [
+            rg.InputFile("d/x.gram", "(a)-[`r\\`x`]->(b)\n"),
+            rg.InputFile("d/y.gram", "(a)-[`r\\`x`:T]->(b)\n(a:A)\n(b:B)\n"),
+        ]
+    )
+    done = rg.sum([directory])
+    assert not done.has_errors(), done.diagnostics
+
+
+@pytest.mark.parametrize("record", ['{kind: "property-graph", files: 1, partition: "sha256"}\n', '{files: 1, partition: "sha256"}\n'])
+def test_a_root_file_of_another_kind_is_an_error(record):
+    root = rg.InputFile("d/root.gram", record)
+    done = rg.merge([rg.Source([rg.InputFile("d/p000.gram", "(a:A)\n")], root)])
+    assert done.has_errors() and done.text is None

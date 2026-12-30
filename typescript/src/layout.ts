@@ -78,6 +78,11 @@ export function checkRoot(frame: Frame, data: Uint8Array): Diagnostic[] {
     return r.ok ? r.value : otherwise;
   };
 
+  const kind = props.get("kind");
+  if (!(kind?.kind === "string" && kind.value === ROOT_KIND)) {
+    const p = low.provenance.props.find((x) => x.row === 0 && x.key === "kind");
+    out.push(Diagnostic.error(Code.LAYOUT_ROOT, p ? source.span(p.valueSpan[0], p.valueSpan[1]) : null, `the root file's \`kind\` must be \`${ROOT_KIND}\``));
+  }
   const files = props.get("files");
   if (files === undefined) bare("the root file has no `files`: the number of partition files");
   else if (!(files.kind === "integer" && files.value > 0n && validFiles(files.value))) {

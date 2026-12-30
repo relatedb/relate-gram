@@ -52,3 +52,31 @@ test("a root file with a syntax error is reported", () => {
   assert.equal(r.hasErrors, true);
   assert.equal(r.text, null);
 });
+
+test("a syntax error is reported when no diagnostics are wanted", () => {
+  const zero = { maxDiagnostics: 0 };
+  const done = api.merge(["(a:A)\n", "(b:B\n"], zero);
+  assert.equal(done.hasErrors, true);
+  assert.equal(done.text, null);
+});
+
+test("an identifier with a backtick is found in another file", () => {
+  const files = [
+    { name: "d/x.gram", data: "(a)-[`r\\`x`]->(b)\n" },
+    { name: "d/y.gram", data: "(a)-[`r\\`x`:T]->(b)\n(a:A)\n(b:B)\n" },
+  ];
+  const done = api.sum([{ files }]);
+  assert.deepEqual(codes(done), []);
+});
+
+test("a root file of another kind is an error", () => {
+  for (const data of ['{kind: "property-graph", files: 1, partition: "sha256"}\n', '{files: 1, partition: "sha256"}\n']) {
+    const done = api.merge([{ files: [{ name: "d/p000.gram", data: "(a:A)\n" }], root: { name: "d/root.gram", data } }]);
+    assert.equal(done.hasErrors, true, data);
+    assert.equal(done.text, null);
+  }
+});
+
+test("part takes a number of files, not something that converts to one", () => {
+  for (const files of [true, "4"]) assert.throws(() => api.part("(a)", files as unknown as number), RangeError);
+});

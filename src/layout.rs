@@ -228,6 +228,13 @@ pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
             .map(|p| span(&p.value_span))
     };
 
+    if !matches!(row.props.get("kind"), Some(Value::String(k)) if k == ROOT_KIND) {
+        let message = format!("the root file's `kind` must be `{ROOT_KIND}`");
+        out.push(match at("kind") {
+            Some(s) => Diagnostic::error(code::LAYOUT_ROOT, s, message),
+            None => Diagnostic::error_without_span(code::LAYOUT_ROOT, message),
+        });
+    }
     match row.props.get("files") {
         Some(Value::Integer(n)) if *n > 0 && valid_files(*n as u64) => root.files = Some(*n as u32),
         Some(other) => {

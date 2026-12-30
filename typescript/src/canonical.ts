@@ -8,6 +8,7 @@
 import type { LoweredWithProvenance, Span as FrameSpan } from "@gram-data/frame";
 import { compareUtf8, toText, type Value } from "@gram-data/value";
 import { identifier, name } from "./export.ts";
+import { hasRecord } from "./profile.ts";
 
 /** One property as written: the key, the text of its value, and whether it is an embedding. */
 export interface Prop {
@@ -196,7 +197,7 @@ export function fromLowering(data: Uint8Array, low: LoweredWithProvenance): Docu
         // Whether a record (`{}`) follows the identifier.
         const from = p.idSpan === null ? p.span[0] + 1 : p.idSpan[1];
         const to = Math.max(p.span[1] - 1, 0);
-        defined = from <= to && data.subarray(from, to).includes(0x7b);
+        defined = hasRecord(data, from, to);
       }
     }
     return { id: row.id, labels: [...row.labels], props: propsOf(row.props), defined, pos: p.span };

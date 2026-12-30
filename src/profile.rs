@@ -215,7 +215,7 @@ fn skip_trivia(text: &str, mut at: usize, end: usize) -> usize {
 /// Whether the text of an element holds a record `{...}` after `from`, even an empty one. gram-frame
 /// stores a row's properties, so `(a {})` and `(a)` give the same row; Relate treats the first as a
 /// definition (ADR-001 section 2.3).
-fn has_record(text: &str, from: usize, to: usize) -> bool {
+pub(crate) fn has_record(text: &str, from: usize, to: usize) -> bool {
     let at = skip_trivia(text, from.min(to), to);
     text[at..to].starts_with('{')
 }

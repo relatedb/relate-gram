@@ -7,6 +7,13 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Fixed
+
+- A file with a syntax error is reported even when `max_diagnostics` is 0 (it was dropped, and the command or call succeeded).
+- `merge`, `sum` and the multiline form no longer read a `{` inside a comment as a node's record.
+- A relationship identifier holding a backtick is found when another file defines it.
+- A layout's `root.gram` must be of kind `composite-property-graph`.
+
 ### Added
 
 - `relate-gram COMMAND --help` (and `relate-gram help COMMAND`) shows that command's usage, options and an example. `--version` no longer prints the general help after the version.

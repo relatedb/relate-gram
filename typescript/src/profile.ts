@@ -228,7 +228,7 @@ function skipTrivia(b: Uint8Array, at: number, end: number): number {
  * stores a row's properties, so `(a {})` and `(a)` give the same row; Relate treats the first as a
  * definition (ADR-001 section 2.3).
  */
-function hasRecord(b: Uint8Array, start: number, end: number): boolean {
+export function hasRecord(b: Uint8Array, start: number, end: number): boolean {
   const at = skipTrivia(b, Math.min(start, end), end);
   return at < end ? startsWith(b, "{", at, end) : false;
 }

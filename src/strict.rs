@@ -89,7 +89,7 @@ fn endpoint_keys(plan: &LoadPlan, r: &PlannedRel) -> (Option<String>, Option<Str
 /// The identifier in an `id.rel-never-defined` message ("the relationship `r` is referenced ...").
 fn never_defined_key(message: &str) -> Option<&str> {
     let rest = message.strip_prefix("the relationship `")?;
-    rest.split('`').next()
+    rest.rsplit_once("` is referenced").map(|(key, _)| key)
 }
 
 /// `id.missing` for every node and relationship of `plan` that has no identifier. Annotation

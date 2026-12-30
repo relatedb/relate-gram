@@ -7,6 +7,7 @@
 
 use crate::diagnostics::{code, Diagnostic, LineIndex};
 use crate::names;
+use crate::profile::has_record;
 use gram_frame::{lower, Code as FrameCode, Direction, Handle, Spelling};
 use gram_value::Value;
 use std::ops::Range;
@@ -320,11 +321,6 @@ fn inside(spans: &[Range<usize>], at: &Range<usize>) -> bool {
     spans[i.saturating_sub(2)..i]
         .iter()
         .any(|s| s.start <= at.start && at.end <= s.end)
-}
-
-/// Whether the text between `from` and `to` holds a record (`{`), outside strings and comments.
-fn has_record(text: &str, from: usize, to: usize) -> bool {
-    text.get(from..to).is_some_and(|s| s.contains('{'))
 }
 
 /// A file's elements from its own parse, with no database (ADR-021 section 2.4). `Err` is the

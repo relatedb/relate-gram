@@ -97,7 +97,8 @@ export function readLowered(
   }
   if (syntax.length > 0) {
     syntax.sort((a, b) => (a.span?.start ?? Infinity) - (b.span?.start ?? Infinity));
-    throw new Malformed(syntax.slice(0, s.maxDiagnostics), syntax.length);
+    // A failure keeps one diagnostic whatever the cap: callers read an empty list as success.
+    throw new Malformed(syntax.slice(0, Math.max(s.maxDiagnostics, 1)), syntax.length);
   }
   return { plan: build(lowered, new Source(data), s), lowered };
 }

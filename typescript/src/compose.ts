@@ -667,7 +667,7 @@ function partition(u: Unit, files: number): number {
 
 /** One input as a layout of `files` partition files. */
 export function part(frame: Frame, input: ComposeInput, files: number = DEFAULT_FILES, settings: LoadSettings = {}): ComposeResult {
-  if (!validFiles(files)) throw new RangeError(`the number of files must be a power of two from 1 to ${MAX_FILES}`);
+  if (typeof files !== "number" || !validFiles(files)) throw new RangeError(`the number of files must be a power of two from 1 to ${MAX_FILES}`);
   const { files: all, read, out } = readInputs(frame, resolve([input]), settings, false);
   if (hasErrors(out)) return result(out);
   const record = headerOf(all, read, false, out);
