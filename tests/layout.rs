@@ -347,7 +347,7 @@ fn check_reads_a_layout_directory_as_one_graph() {
     );
     let o = run(&["check", "--join", s(&dir)]);
     assert_eq!(o.status.code(), Some(0));
-    let o = run(&["check", "--canonical", s(&dir)]);
+    let o = run(&["check", "--format", "multiline", s(&dir)]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
 }
 
@@ -541,7 +541,7 @@ fn identity_properties_do_not_apply_to_a_directory() {
 #[test]
 fn normalize_reads_a_directory_as_one_graph() {
     let dir = layout_dir("normalize", GRAPH, 4);
-    let o = run(&["normalize", "--canonical", s(&dir)]);
+    let o = run(&["normalize", "--format", "multiline", s(&dir)]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     let one = text(&o.stdout);
     assert!(
@@ -551,7 +551,12 @@ fn normalize_reads_a_directory_as_one_graph() {
     assert!(!one.contains("composite-property-graph"));
     let again = scratch("normalize-again");
     put(&again, "g.gram", &one);
-    let o = run(&["normalize", "--canonical", s(&again.join("g.gram"))]);
+    let o = run(&[
+        "normalize",
+        "--format",
+        "multiline",
+        s(&again.join("g.gram")),
+    ]);
     assert_eq!(text(&o.stdout), one);
     let o = run(&["normalize", s(&dir)]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
@@ -578,7 +583,15 @@ fn the_new_options_have_usage_errors() {
     for args in [
         vec!["export", "--db", "x", "--files", "4"],
         vec!["export", "--db", "x", "--dir", s(&d), "--files", "100"],
-        vec!["export", "--db", "x", "--dir", s(&d), "--canonical"],
+        vec![
+            "export",
+            "--db",
+            "x",
+            "--dir",
+            s(&d),
+            "--format",
+            "multiline",
+        ],
         vec!["export", "--db", "x", "--dir", s(&d), "-o", "f"],
         vec![
             "export",
@@ -678,9 +691,9 @@ fn normalize_canonical_repairs_a_directory_with_drift() {
         .unwrap();
     let body = std::fs::read_to_string(dir.join(&one)).unwrap();
     put(&dir, &one, &body.replace('\n', "\r\n"));
-    let o = run(&["check", "--canonical", s(&dir)]);
+    let o = run(&["check", "--format", "multiline", s(&dir)]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o.stderr));
-    let o = run(&["normalize", "--canonical", s(&dir)]);
+    let o = run(&["normalize", "--format", "multiline", s(&dir)]);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert!(text(&o.stdout).contains("(ada:Person"));
 }

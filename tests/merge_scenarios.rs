@@ -43,7 +43,7 @@ fn the_table_matches_the_baseline_and_is_stable() {
 }
 
 #[test]
-fn the_canonical_form_merges_more_pairs_and_still_catches_the_damage() {
+fn the_multiline_format_merges_more_pairs_and_still_catches_the_damage() {
     if !git_available() {
         eprintln!("git not found; skipping");
         return;
@@ -51,13 +51,13 @@ fn the_canonical_form_merges_more_pairs_and_still_catches_the_damage() {
     let root = env!("CARGO_MANIFEST_DIR");
     let out = Command::new(format!("{root}/scripts/merge-scenarios/run.sh"))
         .env("RELATE_GRAM", env!("CARGO_BIN_EXE_relate-gram"))
-        .arg("canonical")
+        .arg("multiline")
         .output()
         .expect("run the scenario script");
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
     let expected = std::fs::read_to_string(format!(
-        "{root}/scripts/merge-scenarios/expected-canonical.txt"
+        "{root}/scripts/merge-scenarios/expected-multiline.txt"
     ))
     .unwrap();
     assert_eq!(text, expected);
@@ -85,7 +85,7 @@ fn the_layout_directory_merges_more_pairs_and_still_catches_the_damage() {
     ))
     .unwrap();
     assert_eq!(text, expected);
-    // Measured: 11 of 16 (specs/016-layout-directory), against 9 for the canonical single file.
+    // Measured: 11 of 16 (specs/016-layout-directory), against 9 for the single multiline file.
     assert!(text.contains("merged without a conflict: 11 of 16"));
     assert!(text.contains("undetected damage (WRONG or MISS): 0"));
 }

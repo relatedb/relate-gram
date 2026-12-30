@@ -40,9 +40,9 @@ pub struct FixOptions {
     /// Write a `// relate-gram:` comment above each line that still has an error
     /// (ADR-010 section 2.7). Earlier markers are always removed first.
     pub annotate: bool,
-    /// Write the canonical text (ADR-021 section 2.5). It loses comments, so it is applied only
+    /// Write the text in this format (ADR-021 section 2.5). It loses comments, so it is applied only
     /// when asked for, and no marker comments are written beside it.
-    pub canonical: bool,
+    pub format: Option<crate::canonical::TextFormat>,
 }
 
 /// Replace the bytes `start..end` of the input with `replacement`.
@@ -180,22 +180,23 @@ pub fn fix(
         applied.extend(done);
         rounds += 1;
     }
-    if options.canonical {
-        if let Ok(canonical) = std::str::from_utf8(&text)
+    if let Some(format) = options.format {
+        if let Ok(rewritten) = std::str::from_utf8(&text)
             .map_err(|e| e.to_string())
-            .and_then(|t| crate::canonical::text_of(t, crate::canonical::OutputForm::Canonical))
+            .and_then(|t| crate::canonical::text_of(t, format.into()))
         {
-            if canonical.as_bytes() != text.as_slice() {
+            if rewritten.as_bytes() != text.as_slice() {
                 applied.push(Fix {
-                    code: code::CANONICAL_DRIFT,
-                    description: "write the canonical text (comments are removed)".to_string(),
+                    code: code::FORMAT_DRIFT,
+                    description: "rewrite in the requested format (comments are removed)"
+                        .to_string(),
                     edits: vec![Edit {
                         start: 0,
                         end: text.len(),
-                        replacement: canonical.clone(),
+                        replacement: rewritten.clone(),
                     }],
                 });
-                text = canonical.into_bytes();
+                text = rewritten.into_bytes();
                 rounds += 1;
             }
         }
@@ -206,7 +207,7 @@ pub fn fix(
         return Err(FixFailure { before, after });
     }
     let mut annotations_added = 0;
-    if options.annotate && !options.canonical {
+    if options.annotate && options.format.is_none() {
         if let Some((annotated, n)) = annotate(&text, &remaining) {
             // Markers are comments, so the errors are the same ones; keep them only if so.
             let again = crate::check(&annotated, settings).diagnostics;

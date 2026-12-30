@@ -1,2 +1,2 @@
-/** A graph with every identifier is only put in canonical form. */
+/** A graph with every identifier is only put in the multiline format. */
 {requires: ["identify"]}

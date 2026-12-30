@@ -7,7 +7,7 @@
 # A scenario is a base graph and a change on each of two branches (scenarios/<id>/). A FORM says how a
 # graph is written into the repository, so later layouts add a form here and are measured on the same
 # scenarios. The forms: `export`, one file written as `relate-gram normalize` writes it (today's
-# export); `canonical`, one file written as `relate-gram normalize --canonical` writes it (ADR-021);
+# export); `multiline`, one file written as `relate-gram normalize --format multiline` writes it (ADR-021);
 # `layout`, a layout directory written as `relate-gram export --dir` writes it (ADR-022), with
 # LAYOUT_FILES partition files (default 4096). The scenarios name relationships `w1`; the layout form
 # renames each to `start~w1` (and gives a relationship with no identifier one), as ADR-023 requires.
@@ -50,15 +50,15 @@ form_write() {
       rm -rf "$work/layout-db" && "$RELATE_GRAM" load -q "$work/layout-source.gram" --db "$work/layout-db" >/dev/null &&
         "$RELATE_GRAM" export --db "$work/layout-db" --dir "$3" --files "${LAYOUT_FILES:-4096}" >/dev/null ;;
     export) "$RELATE_GRAM" normalize -q "$2" -o "$3/graph.gram" ;;
-    canonical) "$RELATE_GRAM" normalize -q --canonical "$2" -o "$3/graph.gram" ;;
+    multiline) "$RELATE_GRAM" normalize -q --format multiline "$2" -o "$3/graph.gram" ;;
     *) echo "run.sh: unknown form $1" >&2; exit 2 ;;
   esac
 }
 # form_join FORM DIR: print the graph in DIR as one gram text.
 form_join() {
   case $1 in
-    export|canonical) cat "$2/graph.gram" ;;
-    layout) "$RELATE_GRAM" normalize -q --canonical "$2" ;;
+    export|multiline) cat "$2/graph.gram" ;;
+    layout) "$RELATE_GRAM" normalize -q --format multiline "$2" ;;
   esac
 }
 # form_expected FORM FILE: the expected graph, with identifiers as the form writes them.

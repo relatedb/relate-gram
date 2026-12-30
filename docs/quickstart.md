@@ -100,13 +100,13 @@ relate-gram export --db ./people > people-out.gram
 relate-gram normalize people.gram        # the same, from a file, without a database
 ```
 
-A graph kept in git is better written in the canonical form (one property per line, in a fixed order), so that two
+A graph kept in git is better written in the multiline form (one property per line, in a fixed order), so that two
 edits to one element merge cleanly:
 
 ```bash
-relate-gram normalize --canonical people.gram > people-canonical.gram
-relate-gram check --canonical people-canonical.gram    # reports a file that has drifted from it
-relate-gram fix --canonical people.gram                # writes the canonical text (comments are lost)
+relate-gram normalize --format multiline people.gram > people-multiline.gram
+relate-gram check --format multiline people-multiline.gram    # reports a file that has drifted from it
+relate-gram fix --format multiline people.gram                # writes the multiline text (comments are lost)
 relate-gram normalize --lines people.gram              # one element per line, for grep and other line tools
 ```
 
@@ -118,7 +118,7 @@ For a graph that several people edit, write it as a directory of partition files
 identifier, and a relationship's is its start node's identifier, a `~` and a suffix (`` `ada~k1` ``):
 
 ```bash
-relate-gram export --db ./people --dir people-graph --files 16   # a root file and canonical partition files
+relate-gram export --db ./people --dir people-graph --files 16   # a root file and multiline partition files
 relate-gram check people-graph                                   # the directory is one graph
 relate-gram load people-graph --db ./copy                        # and loads as one
 ```

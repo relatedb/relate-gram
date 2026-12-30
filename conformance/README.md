@@ -34,7 +34,7 @@ Details beyond ADR-015, found while converting the Rust tests:
 - Cypher in `start.cypher` has no `\r`, `\b` or `\f` string escapes (Relate keeps the backslash); use
   `\u000D`, `\u0008` and `\u000c`.
 - Annotation cases carry the marker text, message included, in `fixed.txt`.
-- The `form` setting of an `export` case (`canonical` or `lines`, ADR-021 section 2.6) and the `canonical` setting of a `fix` case (boolean, ADR-021 section 2.5) need the capability `canonical-form`, which an implementation declares until it offers the canonical writer. The Python and TypeScript packages declare it unsupported, so their runners skip these cases by name.
+- The `format` setting of an `export` case (`multiline` or `lines`, ADR-021 section 2.6) and the same `format` setting of a `fix` case (ADR-021 section 2.5) need the capability `multiline-form`, which an implementation declares until it offers the multiline writer. The Python and TypeScript packages declare it unsupported, so their runners skip these cases by name.
 - The `extensions` setting (ADR-019 section 2.1) is one string of extension names separated by commas,
   for a load or an export; a case that sets it requires the capability named for the extension
   (`annotations`), which an implementation declares until it offers the extension. In a `load` case the
@@ -43,8 +43,8 @@ Details beyond ADR-015, found while converting the Rust tests:
 
 ## Comparing graphs and values
 
-Both sides of a graph comparison reduce each property value to a gram-value `Value` and compare canonical
-lines as multisets, ignoring generated identifiers. The database side reads a property with
+Both sides of a graph comparison reduce each property value to a gram-value `Value` and compare their standard
+spellings as multisets, ignoring generated identifiers. The database side reads a property with
 `valueType()` and `toString()` (neither side uses the exporter):
 
 |---|---|---|
@@ -126,7 +126,7 @@ Each diagnostic code of the library has a case, except these, each with its reas
 - `extension.unknown`: raised where a caller names the extensions (the command line, the settings of a case), never by a file, so a case file cannot reach it; `tests/cli.rs` and the settings unit test cover it.
 - `load.database-error`: a failure of the database itself while writing; no input makes Relate fail that way.
 - `id.undefined-reference`: reported only by the strict check over several inputs (ADR-020), which has no single-file case form in this collection; `tests/strict.rs` and `tests/cli_strict.rs` cover it. A multi-input case kind would amend ADR-015 and comes with the Python and TypeScript follow-up.
-- `canonical.drift`: reported only by `check --canonical` (ADR-021 section 2.5), which a reject case does not run; the fix that clears it is the `fix` cases `canonical-*`, and the unit and command tests are in `tests/canonical.rs`.
+- `format.drift`: reported only by `check --format multiline` (ADR-021 section 2.5), which a reject case does not run; the fix that clears it is the `fix` cases `multiline-*`, and the unit and command tests are in `tests/canonical.rs`.
 - `layout.root`: the root file of a layout directory is malformed. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
 - `layout.file-name`: a file of a layout directory has a name no partition has. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
 - `layout.misplaced`: an element is in a partition file other than the one its partition key selects. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.

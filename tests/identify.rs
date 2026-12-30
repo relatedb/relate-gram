@@ -215,7 +215,7 @@ fn a_graph_with_every_identifier_is_only_normalized() {
     let f = put(&dir, "g.gram", input);
     let out = run_in(&config, &["identify", s(&f)]);
     assert!(out.status.success(), "{}", text(&out.stderr));
-    let normalized = run(&["normalize", "--canonical", s(&f)]);
+    let normalized = run(&["normalize", "--format", "multiline", s(&f)]);
     assert_eq!(read(&f), text(&normalized.stdout));
     assert!(
         !config.join("relate-gram").join("writer").exists(),

@@ -1,5 +1,5 @@
 #!/bin/sh
-# A graph kept in git as a layout directory: a root file and canonical partition files. Two branches edit
+# A graph kept in git as a layout directory: a root file and multiline partition files. Two branches edit
 # different elements and git merges them; `check` on the directory gates the result, and reports an element
 # that ended up in the wrong file.
 # Uses the relate-gram command ($RELATE_GRAM, default: relate-gram on the PATH) and git.
@@ -19,7 +19,7 @@ echo
 cat graph/root.gram
 
 echo
-echo "== 2. A partition file is canonical gram: a node, and the relationships that start at it"
+echo "== 2. A partition file is multiline gram: a node, and the relationships that start at it"
 f=$(grep -l '^(ada:' graph/p*.gram)
 cat "$f"
 

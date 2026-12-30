@@ -19,5 +19,5 @@
 (:Capability {name: "export", how: "declared"})
 (:Capability {name: "fix", how: "declared"})
 (:Capability {name: "annotations", how: "declared"})
-(:Capability {name: "canonical-form", how: "declared"})
+(:Capability {name: "multiline-form", how: "declared"})
 (:Capability {name: "identify", how: "declared"})

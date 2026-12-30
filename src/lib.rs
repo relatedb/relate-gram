@@ -99,16 +99,24 @@ impl CheckReport {
 /// error a load finds except those that depend on what a database holds (`match.*`), and none of
 /// the warnings about a node that is only referenced (`id.reference-only`, which `load` still gives).
 pub fn check(source: &[u8], settings: &LoadSettings) -> CheckReport {
-    check_inner(source, settings, false)
+    check_inner(source, settings, None)
 }
 
-/// [`check`], and `canonical.drift` for a file that is not its own canonical text (ADR-021 section
-/// 2.5). The file is read once for both.
-pub fn check_canonical(source: &[u8], settings: &LoadSettings) -> CheckReport {
-    check_inner(source, settings, true)
+/// [`check`], and `format.drift` for a file that is not written in `format` (ADR-021 section 2.5).
+/// The file is read once for both.
+pub fn check_format(
+    source: &[u8],
+    settings: &LoadSettings,
+    format: canonical::TextFormat,
+) -> CheckReport {
+    check_inner(source, settings, Some(format))
 }
 
-fn check_inner(source: &[u8], settings: &LoadSettings, canonical: bool) -> CheckReport {
+fn check_inner(
+    source: &[u8],
+    settings: &LoadSettings,
+    format: Option<canonical::TextFormat>,
+) -> CheckReport {
     let (plan, low) = match read::read_lowered(source, settings) {
         Ok(p) => p,
         Err(f) => {
@@ -120,8 +128,8 @@ fn check_inner(source: &[u8], settings: &LoadSettings, canonical: bool) -> Check
     // A node that is only referenced is not reported: gram reads a bare `(a)` as declaring the
     // node, and only the strict check of a stored graph asks for more (`check --join`).
     let mut diagnostics = plan.diagnostics.clone();
-    if canonical {
-        diagnostics.extend(canonical::drift_of(source, &low));
+    if let Some(format) = format {
+        diagnostics.extend(canonical::drift_of(source, &low, format));
     }
     diagnostics.sort_by_key(|d| d.span.map(|s| s.start).unwrap_or(usize::MAX));
     CheckReport { diagnostics }
