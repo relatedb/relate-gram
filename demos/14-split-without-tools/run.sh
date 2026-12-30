@@ -1,7 +1,7 @@
 #!/bin/sh
 # The problem demo for `partition` (design note 2026-12-28, section 4.2): cutting one graph into several with the
 # shell, the pieces that refer to elements they do not hold, and a split by identifier prefix that names files
-# after data. The tool's half is added when `partition` ships. Uses $RELATE_GRAM (default: on the PATH).
+# after data. The last case uses `part` (ADR-024). Uses $RELATE_GRAM (default: on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
 export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
@@ -34,3 +34,11 @@ cd ..
 echo "inside out/: $(ls out | tr '\n' ' ')"
 echo "outside:     $(ls escaped.gram 2>&1)"
 echo "-- the identifier \`../escaped.n1\` named a file outside the output directory; a tool has to refuse such a prefix first"
+
+echo
+echo "== 5. With the tool: part writes a layout directory, partitioned by hash, with no name taken from the data"
+"$BIN" part odd.gram --files 4 -o parts 2>&1
+ls parts
+"$BIN" part team.gram --files 4 -o team.dir 2>&1
+ls team.dir
+"$BIN" merge team.dir 2>&1 | cmp - whole.multiline.gram && echo "merge gives the graph of the input again"

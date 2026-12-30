@@ -16,3 +16,15 @@ same graph as the input
 inside out/: p1.gram 
 outside:     escaped.gram
 -- the identifier `../escaped.n1` named a file outside the output directory; a tool has to refuse such a prefix first
+
+== 5. With the tool: part writes a layout directory, partitioned by hash, with no name taken from the data
+parts: wrote 2 partition file(s) of 4 and root.gram
+p2.gram
+p3.gram
+root.gram
+team.dir: wrote 3 partition file(s) of 4 and root.gram
+p1.gram
+p2.gram
+p3.gram
+root.gram
+merge gives the graph of the input again

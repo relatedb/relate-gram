@@ -190,6 +190,10 @@ pub mod code {
     pub const MATCH_TYPE_DIFFERS: &str = "match.type-differs";
     pub const MATCH_DB_DUPLICATE: &str = "match.db-duplicate";
     pub const FILE_KIND: &str = "file.kind";
+    pub const FILE_DUPLICATE_RECORD: &str = "file.duplicate-record";
+    pub const HEADER_TYPE_CONFLICT: &str = "header.type-conflict";
+    pub const HEADER_RESERVED_KEY: &str = "header.reserved-key";
+    pub const ID_COUNTER_WITHOUT_BASE: &str = "id.counter-without-base";
     pub const FILE_RECORD_NOT_STORED: &str = "file.record-not-stored";
     pub const LOAD_ANONYMOUS: &str = "load.anonymous";
     pub const LOAD_IN_TRANSACTION: &str = "load.in-transaction";
@@ -263,6 +267,10 @@ pub mod code {
         MATCH_TYPE_DIFFERS,
         MATCH_DB_DUPLICATE,
         FILE_KIND,
+        FILE_DUPLICATE_RECORD,
+        HEADER_TYPE_CONFLICT,
+        HEADER_RESERVED_KEY,
+        ID_COUNTER_WITHOUT_BASE,
         FILE_RECORD_NOT_STORED,
         LOAD_ANONYMOUS,
         LOAD_IN_TRANSACTION,

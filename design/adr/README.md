@@ -81,4 +81,4 @@ Use `/adr-review` before moving a draft to `accepted`.
 | [ADR-021](ADR-021-canonical-form-for-stored-graphs.md) | The Canonical Form for Graphs Kept in Files | accepted | RFC-009 |
 | [ADR-022](ADR-022-layout-for-stored-graphs.md) | Layout for Graphs Kept in Files | accepted | RFC-009 |
 | [ADR-023](ADR-023-identity-for-stored-graphs.md) | Identity for Graphs Kept in Files | accepted | RFC-009 |
-| [ADR-024](ADR-024-composition-and-division.md) | Composition and Division: sum, merge and part | proposed | RFC-009 |
+| [ADR-024](ADR-024-composition-and-division.md) | Composition and Division: sum, merge and part | accepted | RFC-009 |

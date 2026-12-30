@@ -1,0 +1,6 @@
+{name: "people"}
+(ada:P {name: "Ada"})
+(bo:P)
+(cy:P)
+(ada)-[`ada~k1`:KNOWS]->(bo)
+(cy)-[`cy~k1`:KNOWS]->(ada)

@@ -213,3 +213,23 @@ pub fn identify_settings(s: &Settings) -> Result<IdentifySettings, String> {
         all,
     })
 }
+
+/// The settings of a `sum`, `merge` or `part` case: `files` of `part`, the number of partition
+/// files (4,096 when not given).
+pub fn compose_settings(s: &Settings, kind: super::case::Kind) -> Result<u32, String> {
+    let part = kind == super::case::Kind::Part;
+    check_keys(
+        s,
+        if part { &["files"] } else { &[] },
+        "a sum, merge or part case",
+    )?;
+    match s.get("files") {
+        None => Ok(relate_gram::layout::DEFAULT_FILES),
+        Some(Setting::Int(i)) if *i > 0 && relate_gram::layout::valid_files(*i as u64) => {
+            Ok(*i as u32)
+        }
+        Some(other) => Err(format!(
+            "setting `files` must be a power of two, found {other:?}"
+        )),
+    }
+}

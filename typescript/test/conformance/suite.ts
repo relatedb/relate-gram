@@ -38,6 +38,7 @@ export async function runCase(c: Case): Promise<string | null> {
     if (c.kind === "load") return await runLoad(c);
     if (c.kind === "export") return await runExport(c);
     if (c.kind === "identify") return "identify is not offered by this package";
+    if (c.kind === "sum" || c.kind === "merge" || c.kind === "part") return `${c.kind} is not offered by this package`;
     return "fix is not offered by this package";
   } catch (e) {
     if (e instanceof Error) {

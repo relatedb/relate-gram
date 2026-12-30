@@ -1,0 +1,4 @@
+{name: "b"}
+(ada:Author {name: "Ada L"})
+(bo {})
+(ada)-[k:FRIEND {w: 2}]->(bo)

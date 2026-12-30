@@ -40,6 +40,38 @@ fn help_and_version() {
     let o = run(&["--version"]);
     assert!(o.status.success());
     assert!(text(&o.stdout).starts_with("relate-gram "));
+    assert_eq!(text(&o.stdout).lines().count(), 1);
+}
+
+#[test]
+fn each_command_has_its_own_help() {
+    let general = text(&run(&["--help"]).stdout);
+    for command in [
+        "check",
+        "load",
+        "export",
+        "normalize",
+        "fix",
+        "identify",
+        "sum",
+        "merge",
+        "part",
+    ] {
+        let o = run(&[command, "--help"]);
+        assert!(o.status.success(), "{command}");
+        let help = text(&o.stdout);
+        assert!(
+            help.contains(&format!("relate-gram {command} ")),
+            "{command}"
+        );
+        assert_ne!(help, general, "{command}");
+        assert_eq!(help, text(&run(&["help", command]).stdout), "{command}");
+        // Every option named in a command's help is one the general help knows.
+        for word in help.split_whitespace().filter(|w| w.starts_with("--")) {
+            let flag = word.trim_matches(|c: char| !(c == '-' || c.is_ascii_alphabetic()));
+            assert!(general.contains(flag), "{command}: {flag}");
+        }
+    }
 }
 
 #[test]

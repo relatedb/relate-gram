@@ -21,3 +21,6 @@
 (:Capability {name: "annotations", how: "declared"})
 (:Capability {name: "multiline-form", how: "declared"})
 (:Capability {name: "identify", how: "declared"})
+(:Capability {name: "sum", how: "declared"})
+(:Capability {name: "merge", how: "declared"})
+(:Capability {name: "part", how: "declared"})

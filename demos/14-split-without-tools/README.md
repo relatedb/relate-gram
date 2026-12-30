@@ -1,8 +1,8 @@
 # 14-split-without-tools
 
-Problem demo for `partition` (design note 2026-12-28, section 4.2).
+Problem demo for `part` (design note 2026-12-28, section 4.2).
 
-This is the "without the tool" half. It runs plain shell tools against fixture files and records, in `expected.txt`, what works and what fails, so the problem is pinned in CI before ADR-024 argues from it. When the tool ships, its half is added to the same `run.sh` and the first half stays unchanged as the record of why the tool exists.
+Cases 1 to 4 are the "without the tool" half: they run plain shell tools against fixture files and record, in `expected.txt`, what works and what fails, which ADR-024 argues from. Case 5 divides the same fixtures with `part`.
 
 ```bash
 demos/run.sh 14-split-without-tools

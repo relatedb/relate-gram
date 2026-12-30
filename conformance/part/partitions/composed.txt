@@ -1,0 +1,19 @@
+== root.gram
+{
+  kind: composite-property-graph,
+  files: 4,
+  name: people,
+  partition: sha256,
+}
+== p0.gram
+(bo:P)
+
+(cy:P)
+
+(cy)-[`cy~k1`:KNOWS]->(ada)
+== p3.gram
+(ada:P {
+  name: Ada,
+})
+
+(ada)-[`ada~k1`:KNOWS]->(bo)

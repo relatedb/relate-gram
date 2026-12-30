@@ -10,7 +10,7 @@ created: 2026-12-22
 
 > Amended 2026-12-23: the storage checks are done by `check` on a layout directory, not by a `check --storage` flag (ADR-020, section 7; ADR-023, section 2.7). The rules and codes of 2.6 are unchanged.
 >
-> Amendment proposed by ADR-024, in force when that decision is accepted: `part` writes a layout directory from a file, keeps the graph's header keys other than `kind` in `root.gram`, and places anonymous nodes, with the relationships that touch them, in partition 0.
+> Amended 2026-12-30 by ADR-024: `part` writes a layout directory from a file, keeps the graph's header keys other than `kind` in `root.gram`, and places anonymous nodes, with the relationships that touch them, in partition 0.
 
 ## 1. Context
 

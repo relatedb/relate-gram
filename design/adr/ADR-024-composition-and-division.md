@@ -1,7 +1,7 @@
 ---
 id: ADR-024
 title: "Composition and Division: sum, merge and part"
-status: proposed
+status: accepted
 rfcs: [RFC-009]
 created: 2026-12-29
 ---
@@ -105,7 +105,7 @@ Hashing is the only scheme. The root file's `partition: sha256` names it, so ano
 
 Read as an input to any of the three commands, a layout directory contributes a header record only when `root.gram` has keys beyond `kind`, `files` and `partition`: those keys and `kind: property-graph`. So `merge DIR` gives back the graph that `part` was given, header included.
 
-A directory that holds anonymous elements does not meet the **storage profile** (ADR-023), the stricter rules for files kept in git, which require every element to have an identifier: `check` reports `id.missing`, and `layout.misplaced` for identified relationships that were kept with an anonymous node. The user documentation says to run `identify` before `part` to spread such elements over the partitions and pass the check.
+A directory that holds anonymous elements does not meet the **storage profile** (ADR-023), the stricter rules for files kept in git, which require every element to have an identifier: `check` reports `id.missing`, and `layout.misplaced` for identified relationships that were kept with an anonymous node. `load` and `normalize` apply the same rules to a layout directory, so they refuse such a directory too; `sum`, `merge` and `part` read it. The same holds for relationship identifiers that are not of the storage shape. The user documentation says to run `identify` before `part` to spread such elements over the partitions and pass the check.
 
 `part` treats an existing directory as `export --dir` does (ADR-022, section 2.7).
 

@@ -149,9 +149,13 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `identify --generate property:NAME` on a value that is not a string or an integer, is empty, contains `~`, or has the minted form | `identify.property-unusable` | Use a different property, or change the value |
 | `identify --generate property:NAME` with two nodes holding one value, or a value equal to another node's identifier | `identify.property-duplicate` | The message lists the nodes by position; the value must be unique |
 | `identify` with a prefix and counter that would issue an identifier the input already holds | `identify.reissue` | Take a later `--start`, or let the writer's own counter continue |
-| `identify` of input it cannot take (not one file or one layout directory, a partition file with a record, no writer prefix) | `identify.input` | Pass one file or one layout directory |
+| `identify` of input it cannot take (not one file or one layout directory, no writer prefix) | `identify.input` | Pass one file or one layout directory |
+| Two files of a directory, or of the inputs of `check --join`, that open with a header record, identical ones included | `file.duplicate-record` | Keep one. The message prints the commands, such as `relate-gram merge a.gram b.gram -o graph.gram` |
+| `sum` of header records whose values for a key have different types, or differing `embedding` values | `header.type-conflict` | Give the key one type in every input |
+| `part` of a graph whose header record has a `files` or `partition` key | `header.reserved-key` | Rename the key; the root file of a layout uses it |
+| `sum` renames an identifier such as `issue#42` to `issue#43` and no input has `issue` (a warning) | `id.counter-without-base` | Nothing to do, unless the number belongs to the name |
 
-These are the codes `check`, `load` and `normalize` report, and `identify` for the `identify.*` rows (none of them has a fix: naming an element is a choice of the writer, ADR-010 section 4). The rows marked `check --join`, `check --require-ids` and `check --format multiline` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
+These are the codes `check`, `load`, `normalize`, `sum`, `merge` and `part` report, and `identify` for the `identify.*` rows (none of them has a fix: naming an element is a choice of the writer, ADR-010 section 4). The rows marked `check --join`, `check --require-ids` and `check --format multiline` are reported only with that option, and the `layout.*` and the identifier-shape rows only by `check` on a layout directory (below).
 
 `--format multiline` and `--format lines` (or `--lines`) on `export` and `normalize` write one property or one element per line (ADR-021); they do not cover the `annotations` extension, and combining them is a usage error.
 
@@ -206,11 +210,41 @@ relate-gram identify graph.gram --generate property:uuid   # nodes take the valu
   `identify` writes the multiline form, so a comment in the file is lost, and a path through an unnamed node is split
   into single relationships.
 
+### Combining and dividing graphs: `sum`, `merge`, `part`
+
+These commands work on the text of gram files, with no database (ADR-024). Each INPUT is a file, `-` or a
+directory, and a directory is one input. The result is written in the multiline form, so comments are lost, and only
+when there are no errors.
+
+```bash
+relate-gram sum a.gram b.gram -o both.gram     # every element of both; a later `ada` becomes `ada#2`
+relate-gram merge a.gram b.gram -o one.gram    # one `ada`: labels and properties united, the later value wins
+relate-gram part graph.gram -o graph-dir       # a layout directory, without a database
+```
+
+- **`sum`** keeps every element. An identifier that an earlier input uses is renamed with a counter (`ada#2`), and
+  the references of its input follow; a relationship named `ada~k1` follows its start node (`ada#2~k1`). Property
+  values are never rewritten. Each input must define what it references. Differing header values accumulate into a
+  list.
+- **`merge`** takes elements with one identifier as one. Labels are united, a later property value or relationship
+  type replaces an earlier one (the summary counts them), and later header values win. Anonymous elements are never
+  combined. A node and a relationship cannot share an identifier (`id.kind-conflict`), and a relationship keeps its
+  end nodes (`id.endpoints-differ`), so one with an anonymous end cannot be given in two inputs. Inputs may refer
+  to elements that none of them defines; those are warnings.
+- **`part`** writes one graph, which must pass `check --join`, as a layout directory. A node is in the file its
+  identifier selects, a relationship in the file of its start node, and anonymous nodes (with the relationships
+  that touch them) in the first file. Header keys go to `root.gram`.
+
+A directory that `part` writes from a graph with anonymous elements, or with relationship identifiers that are not
+`start~suffix`, can be read by `sum`, `merge` and `part` but does not pass `check`, `load` or `normalize` as a
+layout directory, which apply the rules of the section above. Run `identify` before `part` to name anonymous
+elements. `identify` keeps identifiers that are already there.
+
 ### Checking files as one graph
 
 `relate-gram check --join INPUT...` reads every input (a file, `-`, or a directory with its `*.gram` files below
 it, in the byte order of their paths) as one graph in one identifier space, and reports what no single file shows:
-a node that no input defines (an error here, where one file alone only warns and a load would create an empty
+a node that no input defines (an error here; `check` of one file alone does not report it, and a load warns and creates an empty
 node), an identifier defined in two inputs, an identifier used as both a node and a relationship, and a relationship
 whose appearances in different inputs disagree. It is for graphs kept as many files, and for the result of a git
 merge, which can be wrong without a conflict. `--require-ids` also reports every element with no identifier; it works without `--join` too, one file at a time. `--join` does

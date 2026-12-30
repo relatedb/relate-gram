@@ -9,6 +9,9 @@ command line or the library interface.
 
 ### Added
 
+- `relate-gram COMMAND --help` (and `relate-gram help COMMAND`) shows that command's usage, options and an example. `--version` no longer prints the general help after the version.
+- `relate-gram sum`, `merge` and `part` (ADR-024, spec 018): combine graphs keeping every element or one element per identifier, and write one graph as a layout directory, all without a database. New diagnostic codes `header.type-conflict`, `header.reserved-key` and `id.counter-without-base`; conformance case kinds and capabilities `sum`, `merge` and `part` (the Python and TypeScript packages declare them unsupported). Library: `relate_gram::compose`, `has_record` and `joined_text`.
+- `file.duplicate-record` (ADR-020 section 8): a graph read from several files has one header record. The message prints the commands that repair it. A record in a file after the first of a directory now loads; before, it was a syntax error.
 - `--format NAME` on `export`, `normalize`, `check` and `fix` names the text format: `multiline` (one property per line, identifier order; ADR-021) or `lines` (one element per line); `--lines` is short for `--format lines`. `check` and `fix` accept both, and a file that differs is reported as `format.drift`. Library: `TextFormat`, `check_format`, `FixOptions.format`.
 - `relate-gram identify` (ADR-023 section 2.9, spec 017): names the elements of a gram file or layout directory that have no identifier, keeps every other identifier, and writes the multiline form. `--all` renames every element (`--mapping FILE` records `old<TAB>new`), `--generate prefix-counter|property:NAME`, `--prefix`, `--start`, `--delegate`, `-o`, `--json`. The writer prefix and counter are kept in the writer's own state file (`relate-gram/writer` in the configuration directory), never in a gram file. New diagnostic codes `identify.property-missing`, `identify.property-unusable`, `identify.property-duplicate`, `identify.reissue` and `identify.input`.
 - The conformance case kind `identify` and the capability `identify` (declared; the Python and TypeScript packages declare it unsupported until their ports); the demo `demos/11-identify`; `IDENTIFY=1 scripts/merge-scenarios/writers.sh`.
@@ -16,6 +19,7 @@ command line or the library interface.
 
 ### Changed
 
+- `check --join` and `check DIR` refuse a second header record, which they accepted before although `load` failed on it.
 - `export --dir` names `--identity property --node-id-property NAME` and `identify` in its error for elements that have no identifier.
 - New dependency `getrandom` (the writer prefix is drawn from the operating system's random source).
 

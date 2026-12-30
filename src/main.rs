@@ -1,5 +1,7 @@
 //! The `relate-gram` command: check, load, export and normalize gram files.
 
+mod help;
+
 use relate::{Connection, Database};
 use relate_gram::canonical::{OutputForm, TextFormat};
 use relate_gram::diagnostics::Diagnostic;
@@ -34,6 +36,12 @@ USAGE
     relate-gram identify INPUT [OPTIONS]  Give the elements of a file or layout directory that have
                                           no identifier one, and write the multiline format (see below)
     relate-gram identify --delegate       Print the next sub-prefix of the writer, for a sub-agent
+    relate-gram sum INPUT... [-o FILE]    Every element of every input; an identifier that an
+                                          earlier input uses is renamed (see below)
+    relate-gram merge INPUT... [-o FILE]  Every input as one graph; elements with the same
+                                          identifier are one element, and later values win
+    relate-gram part INPUT [--files N] -o DIR
+                                          Write one graph as a layout directory, without a database
 
 FILE may be `-` for standard input. `check`, `load` and `normalize` also take a DIRECTORY: every
 `*.gram` file below it (names starting with a dot are skipped) is read as one graph.
@@ -66,8 +74,16 @@ OPTIONS
     --max-errors N                  List at most N errors (default 100)
     -o, --output FILE               Write export or normalize output to FILE instead of stdout
     -q, --quiet                     Do not print warnings
-    -h, --help                      Show this help
+    -h, --help                      Show this help; after a command, the help of that command
     -V, --version                   Show the version
+
+SUM, MERGE AND PART
+    Each INPUT is a file, `-` or a directory, and a directory is one input. The result is written
+    in the multiline format (comments are lost), to standard output or -o, and only when there are
+    no errors. `sum` renames a later `ada` to `ada#2` and follows its references; each input must
+    define what it references. `merge` unites labels and properties, and may leave references
+    that no input defines. `part` chooses a partition file by the node identifier (a relationship
+    goes with its start node; anonymous nodes go to the first file).
 
 IDENTIFY OPTIONS
     --all                           Rename every element, not only those with no identifier, and
@@ -140,6 +156,9 @@ enum Command {
     Normalize,
     Fix,
     Identify,
+    Sum,
+    Merge,
+    Part,
 }
 
 struct Usage(String);
@@ -157,8 +176,17 @@ fn value(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<String, 
 
 fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
     let mut it = args.into_iter();
-    let command = match it.next().as_deref() {
-        None | Some("-h") | Some("--help") | Some("help") => return Ok(None),
+    let first = it.next();
+    let name = first.clone().unwrap_or_default();
+    let command = match first.as_deref() {
+        None | Some("-h") | Some("--help") => {
+            print!("{HELP}");
+            return Ok(None);
+        }
+        Some("help") => {
+            print!("{}", it.next().and_then(|c| help::of(&c)).unwrap_or(HELP));
+            return Ok(None);
+        }
         Some("-V") | Some("--version") => {
             println!("relate-gram {}", env!("CARGO_PKG_VERSION"));
             return Ok(None);
@@ -169,6 +197,9 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Some("normalize") => Command::Normalize,
         Some("fix") => Command::Fix,
         Some("identify") => Command::Identify,
+        Some("sum") => Command::Sum,
+        Some("merge") => Command::Merge,
+        Some("part") => Command::Part,
         Some(other) => return usage(format!("unknown command `{other}`")),
     };
     let mut o = Options::default();
@@ -176,7 +207,10 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
     o.fix.annotate = true;
     while let Some(arg) = it.next() {
         match arg.as_str() {
-            "-h" | "--help" => return Ok(None),
+            "-h" | "--help" => {
+                print!("{}", help::of(&name).unwrap_or(HELP));
+                return Ok(None);
+            }
             "--db" => o.db = Some(value(&mut it, "--db")?),
             "-o" | "--output" => o.output = Some(value(&mut it, "--output")?),
             "-q" | "--quiet" => o.quiet = true,
@@ -313,6 +347,31 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Command::Fix if o.in_place && o.files[0] == "-" => {
             return usage("--in-place needs a file, not standard input")
         }
+        Command::Sum if o.files.is_empty() => return usage("sum needs at least one INPUT"),
+        Command::Merge if o.files.is_empty() => return usage("merge needs at least one INPUT"),
+        Command::Part if o.files.len() != 1 => {
+            return usage("part needs exactly one INPUT (a file, `-` or a directory)")
+        }
+        Command::Part if o.output.as_deref().is_none_or(|d| d == "-") => {
+            return usage("part needs -o DIR, the layout directory to write")
+        }
+        Command::Sum | Command::Merge | Command::Part
+            if o.load.node_id_property.is_some() || o.load.relationship_id_property.is_some() =>
+        {
+            return usage(
+                "sum, merge and part do not take --node-id-property or \
+                 --relationship-id-property: elements are matched by their gram identifiers",
+            )
+        }
+        Command::Sum | Command::Merge | Command::Part if !o.extensions.is_empty() => {
+            return usage("sum, merge and part take no --extension")
+        }
+        Command::Sum | Command::Merge | Command::Part if o.db.is_some() => {
+            return usage("sum, merge and part use no database; --db does not apply")
+        }
+        Command::Sum | Command::Merge | Command::Part if o.format.is_some() => {
+            return usage("sum, merge and part write the multiline format; --format does not apply")
+        }
         Command::Identify if o.delegate => {
             if !o.files.is_empty() {
                 return usage("--delegate takes no INPUT");
@@ -401,8 +460,8 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             );
         }
     }
-    if o.files_n.is_some() && o.dir.is_none() {
-        return usage("--files is an option of export --dir");
+    if o.files_n.is_some() && o.dir.is_none() && !matches!(command, Command::Part) {
+        return usage("--files is an option of export --dir and part");
     }
     if o.format.is_some() && matches!(command, Command::Load | Command::Identify) {
         return usage("--format is an option of check, export, normalize and fix");
@@ -601,6 +660,13 @@ fn set_check(args: &[String], o: &Options, drift: bool) -> Result<SetOutcome, St
             o.load.max_diagnostics
         );
     }
+    if report
+        .diagnostics
+        .iter()
+        .any(|d| d.diagnostic.code == relate_gram::diagnostics::code::FILE_DUPLICATE_RECORD)
+    {
+        eprintln!("{}", repair_note(args, o)?);
+    }
     Ok(SetOutcome {
         files: inputs.len(),
         errors,
@@ -624,14 +690,214 @@ fn graph_files(dir: &str) -> Result<Vec<String>, String> {
 
 /// The files of a directory read as a graph, as one text.
 fn joined_text(dir: &str) -> Result<Vec<u8>, String> {
-    let mut all = Vec::new();
+    let mut read_all = Vec::new();
     for f in graph_files(dir)? {
-        all.extend_from_slice(&read(&f)?.1);
-        if !all.ends_with(b"\n") {
-            all.push(b'\n');
+        read_all.push(read(&f)?);
+    }
+    let inputs: Vec<relate_gram::Input> = read_all
+        .iter()
+        .map(|(name, bytes)| relate_gram::Input { name, bytes })
+        .collect();
+    Ok(relate_gram::joined_text(&inputs))
+}
+
+/// A path as a shell word.
+fn shell_word(path: &str) -> String {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "_./-".contains(c);
+    if !path.is_empty() && path.chars().all(plain) {
+        path.to_string()
+    } else {
+        format!("'{}'", path.replace('\'', "'\\''"))
+    }
+}
+
+/// The commands that make one graph with one header record of inputs that have several
+/// (ADR-020 section 8). `args` are the inputs as the user gave them.
+fn repair_note(args: &[String], o: &Options) -> Result<String, String> {
+    let mut merge: Vec<String> = Vec::new();
+    let mut anonymous = false;
+    let mut directory = false;
+    let mut notes: Vec<String> = Vec::new();
+    for arg in args {
+        if !is_dir(arg) {
+            if arg != "-" {
+                anonymous |= !relate_gram::missing_ids(&read(arg)?.1, &o.load).is_empty();
+            }
+            merge.push(shell_word(arg));
+            continue;
+        }
+        directory = true;
+        let layout = !layout_dirs(std::slice::from_ref(arg)).is_empty();
+        let files = graph_files(arg)?;
+        let mut holders = Vec::new();
+        for f in &files {
+            let bytes = read(f)?.1;
+            anonymous |= !relate_gram::missing_ids(&bytes, &o.load).is_empty();
+            if relate_gram::has_record(&bytes) {
+                holders.push(f);
+            }
+        }
+        if layout && !holders.is_empty() {
+            for f in holders {
+                notes.push(format!(
+                    "{f} is a partition file, and the header record of a layout is in {}: move \
+                     what you want to keep into that file and delete the record from {f}",
+                    std::path::Path::new(arg)
+                        .join(relate_gram::layout::ROOT_FILE)
+                        .display()
+                ));
+            }
+            merge.push(shell_word(arg));
+        } else if holders.len() > 1 {
+            merge.extend(files.iter().map(|f| shell_word(f)));
+        } else {
+            merge.push(shell_word(arg));
         }
     }
-    Ok(all)
+    if !notes.is_empty() {
+        return Ok(notes.join("\n"));
+    }
+    let mut out = String::from(
+        "one header record has to go. `merge` combines them, taking the inputs in this order, \
+         so a later value wins; comments are lost:\n",
+    );
+    out.push_str(&format!(
+        "    relate-gram merge {} -o graph.gram\n",
+        merge.join(" ")
+    ));
+    if anonymous && directory {
+        out.push_str("    relate-gram identify graph.gram -o graph.gram\n");
+    }
+    if directory {
+        out.push_str("    relate-gram part graph.gram -o NEWDIR\n");
+    }
+    out.pop();
+    Ok(out)
+}
+
+/// Read the inputs of `sum`, `merge` and `part`: a directory is one input.
+struct ComposeInput {
+    root: Option<(String, Vec<u8>)>,
+    files: Vec<(String, Vec<u8>)>,
+}
+
+fn compose_input(arg: &str) -> Result<ComposeInput, String> {
+    if !is_dir(arg) {
+        return Ok(ComposeInput {
+            root: None,
+            files: vec![read(arg)?],
+        });
+    }
+    let root = if layout_dirs(&[arg.to_string()]).is_empty() {
+        None
+    } else {
+        let path = std::path::Path::new(arg).join(relate_gram::layout::ROOT_FILE);
+        Some(read(&path.display().to_string())?)
+    };
+    let mut files = Vec::new();
+    for f in graph_files(arg)? {
+        files.push(read(&f)?);
+    }
+    Ok(ComposeInput { root, files })
+}
+
+/// `sum`, `merge` and `part` (ADR-024): all of the result, or nothing.
+fn run_compose(command: &Command, o: &Options) -> Result<ExitCode, String> {
+    use relate_gram::{compose, layout, Input};
+    let mut read_all = Vec::new();
+    for arg in &o.files {
+        read_all.push(compose_input(arg)?);
+    }
+    let input = |(name, bytes): &'_ (String, Vec<u8>)| -> (String, Vec<u8>) {
+        (name.clone(), bytes.clone())
+    };
+    let flat: Vec<(String, Vec<u8>)> = read_all
+        .iter()
+        .flat_map(|i| i.root.iter().chain(&i.files).map(input))
+        .collect();
+    let sources: Vec<compose::Source> = read_all
+        .iter()
+        .map(|i| compose::Source {
+            root: i.root.as_ref().map(|(name, bytes)| Input { name, bytes }),
+            files: i
+                .files
+                .iter()
+                .map(|(name, bytes)| Input { name, bytes })
+                .collect(),
+        })
+        .collect();
+
+    let target = std::path::PathBuf::from(o.output.clone().unwrap_or_default());
+    let mut existing = (None, false);
+    let result = match command {
+        Command::Sum => compose::sum(&sources, &o.load),
+        Command::Merge => compose::merge(&sources, &o.load),
+        _ => {
+            existing = layout_target(&target, "part")?;
+            let count = o.files_n.or(existing.0).unwrap_or(layout::DEFAULT_FILES);
+            compose::part(&sources[0], &o.load, count)
+        }
+    }?;
+
+    let (mut errors, mut hidden) = (0, 0);
+    for d in &result.diagnostics {
+        let (name, bytes) = &flat[d.input];
+        if d.diagnostic.is_error() {
+            errors += 1;
+            if errors > o.load.max_diagnostics {
+                hidden += 1;
+                continue;
+            }
+        } else if o.quiet {
+            continue;
+        }
+        eprintln!("{}", render(&d.diagnostic, bytes, name));
+    }
+    if hidden > 0 {
+        eprintln!(
+            "{hidden} more error(s) not shown (--max-errors {})",
+            o.load.max_diagnostics
+        );
+    }
+    if errors > 0 {
+        if result
+            .diagnostics
+            .iter()
+            .any(|d| d.diagnostic.code == relate_gram::diagnostics::code::FILE_DUPLICATE_RECORD)
+        {
+            eprintln!("{}", repair_note(&o.files, o)?);
+        }
+        eprintln!("nothing written ({errors} error(s))");
+        return Ok(ExitCode::from(1));
+    }
+
+    if let Some(text) = &result.text {
+        match o.output.as_deref() {
+            Some(path) if path != "-" => {
+                let path = std::path::Path::new(path);
+                let like = std::fs::metadata(path).ok();
+                write_atomically(path, text.as_bytes(), like.as_ref())?;
+            }
+            _ => emit(text, &None)?,
+        }
+    }
+    if let Some(out) = &result.layout {
+        let count = o.files_n.or(existing.0).unwrap_or(layout::DEFAULT_FILES);
+        write_layout(&target, count, existing, out, o.quiet)?;
+    }
+    if !o.quiet {
+        match command {
+            Command::Sum if result.renamed > 0 => {
+                eprintln!("renamed {} identifier(s)", result.renamed)
+            }
+            Command::Merge if result.replaced_values + result.replaced_types > 0 => eprintln!(
+                "replaced {} property value(s) and {} relationship type(s)",
+                result.replaced_values, result.replaced_types
+            ),
+            _ => {}
+        }
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 /// Load a directory into the database: check it as one graph first (nothing is loaded when it has
@@ -682,61 +948,55 @@ fn load_dir(conn: &mut Connection, dir: &str, o: &Options, summary: bool) -> Res
     Ok(false)
 }
 
-/// `export --dir`: write the database as a layout directory (ADR-022).
-fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
+/// What is at the place a layout directory is to be written: the number of files of the layout
+/// that is there, and whether there is one. `command` names the writer in the refusal.
+fn layout_target(dir: &std::path::Path, command: &str) -> Result<(Option<u32>, bool), String> {
     use relate_gram::layout;
-    let dir = std::path::Path::new(o.dir.as_deref().unwrap_or_default());
-    let mut existing: Option<u32> = None;
-    let mut is_layout = false;
-    if dir.exists() {
-        if !dir.is_dir() {
-            return Err(format!("{} is not a directory", dir.display()));
+    if !dir.exists() {
+        return Ok((None, false));
+    }
+    if !dir.is_dir() {
+        return Err(format!("{} is not a directory", dir.display()));
+    }
+    let root = dir.join(layout::ROOT_FILE);
+    let root_bytes = std::fs::read(&root).ok().filter(|b| layout::is_root(b));
+    if let Some(bytes) = root_bytes {
+        let (r, diags) = layout::check_root(&bytes);
+        if r.files.is_none() || diags.iter().any(|d| d.is_error()) {
+            show(&diags, &bytes, &root.display().to_string(), false);
+            return Err(format!(
+                "{} is not a valid root file; correct it, or remove it and the partition files",
+                root.display()
+            ));
         }
-        let root = dir.join(layout::ROOT_FILE);
-        let root_bytes = std::fs::read(&root).ok().filter(|b| layout::is_root(b));
-        if let Some(bytes) = root_bytes {
-            is_layout = true;
-            let (r, diags) = layout::check_root(&bytes);
-            if r.files.is_none() || diags.iter().any(|d| d.is_error()) {
-                show(&diags, &bytes, &root.display().to_string(), false);
-                return Err(format!(
-                    "{} is not a valid root file; correct it, or remove it and the partition files",
-                    root.display()
-                ));
-            }
-            existing = r.files;
-        } else {
-            let entries = std::fs::read_dir(dir)
-                .map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
-            let mut holds = false;
-            for e in entries {
-                let e = e.map_err(|e| e.to_string())?;
-                if !e.file_name().to_string_lossy().starts_with('.') {
-                    holds = true;
-                }
-            }
-            if holds {
-                return Err(format!(
-                    "{} holds files and no layout root (a `{}` of kind `{}`); \
-                     export --dir writes only into an empty directory or a layout directory",
-                    dir.display(),
-                    layout::ROOT_FILE,
-                    layout::ROOT_KIND
-                ));
-            }
+        return Ok((r.files, true));
+    }
+    let entries =
+        std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
+    for e in entries {
+        let e = e.map_err(|e| e.to_string())?;
+        if !e.file_name().to_string_lossy().starts_with('.') {
+            return Err(format!(
+                "{} holds files and no layout root (a `{}` of kind `{}`); \
+                 {command} writes only into an empty directory or a layout directory",
+                dir.display(),
+                layout::ROOT_FILE,
+                layout::ROOT_KIND
+            ));
         }
     }
-    let files = o.files_n.or(existing).unwrap_or(layout::DEFAULT_FILES);
-    let db = open(o.db.as_deref().unwrap_or_default())?;
-    let mut conn = db.connect().map_err(|e| e.to_string())?;
-    let out = match relate_gram::export_layout(&mut conn, &o.export, files) {
-        Ok(out) => out,
-        Err(f) => {
-            show(&f.diagnostics, b"", "", false);
-            eprintln!("not exported ({} error(s))", f.total);
-            return Ok(ExitCode::from(1));
-        }
-    };
+    Ok((None, false))
+}
+
+/// Write the files of a layout of `files` partitions into `dir` (ADR-022 section 2.7).
+fn write_layout(
+    dir: &std::path::Path,
+    files: u32,
+    (existing, is_layout): (Option<u32>, bool),
+    out: &relate_gram::LayoutExport,
+    quiet: bool,
+) -> Result<(), String> {
+    use relate_gram::layout;
     std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     let mut written: std::collections::HashSet<String> = std::collections::HashSet::new();
     for (name, text) in &out.files {
@@ -766,17 +1026,39 @@ fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
             }
         }
     }
-    println!(
-        "{}: wrote {} partition file(s) of {files} and {}{}",
-        dir.display(),
-        out.files.len(),
-        layout::ROOT_FILE,
-        if removed > 0 {
-            format!("; removed {removed} file(s) of the earlier layout")
-        } else {
-            String::new()
+    if !quiet {
+        println!(
+            "{}: wrote {} partition file(s) of {files} and {}{}",
+            dir.display(),
+            out.files.len(),
+            layout::ROOT_FILE,
+            if removed > 0 {
+                format!("; removed {removed} file(s) of the earlier layout")
+            } else {
+                String::new()
+            }
+        );
+    }
+    Ok(())
+}
+
+/// `export --dir`: write the database as a layout directory (ADR-022).
+fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
+    use relate_gram::layout;
+    let dir = std::path::Path::new(o.dir.as_deref().unwrap_or_default());
+    let existing = layout_target(dir, "export --dir")?;
+    let files = o.files_n.or(existing.0).unwrap_or(layout::DEFAULT_FILES);
+    let db = open(o.db.as_deref().unwrap_or_default())?;
+    let mut conn = db.connect().map_err(|e| e.to_string())?;
+    let out = match relate_gram::export_layout(&mut conn, &o.export, files) {
+        Ok(out) => out,
+        Err(f) => {
+            show(&f.diagnostics, b"", "", false);
+            eprintln!("not exported ({} error(s))", f.total);
+            return Ok(ExitCode::from(1));
         }
-    );
+    };
+    write_layout(dir, files, existing, &out, false)?;
     Ok(ExitCode::SUCCESS)
 }
 
@@ -910,6 +1192,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
         }
         Command::Fix => return run_fix(o),
         Command::Identify => return run_identify(&o),
+        Command::Sum | Command::Merge | Command::Part => return run_compose(&command, &o),
         Command::Normalize if o.export.form != OutputForm::Interchange && is_dir(&o.files[0]) => {
             // A directory is read as one graph (ADR-020 section 7) and written as one text.
             let dir = &o.files[0];
@@ -1206,7 +1489,14 @@ fn run_identify(o: &Options) -> Result<ExitCode, String> {
     };
     let prepared = match identify::prepare(&inputs, &options, layout_files) {
         Ok(p) => p,
-        Err(f) => return Ok(refused(&f)),
+        Err(f) => {
+            let status = refused(&f);
+            let duplicate = relate_gram::diagnostics::code::FILE_DUPLICATE_RECORD;
+            if f.items.iter().any(|i| i.diagnostic.code == duplicate) {
+                eprintln!("{}", repair_note(std::slice::from_ref(&o.files[0]), o)?);
+            }
+            return Ok(status);
+        }
     };
     // The writer is needed only when a minted identifier is.
     let mut writer_session = None;
@@ -1446,10 +1736,8 @@ fn hint(remaining: &[Diagnostic], o: &Options) {
 
 fn main() -> ExitCode {
     match parse(std::env::args().skip(1).collect()) {
-        Ok(None) => {
-            print!("{HELP}");
-            ExitCode::SUCCESS
-        }
+        // Help or the version was asked for, and has been printed.
+        Ok(None) => ExitCode::SUCCESS,
         Ok(Some((command, options))) => match run(command, options) {
             Ok(code) => code,
             Err(message) => {

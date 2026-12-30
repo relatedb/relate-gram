@@ -296,7 +296,7 @@ pub(crate) fn write(doc: &Document, form: OutputForm) -> String {
 
 // ---- the file side ----------------------------------------------------------------------------
 
-fn prop_of(key: &str, v: &Value) -> Result<Prop, String> {
+pub(crate) fn prop_of(key: &str, v: &Value) -> Result<Prop, String> {
     let text = v.to_text().map_err(|ds| {
         ds.into_iter()
             .map(|d| d.message)

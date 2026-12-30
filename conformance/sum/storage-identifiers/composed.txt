@@ -1,0 +1,15 @@
+(ada {})
+
+(`ada#2` {})
+
+(`ada#3` {
+  note: "ada~k1",
+})
+
+(`ada#3`)-[`ada#3~k1`:KNOWS]->(`bo#2`)
+
+(ada)-[`ada~k1`:KNOWS]->(bo)
+
+(bo {})
+
+(`bo#2` {})

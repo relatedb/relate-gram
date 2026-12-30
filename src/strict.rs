@@ -6,11 +6,12 @@
 //! whose appearances in different inputs name different endpoints. It reads text only; no database
 //! is involved.
 
-use crate::diagnostics::{code, Diagnostic, Span};
+use crate::diagnostics::{code, Diagnostic, LineIndex, Span};
 use crate::layout;
 use crate::profile::{LoadPlan, PlannedNode, PlannedRel};
 use crate::read;
 use crate::settings::LoadSettings;
+use gram_frame::lower;
 use std::collections::HashMap;
 
 /// One input of a strict check: its name (for messages and the file-kind check) and its bytes.
@@ -202,7 +203,85 @@ pub fn check_set_layouts(
     options: &SetOptions,
     layout_dirs: &[&str],
 ) -> Result<SetReport, String> {
-    check_set_with(inputs, settings, options, layout_dirs, &mut |_, _| {})
+    check_set_with(inputs, settings, options, layout_dirs, None, &mut |_, _| {})
+}
+
+/// The position of the header record of a file read as `low`, when it has one.
+pub(crate) fn record_span(bytes: &[u8], low: &gram_frame::Lowering) -> Option<Span> {
+    let prov = low.provenance.rows().first()?;
+    if prov.record_span.is_none() && low.frame.rows().first()?.props.is_empty() {
+        return None;
+    }
+    let body = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
+    let base = bytes.len() - body.len();
+    let at = prov.record_span.clone().unwrap_or(0..0);
+    Some(
+        LineIndex::new(body, base).span(at.start.saturating_sub(base), at.end.saturating_sub(base)),
+    )
+}
+
+/// Whether the file opens with a header record.
+pub fn has_record(bytes: &[u8]) -> bool {
+    record_range(bytes).is_some()
+}
+
+/// The bytes of the header record of a file, when it has one and reads without a syntax error.
+fn record_range(bytes: &[u8]) -> Option<std::ops::Range<usize>> {
+    // A record is the first thing in a file, after comments.
+    let mut rest = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
+    loop {
+        rest = rest.trim_ascii_start();
+        if !rest.starts_with(b"//") {
+            break;
+        }
+        let end = rest.iter().position(|b| *b == b'\n').unwrap_or(rest.len());
+        rest = &rest[end..];
+    }
+    if !rest.starts_with(b"{") {
+        return None;
+    }
+    let text = std::str::from_utf8(bytes).ok()?;
+    lower(text).provenance.rows().first()?.record_span.clone()
+}
+
+/// The files of one graph as one text, to be read as a single file: the header record, which may
+/// be in any of them, is put first (ADR-020 section 8).
+pub fn joined_text(files: &[Input]) -> Vec<u8> {
+    let mut record: Vec<u8> = Vec::new();
+    let mut body: Vec<u8> = Vec::new();
+    for (i, file) in files.iter().enumerate() {
+        let bytes = file
+            .bytes
+            .strip_prefix(&[0xEF, 0xBB, 0xBF][..])
+            .unwrap_or(file.bytes);
+        match record_range(bytes).filter(|_| i > 0 && record.is_empty()) {
+            Some(r) => {
+                record.extend_from_slice(&bytes[r.clone()]);
+                record.push(b'\n');
+                body.extend_from_slice(&bytes[..r.start]);
+                body.extend_from_slice(&bytes[r.end..]);
+            }
+            None => body.extend_from_slice(bytes),
+        }
+        if !body.ends_with(b"\n") {
+            body.push(b'\n');
+        }
+    }
+    record.extend_from_slice(&body);
+    record
+}
+
+/// `file.duplicate-record` at `span`: the graph already has a header record at `first`
+/// (ADR-020 section 8).
+pub(crate) fn duplicate_record(span: Span, first: &str) -> Diagnostic {
+    Diagnostic::error(
+        code::FILE_DUPLICATE_RECORD,
+        span,
+        format!(
+            "a second header record: the graph already has one, at {first}; a graph read from \
+             several files has one header record"
+        ),
+    )
 }
 
 /// As [`check_set_layouts`], and `seen` is called with the index and the lowering of each input
@@ -213,6 +292,7 @@ pub(crate) fn check_set_with(
     settings: &LoadSettings,
     options: &SetOptions,
     layout_dirs: &[&str],
+    header_at: Option<&str>,
     seen: &mut dyn FnMut(usize, &gram_frame::Lowering),
 ) -> Result<SetReport, String> {
     if settings.node_id_property.is_some() || settings.relationship_id_property.is_some() {
@@ -276,17 +356,46 @@ pub(crate) fn check_set_with(
         }
     }
 
-    // Read every input; keep what each says on its own.
+    // Read every input; keep what each says on its own. A graph has one header record: the root
+    // file of a layout holds its directory's, and counts among the inputs only when it says more
+    // than how the layout is made.
+    let mut header: Option<String> = header_at.map(str::to_string);
     let mut plans: Vec<Option<LoadPlan>> = Vec::new();
     for (i, input) in inputs.iter().enumerate() {
         if is_root[i] {
             plans.push(None); // consumed as the description of the layout
+            if !layout::root_header(input.bytes).is_empty() {
+                match &header {
+                    Some(first) => out.push(SetDiagnostic {
+                        input: i,
+                        diagnostic: duplicate_record(
+                            LineIndex::new(input.bytes, 0).span(0, 0),
+                            first,
+                        ),
+                    }),
+                    None => header = Some(format!("{}:1:1", input.name)),
+                }
+            }
             continue;
         }
         let mut s = settings.clone();
         s.file_name = Some(input.name.to_string());
         match read::read_lowered(input.bytes, &s) {
             Ok((plan, low)) => {
+                if let Some(span) = record_span(input.bytes, &low) {
+                    let here = format!("{}:{}:{}", input.name, span.line, span.column);
+                    let first = match layout_of[i] {
+                        Some(li) => Some(format!("{}/{}", layouts[li].dir, layout::ROOT_FILE)),
+                        None => header.clone(),
+                    };
+                    match first {
+                        Some(first) => out.push(SetDiagnostic {
+                            input: i,
+                            diagnostic: duplicate_record(span, &first),
+                        }),
+                        None => header = Some(here),
+                    }
+                }
                 seen(i, &low);
                 plans.push(Some(plan));
             }

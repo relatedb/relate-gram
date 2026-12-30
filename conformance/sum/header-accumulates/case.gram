@@ -1,0 +1,2 @@
+/** Header keys are united; differing values accumulate into one list without repeats. */
+{requires: ["sum"]}

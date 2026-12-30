@@ -7,7 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const KINDS: [&str; 5] = ["reject", "load", "export", "fix", "identify"];
+const KINDS: [&str; 8] = [
+    "reject", "load", "export", "fix", "identify", "sum", "merge", "part",
+];
 
 fn has_tool(program: &str) -> bool {
     Command::new(program)

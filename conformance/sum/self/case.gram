@@ -1,0 +1,2 @@
+/** A graph summed with itself holds two copies. */
+{requires: ["sum"]}

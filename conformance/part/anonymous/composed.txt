@@ -1,0 +1,18 @@
+== root.gram
+{
+  kind: composite-property-graph,
+  files: 4,
+  partition: sha256,
+}
+== p0.gram
+(bo {})
+
+(:N {
+  x: 1,
+})
+
+(ada)-[r1:T]->()-[:U]->(bo)
+== p3.gram
+(ada {})
+
+(ada)-[:V]->(bo)

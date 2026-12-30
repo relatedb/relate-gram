@@ -1,0 +1,10 @@
+{
+  name: [a, b],
+  only: 1,
+  same: true,
+  tags: [x, y],
+}
+
+(a {})
+
+(b {})

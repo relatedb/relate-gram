@@ -1,0 +1,3 @@
+(ada {})
+(bo {})
+(ada)-[`ada~k1`:KNOWS]->(bo)

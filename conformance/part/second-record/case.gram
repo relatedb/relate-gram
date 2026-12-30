@@ -1,0 +1,3 @@
+/** A graph read from several files of a directory has one header record. */
+{requires: ["part"]}
+(:Error {code: "file.duplicate-record", line: 1, column: 1, offset: 0})

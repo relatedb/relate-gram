@@ -1,0 +1,2 @@
+/** A relationship identifier of the form source~suffix takes the new identifier of its start node; property values are not rewritten. */
+{requires: ["sum"]}

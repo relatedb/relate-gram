@@ -1,0 +1,2 @@
+/** Elements with one identifier are one element: labels and properties are united and a later value wins. */
+{requires: ["merge"]}

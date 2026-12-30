@@ -1,0 +1,2 @@
+/** Each node and the relationships from it are in the file its identifier selects; header keys are in the root file. */
+{requires: ["part"], settings: {files: 4}}
