@@ -5,6 +5,7 @@
 //! and the checks a layout directory adds. Reading and writing files is the command's job.
 
 use crate::diagnostics::{code, Diagnostic, LineIndex};
+use crate::settings::LoadSettings;
 use gram_frame::lower;
 use gram_value::Value;
 
@@ -262,6 +263,16 @@ pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
             code::LAYOUT_ROOT,
             format!("the root file has no `partition`; this tool knows only `{PARTITION_RULE}`"),
         )),
+    }
+    // The other keys are the graph's header record (ADR-024 section 2.4): their values follow
+    // the rules of any file's record. The kind is the layout's, which no graph file may have.
+    // A root with a syntax error reports that where it is read as a file.
+    if let Ok(plan) = crate::read::read(bytes, &LoadSettings::default()) {
+        out.extend(
+            plan.diagnostics.into_iter().filter(|d| {
+                d.is_error() && d.code != code::FILE_KIND && d.code.starts_with("value.")
+            }),
+        );
     }
     // The root file holds no elements.
     if low.frame.rows().len() > 1 {

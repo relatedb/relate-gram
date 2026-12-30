@@ -203,10 +203,21 @@ fn the_header_keys_of_a_layout_root_follow_the_value_rules() {
         "{kind: \"composite-property-graph\", files: 1, partition: \"sha256\", v: {k: 1}}\n",
     );
     put(&d, "g/p0.gram", "(a {})\n");
-    let o = run(&d, &["merge", "g"]);
-    assert_eq!(o.status.code(), Some(1));
-    assert!(text(&o.stderr).contains("value.map"), "{}", text(&o.stderr));
-    assert!(o.stdout.is_empty());
+    for args in [
+        vec!["check", "g"],
+        vec!["check", "--join", "g"],
+        vec!["load", "g", "--db", "db"],
+        vec!["normalize", "g"],
+        vec!["merge", "g"],
+        vec!["sum", "g"],
+        vec!["part", "g", "-o", "out"],
+        vec!["identify", "g"],
+    ] {
+        let o = run(&d, &args);
+        assert_ne!(o.status.code(), Some(0), "{args:?}");
+        assert!(text(&o.stderr).contains("value.map"), "{args:?}");
+    }
+    assert!(!d.join("out").exists());
 }
 
 #[test]

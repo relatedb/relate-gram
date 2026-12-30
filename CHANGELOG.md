@@ -19,6 +19,7 @@ command line or the library interface.
 
 ### Changed
 
+- A layout directory whose `root.gram` has a key with a value outside the value rules, such as a nested map, is refused; before, `check` and `load` accepted it with a warning.
 - `check --join` and `check DIR` refuse a second header record, which they accepted before although `load` failed on it.
 - `export --dir` names `--identity property --node-id-property NAME` and `identify` in its error for elements that have no identifier.
 - New dependency `getrandom` (the writer prefix is drawn from the operating system's random source).

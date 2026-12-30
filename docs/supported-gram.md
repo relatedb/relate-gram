@@ -161,6 +161,10 @@ These are the codes `check`, `load`, `normalize`, `sum`, `merge` and `part` repo
 
 ### Layout directories
 
+A `root.gram` may hold more keys than the three that describe the layout: they are the header record of the graph,
+and their values follow the same rules as any record, so `v: {k: 1}` is `value.map` in every command that reads the
+directory.
+
 `relate-gram export --db PATH --dir DIR [--files N]` writes a graph as a directory (ADR-022): `root.gram` (the
 record `kind: composite-property-graph`, `files`, `partition: sha256`), one multiline partition file for each
 partition that has elements (`p000.gram` to `pfff.gram` for the default 4,096), and a `.gitignore` for the files

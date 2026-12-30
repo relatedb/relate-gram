@@ -144,24 +144,6 @@ fn read<'a>(
                     }),
             );
             held = Some(root.name.to_string());
-            // The header keys of the root are held to the value rules of any file's record.
-            // Its kind is the layout's, which is not one a graph file may have.
-            if let Err(m) = crate::read::read(root.bytes, settings) {
-                out.extend(m.diagnostics.into_iter().map(|d| SetDiagnostic {
-                    input: index,
-                    diagnostic: d,
-                }));
-            } else if let Ok(plan) = crate::read::read(root.bytes, settings) {
-                out.extend(
-                    plan.diagnostics
-                        .into_iter()
-                        .filter(|d| d.is_error() && d.code != code::FILE_KIND)
-                        .map(|d| SetDiagnostic {
-                            input: index,
-                            diagnostic: d,
-                        }),
-                );
-            }
             let mut props = layout::root_header(root.bytes);
             if !props.is_empty() {
                 props.push(("kind".to_string(), Value::String("property-graph".into())));

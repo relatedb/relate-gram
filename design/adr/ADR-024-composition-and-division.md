@@ -101,7 +101,7 @@ Hashing is the only scheme. The root file's `partition: sha256` names it, so ano
 
 - A node with an identifier, and every relationship from it, go to the partition of its identifier.
 - **Anonymous nodes go to partition 0.** A relationship that touches an anonymous node is written with that node, since nothing else can refer to it; a chain of relationships through anonymous nodes stays together. An anonymous relationship between identified nodes goes with its start node.
-- The header record's keys other than `kind` are written in `root.gram` beside `files` and `partition`. An input header that uses either of those two keys is an error.
+- The header record's keys other than `kind` are written in `root.gram` beside `files` and `partition`. An input header that uses either of those two keys is an error. Their values follow the rules of any header record, and every command that reads a layout directory refuses a value that breaks them.
 
 Read as an input to any of the three commands, a layout directory contributes a header record only when `root.gram` has keys beyond `kind`, `files` and `partition`: those keys and `kind: property-graph`. So `merge DIR` gives back the graph that `part` was given, header included.
 
