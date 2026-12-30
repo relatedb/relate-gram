@@ -112,6 +112,6 @@ test("strings hide arrows and octals", () => {
 });
 
 test("every code of the table is declared", () => {
-  assert.equal(new Set(Object.values(Code)).size, 47);
+  assert.equal(new Set(Object.values(Code)).size, 53);
   for (const [, code] of REJECTED) assert.ok(Object.values(Code).includes(code as never), code);
 });

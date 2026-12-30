@@ -267,3 +267,19 @@ fn a_reserved_key_in_a_layout_root_is_refused_as_in_any_file() {
         );
     }
 }
+
+#[test]
+fn a_root_file_that_does_not_parse_is_an_error() {
+    use relate_gram::compose::{merge, Source};
+    let root = b"{kind: composite-property-graph, files: 4, partition: sha256}\n(a\n";
+    let source = Source {
+        files: Vec::new(),
+        root: Some(relate_gram::Input {
+            name: "root.gram",
+            bytes: root,
+        }),
+    };
+    let done = merge(&[source], &Default::default()).unwrap();
+    assert!(done.has_errors());
+    assert!(done.text.is_none());
+}

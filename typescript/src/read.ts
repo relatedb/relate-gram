@@ -7,7 +7,7 @@
  * lowered to a frame and the Relate profile applied.
  */
 
-import type { Frame } from "@gram-data/frame";
+import type { Frame, LoweredWithProvenance } from "@gram-data/frame";
 import { Code, Diagnostic, LineIndex } from "./diagnostics.ts";
 import { build, Source, startsWithBom, type LoadPlan } from "./profile.ts";
 import { resolveLoadSettings, type LoadSettings } from "./settings.ts";
@@ -68,6 +68,15 @@ export function invalidUtf8(data: Uint8Array): { start: number; length: number }
 
 /** Read gram text and apply the profile. Throws `Malformed` for bad UTF-8 or a syntax error. */
 export function read(frame: Frame, source: string | Uint8Array, settings: LoadSettings = {}): LoadPlan {
+  return readLowered(frame, source, settings).plan;
+}
+
+/** As `read`, with the lowering the plan was built from. */
+export function readLowered(
+  frame: Frame,
+  source: string | Uint8Array,
+  settings: LoadSettings = {},
+): { plan: LoadPlan; lowered: LoweredWithProvenance } {
   const s = resolveLoadSettings(settings);
   const data = typeof source === "string" ? ENCODER.encode(source) : source;
   const base = startsWithBom(data) ? BOM_LENGTH : 0;
@@ -90,5 +99,5 @@ export function read(frame: Frame, source: string | Uint8Array, settings: LoadSe
     syntax.sort((a, b) => (a.span?.start ?? Infinity) - (b.span?.start ?? Infinity));
     throw new Malformed(syntax.slice(0, s.maxDiagnostics), syntax.length);
   }
-  return build(lowered, new Source(data), s);
+  return { plan: build(lowered, new Source(data), s), lowered };
 }

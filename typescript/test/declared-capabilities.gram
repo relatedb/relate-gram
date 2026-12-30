@@ -4,6 +4,3 @@
 (:Capability {name: "annotations", supported: false, reason: "the TypeScript package follows the Rust crate to the annotations extension in its own spec (ADR-019)"})
 (:Capability {name: "multiline-form", supported: false, reason: "the package follows the Rust crate to the multiline form in its own spec (ADR-021)"})
 (:Capability {name: "identify", supported: false, reason: "the package follows the Rust crate to the identify command in its own spec (ADR-023 section 2.9)"})
-(:Capability {name: "sum", supported: false, reason: "the package follows the Rust crate to the composition commands in its own spec (ADR-024 section 2.6)"})
-(:Capability {name: "merge", supported: false, reason: "the package follows the Rust crate to the composition commands in its own spec (ADR-024 section 2.6)"})
-(:Capability {name: "part", supported: false, reason: "the package follows the Rust crate to the composition commands in its own spec (ADR-024 section 2.6)"})

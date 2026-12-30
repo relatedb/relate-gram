@@ -1,7 +1,7 @@
 // Capabilities decide which cases apply (ADR-015 section 2.6; port of capabilities.rs).
 //
 // The probes come from `conformance/capabilities.gram` and run at start-up; a declared file may only
-// remove one. The package declares check, load and export, not fix.
+// remove one. The package declares check, load, export, sum, merge and part, not fix.
 import { Database } from "@relate/relate";
 import { textOf, type Case } from "./case.ts";
 import * as db from "./db.ts";
