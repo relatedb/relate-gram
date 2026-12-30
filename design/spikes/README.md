@@ -75,3 +75,4 @@ into the RFC rather than copied verbatim.
 | [SPIKE-019](SPIKE-019-prefix-partitions/SPIKE.md) | Prefix Partitions - One Layout at Several Granularities | done | RFC-009 |
 | [SPIKE-020](SPIKE-020-identifiers-and-partitions/SPIKE.md) | Identifiers and Partitions - How an Identifier Becomes a File | done | RFC-009 |
 | [SPIKE-021](SPIKE-021-scaling-the-layout/SPIKE.md) | Scaling the Layout - 1 Million and 10 Million Elements | done | RFC-009 |
+| [SPIKE-022](SPIKE-022-shared-core/SPIKE.md) | A Shared Rust Core for the Language Packages | done | RFC-005 |

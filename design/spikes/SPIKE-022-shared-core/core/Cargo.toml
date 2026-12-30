@@ -1,0 +1,11 @@
+[package]
+name = "gram-core"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+thiserror = "2"
+gram-value = "0.2"
+gram-frame = "=0.1.10"
+getrandom = "0.3"

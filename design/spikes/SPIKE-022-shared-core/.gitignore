@@ -1,0 +1,5 @@
+target/
+*.node
+*.so
+bench/data/
+*.wasm
