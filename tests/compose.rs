@@ -244,3 +244,23 @@ fn renaming_takes_the_next_free_counter_past_a_run_of_taken_ones() {
     assert!(!out.contains("x#3999"));
     ok(&run(&d, &["check", "--join", "out.gram"]));
 }
+
+#[test]
+fn a_reserved_key_in_a_layout_root_is_refused_as_in_any_file() {
+    let d = scratch("root-keys");
+    put(
+        &d,
+        "g/root.gram",
+        "{kind: \"composite-property-graph\", files: 1, partition: \"sha256\", `@x`: 1}\n",
+    );
+    put(&d, "g/p0.gram", "(a {})\n");
+    for args in [vec!["check", "g"], vec!["merge", "g"]] {
+        let o = run(&d, &args);
+        assert_eq!(o.status.code(), Some(1), "{args:?}");
+        assert!(
+            text(&o.stderr).contains("key.reserved"),
+            "{}",
+            text(&o.stderr)
+        );
+    }
+}

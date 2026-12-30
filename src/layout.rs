@@ -269,9 +269,9 @@ pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
     // A root with a syntax error reports that where it is read as a file.
     if let Ok(plan) = crate::read::read(bytes, &LoadSettings::default()) {
         out.extend(
-            plan.diagnostics.into_iter().filter(|d| {
-                d.is_error() && d.code != code::FILE_KIND && d.code.starts_with("value.")
-            }),
+            plan.diagnostics
+                .into_iter()
+                .filter(|d| d.is_error() && d.code != code::FILE_KIND),
         );
     }
     // The root file holds no elements.
