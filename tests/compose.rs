@@ -179,3 +179,57 @@ fn options_that_do_not_apply_are_usage_errors() {
         assert_eq!(run(&d, &args).status.code(), Some(2), "{args:?}");
     }
 }
+
+#[test]
+fn a_header_after_a_documentation_comment_is_found() {
+    let d = scratch("doc-comment");
+    put(&d, "g/a.gram", "(a {})\n");
+    put(
+        &d,
+        "g/b.gram",
+        "/** the graph */\n// about\n{name: \"late\"}\n(b {})\n",
+    );
+    ok(&run(&d, &["check", "g"]));
+    ok(&run(&d, &["load", "g", "--db", "db"]));
+    ok(&run(&d, &["normalize", "g"]));
+}
+
+#[test]
+fn the_header_keys_of_a_layout_root_follow_the_value_rules() {
+    let d = scratch("root-values");
+    put(
+        &d,
+        "g/root.gram",
+        "{kind: \"composite-property-graph\", files: 1, partition: \"sha256\", v: {k: 1}}\n",
+    );
+    put(&d, "g/p0.gram", "(a {})\n");
+    let o = run(&d, &["merge", "g"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(text(&o.stderr).contains("value.map"), "{}", text(&o.stderr));
+    assert!(o.stdout.is_empty());
+}
+
+#[test]
+fn part_refuses_a_count_that_is_not_a_power_of_two() {
+    use relate_gram::compose::{part, Source};
+    let source = Source {
+        files: vec![relate_gram::strict::Input {
+            name: "g.gram",
+            bytes: b"(a {})\n",
+        }],
+        root: None,
+    };
+    assert!(part(&source, &Default::default(), 3).is_err());
+}
+
+#[test]
+fn renaming_takes_the_next_free_counter_past_a_run_of_taken_ones() {
+    let d = scratch("counters");
+    let run_of: String = (2..2000).map(|n| format!("(`x#{n}` {{}})\n")).collect();
+    put(&d, "a.gram", &format!("(x {{}})\n{run_of}"));
+    ok(&run(&d, &["sum", "a.gram", "a.gram", "-o", "out.gram"]));
+    let out = read(&d, "out.gram");
+    assert!(out.contains("(`x#3998` {})"), "the last new name");
+    assert!(!out.contains("x#3999"));
+    ok(&run(&d, &["check", "--join", "out.gram"]));
+}

@@ -66,16 +66,28 @@ struct Read {
 }
 
 /// The files of all inputs, for messages and positions.
+#[derive(Default)]
 struct Files<'a> {
     all: Vec<Input<'a>>,
+    /// The line index of each file and the length of its byte order mark, built once: a file
+    /// can have as many diagnostics as it has elements.
+    lines: Vec<(LineIndex, usize)>,
 }
 
-impl Files<'_> {
+impl<'a> Files<'a> {
+    fn push(&mut self, file: Input<'a>) {
+        let body = file
+            .bytes
+            .strip_prefix(&[0xEF, 0xBB, 0xBF][..])
+            .unwrap_or(file.bytes);
+        let base = file.bytes.len() - body.len();
+        self.lines.push((LineIndex::new(body, base), base));
+        self.all.push(file);
+    }
+
     fn span(&self, p: Place) -> Span {
-        let bytes = self.all[p.file].bytes;
-        let body = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
-        let base = bytes.len() - body.len();
-        LineIndex::new(body, base).span(p.at.0.saturating_sub(base), p.at.1.saturating_sub(base))
+        let (index, base) = &self.lines[p.file];
+        index.span(p.at.0.saturating_sub(*base), p.at.1.saturating_sub(*base))
     }
 
     fn at(&self, p: Place) -> String {
@@ -112,7 +124,7 @@ fn read<'a>(
     settings: &LoadSettings,
     open: bool,
 ) -> Result<(Files<'a>, Vec<Read>, Vec<SetDiagnostic>), String> {
-    let mut files = Files { all: Vec::new() };
+    let mut files = Files::default();
     let mut out: Vec<SetDiagnostic> = Vec::new();
     let mut read: Vec<Read> = Vec::new();
     for source in sources {
@@ -120,7 +132,7 @@ fn read<'a>(
         let mut held: Option<String> = None;
         if let Some(root) = source.root {
             let index = files.all.len();
-            files.all.push(root);
+            files.push(root);
             let (_, diags) = layout::check_root(root.bytes);
             out.extend(
                 diags
@@ -132,6 +144,24 @@ fn read<'a>(
                     }),
             );
             held = Some(root.name.to_string());
+            // The header keys of the root are held to the value rules of any file's record.
+            // Its kind is the layout's, which is not one a graph file may have.
+            if let Err(m) = crate::read::read(root.bytes, settings) {
+                out.extend(m.diagnostics.into_iter().map(|d| SetDiagnostic {
+                    input: index,
+                    diagnostic: d,
+                }));
+            } else if let Ok(plan) = crate::read::read(root.bytes, settings) {
+                out.extend(
+                    plan.diagnostics
+                        .into_iter()
+                        .filter(|d| d.is_error() && d.code != code::FILE_KIND)
+                        .map(|d| SetDiagnostic {
+                            input: index,
+                            diagnostic: d,
+                        }),
+                );
+            }
             let mut props = layout::root_header(root.bytes);
             if !props.is_empty() {
                 props.push(("kind".to_string(), Value::String("property-graph".into())));
@@ -145,7 +175,7 @@ fn read<'a>(
             }
         }
         let first = files.all.len();
-        files.all.extend(source.files.iter().copied());
+        source.files.iter().for_each(|f| files.push(*f));
         let mut units: Vec<(usize, Unit)> = Vec::new();
         let mut failures: Vec<SetDiagnostic> = Vec::new();
         let report = check_set_with(
@@ -263,17 +293,62 @@ fn identifiers<'a>(file: usize, u: &'a Unit, f: &mut dyn FnMut(&'a str, Place, b
 
 // ---- sum: renaming ----------------------------------------------------------------------------
 
-/// `name#7` gives `("name", 7)`; anything else is the whole identifier and 1.
-fn counter(id: &str) -> (&str, u64) {
+/// `name#7` gives `("name", Some("7"))`; anything else is the whole identifier and no counter.
+/// The digits are kept as text, so a counter has no largest value.
+fn counter(id: &str) -> (&str, Option<&str>) {
     if let Some((base, digits)) = id.rsplit_once('#') {
-        let plain = !digits.starts_with('0') && digits.bytes().all(|b| b.is_ascii_digit());
-        if let (true, Ok(n)) = (plain, digits.parse::<u64>()) {
-            if n >= 2 {
-                return (base, n);
-            }
+        let number = !digits.is_empty()
+            && !digits.starts_with('0')
+            && digits != "1"
+            && digits.bytes().all(|b| b.is_ascii_digit());
+        if number {
+            return (base, Some(digits));
         }
     }
-    (id, 1)
+    (id, None)
+}
+
+/// The number after `digits`, in decimal.
+fn next_number(digits: &str) -> String {
+    let nines = digits.len() - digits.trim_end_matches('9').len();
+    let head = &digits[..digits.len() - nines];
+    let mut out = match head.as_bytes().last() {
+        Some(last) => format!("{}{}", &head[..head.len() - 1], (last + 1) as char),
+        None => "1".to_string(),
+    };
+    out.extend(std::iter::repeat_n('0', nines));
+    out
+}
+
+/// Free counters. For each base, a number known to be taken points at a later one to try, so
+/// that a run of taken numbers is walked once and not once for every collision.
+#[derive(Default)]
+struct Counters(HashMap<String, HashMap<String, String>>);
+
+impl Counters {
+    /// The first `base#n` after the number `after` that is not taken.
+    fn free(&mut self, base: &str, after: &str, taken: &HashSet<String>) -> String {
+        let skip = self.0.entry(base.to_string()).or_default();
+        let mut n = next_number(after);
+        let mut walked = Vec::new();
+        let found = loop {
+            if let Some(later) = skip.get(&n) {
+                let later = later.clone();
+                walked.push(std::mem::replace(&mut n, later));
+                continue;
+            }
+            let candidate = format!("{base}#{n}");
+            if !taken.contains(&candidate) {
+                break candidate;
+            }
+            let later = next_number(&n);
+            walked.push(std::mem::replace(&mut n, later));
+        };
+        for w in walked {
+            skip.insert(w, n.clone());
+        }
+        found
+    }
 }
 
 fn rename_unit(u: &mut Unit, names: &HashMap<String, String>) {
@@ -313,6 +388,7 @@ fn rename(files: &Files, read: &mut [Read], out: &mut Vec<SetDiagnostic>) -> usi
     let originals = taken.clone();
     let mut earlier: HashSet<String> = HashSet::new();
     let mut renamed = 0;
+    let mut counters = Counters::default();
     for input in read.iter_mut() {
         // In byte order, so that a node is named before the relationships that start at it.
         let mut ids: BTreeMap<String, Place> = BTreeMap::new();
@@ -345,11 +421,8 @@ fn rename(files: &Files, read: &mut [Read], out: &mut Vec<SetDiagnostic>) -> usi
                 wanted
             } else {
                 let (base, n) = counter(&wanted);
-                let free = (n + 1..)
-                    .map(|m| format!("{base}#{m}"))
-                    .find(|c| !taken.contains(c))
-                    .unwrap_or_default();
-                if n >= 2 && !originals.contains(base) {
+                let free = counters.free(base, n.unwrap_or("1"), &taken);
+                if n.is_some() && !originals.contains(base) {
                     out.push(files.warning(
                         *at,
                         code::ID_COUNTER_WITHOUT_BASE,
@@ -399,8 +472,9 @@ struct Rel {
 struct Graph {
     nodes: BTreeMap<String, Node>,
     rels: BTreeMap<String, Rel>,
-    /// Identified relationships of chains through anonymous nodes, with their input.
-    chained: HashMap<String, (usize, Place)>,
+    /// Identified relationships of chains through anonymous nodes: their input, their place
+    /// and whether the chain defines them.
+    chained: BTreeMap<String, (usize, Place, bool)>,
     /// The first place each node identifier appears.
     mentions: BTreeMap<String, Place>,
     /// Identifiers of nodes written as statements of their own.
@@ -457,7 +531,7 @@ impl Graph {
     ) {
         let id = hop.id.clone().unwrap_or_default();
         let defined = hop.ty.is_some();
-        if let Some(&(from, first)) = self.chained.get(&id) {
+        if let Some(&(from, first, _)) = self.chained.get(&id) {
             if from != input {
                 out.push(endpoints_differ(files, at, &id, first));
                 return;
@@ -578,14 +652,15 @@ impl Graph {
             let other = self
                 .chained
                 .get(id)
-                .copied()
+                .map(|&(from, first, _)| (from, first))
                 .or_else(|| self.rels.get(id).map(|r| (r.input, r.at)));
             match other {
                 Some((from, first)) if from != input => {
                     out.push(endpoints_differ(files, at, id, first))
                 }
                 _ => {
-                    self.chained.insert(id.clone(), (input, at));
+                    let have = self.chained.entry(id.clone()).or_insert((input, at, false));
+                    have.2 |= h.ty.is_some();
                 }
             }
         }
@@ -602,10 +677,16 @@ impl Graph {
                 ));
             }
         }
-        for (id, r) in &self.rels {
-            if !r.defined {
+        let single = self.rels.iter().map(|(id, r)| (id, r.at, r.defined));
+        let chained = self
+            .chained
+            .iter()
+            .filter(|(id, _)| !self.rels.contains_key(*id))
+            .map(|(id, &(_, at, defined))| (id, at, defined));
+        for (id, at, defined) in single.chain(chained) {
+            if !defined {
                 out.push(files.warning(
-                    r.at,
+                    at,
                     code::ID_REL_NEVER_DEFINED,
                     format!("the relationship `{id}` is referenced but no input defines it"),
                 ));
@@ -799,7 +880,9 @@ pub fn merge(sources: &[Source], settings: &LoadSettings) -> Result<Composed, St
 
 /// The partition of a unit (ADR-024 section 2.4).
 fn partition(u: &Unit, files: u32) -> u32 {
-    let of = |id: Option<&str>| id.map_or(0, |id| layout::partition_of_identifier(id, files));
+    // The key is the node's identifier, whole: `~` separates a key from a suffix only in the
+    // identifier of a relationship.
+    let of = |id: Option<&str>| id.map_or(0, |id| layout::partition_of(id, files));
     match u {
         Unit::Node(n) => of(n.id.as_deref()),
         Unit::Chain { start, hops } => {
@@ -816,6 +899,12 @@ fn partition(u: &Unit, files: u32) -> u32 {
 
 /// One input as a layout directory of `count` partition files.
 pub fn part(source: &Source, settings: &LoadSettings, count: u32) -> Result<Composed, String> {
+    if !layout::valid_files(u64::from(count)) {
+        return Err(format!(
+            "the number of files must be a power of two from 1 to {}",
+            layout::MAX_FILES
+        ));
+    }
     let (files, read, mut out) = read(std::slice::from_ref(source), settings, false)?;
     let mut result = Composed::default();
     if !out.iter().any(|d| d.diagnostic.is_error()) {

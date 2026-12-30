@@ -231,11 +231,15 @@ fn record_range(bytes: &[u8]) -> Option<std::ops::Range<usize>> {
     let mut rest = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(bytes);
     loop {
         rest = rest.trim_ascii_start();
-        if !rest.starts_with(b"//") {
+        if rest.starts_with(b"//") {
+            let end = rest.iter().position(|b| *b == b'\n').unwrap_or(rest.len());
+            rest = &rest[end..];
+        } else if rest.starts_with(b"/**") {
+            let end = rest[3..].windows(2).position(|w| w == b"*/")?;
+            rest = &rest[3 + end + 2..];
+        } else {
             break;
         }
-        let end = rest.iter().position(|b| *b == b'\n').unwrap_or(rest.len());
-        rest = &rest[end..];
     }
     if !rest.starts_with(b"{") {
         return None;
