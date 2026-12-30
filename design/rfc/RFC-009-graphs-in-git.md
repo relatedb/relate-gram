@@ -11,6 +11,8 @@ adrs: [ADR-020, ADR-021, ADR-022, ADR-023, ADR-024]
 > Amended 2026-12-29 (sections 3.2, 3.3, 5.1, 5.5, 5.8, 6.12, 7): combining and dividing graphs are stated as three operations, `sum`, `merge` and `partition`.
 >
 > Amended 2026-12-29 (sections 3.2, 7.19 to 7.22): `merge` combines differing definitions of one element instead of reporting them, and ADR-024 answers the open questions on the three operations.
+>
+> Amended 2026-12-29 (sections 3.3, 3.6, the R8 criterion, the introduction of 5, 5.4, 5.7, 5.8 and 7.4): wording only. "Canonical" gives way to the format names of ADR-021's amendment.
 
 ## 1. Summary
 

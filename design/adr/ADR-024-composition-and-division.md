@@ -45,7 +45,7 @@ Two graphs are equal when their multiline text is the same, comments and the hea
 - An `INPUT` is a file, `-` (at most once) or a directory, as for `check --join` (ADR-020). A directory is **one** input, so nothing depends on the order of the files inside it.
 - Each input is read alone under the existing rules, including one definition per identifier. Combining definitions happens only across inputs. `merge` also holds back the errors for unresolved references until the inputs are combined (section 2.3).
 - The files of a directory that is not a layout directory may each open with a header record. Records that are equal once `kind` is left out count as one. Records that differ are an error (`header.conflict`, new) naming both files, since the files have no order that could decide between them.
-- The **join rules** (ADR-020) are what `check --join` enforces: every reference is defined, no identifier is defined twice, an identifier names a node or a relationship but not both, and a relationship keeps its end nodes.
+- The **join rules** (ADR-020) are what `check --join` enforces: every reference is defined, no identifier is defined twice, an identifier names a node or a relationship but not both, and a relationship keeps its end nodes. `part` holds its input to all of them. `sum` and `merge` keep them within an input, and across inputs a shared identifier is renamed (section 2.2) or combined (section 2.3).
 - `sum` and `merge` write the multiline form to standard output or `-o FILE`. All three commands write all of their result or nothing.
 - Exit status and diagnostics follow ADR-009. Every error about two inputs names both, with line and column.
 - `--node-id-property` and `--relationship-id-property` are usage errors, as under `check --join`. So is `--extension`: how annotations combine is not decided.
@@ -61,7 +61,7 @@ Every element of every input is an element of the result. Each input must be clo
 3. A later input's use of it gets a counter: `ada` becomes `ada#2`, or the next number that is unused. An identifier that already ends in a counter (`#` and a number of 2 or more, without a leading zero) has it incremented: a colliding `ada#2` becomes `ada#3`, never `ada#2#2`.
 
    An incremented identifier whose unsuffixed form is in no input is reported as a warning (`id.counter-without-base`, new): the number may belong to the name, as in `issue#42`, which becomes `issue#43`.
-4. A relationship identifier of the storage form `source~suffix` (ADR-023), where `source` is its start node's identifier, takes the start node's new identifier: `ada~k1` becomes `ada#2~k1`, whether or not it collided. If that is taken, the counter goes on the end.
+4. A relationship identifier of the storage form `source~suffix` (ADR-023), where `source` is its start node's identifier, takes the start node's new identifier: `ada~k1` becomes `ada#2~k1`, whether or not it collided. If that is taken, the whole new identifier is a colliding one under rule 3: `ada#2~k1#2`, or the next number that is unused.
 5. References within the input follow their element. Property values, labels and types are not rewritten.
 
 Nodes and relationships share the identifier space, so a node in one input and a relationship in another with the same identifier is a collision to rename, not an error. Old identifiers are not recorded: resolving which elements are the same entity rests on their content and context. Anonymous elements need no renaming.
@@ -87,7 +87,7 @@ Elements with the same identifier are one element. Its definitions are combined 
 
 A reference adds nothing. A label or property cannot be removed by leaving it out. Anonymous elements are never combined, however alike they look. An anonymous end node matches no other, so an identified relationship that has one, defined in two inputs, is `id.endpoints-differ`, even for `merge(A, A)`. The header record is combined by the property rule: union of keys, later values winning.
 
-Two things cannot be combined and are errors: one identifier used for a node and for a relationship (`id.kind-conflict`), and one relationship identifier with different start or end nodes (`id.endpoints-differ`).
+Two things cannot be combined and are errors: one identifier used for a node and for a relationship (`id.kind-conflict`), and one relationship identifier with different start or end nodes (`id.endpoints-differ`). The end nodes are part of which relationship it is, and the start node decides its partition (ADR-023). The type is one of its attributes, so a later one replaces it.
 
 An input need not be closed, so that some of the parts of a graph can be merged. As under `check --join` (ADR-020, section 2.2), a relationship referred to in one input and defined in another is valid, so `id.rel-never-defined` is decided after the inputs are combined. A reference to a node or a relationship that no input defines stays a reference in the result and is a warning (`id.undefined-reference` for a node, `id.rel-never-defined` for a relationship). A result that holds an undefined relationship fails `check` until its definition is merged in.
 
@@ -137,10 +137,11 @@ The Rust crate comes first, over the graph model that `normalize` and `identify`
 - `merge` is not git's line merge and uses no merge base.
 - A `sum` result spells renamed identifiers in backticks, since `#` is not an unquoted symbol character in gram.
 - A layout made from a graph with anonymous elements is readable and fails the storage check.
+- In such a layout every anonymous node is in partition 0, one file, so changes to them from different branches meet in one file and conflict where they touch neighbouring lines. Identified elements are spread over the partitions; running `identify` first does the same for these.
 - All three hold their inputs in memory, within the 100,000-element band of RFC-009.
 - A number after `#` that is part of a name is incremented like a counter. The warning is the only sign.
 - `header.conflict`, `header.type-conflict` and `id.counter-without-base` need rows in `docs/supported-gram.md` and fix decisions (ADR-010, section 4).
-- This amends ADR-022 (anonymous placement, header keys in the root file) and ADR-020 (what a layout directory's root file contributes as an input), and RFC-009 section 3.2.
+- This amends ADR-022 (anonymous placement, header keys in the root file) and ADR-020 (what a layout directory's root file contributes as an input), and RFC-009 section 3.2 (and RFC-009 takes the format names of ADR-021 throughout).
 - Not covered: other partitioning schemes, `--extension`, and whether `normalize` carries a layout's header keys.
 
 ## 5. Related
