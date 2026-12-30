@@ -9,6 +9,10 @@ created: 2026-12-20
 # ADR-020: The Strict Check
 
 > Amended 2026-12-23: plain `check` no longer prints `id.reference-only` (ADR-001, section 2.3); `load` does, and the strict check reports the case as `id.undefined-reference`.
+>
+> Amendment proposed by ADR-024, in force when that decision is accepted: as an input to `sum`, `merge` or `part`, a layout directory's root file also contributes its other record keys as the graph's header record.
+>
+> Amended 2026-12-30 (section 8, not yet implemented): a graph read from several files has one header record. A second one is an error that says how to repair it.
 
 ## 1. Context
 
@@ -155,7 +159,41 @@ Rejected alternatives:
 
 Consequences: a graph in the storage profile that is not a layout directory (a single file, say) is held to the join rules only; keeping it as a layout directory with `--files 1` brings the identifier-shape rules. The library function (`check_set`) is unchanged: the command chooses the inputs and the rules. The command gains directory inputs when the layout is built; today a directory without `--join` is an error.
 
-## 8. Related
+## 8. Amendment: one header record (2026-12-30)
+
+A gram file may open with a **header record**, a `{...}` before its first element that describes the graph as a whole. This decision was made without saying what several of them mean when files are read as one graph. `check --join` accepts them, while `load` and `normalize` of a directory, which join the files into one text, fail with a bare syntax error as soon as a file after the first has one.
+
+**A graph read from several files has at most one header record.** A second one is the error `file.duplicate-record` (new), at the second record, naming the position of the first.
+
+- **No exceptions.** Records that are identical, and records that hold only `kind`, count like any other. This is the rule for a node or a relationship defined twice (section 2.2) applied to the graph's own definition.
+- **Where it applies.** Wherever files are read as one graph: a directory input of any command, and the inputs of `check --join`. Files checked one at a time are unaffected.
+- **Which file.** The one record may be in any file of a directory, and every command reads it from there. In a layout directory it is the record of `root.gram` (section 6), so a record in any other file is a second one.
+- **Other diagnostics.** The record that is read keeps the diagnostics it has now (`file.kind`, `file.record-not-stored`).
+
+**The message says how to repair the graph, with commands where they exist.** It names both files and states that one of the records has to go. It then writes out, with the user's own file paths, the commands that do the repair:
+
+- `relate-gram merge FILE... -o graph.gram` combines the files into one, records included, with the later file winning (ADR-024, section 2.3). The files are listed one by one, in the order they were read, since a directory given as one input is held to this rule. The message says that the order decides which value wins, and that comments are lost.
+- `relate-gram part graph.gram -o NEWDIR` turns the result back into a directory, with the record in `root.gram`. It is offered when the input was a directory.
+- `relate-gram identify graph.gram -o graph.gram` comes between the two when some element has no identifier, which a layout directory needs (ADR-023).
+
+The message names only commands the running binary has. No present command removes or combines records (`fix` takes one file), so until ADR-024's commands ship the message says to delete the extra record by hand.
+
+The diagnostic has no automatic fix (ADR-010, section 4): which values to keep is the author's decision.
+
+Rejected alternatives:
+
+- **Records that are equal once `kind` is left out count as one.** It adds a comparison to `load` and `check` to accept what the author can remove.
+- **The later file wins, or values accumulate into lists.** `load` and `check` would be choosing a header. Choosing is what `merge` and `sum` are for, where the user asks for it.
+- **The record must be in the first file.** Renaming a file would change whether a graph loads.
+
+Consequences:
+
+- Every directory that loads today still does, since only a record in the first file loads now. `check` and `check --join` begin to refuse directories and inputs they accept today.
+- Files that each open with `{kind: "property-graph"}`, valid alone, cannot be read as one graph until all but one record is removed.
+- A second record inside one file stays a syntax error, as when two such files are joined with `cat`.
+- `file.duplicate-record` needs a row in `docs/supported-gram.md` and conformance coverage as far as a multi-input case allows (ADR-015). The Python and TypeScript packages get it with their directory and join support.
+
+## 9. Related
 
 - RFCs: RFC-009. Resolves its question 7.13 (a relationship's type is part of its definition, not its identity) and the strict-check item of its section 5.8. Leaves open the case in 2.4 and the divided-piece case in goal G3.
 - Builds on: ADR-001 (identity and definition rules), ADR-009 (the command and its exit status), ADR-010 (fixes).
