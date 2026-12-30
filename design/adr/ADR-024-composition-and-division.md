@@ -115,6 +115,8 @@ A directory that holds anonymous elements does not meet the **storage profile** 
 
 ### 2.6 Implementation order and ports
 
+The implementation includes the one-header-record rule of ADR-020 (section 8): `load`, `check` and `normalize` report `file.duplicate-record`, and once these commands exist its message names them.
+
 The Rust crate comes first, over the graph model that `normalize` and `identify` already use. The conformance collection (ADR-015) gets `sum`, `merge` and `part` cases, which the Python and TypeScript packages declare unsupported until their ports. Demos 12 and 14 gain the half that uses the commands.
 
 ## 3. Alternatives Considered
