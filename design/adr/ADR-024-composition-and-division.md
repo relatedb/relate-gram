@@ -44,7 +44,7 @@ Two graphs are equal when their multiline text is the same, comments and the hea
 
 - An `INPUT` is a file, `-` (at most once) or a directory, as for `check --join` (ADR-020). A directory is **one** input, so nothing depends on the order of the files inside it.
 - Each input is read alone under the existing rules, including one definition per identifier. Combining definitions happens only across inputs. `merge` also holds back the errors for unresolved references until the inputs are combined (section 2.3).
-- The files of a directory that is not a layout directory may each open with a header record. Records that are equal once `kind` is left out count as one. Records that differ are an error (`header.conflict`, new) naming both files, since the files have no order that could decide between them.
+- A directory input has at most one header record (ADR-020, section 8). Records are combined only across inputs.
 - The **join rules** (ADR-020) are what `check --join` enforces: every reference is defined, no identifier is defined twice, an identifier names a node or a relationship but not both, and a relationship keeps its end nodes. `part` holds its input to all of them. `sum` and `merge` keep them within an input, and across inputs a shared identifier is renamed (section 2.2) or combined (section 2.3).
 - `sum` and `merge` write the multiline form to standard output or `-o FILE`. All three commands write all of their result or nothing.
 - Exit status and diagnostics follow ADR-009. Every error about two inputs names both, with line and column.
@@ -140,7 +140,7 @@ The Rust crate comes first, over the graph model that `normalize` and `identify`
 - In such a layout every anonymous node is in partition 0, one file, so changes to them from different branches meet in one file and conflict where they touch neighbouring lines. Identified elements are spread over the partitions; running `identify` first does the same for these.
 - All three hold their inputs in memory, within the 100,000-element band of RFC-009.
 - A number after `#` that is part of a name is incremented like a counter. The warning is the only sign.
-- `header.conflict`, `header.type-conflict` and `id.counter-without-base` need rows in `docs/supported-gram.md` and fix decisions (ADR-010, section 4).
+- `header.type-conflict` and `id.counter-without-base` need rows in `docs/supported-gram.md` and fix decisions (ADR-010, section 4).
 - This amends ADR-022 (anonymous placement, header keys in the root file) and ADR-020 (what a layout directory's root file contributes as an input), and RFC-009 section 3.2 (and RFC-009 takes the format names of ADR-021 throughout).
 - Not covered: other partitioning schemes, `--extension`, and whether `normalize` carries a layout's header keys.
 
