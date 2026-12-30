@@ -1,6 +1,6 @@
 ---
 id: ADR-024
-title: Composition and Division: sum, merge and part
+title: "Composition and Division: sum, merge and part"
 status: proposed
 rfcs: [RFC-009]
 created: 2026-12-29
@@ -38,12 +38,13 @@ relate-gram part  INPUT [--files N] -o DIR
 | `merge` | one element | `merge(A, A) = A` when every element of `A` has an identifier |
 | `part` | (one input) | `merge(part(A)) = A`; `sum(part(A)) = A` when no reference crosses parts |
 
-Two graphs are equal when their multiline text is the same, comments aside. A header record that holds only `kind` means the same as none. The `sum` law is about parts that are each closed, header record aside.
+Two graphs are equal when their multiline text is the same, comments and the header's `kind` aside. `property-graph` is the only kind read and is the default, so a header with no other key, `{}` included, means the same as none. The `sum` law is about parts that are each closed, header record aside.
 
 ### 2.1 Common rules
 
 - An `INPUT` is a file, `-` (at most once) or a directory, as for `check --join` (ADR-020). A directory is **one** input, so nothing depends on the order of the files inside it.
-- Each input is read alone under the existing rules, including one definition per identifier. Combining definitions happens only across inputs.
+- Each input is read alone under the existing rules, including one definition per identifier. Combining definitions happens only across inputs. `merge` also holds back the errors for unresolved references until the inputs are combined (section 2.3).
+- The files of a directory that is not a layout directory may each open with a header record. Records that are equal once `kind` is left out count as one. Records that differ are an error (`header.conflict`, new) naming both files, since the files have no order that could decide between them.
 - The **join rules** (ADR-020) are what `check --join` enforces: every reference is defined, no identifier is defined twice, an identifier names a node or a relationship but not both, and a relationship keeps its end nodes.
 - `sum` and `merge` write the multiline form to standard output or `-o FILE`. All three commands write all of their result or nothing.
 - Exit status and diagnostics follow ADR-009. Every error about two inputs names both, with line and column.
@@ -69,7 +70,7 @@ Nodes and relationships share the identifier space, so a node in one input and a
 
 - A key whose values are equal, or that only one input has, keeps its value. A value and a list of that value alone are different values, so `"a"` and `["a"]` give `["a"]`.
 - Differing values accumulate into one list in input order. Lists are flattened into it and repeated values appear once.
-- Values of different types, integer and float included, are an error (`header.type-conflict`, new), since a gram list holds one type.
+- Values of different types, integer and float included, are an error (`header.type-conflict`, new), since a gram list holds one type. So are differing `embedding` values, since an array of embeddings has no Relate type.
 - `kind` never accumulates. Only `property-graph` is read, so inputs cannot differ on it.
 
 A list-valued `name` is accepted. Naming a graph from it is left to the design of named graphs.
@@ -88,7 +89,7 @@ A reference adds nothing. A label or property cannot be removed by leaving it ou
 
 Two things cannot be combined and are errors: one identifier used for a node and for a relationship (`id.kind-conflict`), and one relationship identifier with different start or end nodes (`id.endpoints-differ`).
 
-An input need not be closed. A reference that no input defines stays a reference and is reported as a warning, so that some of the parts of a graph can be merged.
+An input need not be closed, so that some of the parts of a graph can be merged. As under `check --join` (ADR-020, section 2.2), a relationship referred to in one input and defined in another is valid, so `id.rel-never-defined` is decided after the inputs are combined. A reference to a node or a relationship that no input defines stays a reference in the result and is a warning (`id.undefined-reference` for a node, `id.rel-never-defined` for a relationship). A result that holds an undefined relationship fails `check` until its definition is merged in.
 
 Replacement is not visible in the result, so the summary on standard error counts the property values and relationship types replaced.
 
@@ -138,7 +139,7 @@ The Rust crate comes first, over the graph model that `normalize` and `identify`
 - A layout made from a graph with anonymous elements is readable and fails the storage check.
 - All three hold their inputs in memory, within the 100,000-element band of RFC-009.
 - A number after `#` that is part of a name is incremented like a counter. The warning is the only sign.
-- `header.type-conflict` and `id.counter-without-base` need rows in `docs/supported-gram.md` and fix decisions (ADR-010, section 4).
+- `header.conflict`, `header.type-conflict` and `id.counter-without-base` need rows in `docs/supported-gram.md` and fix decisions (ADR-010, section 4).
 - This amends ADR-022 (anonymous placement, header keys in the root file) and ADR-020 (what a layout directory's root file contributes as an input), and RFC-009 section 3.2.
 - Not covered: other partitioning schemes, `--extension`, and whether `normalize` carries a layout's header keys.
 
