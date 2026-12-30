@@ -36,7 +36,7 @@ for line in difflib.unified_diff(
     print(line)
 
 # Loading a file you edited by hand is the same trip the other way. `normalize` writes the text a
-# load and an export would give, so hand edits and exports can share one canonical form.
+# load and an export would give, so hand edits and exports can share one interchange form.
 messy = b'(a:Person {role: "x", name:"Ada"})   (b:Person{name:"Bo"})\n(a)-[:KNOWS]->(b)\n'
-print("\n== normalize: hand-written text in canonical form")
+print("\n== normalize: hand-written text in interchange form")
 print(normalize(messy), end="")

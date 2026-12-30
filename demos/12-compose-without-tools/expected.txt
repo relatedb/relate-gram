@@ -16,9 +16,9 @@ error[id.duplicate-definition]: this node is defined twice; define it once and r
   |
 (the line is in clash.gram, which is neither input)
 
-== 4. Without the tool: cat of canonical files is no longer canonical
-error[canonical.drift]: the file is not in the canonical form; line 7 should be `(cy:Person {`
- --> both.canonical.gram:7:1
+== 4. Without the tool: cat of multiline files is no longer in that format
+error[format.drift]: the file is not in the multiline format; line 7 should be `(cy:Person {`
+ --> both.multiline.gram:7:1
 -- the plain pipeline for the same graph
 checked 1 file(s): 0 error(s), 0 warning(s)
 

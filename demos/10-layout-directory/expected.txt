@@ -12,7 +12,7 @@ root.gram
   partition: sha256,
 }
 
-== 2. A partition file is canonical gram: a node, and the relationships that start at it
+== 2. A partition file is multiline gram: a node, and the relationships that start at it
 (ada:Person {
   name: Ada,
   role: engineer,

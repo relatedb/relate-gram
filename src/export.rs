@@ -774,14 +774,14 @@ fn layout_files(
             ]),
             units: Vec::new(),
         },
-        OutputForm::Canonical,
+        OutputForm::Multiline,
     );
     let files_out = docs
         .into_iter()
         .map(|(n, doc)| {
             (
                 layout::file_name(n, files),
-                canonical::write(&doc, OutputForm::Canonical),
+                canonical::write(&doc, OutputForm::Multiline),
             )
         })
         .collect();
@@ -833,7 +833,7 @@ pub fn export(conn: &mut Connection, settings: &ExportSettings) -> Result<String
 /// Export the database behind `conn` as the files of a layout directory of `files` partitions
 /// (ADR-022 sections 2.2 to 2.5), in the storage mode of ADR-023 section 2.6: the export fails,
 /// listing the elements, for an element with no identifier, a duplicated identifier, or an
-/// identifier the layout cannot hold. Every file is in the canonical form (ADR-021).
+/// identifier the layout cannot hold. Every file is in the multiline format (ADR-021).
 pub fn export_layout(
     conn: &mut Connection,
     settings: &ExportSettings,
@@ -910,7 +910,7 @@ fn export_with(
     if settings.form != OutputForm::Interchange && settings.extensions.annotations() {
         errors.push(Diagnostic::error_without_span(
             code::EXPORT_CONFIG,
-            "the canonical form and the stream do not cover annotations; turn the `annotations` extension off",
+            "the multiline and lines formats do not cover annotations; turn the `annotations` extension off",
         ));
     }
     if !errors.is_empty() {

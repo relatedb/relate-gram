@@ -26,14 +26,14 @@ cat left.gram right.gram > clash.gram
 echo "(the line is in clash.gram, which is neither input)"
 
 echo
-echo "== 4. Without the tool: cat of canonical files is no longer canonical"
-"$BIN" normalize --canonical ada.gram > ada.canonical.gram
-"$BIN" normalize --canonical team.gram > team.canonical.gram
-cat ada.canonical.gram team.canonical.gram > both.canonical.gram
-"$BIN" check --canonical both.canonical.gram 2>&1 | head -2
+echo "== 4. Without the tool: cat of multiline files is no longer in that format"
+"$BIN" normalize --format multiline ada.gram > ada.multiline.gram
+"$BIN" normalize --format multiline team.gram > team.multiline.gram
+cat ada.multiline.gram team.multiline.gram > both.multiline.gram
+"$BIN" check --format multiline both.multiline.gram 2>&1 | head -2
 echo "-- the plain pipeline for the same graph"
-cat ada.gram team.gram | "$BIN" normalize --canonical - > joined.canonical.gram
-"$BIN" check --canonical joined.canonical.gram 2>&1
+cat ada.gram team.gram | "$BIN" normalize --format multiline - > joined.multiline.gram
+"$BIN" check --format multiline joined.multiline.gram 2>&1
 
 echo
 echo "== 5. Without the tool: sed prefixing rewrites a property value too, and check passes"

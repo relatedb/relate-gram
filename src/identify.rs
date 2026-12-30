@@ -885,7 +885,7 @@ impl Prepared {
             record: self.record.clone(),
             units: units.into_iter().map(|(_, u)| u).collect(),
         };
-        let text = canonical::write(&doc, OutputForm::Canonical);
+        let text = canonical::write(&doc, OutputForm::Multiline);
         if text == self.texts[0] {
             return (Vec::new(), text);
         }
@@ -941,7 +941,7 @@ impl Prepared {
                             record: None,
                             units,
                         },
-                        OutputForm::Canonical,
+                        OutputForm::Multiline,
                     );
                     if before.is_none_or(|i| self.texts[i] != text) {
                         out.push(OutFile {

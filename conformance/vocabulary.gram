@@ -25,5 +25,5 @@
 (:Capability {name: "export"})
 (:Capability {name: "fix"})
 (:Capability {name: "annotations"})
-(:Capability {name: "canonical-form"})
+(:Capability {name: "multiline-form"})
 (:Capability {name: "identify"})
