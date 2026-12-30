@@ -17,7 +17,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import capabilities, collection, export, fix, load, reject
+from . import capabilities, collection, compose, export, fix, load, reject
 from .case import ALL_KINDS, Case, Kind, read_case
 from .results import Status, decide, known_failures, merge, results_text
 
@@ -41,7 +41,7 @@ def run_case(case: Case) -> str | None:
         if case.kind is Kind.IDENTIFY:
             return "identify is not offered by this package"
         if case.kind in (Kind.SUM, Kind.MERGE, Kind.PART):
-            return f"{case.kind.value} is not offered by this package"
+            return compose.run_compose(case)
         return fix.run_fix(case)
     except (ImportError, NotImplementedError) as e:
         return f"package: {type(e).__name__}: {e}"

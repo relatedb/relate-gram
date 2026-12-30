@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fixed: a file with a syntax error is reported even when `maxDiagnostics` is 0 (it was dropped, and the command or call succeeded); `merge`, `sum` and the multiline form no longer read a `{` inside a comment as a node's record; a relationship identifier holding a backtick is found when another file defines it; a layout's `root.gram` must be of kind `composite-property-graph`; `part` refuses a number of files that is not a number.
+- `sum`, `merge` and `part` (ADR-024, spec 019): the Rust library's composition operations over text, with the one-header-record rule of ADR-020. New diagnostic codes `file.duplicate-record`, `header.type-conflict`, `header.reserved-key`, `id.counter-without-base`, `id.undefined-reference` and `layout.root`.
 - Tested on `@relate/relate` 1.5 and 1.6 (1.6 dropped 16-bit vectors and the preview flag); the conformance runner decides by the collection's capability probes. No change to the package itself.
 
 ## [0.1.1] - 2026-12-08

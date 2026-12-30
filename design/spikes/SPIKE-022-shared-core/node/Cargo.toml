@@ -1,0 +1,13 @@
+[package]
+name = "gramcore_node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+gram-core = { path = "../core" }
+napi = { version = "2", default-features = false, features = ["napi6"] }
+napi-derive = "2"
+[build-dependencies]
+napi-build = "2"

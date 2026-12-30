@@ -55,6 +55,7 @@ def read(source: "bytes | str", settings: LoadSettings | None = None) -> LoadPla
     if syntax:
         syntax.sort(key=lambda d: d.span.start if d.span is not None else float("inf"))
         total = len(syntax)
-        raise Malformed(syntax[: settings.max_diagnostics], total)
+        # A failure keeps one diagnostic whatever the cap: callers read an empty list as success.
+        raise Malformed(syntax[: max(settings.max_diagnostics, 1)], total)
 
     return build(rows, fdiags, provenance, Source(data), settings)

@@ -1,0 +1,12 @@
+[package]
+name = "gramcore_py"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+gram-core = { path = "../core" }
+pyo3 = { version = "0.25", features = ["extension-module", "abi3-py310"] }
+[build-dependencies]
+pyo3-build-config = "0.25"

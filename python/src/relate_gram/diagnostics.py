@@ -110,6 +110,12 @@ MATCH_TYPE_DIFFERS = "match.type-differs"
 MATCH_DB_DUPLICATE = "match.db-duplicate"
 FILE_KIND = "file.kind"
 FILE_RECORD_NOT_STORED = "file.record-not-stored"
+FILE_DUPLICATE_RECORD = "file.duplicate-record"
+HEADER_TYPE_CONFLICT = "header.type-conflict"
+HEADER_RESERVED_KEY = "header.reserved-key"
+ID_COUNTER_WITHOUT_BASE = "id.counter-without-base"
+LAYOUT_ROOT = "layout.root"
+ID_UNDEFINED_REFERENCE = "id.undefined-reference"
 LOAD_ANONYMOUS = "load.anonymous"
 LOAD_IN_TRANSACTION = "load.in-transaction"
 LOAD_DATABASE_ERROR = "load.database-error"
@@ -160,6 +166,12 @@ ALL = (
     MATCH_DB_DUPLICATE,
     FILE_KIND,
     FILE_RECORD_NOT_STORED,
+    FILE_DUPLICATE_RECORD,
+    HEADER_TYPE_CONFLICT,
+    HEADER_RESERVED_KEY,
+    ID_COUNTER_WITHOUT_BASE,
+    LAYOUT_ROOT,
+    ID_UNDEFINED_REFERENCE,
     LOAD_ANONYMOUS,
     LOAD_IN_TRANSACTION,
     LOAD_DATABASE_ERROR,

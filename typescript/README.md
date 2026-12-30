@@ -18,6 +18,14 @@ console.log(gram.check("(a)-->(b)").diagnostics.filter((d) => d.isError()).map((
 - `load(connection, text, settings?)` is synchronous and loads in one transaction; a failed load changes nothing and throws `LoadFailure` (`.diagnostics`, `.total`). It is refused inside an open transaction (`load.in-transaction`).
 - `export(connection, settings?)` returns gram text, or throws `ExportFailure`.
 - `normalize(text)` returns the text a load and an export of it would give.
+- `sum(inputs, settings?)`, `merge(inputs, settings?)` and `part(input, files = 4096, settings?)` combine and divide graphs as text, with no database (ADR-024): `sum` keeps every element and renames colliding identifiers, `merge` makes elements with one identifier one element, and `part` gives the files of a layout directory. They return a `ComposeResult` (`diagnostics`, `hasErrors`, `text` or `layout`).
+
+The composition functions work on text and read and write no files. An input is a string or `Uint8Array`, or for a directory `{files: [{name, data}], root?: {name: "root.gram", data}}`:
+
+```ts
+console.log(gram.merge(['(ada:Person {name: "Ada"})', "(ada:Author)"]).text);
+const layout = gram.part("(a)-[`a~1`:T]->(b)\n(a:A)\n(b:B)", 4).layout; // layout.root, layout.files
+```
 
 What is accepted and rejected is in the repository's `docs/supported-gram.md`; the decision for this package is ADR-018.
 

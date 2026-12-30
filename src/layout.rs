@@ -228,6 +228,13 @@ pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
             .map(|p| span(&p.value_span))
     };
 
+    if !matches!(row.props.get("kind"), Some(Value::String(k)) if k == ROOT_KIND) {
+        let message = format!("the root file's `kind` must be `{ROOT_KIND}`");
+        out.push(match at("kind") {
+            Some(s) => Diagnostic::error(code::LAYOUT_ROOT, s, message),
+            None => Diagnostic::error_without_span(code::LAYOUT_ROOT, message),
+        });
+    }
     match row.props.get("files") {
         Some(Value::Integer(n)) if *n > 0 && valid_files(*n as u64) => root.files = Some(*n as u32),
         Some(other) => {
@@ -266,13 +273,14 @@ pub fn check_root(bytes: &[u8]) -> (Root, Vec<Diagnostic>) {
     }
     // The other keys are the graph's header record (ADR-024 section 2.4): their values follow
     // the rules of any file's record. The kind is the layout's, which no graph file may have.
-    // A root with a syntax error reports that where it is read as a file.
-    if let Ok(plan) = crate::read::read(bytes, &LoadSettings::default()) {
-        out.extend(
+    // Nothing else reads the root as a file, so a syntax error after the record is reported here.
+    match crate::read::read(bytes, &LoadSettings::default()) {
+        Ok(plan) => out.extend(
             plan.diagnostics
                 .into_iter()
                 .filter(|d| d.is_error() && d.code != code::FILE_KIND),
-        );
+        ),
+        Err(m) => out.extend(m.diagnostics),
     }
     // The root file holds no elements.
     if low.frame.rows().len() > 1 {

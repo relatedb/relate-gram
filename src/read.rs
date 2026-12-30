@@ -78,7 +78,8 @@ pub(crate) fn read_lowered(
     if !syntax.is_empty() {
         syntax.sort_by_key(|d| d.span.map(|s| s.start));
         let total = syntax.len();
-        syntax.truncate(settings.max_diagnostics);
+        // A failure keeps one diagnostic whatever the cap: callers read an empty list as success.
+        syntax.truncate(settings.max_diagnostics.max(1));
         return Err(Malformed {
             diagnostics: syntax,
             total,

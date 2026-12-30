@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fixed: a file with a syntax error is reported even when `max_diagnostics` is 0 (it was dropped, and the command or call succeeded); a relationship identifier holding a backtick is found when another file defines it; a layout's `root.gram` must be of kind `composite-property-graph`.
+- `sum`, `merge` and `part` (ADR-024, spec 019): the Rust library's composition operations over text, with the one-header-record rule of ADR-020. New diagnostic codes `file.duplicate-record`, `header.type-conflict`, `header.reserved-key`, `id.counter-without-base`, `id.undefined-reference` and `layout.root`.
 - Runs on `relate-db` 1.5 and 1.6 (1.6 dropped 16-bit vectors and the preview flag, stores mixed lists differently, and returns dates before year 1). The conformance runner decides by the collection's capability probes; the one known failure (`load/typed-date`) is gone, because that case is split by capability. No change to the package itself.
 
 ## [0.2.0] - 2026-12-08

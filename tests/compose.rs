@@ -267,3 +267,75 @@ fn a_reserved_key_in_a_layout_root_is_refused_as_in_any_file() {
         );
     }
 }
+
+#[test]
+fn a_root_file_that_does_not_parse_is_an_error() {
+    use relate_gram::compose::{merge, Source};
+    let root = b"{kind: composite-property-graph, files: 4, partition: sha256}\n(a\n";
+    let source = Source {
+        files: Vec::new(),
+        root: Some(relate_gram::Input {
+            name: "root.gram",
+            bytes: root,
+        }),
+    };
+    let done = merge(&[source], &Default::default()).unwrap();
+    assert!(done.has_errors());
+    assert!(done.text.is_none());
+}
+
+fn file(name: &'static str, text: &'static str) -> relate_gram::Input<'static> {
+    relate_gram::Input {
+        name,
+        bytes: text.as_bytes(),
+    }
+}
+
+#[test]
+fn a_syntax_error_is_reported_when_no_diagnostics_are_wanted() {
+    use relate_gram::compose::{merge, Source};
+    let zero = relate_gram::settings::LoadSettings {
+        max_diagnostics: 0,
+        ..Default::default()
+    };
+    let one = |f| Source {
+        files: vec![f],
+        root: None,
+    };
+    let inputs = [one(file("a", "(a:A)\n")), one(file("b", "(b:B\n"))];
+    let done = merge(&inputs, &zero).unwrap();
+    assert!(done.has_errors());
+    assert!(done.text.is_none());
+    assert!(relate_gram::check(b"(b:B\n", &zero).has_errors());
+}
+
+#[test]
+fn an_identifier_with_a_backtick_is_found_in_another_file() {
+    use relate_gram::compose::{sum, Source};
+    let directory = Source {
+        files: vec![
+            file("d/x.gram", "(a)-[`r\\`x`]->(b)\n"),
+            file("d/y.gram", "(a)-[`r\\`x`:T]->(b)\n(a:A)\n(b:B)\n"),
+        ],
+        root: None,
+    };
+    let done = sum(&[directory], &Default::default()).unwrap();
+    assert!(!done.has_errors(), "{:?}", done.diagnostics);
+}
+
+#[test]
+fn a_root_file_of_another_kind_is_an_error() {
+    use relate_gram::compose::{merge, Source};
+    for root in [
+        "{kind: \"property-graph\", files: 1, partition: \"sha256\"}\n",
+        "{files: 1, partition: \"sha256\"}\n",
+    ] {
+        let source = Source {
+            files: vec![file("d/p000.gram", "(a:A)\n")],
+            root: Some(file("d/root.gram", root)),
+        };
+        let done = merge(&[source], &Default::default()).unwrap();
+        assert!(done.has_errors(), "{root}");
+        assert!(done.text.is_none());
+    }
+}
