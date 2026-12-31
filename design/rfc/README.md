@@ -64,12 +64,13 @@ Use `/rfc-review` before moving a draft to `review`/`accepted`.
 
 | RFC | Title | Status | ADRs |
 |---|---|---|---|
-| [RFC-001](RFC-001-gram-support-for-relate.md) | Gram Graph Support for Relate | review | ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-007, ADR-008, ADR-009 |
-| [RFC-002](RFC-002-property-value-mapping.md) | Property Value Mapping Between Gram and Cypher | review | ADR-006, ADR-007, ADR-011, ADR-012, ADR-013, ADR-014 |
+| [RFC-001](RFC-001-gram-support-for-relate.md) | Gram Graph Support for Relate | review | ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-007, ADR-008, ADR-009, ADR-025 |
+| [RFC-002](RFC-002-property-value-mapping.md) | Property Value Mapping Between Gram and Cypher | review | ADR-006, ADR-007, ADR-011, ADR-012, ADR-013, ADR-014, ADR-025 |
 | [RFC-003](RFC-003-named-graphs-and-reloading.md) | Named Graphs and Reloading Changed Files | draft | ADR-001, ADR-002, ADR-003, ADR-004, ADR-005 |
-| [RFC-004](RFC-004-fixing-rejected-gram-files.md) | Fixing Rejected Gram Files | review | ADR-010 |
+| [RFC-004](RFC-004-fixing-rejected-gram-files.md) | Fixing Rejected Gram Files | review | ADR-010, ADR-025 |
 | [RFC-005](RFC-005-other-language-implementations.md) | relate-gram in Other Languages | review | ADR-015, ADR-017, ADR-018 |
 | [RFC-006](RFC-006-relate-result-graphs-and-gram.md) | Relate Result Graphs and Gram | draft | |
 | [RFC-007](RFC-007-gram-frame-as-the-semantic-layer.md) | gram-frame as the Semantic Layer | accepted | ADR-016 |
 | [RFC-008](RFC-008-extended-gram-profile.md) | Extended Gram Constructs as Opt-in Extensions | draft | ADR-019 |
-| [RFC-009](RFC-009-graphs-in-git.md) | Graphs in Git | accepted | ADR-020, ADR-021, ADR-022, ADR-023, ADR-024 |
+| [RFC-009](RFC-009-graphs-in-git.md) | Graphs in Git | accepted | ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025 |
+| [RFC-010](RFC-010-match-elements.md) | Finding Elements in Gram | draft | ADR-025 |

@@ -19,6 +19,8 @@ created: 2026-12-23
 > - In prose, "canonical order" is **identifier order** and "canonical spelling" is **standard spelling**.
 > - `check` and `fix` accept both names, so checking and fixing the `lines` format are new.
 
+> Amended 2026-12-31: a correction. The form dropped every comment, which destroys text an author wrote. Comments are kept, under the rules of section 2.7. Not yet built.
+
 ## 1. Context
 
 A graph kept as gram text in git is changed by many writers (tools, people and agents), and git merges by lines. Two writers who change different things in one element still conflict when the text puts both changes on the same line, or on lines that touch. A tool that writes a file in a different style from the one it was read in also changes lines nobody meant to change, and the difference spreads into every diff. Both problems have one remedy: every writer produces the same text for the same graph, laid out so that a small change to the graph is a small change to the text.
@@ -74,7 +76,7 @@ A node is written as `(identifier:Label:Label {`, its properties, and `})`. A re
 }
 ```
 - Elements follow in the order of ADR-022, section 2.5 (byte order of the identifier, nodes and relationships together), with one blank line between two elements and no other blank line. A file outside a layout directory uses the same order. Elements without an identifier come after those that have one, in byte order of their own canonical text; a layout directory has none, since it requires identifiers. Where an anonymous node is the end of a relationship, as the middle node of `(a)-[:R]->(:N)-[:S]->(b)` is, the node has no identifier to refer to it from a second statement, so the unit written is the whole path, left to right as parsed, with each node and relationship in the form of 2.1 and an anonymous node inline. A path is ordered among the anonymous elements by its canonical text. A relationship whose ends all have identifiers is its own unit, and a longer path through identified nodes is written as separate relationships.
-- The canonical text has no comments. Comments are ignored when a file is loaded (ADR-007) and attach to no element, so no place for one can be fixed. A note about an element is a property.
+- Comments are kept, placed as section 2.7 says. They are ignored when a file is loaded (ADR-007).
 
 ### 2.3 Embeddings last
 
@@ -93,13 +95,31 @@ There is one definition of the form. The text of a graph is the same however the
 
 A file is canonical when its text equals the canonical text of its own parse. The check runs on a file that parses; a file with a parse error reports that error and no drift. `check --canonical` reports a file that is not as `canonical.drift`, an error that names the first line that differs and shows the line expected. The option changes what is tested and not which inputs form a graph, so it works on files and on directories alike. When `check` reads a layout directory (ADR-020, section 7) the drift check is one of the storage rules and runs without the option, because ADR-022 requires every file of the directory to be canonical.
 
-`canonical.drift` has a mechanical fix: `relate-gram fix` writes the canonical text, as it writes other fixes (ADR-010). A file that held comments loses them.
+`canonical.drift` has a mechanical fix: `relate-gram fix` writes the canonical text, as it writes other fixes (ADR-010). Comments are part of the text written, so they neither cause drift nor are lost in the fix.
 
 ### 2.6 Where the form is written, and the stream
 
 - `export --canonical` and `normalize --canonical` write the form. `export --dir` (ADR-022) always writes it.
 - The default of `export` to a single file stays the interchange form of ADR-002 until `export --dir` ships (increment 3 of the implementation plan), and then becomes the canonical form. The one-line form, in the order of 2.2, remains available as `--lines` (the stream below).
 - A **stream file** for line tools, exchange, pipes and agents writing in bulk is the same elements in the same order with each element on one line and no blank lines. It is made by `normalize --lines` from a file or a directory and by `export --lines` from a database. It is derived, never committed, and `cat` of canonical partition files (files with no record) joined is also valid gram, though not canonical, because no blank line separates the last element of one file from the first of the next. The root file of a layout directory is not such a file: it carries `composite-property-graph`, which is not a graph on its own (ADR-022, section 2.2), and `cat DIR/*.gram` would place it after the partitions. Flattening a whole directory is `normalize --lines DIR`.
+
+### 2.7 Comments
+
+A comment, line (`//`) or documentation (`/** ... */`), belongs to the text next to it and moves with that text. Every command that writes gram from gram text follows these rules, `sum`, `merge`, `part` and `identify` (ADR-024, ADR-023) included.
+
+| Where the comment is | Belongs to | Written |
+|---|---|---|
+| on lines of its own before an element or a path | that element, or the first of the path | on the lines directly above it |
+| at the end of an element's line, or between its head and its first property | that element | on the lines directly above it |
+| before or at the end of a property | that property | with the property; above the element where the element is on one line |
+| before the header record, or inside it | the header record or its key | with it; in the root file when a graph is divided |
+| after the last element | the file | at the end of the file; in the root file when a graph is divided |
+
+- A comment's text is not changed. A line comment that trailed a line moves to a line of its own.
+- The blank line between elements comes before an element's comments, never between them and the element.
+- When elements are combined, their comments are all kept, in the order of the inputs, and an identical comment once.
+- Comments play no part in whether two graphs are equal (ADR-024).
+- A database has nowhere to keep a comment, so `export` writes none, and an export over existing files replaces their comments.
 
 ## 3. Alternatives Considered
 
@@ -115,7 +135,7 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 
 3.6. **Wrapping long values at a column.** Rejected: a one-word edit would re-wrap a paragraph, so a small change would not be a small diff.
 
-3.7. **Keeping comments in the canonical text.** Rejected: a comment attaches to no element, so its place in a regenerated file cannot be determined.
+3.7. **Canonical text without comments.** Rejected: an author's notes would be destroyed by any command that rewrites the file. Placing a comment by the text it sits next to is deterministic (2.7).
 
 3.8. **One file per element.** Not offered: ADR-022 sets out why a layout cannot be one file per element.
 
@@ -128,7 +148,7 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 - `gram lint` reports the trailing comma as the warning `trailing-comma`, and `gram lint --strict` exits non-zero on it, with no option to switch that one warning off. The conformance collection's strict lint reads only its `case.gram` and `expected.gram` files, which are not in the canonical form (the canonical expectations are `.txt` files), so it is unaffected; a project that lints its stored graphs with `--strict` must filter that warning from the `--json` output.
 - Every rule here is part of the format. A change to any of them makes every existing file drift, so a change is one rewrite of the whole repository, made by the fixer.
 - A tool that writes gram must write this form for its files to pass the drift check. The Python and TypeScript packages need the writer of 2.4 and the conformance cases of `export` (ADR-015) for it.
-- Files lose comments when they are made canonical.
+- Two files with the same graph and different comments have different canonical text. In the stream, comment lines mean that not every line is an element.
 - The change of the default of `export` alters the output that the demos' `expected.txt` files hold.
 - `canonical.drift` gets a row in `docs/supported-gram.md`. Writing a node with no labels and no properties as `(identifier {})` fulfils the consequence recorded in ADR-020.
 - The form changed while it was unreleased (it is not in 0.5.0), so the change costs this repository's expected files, fixtures and demos and no stored graph. The writer, the root file text, the canonical conformance cases, the demo outputs and the two merge-scenario expectations are regenerated together.

@@ -3,7 +3,7 @@ id: RFC-009
 title: Graphs in Git
 status: accepted
 created: 2026-12-19
-adrs: [ADR-020, ADR-021, ADR-022, ADR-023, ADR-024]
+adrs: [ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025]
 ---
 
 # RFC-009: Graphs in Git
@@ -362,5 +362,6 @@ The spike used one synthetic workload shape. Its overlap and insert-conflict cou
 - ADR-022: Layout for Graphs Kept in Files
 - ADR-023: Identity for Graphs Kept in Files
 - ADR-024: Composition and Division: sum, merge and part
+- [ADR-025](../adr/ADR-025-gram-profiles.md): Gram Profiles
 
 _(populated automatically as `/adr-create` links ADRs to this RFC)_
