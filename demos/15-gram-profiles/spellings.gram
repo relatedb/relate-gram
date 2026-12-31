@@ -1,0 +1,8 @@
+(ada:Person {name: "Ada", city: London})
+(grace:Person {name: "Grace", city: "London"})
+(cy:Person {name: "Cy", city: 'London'})
+(dee:Person {name: "Dee", city: `London`})
+(eve:Person {name: "Eve", city: ```
+London
+```})
+(flo:Person {name: "Flo", city: "Paris", note: "moved from London"})
