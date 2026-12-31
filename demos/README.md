@@ -1,6 +1,6 @@
 # Demos
 
-Eleven small, runnable examples of what gram is for in Relate: a text form of a graph that you write, review
+Small, runnable examples of what gram is for in Relate: a text form of a graph that you write, review
 in git, load into the database, query, and write back out. Each demo is tested: `demos/run.sh` runs them and
 compares their output with the `expected.txt` next to them, and CI does the same, so what you read here is
 what the library does.
@@ -21,13 +21,14 @@ what the library does.
 | [12-compose-without-tools](12-compose-without-tools/) | **Problem demo: putting graphs together with `cat` and `sed`.** Where `cat` works (disjoint identifiers), and how it fails (two header records, one identifier in two files, format drift, two accounts of one node), and `sed` prefixing that rewrites a property value. Then `sum` and `merge` on the same files. |
 | [13-views-with-line-tools](13-views-with-line-tools/) | **Problem demo: line tools on the multiline form and on the stream.** `grep`, `sort` and `split -l` on one property per line, then on one element per line, with `normalize` to move between the views. |
 | [14-split-without-tools](14-split-without-tools/) | **Problem demo: cutting a graph into pieces with `awk`.** Pieces that refer to elements they do not hold, and a file name taken from an identifier that leaves the output directory. Then `part` on the same files. |
+| [15-gram-profiles](15-gram-profiles/) | **Problem demo: one string in several spellings, and tags that mean nothing.** `grep`, `sed` and `tr` on the spellings, and a misspelled type name that `check` treats like Markdown. |
 
 ## Running them
 
 From the repository root, `scripts/dev-setup.sh` does all of the following in one step (and `demos/run.sh` then uses its `.venv`). By hand:
 
 ```bash
-cargo build --release                                  # the relate-gram command (demos 03, 05 to 14)
+cargo build --release                                  # the relate-gram command (demos 03, 05 to 15)
 python -m venv .venv && . .venv/bin/activate
 pip install ./python                                   # the Python package (demos 01, 02, 04)
 npm --prefix typescript install && npm --prefix typescript run build

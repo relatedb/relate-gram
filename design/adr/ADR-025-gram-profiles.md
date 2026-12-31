@@ -14,10 +14,12 @@ A tool that reads gram graph notation as property-graph data has to choose which
 
 `relate-gram`, a command and library that loads gram into the embedded graph database Relate, checks it and rewrites it, has several such choices today without naming them as a set, and the data rules are loose in two places:
 
-- One string has many spellings. `London`, `"London"`, `'London'`, `` `London` `` and a fenced block all load as the string `London`. A bare `London` is also what Cypher reads as a variable, so text copied between the two changes meaning.
+- One string has many spellings. `London`, `"London"`, `'London'` and `` `London` `` all load as the string `London`, and a fenced block loads as the same word followed by a newline. A bare `London` is also what Cypher reads as a variable, so text copied between the two changes meaning.
 - A tag means nothing unless it is one of nine type names. ``md`# Title` `` loads as a plain string with a `value.tag-dropped` warning, and so does a misspelled ``Date`2024-01-15` ``, which its author meant to be a date.
 
 The commands also disagree about tags: on one file, `normalize` writes `t: x` for ``t: md`x` ``, while `normalize --lines` writes ``t: md`x` ``. The first goes through a scratch database, which has no place to keep a tag.
+
+The problem demo `demos/15-gram-profiles` shows these cases with plain shell tools: `grep` cannot find a value spelled in several ways, `sed` and `tr` cannot change the spellings without also changing booleans, names or text inside a string, and `check` reports a misspelled type name the way it reports `md`.
 
 ## 2. Decision
 
@@ -174,7 +176,6 @@ A command that reads gram text and writes gram text keeps its comments, unless t
 - `docs/supported-gram.md` gets the profile table, the string rules and the tag list.
 - This settles RFC-002 question 7.6: an unknown tag is an error. RFC-002 goal 3.4, a fact such as "this string is markdown" surviving a round trip through a database, stays open until ontology support.
 - Once accepted, this amends ADR-006 (string spellings, unknown tags, the `tags` setting), ADR-009 (`normalize`, `--tags`), ADR-010 (the correction table), ADR-011 and ADR-012 (tags outside the nine value tags; text tags are not among the tags of the shared value model, gram-value), ADR-021 (spelling of strings, `format.drift` has no fix), ADR-022 (strings in the root file) and ADR-024 (equality of tagged strings).
-- Still to do before acceptance: a problem demo showing the spelling and tag cases with plain shell tools.
 - Testable: every element in the conformance cases that the rule of 2.6 covers, run as a pattern, matches itself; every `normalize` output passes `check` and is a fixed point.
 
 ## 5. Related

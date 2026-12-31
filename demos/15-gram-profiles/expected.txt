@@ -1,0 +1,49 @@
+== 1. Without the tool: grep for the quoted string finds one of the people in London
+2:(grace:Person {name: "Grace", city: "London"})
+-- grep for the bare word finds the others, a line that is not a property, and a note
+1:(ada:Person {name: "Ada", city: London})
+2:(grace:Person {name: "Grace", city: "London"})
+3:(cy:Person {name: "Cy", city: 'London'})
+4:(dee:Person {name: "Dee", city: `London`})
+6:London
+8:(flo:Person {name: "Flo", city: "Paris", note: "moved from London"})
+
+== 2. All of them are valid today, and the fenced one is a different string
+checked 1 file(s): 0 error(s), 0 warning(s)
+(ada:Person {city: London, name: Ada})
+(cy:Person {city: London, name: Cy})
+(dee:Person {city: London, name: Dee})
+(eve:Person {city: "London\n", name: Eve})
+(flo:Person {city: Paris, name: Flo, note: "moved from London"})
+(grace:Person {city: London, name: Grace})
+
+== 3. Without the tool: sed quotes the bare words, and turns a boolean into a string that still passes
+(shop:Shop {city: "London", open: "true"})
+checked 1 file(s): 0 error(s), 0 warning(s)
+-- the same command inside a quoted string
+(shop:Shop {hours: "closed: "Mondays""})
+error[parse.error]: syntax error
+
+== 4. Without the tool: tr turns backticks into double quotes, in names and inside strings too
+(shop:"Corner Shop" {"opening hours": "9 to 5", motto: "say "hi""})
+checked 1 file(s): 3 error(s), 0 warning(s)
+
+== 5. Misspelled type names get the same warning as Markdown, and the check succeeds
+warning[value.tag-dropped]: the tag `md` was dropped; the content was loaded as a string
+warning[value.tag-dropped]: the tag `Date` was dropped; the content was loaded as a string
+warning[value.tag-dropped]: the tag `datetme` was dropped; the content was loaded as a string
+checked 1 file(s): 0 error(s), 3 warning(s)
+exit status: 0
+
+== 6. Without the tool: grep for tags also takes a backticked label for one
+`Blog Post`
+md`# Title`
+Date`2024-01-15`
+datetme`2024-02-01T10:00:00Z`
+
+== 7. Today no command settles it
+-- fix has nothing to say about the spellings
+spellings.gram: no errors; nothing to fix
+-- the two forms of normalize disagree about tags
+(post:`Blog Post` {body: "# Title", published: "2024-01-15", updated: "2024-02-01T10:00:00Z"})
+(post:`Blog Post` {body: md`# Title`, published: Date`2024-01-15`, updated: datetme`2024-02-01T10:00:00Z`})
