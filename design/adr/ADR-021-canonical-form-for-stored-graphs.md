@@ -105,20 +105,21 @@ A file is canonical when its text equals the canonical text of its own parse. Th
 
 ### 2.7 Comments
 
-A comment, line (`//`) or documentation (`/** ... */`), belongs to the text next to it and moves with that text. Every command that writes gram from gram text follows these rules, `sum`, `merge`, `part` and `identify` (ADR-024, ADR-023) included.
+A comment, line (`//`) or documentation (`/** ... */`), belongs to the text next to it and moves with that text. The table below is for writers that lay the text out anew: the multiline form and the stream, and so `sum`, `merge`, `part` and `identify` (ADR-024, ADR-023). A writer that edits a file in place, such as a correction by `fix`, leaves every comment it did not have to touch where it is.
 
 | Where the comment is | Belongs to | Written |
 |---|---|---|
 | on lines of its own before an element or a path | that element, or the first of the path | on the lines directly above it |
-| at the end of an element's line, or between its head and its first property | that element | on the lines directly above it |
-| before or at the end of a property | that property | with the property; above the element where the element is on one line |
+| at the end of the line that opens or closes an element, or on lines of its own after the last property | that element | on the lines directly above it |
+| on lines of its own before a property, the first included, or at the end of a property's line | that property | with the property; above the element where the element is on one line |
 | before the header record, or inside it | the header record or its key | with it; in the root file when a graph is divided |
 | after the last element | the file | at the end of the file; in the root file when a graph is divided |
 
-- A comment's text is not changed. A line comment that trailed a line moves to a line of its own.
+- A comment's text is kept as written, with two changes: line ends become `\n`, and trailing spaces and tabs are removed. A tab within the text stays, and is the one exception to the rule on tabs in 2.2.
+- A line comment that trailed a line moves to a line of its own.
 - The blank line between elements comes before an element's comments, never between them and the element.
 - When elements are combined, their comments are all kept, in the order of the inputs, and an identical comment once.
-- Comments play no part in whether two graphs are equal (ADR-024).
+- Comments play no part in whether two graphs are equal (ADR-024). Graph equality and text equality differ here: two files can hold equal graphs and different text. The drift check compares a file's text with the text written from that same file, comments included.
 - A database has nowhere to keep a comment, so `export` writes none, and an export over existing files replaces their comments.
 
 ## 3. Alternatives Considered

@@ -48,7 +48,7 @@ The cost falls on anyone working in the files: finding one element among thousan
 
 3.2. **Mean what Cypher means.** A pattern without opted-in extensions (3.7) matches exactly what the same pattern matches in Cypher. A user who knows one knows the other, and a later, larger pattern language can grow from this one without changing what existing patterns match.
 
-3.3. **A copied element finds itself.** An element's definition, pasted as a pattern from a file that follows the data rules (5.2), matches that element, along with any other that fits it.
+3.3. **A copied element finds itself.** An element's definition, pasted as a pattern from a file that follows the data rules (5.2), matches that element, along with any other that fits it. A path of several relationships is not one element and is not a pattern (4.1).
 
 3.4. Say where each matched element is: the file, the line and column, and the identifier when it has one.
 
@@ -173,7 +173,7 @@ So these hold for every pattern, however matching is carried out (7.7):
 
 7.11. Which other commands take patterns first, and what a pattern means to each.
 
-7.12. Whether the Python and TypeScript packages of relate-gram offer `match`, and how the three stay in agreement, including on the limits of 5.5 and 5.7.
+7.12. Whether the Python and TypeScript packages of relate-gram offer `match`, and how the three stay in agreement, including on the limits of 5.5 and 5.7, and how each measures and enforces the time limit.
 
 ## 8. ADRs
 

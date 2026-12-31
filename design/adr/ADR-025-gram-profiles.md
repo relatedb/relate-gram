@@ -47,7 +47,7 @@ A bare symbol used as a value is the error `value.string-unquoted`. A backticked
 
 The rule covers values. Identifiers, labels, relationship types and property keys keep the spellings they have today, including backticked names such as `` `Big Person` ``.
 
-A writer emits plain strings double-quoted, including strings that happen to be symbols, and tagged strings inline.
+A writer that produces a literal anew (`export`, the multiline form, the stream, a `fix` correction or a `normalize` mapping) emits plain strings double-quoted, including strings that happen to be symbols, and tagged strings inline. The default form of `normalize` and `fix` leave a literal the data profile accepts as written, single quotes and fences included.
 
 ### 2.3 A tag must map to a known type
 
@@ -123,7 +123,7 @@ An unknown tag, a range, a measurement, a nested map, an undirected or double-he
 
 RFC-010 holds what a pattern matches. Two rules tie the pattern profile to the data profile:
 
-1. **Every element written on its own, as the stream writes it, is a valid pattern, and matches itself.** Annotations are outside this rule. A tagged value matches by its content and type; a text tag does not have to be present in what is searched, since a database does not keep it.
+1. **Every element written on its own, as the stream writes it, is a valid pattern, and matches itself.** Annotations are outside this rule, and so is a path the stream keeps whole because it passes through an unnamed node (ADR-021, section 2.2): it holds more than one relationship, and is not a pattern. A tagged value matches by its content and type; a text tag does not have to be present in what is searched, since a database does not keep it.
 2. **Strings are spelled as in data.** A pattern writes `city: "London"`. A bare word as a value is an error that suggests the quoted form.
 
 The names of test tags, such as `re`, are outside the data tags, so a line copied from a data file cannot become a test.
@@ -135,13 +135,13 @@ The Rust crate (parser and writers) and the Python and TypeScript packages apply
 | Literal | Read | Written |
 |---|---|---|
 | double-quoted, single-quoted, backticked | a backslash before `b`, `f`, `n`, `r`, `t`, `/`, a backslash or the literal's own quote character is an escape; any other backslash sequence, and a raw newline, is `parse.error` | double-quoted for plain strings, backticked for tagged ones; the backslash, the literal's quote character, newline, carriage return, tab, backspace and form feed are escaped |
-| fenced | no escapes; the content is taken as written | never written |
+| fenced | no escapes; the content is taken as written | never produced anew; kept as written by the default `normalize` and by `fix` |
 
 A `/` in a leading run of blanks and slashes is written `\/`, as ADR-006 defines. Text is unescaped once, by the reader. Conformance cases hold the three implementations to the same result: each escape in each literal style, the quote characters of the other styles, a backslash before an ordinary letter, and tagged strings holding backticks, backslashes and newlines. A value read from any accepted spelling, written and read again, equals the first reading.
 
 ### 2.8 Comments are preserved
 
-A command that reads gram text and writes gram text keeps its comments, as section 2.7 of ADR-021 places them, unless the caller asks `normalize --strip-comments` to drop them. Loading ignores comments, and `export` writes none.
+A command that reads gram text and writes gram text keeps its comments, unless the caller asks `normalize --strip-comments` to drop them. A writer that edits in place leaves them where they are; one that lays the text out anew places them as section 2.7 of ADR-021 says. Loading ignores comments, and `export` writes none.
 
 ## 3. Alternatives Considered
 
@@ -164,7 +164,7 @@ A command that reads gram text and writes gram text keeps its comments, as secti
 
 ## 4. Consequences
 
-- **Breaking.** Existing files with bare or backticked strings, and files with other tags, fail `check` and `load`. `normalize` converts the strings, and `fix` quotes them in place keeping comments. An unknown tag needs a person.
+- **Breaking.** Existing files with bare or backticked strings, and files with other tags, fail `check` and `load`. `normalize` converts the strings, and `fix` quotes them in place keeping comments. An unknown tag needs a person. A script that passes `--tags` must drop the option: `--tags warn` has nothing left to select, and `--tags error` is now the behaviour for unknown tags. The release notes and `docs/supported-gram.md` give these steps.
 - Canonical output (the multiline form, the stream and `export`) changes wherever a string is a symbol, including `kind: "property-graph"` and the root file of a layout directory. Conformance expectations, demo fixtures and `expected.txt` files change with it, and files kept in git show a one-time diff.
 - The default form of `normalize` changes: it no longer reorders elements, generates identifiers or drops the header record. Anyone relying on it for a sorted form uses `--format lines`.
 - `check --format` still reports `format.drift`, and its message points to `normalize`.
@@ -175,7 +175,7 @@ A command that reads gram text and writes gram text keeps its comments, as secti
 - This settles RFC-002 question 7.6: an unknown tag is an error. RFC-002 goal 3.4, a fact such as "this string is markdown" surviving a round trip through a database, stays open until ontology support.
 - Once accepted, this amends ADR-006 (string spellings, unknown tags, the `tags` setting), ADR-009 (`normalize`, `--tags`), ADR-010 (the correction table), ADR-011 and ADR-012 (tags outside the nine value tags; text tags are not among the tags of the shared value model, gram-value), ADR-021 (spelling of strings, `format.drift` has no fix), ADR-022 (strings in the root file) and ADR-024 (equality of tagged strings).
 - Still to do before acceptance: a problem demo showing the spelling and tag cases with plain shell tools.
-- Testable: every accepted element in the conformance cases, run as a pattern, matches itself; every `normalize` output passes `check` and is a fixed point.
+- Testable: every element in the conformance cases that the rule of 2.6 covers, run as a pattern, matches itself; every `normalize` output passes `check` and is a fixed point.
 
 ## 5. Related
 
