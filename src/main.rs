@@ -890,7 +890,7 @@ fn run_compose(command: &Command, o: &Options) -> Result<ExitCode, String> {
             eprintln!("{}", repair_note(&o.files, o)?);
         }
         eprintln!("nothing written ({errors} error(s))");
-        return Ok(ExitCode::from(1));
+        return Ok(ExitCode::from(COULD_NOT));
     }
 
     if let Some(text) = &result.text {
@@ -1077,7 +1077,7 @@ fn run_export_dir(o: &Options) -> Result<ExitCode, String> {
         Err(f) => {
             show(&f.diagnostics, b"", "", false);
             eprintln!("not exported ({} error(s))", f.total);
-            return Ok(ExitCode::from(1));
+            return Ok(ExitCode::from(COULD_NOT));
         }
     };
     println!("{}", write_layout(dir, files, existing, &out)?);
@@ -1115,8 +1115,15 @@ fn open(path: &str) -> Result<Database, String> {
     Database::open(path).map_err(|e| format!("cannot open the database at {path}: {e}"))
 }
 
+/// The exit status rule of ADR-009 section 2.3, beside 0 for success and yes: the command ran and
+/// the answer is no (`check` found errors, `fix` left some).
+const NO: u8 = 1;
+/// The command could not do what was asked: refused input, a usage mistake, or trouble reading or
+/// writing.
+const COULD_NOT: u8 = 2;
+
 fn run(command: Command, o: Options) -> Result<ExitCode, String> {
-    let mut failed = false;
+    let mut status = 0;
     match command {
         Command::Check if o.join => {
             let r = set_check(&o.files, &o, true)?;
@@ -1124,7 +1131,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                 "checked {} file(s): {} error(s), {} warning(s)",
                 r.files, r.errors, r.warnings
             );
-            failed = r.errors > 0;
+            status = if r.errors > 0 { NO } else { 0 };
         }
         Command::Check => {
             let (mut errors, mut warnings, mut checked) = (0, 0, 0);
@@ -1153,7 +1160,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                 warnings += w;
             }
             println!("checked {checked} file(s): {errors} error(s), {warnings} warning(s)");
-            failed = errors > 0;
+            status = if errors > 0 { NO } else { 0 };
         }
         Command::Load => {
             let db = open(o.db.as_deref().unwrap_or_default())?;
@@ -1161,7 +1168,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
             for file in &o.files {
                 if file != "-" && std::path::Path::new(file).is_dir() {
                     if load_dir(&mut conn, file, &o, true)? {
-                        failed = true;
+                        status = COULD_NOT;
                         break;
                     }
                     continue;
@@ -1193,7 +1200,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                             "{name}: not loaded ({} error(s)); the database is unchanged\n",
                             f.total
                         );
-                        failed = true;
+                        status = COULD_NOT;
                         break;
                     }
                 }
@@ -1208,20 +1215,20 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
                 Err(f) => {
                     show(&f.diagnostics, b"", "", false);
                     eprintln!("not exported ({} error(s))", f.total);
-                    failed = true;
+                    status = COULD_NOT;
                 }
             }
         }
         Command::Fix => return run_fix(o),
         Command::Identify => return run_identify(&o),
         Command::Sum | Command::Merge | Command::Part => return run_compose(&command, &o),
-        Command::Normalize => failed = run_normalize(&o)?,
+        Command::Normalize => {
+            if run_normalize(&o)? {
+                status = COULD_NOT;
+            }
+        }
     }
-    Ok(if failed {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
-    })
+    Ok(ExitCode::from(status))
 }
 
 /// `normalize` (ADR-025 section 2.4): the inputs as one text in the data profile. True when

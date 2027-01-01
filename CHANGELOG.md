@@ -7,6 +7,14 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Upgrading: exit status (ADR-009)
+
+A script that tests for exit status 1 from these commands has to test for 2.
+
+- **One rule for every command.** 0 is success and the answer yes, 1 means the command ran and the answer is no, and 2 means it could not do what was asked.
+- **`load`, `normalize`, `export`, `sum`, `merge` and `part`** now exit with 2, not 1, when they refuse their input or cannot write what a database holds.
+- **Unchanged:** `check` exits with 1 when it finds errors, `fix` with 1 when errors remain, and `identify` with 2 when it refuses.
+
 ### Upgrading: gram profiles (ADR-025)
 
 Some files and scripts that worked before are now refused.
