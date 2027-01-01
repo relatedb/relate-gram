@@ -380,10 +380,9 @@ def _propose(read: fix_frame.Reading, d: Diagnostic, options: FixOptions) -> Fix
             return None
         return Fix(d.code, "write the integers of the array as decimals", tuple(edits))
 
-    if d.code == code.VALUE_TAG:
-        tag = read.tag_at(span)
-        if tag is None:
-            return None
-        return Fix(d.code, f"remove the tag {piece(*tag)}", (Edit(tag[0], tag[1], ""),))
+    if d.code in (code.VALUE_STRING_UNQUOTED, code.VALUE_STRING_BACKTICKED):
+        for (start, end), quoted in read.literals():
+            if start == span.start:
+                return Fix(d.code, "quote the string", (Edit(start, end, quoted),))
 
     return None

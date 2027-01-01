@@ -1,0 +1,6 @@
+// second
+{kind: "property-graph"}
+// first
+(a {city: "x"})
+(a)-[:R]->(b)
+(b {})

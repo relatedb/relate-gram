@@ -1,6 +1,6 @@
 """The package under test, reached lazily so that a missing piece fails one case, not the runner.
 
-The runner calls exactly: check, load, export, normalize, fix, FixOptions, Direction, OctalAs, LoadSettings,
+The runner calls exactly: check, load, export, fix, FixOptions, Direction, OctalAs, LoadSettings,
 ExportSettings from `relate_gram`, and the exception classes LoadFailure and ExportFailure.
 """
 

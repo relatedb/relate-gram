@@ -8,6 +8,8 @@ created: 2026-11-09
 
 # ADR-010: The Fix Model and the fix Command
 
+> Amended 2027-01-01 by ADR-025: `fix` gains the quoting of bare and backticked strings, and loses the removal of tags (`value.tag`), the `--tags` option and `--format`; an unknown tag has no fix (ADR-025, section 2.5).
+
 ## 1. Context
 
 A load that rejects a file reports each problem with a stable code and the span of the text at fault, and the syntax tree of the file (ADR-007) gives the structure around that span. For a handful of codes the correction is a small, mechanical edit of that text, and a file written in a looser style needs it hundreds of times (RFC-004). The edit has to touch only the text at fault, so that the author's comments, layout and line endings survive, and the tool must not overwrite the author's file unasked.

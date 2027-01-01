@@ -16,6 +16,7 @@ pub mod gramread;
 pub mod graph;
 pub mod identify;
 pub mod load;
+pub mod normalize;
 pub mod reject;
 pub mod results;
 pub mod settings;

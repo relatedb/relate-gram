@@ -21,6 +21,8 @@ created: 2026-12-23
 
 > Amended 2026-12-31: a correction. The form dropped every comment, which destroys text an author wrote. Comments are kept, under the rules of section 2.7.
 
+> Amended 2027-01-01 by ADR-025: plain strings are written double-quoted, and `format.drift` has no mechanical fix: `fix` no longer takes `--format`, and `normalize --format` writes the text (ADR-025, sections 2.2 and 2.5).
+
 ## 1. Context
 
 A graph kept as gram text in git is changed by many writers (tools, people and agents), and git merges by lines. Two writers who change different things in one element still conflict when the text puts both changes on the same line, or on lines that touch. A tool that writes a file in a different style from the one it was read in also changes lines nobody meant to change, and the difference spreads into every diff. Both problems have one remedy: every writer produces the same text for the same graph, laid out so that a small change to the graph is a small change to the text.

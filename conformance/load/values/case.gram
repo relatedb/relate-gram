@@ -1,4 +1,8 @@
 /** One node holding every accepted value kind (ADR-006). */
 {requires: []}
-(:Warning {code: "value.tag-dropped", line: 13, column: 11, offset: 474})
-(:Counts {nodesCreated: 1, relationshipsCreated: 0, tagsDropped: 1})
+(:Warning {code: "value.tag-dropped", line: 3, column: 35, offset: 96})
+(:Warning {code: "value.tag-dropped", line: 4, column: 44, offset: 164})
+(:Warning {code: "value.tag-dropped", line: 5, column: 10, offset: 183})
+(:Warning {code: "value.tag-dropped", line: 11, column: 37, offset: 378})
+(:Warning {code: "value.tag-dropped", line: 13, column: 11, offset: 486})
+(:Counts {nodesCreated: 1, relationshipsCreated: 0, tagsDropped: 5})

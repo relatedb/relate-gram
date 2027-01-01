@@ -1,7 +1,7 @@
 /** `check`: parse and plan a file as a load would, without a database (ports python/src/relate_gram/check.py and `check` in src/lib.rs). */
 
 import type { Frame } from "@gram-data/frame";
-import type { Diagnostic } from "./diagnostics.ts";
+import { Code, type Diagnostic } from "./diagnostics.ts";
 import { Malformed, read } from "./read.ts";
 import type { CheckReport } from "./report.ts";
 import type { LoadSettings } from "./settings.ts";
@@ -24,7 +24,8 @@ export function check(frame: Frame, source: string | Uint8Array, settings: LoadS
     throw e;
   }
   // A node that is only referenced is not reported: gram reads a bare `(a)` as declaring it (load still warns).
-  const diagnostics = [...plan.diagnostics];
+  // A text tag is a fault only of a load, which cannot keep it (ADR-025 section 2.3).
+  const diagnostics = plan.diagnostics.filter((d) => d.code !== Code.VALUE_TAG_DROPPED);
   diagnostics.sort((a, b) => (a.span?.start ?? Infinity) - (b.span?.start ?? Infinity));
   return report(diagnostics);
 }

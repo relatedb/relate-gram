@@ -1,7 +1,7 @@
 (ann:P {
-  key: ann,
+  key: "ann",
 })
 
 (bob:P {
-  key: bob,
+  key: "bob",
 })

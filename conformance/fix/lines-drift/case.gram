@@ -1,3 +1,0 @@
-/** A file that is not in the lines format is rewritten in it; comments move with their text (ADR-021 section 2.7). */
-{requires: ["multiline-form"], settings: {format: "lines"}}
-(:Applied {code: "format.drift", count: 1})

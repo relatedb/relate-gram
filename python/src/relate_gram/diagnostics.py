@@ -94,7 +94,9 @@ VALUE_DECIMAL = "value.decimal"
 VALUE_DECIMAL_PRECISION = "value.decimal-precision"
 VALUE_ARRAY_MIXED = "value.array-mixed"
 VALUE_TAG_DROPPED = "value.tag-dropped"
-VALUE_TAG = "value.tag"
+VALUE_TAG_UNKNOWN = "value.tag-unknown"
+VALUE_STRING_UNQUOTED = "value.string-unquoted"
+VALUE_STRING_BACKTICKED = "value.string-backticked"
 VALUE_TAG_CONTENT = "value.tag-content"
 KEY_DUPLICATE = "key.duplicate"
 KEY_EMPTY = "key.empty"
@@ -150,7 +152,9 @@ ALL = (
     VALUE_DECIMAL_PRECISION,
     VALUE_ARRAY_MIXED,
     VALUE_TAG_DROPPED,
-    VALUE_TAG,
+    VALUE_TAG_UNKNOWN,
+    VALUE_STRING_UNQUOTED,
+    VALUE_STRING_BACKTICKED,
     VALUE_TAG_CONTENT,
     KEY_DUPLICATE,
     KEY_EMPTY,

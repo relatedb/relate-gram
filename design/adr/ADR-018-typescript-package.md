@@ -8,6 +8,8 @@ created: 2026-12-08
 
 # ADR-018: The TypeScript Package
 
+> Amended 2027-01-01 (while implementing ADR-025): `normalize` is removed from the package. It is a command of the Rust crate; see design/notes/2027-01-01-composition-in-the-packages.md. The `tags` setting is removed (ADR-025).
+
 ## 1. Context
 
 A server-side JavaScript program that holds a Relate connection (`Database.open(":memory:").connect()` from `@relate/relate`) cannot load a gram file into it today. Web frameworks that render from a graph at build time or per request (an Astro site, a Next.js route or server component) are the programs that want to: they already hold the connection and want gram as the source and the export format. The Python package (ADR-017) answers the same need for Python; this ADR decides the TypeScript counterpart.

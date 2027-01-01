@@ -14,6 +14,8 @@ created: 2026-11-08
 >
 > Amended 2026-11-09: section 2.5 now says how a leading slash is written (SPIKE-003, found while implementing the exporter). tree-sitter-gram 0.6.2 fixed the parse error; the escape stays so that exports also parse with 0.6.1.
 
+> Amended 2027-01-01 by ADR-025: a bare symbol and an untagged backticked or fenced string are no longer string values (`value.string-unquoted`, `value.string-backticked`), an unrecognized tag is an error (`value.tag-unknown`) instead of being dropped, and the `tags` setting is removed (ADR-025, sections 2.2 and 2.3).
+
 ## 1. Context
 
 A gram property value can be a string in four quoting styles, a bare symbol, an integer in decimal, hexadecimal or octal spelling, a decimal, a boolean, a range such as `1..5`, a measurement such as `5kg`, a tagged string such as ``md`# Title` ``, an array of scalars or a nested map (tree-sitter-gram's `_value` rule). Relate, the embedded Cypher database this crate loads into, stores a smaller set, and its behavior at the edges is not always what a loader needs:

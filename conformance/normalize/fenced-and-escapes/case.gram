@@ -1,0 +1,2 @@
+/** A fenced or backticked string becomes a double-quoted one with the same value (ADR-025 sections 2.4 and 2.7). */
+{requires: []}

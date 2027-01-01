@@ -1,0 +1,3 @@
+/** An arrow with no direction has no mapping (ADR-025 section 2.4). */
+{requires: []}
+(:Error {code: "rel.undirected", line: 1, column: 11, offset: 10})

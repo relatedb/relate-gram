@@ -1,6 +1,6 @@
 == 1. Without the tool: grep on the multiline form finds property lines, not elements
-2:  city: London,
-9:  city: London,
+2:  city: "London",
+9:  city: "London",
 
 == 2. Without the tool: sort scrambles the multiline form
 error[parse.error]: syntax error
@@ -12,8 +12,8 @@ piece-ac: checked 1 file(s): 0 error(s), 0 warning(s)
 
 == 4. With line tools on the stream: one element per line
 6
-(ada:Person {city: London, name: Ada})
-(cy:Person {city: London, name: Cy})
+(ada:Person {city: "London", name: "Ada"})
+(cy:Person {city: "London", name: "Cy"})
 
 == 5. With line tools on the stream: a selection is a graph again
 checked 1 file(s): 0 error(s), 0 warning(s)
@@ -30,7 +30,7 @@ checked 2 file(s): 0 error(s), 0 warning(s)
 error[id.undefined-reference]: `grace` is referenced but no input defines it; define the node, or remove the reference (`(grace {})` defines a node with no content)
 
 == 8. The header record is one line in the stream, so it can be skipped, and it must stay first
-{kind: property-graph, name: team}
+{kind: "property-graph", name: "team"}
 -- skipped with tail, the rest is a graph
 checked 1 file(s): 0 error(s), 0 warning(s)
 -- sorted, the header record is no longer first

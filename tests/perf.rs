@@ -297,8 +297,8 @@ fn identify_costs_little_more_than_the_canonical_form() {
         ));
     }
     let t = Instant::now();
-    let canonical = relate_gram::canonical::normalize(text.as_bytes(), OutputForm::Multiline)
-        .expect("normalized");
+    let canonical =
+        relate_gram::canonical::text_of(&text, OutputForm::Multiline).expect("normalized");
     let normalize = t.elapsed();
     let inputs = [relate_gram::Input {
         name: "g.gram",
@@ -434,11 +434,8 @@ fn composition_stays_near_normalize_on_100_000_elements() {
     use relate_gram::strict::Input;
     let text = gram(50_000, 50_000, false);
     let t = Instant::now();
-    relate_gram::canonical::normalize(
-        text.as_bytes(),
-        relate_gram::canonical::OutputForm::Multiline,
-    )
-    .expect("normalize");
+    relate_gram::canonical::text_of(&text, relate_gram::canonical::OutputForm::Multiline)
+        .expect("normalize");
     let base = t.elapsed();
     let source = || Source {
         files: vec![Input {
@@ -470,4 +467,28 @@ fn composition_stays_near_normalize_on_100_000_elements() {
             "{name} took {took:?}, normalize {base:?}"
         );
     }
+}
+
+/// Spec 020 SC-005: the default `normalize` of 100,000 elements takes at most 2.5 times as long as
+/// `check`, with every string in a spelling it has to rewrite.
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn the_default_normalize_stays_near_check_on_100_000_elements() {
+    use relate_gram::normalize::{normalize, NormalizeOptions};
+    use relate_gram::strict::Input;
+    let text = gram(50_000, 50_000, false).replace('"', "`");
+    let quoted = text.replace('`', "\"");
+    let t = Instant::now();
+    assert!(!relate_gram::check(quoted.as_bytes(), &Default::default()).has_errors());
+    let check = t.elapsed();
+    let input = Input {
+        name: "g.gram",
+        bytes: text.as_bytes(),
+    };
+    let t = Instant::now();
+    let out = normalize(&[input], &[], &NormalizeOptions::default()).expect("normalize");
+    let took = t.elapsed();
+    println!("check: {check:?}; normalize: {took:?}");
+    assert_eq!(out.text, quoted);
+    assert!(took < check.mul_f64(2.5), "{took:?} vs {check:?}");
 }

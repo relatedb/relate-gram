@@ -1,0 +1,3 @@
+/** A bare word as a value is not a string (ADR-025 section 2.2). */
+{requires: []}
+(:Error {code: "value.string-unquoted", line: 1, column: 11, offset: 10})

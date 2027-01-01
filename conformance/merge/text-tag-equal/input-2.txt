@@ -1,0 +1,1 @@
+(a {s: "x", t: html`y`, xs: ["p", sql`q`]})

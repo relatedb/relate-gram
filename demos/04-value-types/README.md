@@ -7,14 +7,14 @@ sides with the Python package.
 Where the exported text differs from what you wrote, something was normalized:
 
 - `0x1F` is the integer 31; the spelling is not kept.
-- `"Ada"` and the bare word `Ada` are the same string, and export writes the bare word when it can.
-- A tagged string with a tag Relate has no type for (`md`) loses the tag and keeps its content, with a warning
-  (`value.tag-dropped`); `--tags error` turns that into a failure.
+- A string is written in double or single quotes, and export writes double quotes.
+- A text tag (`md`, `html`, `css`, `svg`, `json`, `yaml`, `sql`, `cypher`, `gram`) says what the content is. The database
+  has no place for it, so `load` keeps the content and warns (`value.tag-dropped`); `check` and `normalize` leave it be.
 - Typed values (dates, durations, points, uuids, vectors) are written with one of nine tags and keep their type.
 
-**Rejected** (the second table): a range, a measurement, a nested map, an integer beyond 64 bits, a mixed array.
-These are gram, and they have no Cypher type, so `check` stops them at the line with a remedy rather than storing
-something approximate. `1e3` is not gram at all (it is a syntax error): write `1000.0`.
+**Rejected** (the second table): a string without quotes (`Ada`, `` `Ada` ``), a tag that is not known, a range, a measurement, a nested map, an integer beyond 64 bits, a mixed array.
+These are gram, and a data file does not take them, so `check` stops them at the line with a remedy rather than
+storing something approximate. `1e3` is not gram at all (it is a syntax error): write `1000.0`.
 
 ```bash
 python value_types.py                 # needs: pip install ../../python

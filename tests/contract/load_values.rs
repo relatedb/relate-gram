@@ -42,7 +42,7 @@ fn fenced_content_starts_after_the_fence_line_and_keeps_its_final_newline() {
 #[test]
 fn fenced_content_keeps_backslashes() {
     let (_db, mut c) = fresh_db();
-    load_str(&mut c, "(f {s: ```\na\\nb\n```})").unwrap();
+    load_str(&mut c, "(f {s: ```md\na\\nb\n```})").unwrap();
     assert_eq!(node_prop(&mut c, "f", "s"), s("a\\nb\n"));
 }
 
@@ -97,8 +97,8 @@ fn a_tagged_string_loads_as_a_string_and_the_tag_is_reported() {
         .iter()
         .filter(|d| d.code == "value.tag-dropped")
         .collect();
-    assert_eq!(dropped.len(), 1, "{:?}", report.diagnostics);
-    assert_eq!(dropped[0].span.unwrap().line, 13);
+    assert_eq!(dropped.len(), 5, "{:?}", report.diagnostics);
+    assert_eq!(dropped[4].span.unwrap().line, 13);
 }
 
 #[test]

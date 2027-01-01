@@ -1,4 +1,4 @@
-// Unit tests of export.ts: names, transaction handling, 16-bit vectors, normalize (ports python/tests/test_export_units.py).
+// Unit tests of export.ts: names, transaction handling, 16-bit vectors (ports python/tests/test_export_units.py).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Database } from "@relate/relate";
@@ -94,9 +94,4 @@ test("sixteen-bit vectors when the preview is open", async () => {
   } finally {
     delete process.env.RELATE_PREVIEW;
   }
-});
-
-test("normalize", async () => {
-  const api = await pkg();
-  assert.equal(api.normalize("(a:Person {name: 'Ann'})-[:KNOWS]->(b)\n"), "(a:Person {name: Ann})\n(b)\n\n(a)-[r0:KNOWS]->(b)\n");
 });

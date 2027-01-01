@@ -12,6 +12,8 @@ created: 2026-12-22
 >
 > Amended 2026-12-30 by ADR-024: `part` writes a layout directory from a file, keeps the graph's header keys other than `kind` in `root.gram`, and places anonymous nodes, with the relationships that touch them, in partition 0.
 
+> Amended 2027-01-01 by ADR-025: strings in the root file, `kind` included, are written double-quoted (ADR-025, section 2.2).
+
 ## 1. Context
 
 A graph kept in git as one gram file is rewritten and re-merged as a whole: in SPIKE-018 every merge rewrote 6 MB, and listing the history of one element took 16 s. One file per element removes false merge conflicts, but 100,000 files took 2.75 s to open, committed three times slower (SPIKE-017, SPIKE-018), and need file names that are safe on every file system. Between the two, a graph written as a few thousand files opens for a query as fast as one file and stores scattered work in a fifth of the space (SPIKE-019: 11 MB against 55 MB for 10,000 branches at 4,096 against 256 files).

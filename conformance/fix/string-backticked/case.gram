@@ -1,0 +1,3 @@
+/** A backticked or fenced string without a tag is quoted (ADR-025 section 2.5). */
+{requires: []}
+(:Applied {code: "value.string-backticked", count: 2})

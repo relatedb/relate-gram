@@ -1,13 +1,13 @@
 == 1. The graph as export writes it: one element per line
-(ada:Person {age: 36, city: London, name: Ada, role: engineer})
-(bob:Person {name: Bob})
+(ada:Person {age: 36, city: "London", name: "Ada", role: "engineer"})
+(bob:Person {name: "Bob"})
 
 == 2. The same graph in the multiline form: one property per line
 (ada:Person {
   age: 36,
-  city: London,
-  name: Ada,
-  role: engineer,
+  city: "London",
+  name: "Ada",
+  role: "engineer",
 })
 
 (bob:Person {
@@ -21,17 +21,17 @@ checked 1 file(s): 0 error(s), 0 warning(s)
 exit status: 0
 
 == 5. A hand edit that puts a node on one line drifts, and the check shows the line
-error[format.drift]: the file is not in the multiline format; line 1 should be `(ada:Person {`
+error[format.drift]: the file is not in the multiline format; line 1 should be `(ada:Person {` (`normalize --format multiline` writes it)
  --> hand.gram:1:1
   |
-1 | (ada:Person {name: Ada, role: lead})
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1 | (ada:Person {name: "Ada", role: "lead"})
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 checked 1 file(s): 1 error(s), 0 warning(s)
 exit status: 1
 
-== 6. fix --format multiline writes the multiline text
+== 6. normalize --format multiline writes the multiline text
 (ada:Person {
-  name: Ada,
-  role: lead,
+  name: "Ada",
+  role: "lead",
 })

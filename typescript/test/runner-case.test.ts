@@ -119,5 +119,5 @@ test("every collection case reads", () => {
       n += 1;
     }
   }
-  assert.equal(n, 293);
+  assert.equal(n, 325);
 });

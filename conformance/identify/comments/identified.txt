@@ -1,6 +1,6 @@
 // about
 {
-  name: g,
+  name: "g",
 }
 
 // the path

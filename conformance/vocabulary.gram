@@ -30,3 +30,4 @@
 (:Capability {name: "sum"})
 (:Capability {name: "merge"})
 (:Capability {name: "part"})
+(:Capability {name: "normalize"})

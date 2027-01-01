@@ -1,2 +1,2 @@
 (a:P)
-(b:P {email: b})
+(b:P {email: "b"})

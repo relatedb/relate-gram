@@ -280,7 +280,10 @@ pub fn joined_text(files: &[Input]) -> Vec<u8> {
                     .map_or(r.end, |text| crate::comments::line_end(text, r.end));
                 record.extend_from_slice(&bytes[..end]);
                 record.push(b'\n');
-                body.extend_from_slice(&bytes[end..]);
+                // The line end of the record's line goes with it.
+                let rest = &bytes[end..];
+                let rest = rest.strip_prefix(b"\r").unwrap_or(rest);
+                body.extend_from_slice(rest.strip_prefix(b"\n").unwrap_or(rest));
             }
             None => body.extend_from_slice(bytes),
         }
@@ -550,6 +553,10 @@ pub(crate) fn check_set_with(
     for (i, plan) in plans.iter().enumerate() {
         let Some(plan) = plan else { continue };
         for d in &plan.diagnostics {
+            // Only a load cannot keep a text tag (ADR-025 section 2.3).
+            if d.code == code::VALUE_TAG_DROPPED {
+                continue;
+            }
             if d.code == code::ID_REL_NEVER_DEFINED {
                 if let Some(key) = never_defined_key(&d.message) {
                     if rel_defs.contains_key(key) {

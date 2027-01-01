@@ -32,10 +32,10 @@ echo
 echo "== 4. Two branches edit different people; git merges the files without a conflict"
 cd graph && git init -q && git symbolic-ref HEAD refs/heads/main && git add -A && git commit -q -m "the graph"
 git checkout -q -b promotion
-sed -i.bak 's/role: engineer/role: lead/' "$(grep -l '^(ada:' p*.gram)" && rm -f p*.gram.bak
+sed -i.bak 's/role: "engineer"/role: "lead"/' "$(grep -l '^(ada:' p*.gram)" && rm -f p*.gram.bak
 git commit -q -am "ada is a lead"
 git checkout -q main && git checkout -q -b rename
-sed -i.bak 's/name: Cy/name: Cyril/' "$(grep -l '^(cy:' p*.gram)" && rm -f p*.gram.bak
+sed -i.bak 's/name: "Cy"/name: "Cyril"/' "$(grep -l '^(cy:' p*.gram)" && rm -f p*.gram.bak
 git commit -q -am "cy is Cyril"
 git checkout -q promotion
 git merge -q --no-edit rename >/dev/null && echo "merged cleanly"

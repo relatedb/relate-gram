@@ -1,0 +1,2 @@
+/** Only what the data profile refuses is rewritten; order, layout and comments stay (ADR-025 section 2.4). */
+{requires: []}

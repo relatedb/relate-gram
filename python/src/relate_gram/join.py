@@ -88,7 +88,7 @@ def check_set(
     plans: list["LoadPlan | None"] = []
     for i, file in enumerate(files):
         data = file.bytes
-        s = LoadSettings(tags=settings.tags, max_diagnostics=settings.max_diagnostics, file_name=file.name)
+        s = LoadSettings(max_diagnostics=settings.max_diagnostics, file_name=file.name)
         try:
             plan, low = _lower(data, s)
         except Malformed as e:
@@ -191,6 +191,9 @@ def check_set(
         if plan is None:
             continue
         for d in plan.diagnostics:
+            # Only a load cannot keep a text tag (ADR-025 section 2.3).
+            if d.code == code.VALUE_TAG_DROPPED:
+                continue
             if d.code == code.ID_REL_NEVER_DEFINED:
                 prefix = "the relationship `"
                 if d.message.startswith(prefix) and d.message[len(prefix) :].rpartition("` is referenced")[0] in rel_defs:

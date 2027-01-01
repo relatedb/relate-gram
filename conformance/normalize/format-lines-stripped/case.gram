@@ -1,0 +1,2 @@
+/** `--strip-comments` leaves the comments out of the stream (ADR-025 section 2.4). */
+{requires: ["multiline-form"], settings: {format: "lines", stripComments: true}}

@@ -4,8 +4,8 @@ import { join } from "node:path";
 import type { Value } from "@gram-data/value";
 import { CaseFileError, parseGramWithHeader, propsDict } from "./gramread.ts";
 
-export type Kind = "reject" | "load" | "export" | "fix" | "identify" | "sum" | "merge" | "part";
-export const ALL_KINDS: readonly Kind[] = ["reject", "load", "export", "fix", "identify", "sum", "merge", "part"];
+export type Kind = "reject" | "load" | "export" | "fix" | "identify" | "sum" | "merge" | "part" | "normalize";
+export const ALL_KINDS: readonly Kind[] = ["reject", "load", "export", "fix", "identify", "sum", "merge", "part", "normalize"];
 
 export type Setting = string | number | boolean;
 
@@ -30,6 +30,11 @@ export function kindFiles(kind: Kind): { allowed: string[]; required: string[] }
       return {
         allowed: ["case.gram", "input.txt", "identified.txt", "mapping.txt"],
         required: ["case.gram", "input.txt"],
+      };
+    case "normalize":
+      return {
+        allowed: ["case.gram", "input.txt", "input-1.txt", "input-2.txt", "input-3.txt", "normalized.txt"],
+        required: ["case.gram"],
       };
     case "sum":
     case "merge":

@@ -17,7 +17,7 @@ error[id.duplicate-definition]: this node is defined twice; define it once and r
 (the line is in clash.gram, which is neither input)
 
 == 4. Without the tool: cat of multiline files is no longer in that format
-error[format.drift]: the file is not in the multiline format; line 7 should be `(cy:Person {`
+error[format.drift]: the file is not in the multiline format; line 7 should be `(cy:Person {` (`normalize --format multiline` writes it)
  --> both.multiline.gram:7:1
 -- the plain pipeline for the same graph
 checked 1 file(s): 0 error(s), 0 warning(s)
@@ -36,17 +36,17 @@ error[id.duplicate-definition]: this node is defined twice; define it once and r
 == 7. With the tool: sum keeps every element of both, renaming the identifiers that collide
 renamed 1 identifier(s)
 (a1:Person {
-  name: Ada,
+  name: "Ada",
 })
 
 (`a1#2`:Person {
-  name: Cy,
+  name: "Cy",
 })
 
 (a1)-[`a1~k1`:KNOWS]->(a2)
 
 (a2:Person {
-  name: Grace,
+  name: "Grace",
 })
 checked 1 file(s): 0 error(s), 0 warning(s)
 
@@ -57,14 +57,14 @@ checked 1 file(s): 0 error(s), 0 warning(s)
 })
 replaced 1 property value(s) and 0 relationship type(s)
 {
-  kind: property-graph,
-  name: two,
+  kind: "property-graph",
+  name: "two",
 }
 
 (a:Person {
-  name: A,
+  name: "A",
 })
 
 (b:Person {
-  name: B,
+  name: "B",
 })

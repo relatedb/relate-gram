@@ -10,7 +10,7 @@ to disk.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import gram_frame
 import gram_value
@@ -32,10 +32,11 @@ from . import layout
 from .canonical import Chain, Document, Hop, Node, NoText, Prop, from_lowering, prop_of, write
 from .comments import absorb
 from .diagnostics import Diagnostic, LineIndex, Span
-from .export import _unwrap
+from .export import _unwrap, same_value, string_literal, without_text_tag
 from .join import InputFile, SetDiagnostic, check_set, record_range, sort_diagnostics
 from .read import BOM
 from .settings import LoadSettings
+from .typed import TEXT_TAGS
 
 
 @dataclass(frozen=True)
@@ -400,7 +401,11 @@ class _Graph:
             else:
                 notes = into[i].notes
                 absorb(notes, p.notes)
-                if into[i] != p:
+                # Values that differ only in a text tag are one value (ADR-025 section 2.3).
+                united = same_value(into[i].text, p.text)
+                if united is not None:
+                    into[i].text = united
+                elif into[i] != p:
                     self.replaced_values += 1
                     into[i] = p
                 into[i].notes = notes
@@ -583,7 +588,7 @@ def _type_of(v) -> str:
     if isinstance(v, StringValue):
         return "string"
     if isinstance(v, TaggedValue):
-        return f"`{v.tag}` value"
+        return "string" if v.tag in TEXT_TAGS else f"`{v.tag}` value"
     if isinstance(v, RangeValue):
         return "range"
     if isinstance(v, MeasurementValue):
@@ -610,8 +615,14 @@ def _accumulate(files: _Files, key: str, values: list) -> Prop:
     """The values one key has in the headers, combined as `sum` does (ADR-024 section 2.2)."""
     first_at, first_value = values[0]
     first = _written(files, key, first_at, first_value)
-    if all([_written(files, key, at, v) == first for at, v in values[1:]]):
-        return first
+    one = replace(first)
+    for at, v in values[1:]:
+        nxt = _written(files, key, at, v)
+        if one is not None:
+            united = same_value(one.text, nxt.text)
+            one = None if united is None else replace(one, text=united)
+    if one is not None:
+        return one
 
     def conflict(at: _Place, what: str) -> _Conflict:
         return _Conflict(
@@ -624,7 +635,8 @@ def _accumulate(files: _Files, key: str, values: list) -> Prop:
         )
 
     items: list = []
-    seen: set = set()
+    #: The place of each value in `items`, by its text without a text tag.
+    seen: dict = {}
     kind = None
     for at, v in values:
         for item in v.items if isinstance(v, ArrayValue) else [v]:
@@ -636,10 +648,13 @@ def _accumulate(files: _Files, key: str, values: list) -> Prop:
             if kind is not None and kind != is_:
                 raise conflict(at, f"has type {is_} here and type {kind} before it")
             kind = is_
-            text = _written(files, key, at, item).text
-            if text not in seen:
-                seen.add(text)
+            plain = _written(files, key, at, without_text_tag(item)).text
+            i = seen.get(plain)
+            if i is None:
+                seen[plain] = len(items)
                 items.append(item)
+            elif isinstance(item, TaggedValue):
+                items[i] = item
     return _written(files, key, first_at, gram_value.array(items))
 
 
@@ -755,9 +770,9 @@ def part(input, files: int = layout.DEFAULT_FILES, settings: "LoadSettings | Non
         record_notes, tail = _combined_comments(read, record)
         at = read[0].header[0] if read[0].header is not None else _Place(0, (0, 0))
         root = [
-            Prop("kind", layout.ROOT_KIND),
+            Prop("kind", string_literal(layout.ROOT_KIND)),
             Prop("files", str(files)),
-            Prop("partition", layout.PARTITION_RULE),
+            Prop("partition", string_literal(layout.PARTITION_RULE)),
         ]
         for p in record or []:
             if p.key == "kind":

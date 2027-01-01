@@ -8,7 +8,6 @@ import { check } from "./check.ts";
 import { merge, part, sum, type ComposeInput, type ComposeResult } from "./compose.ts";
 import { exportGram } from "./export.ts";
 import { load } from "./load.ts";
-import { normalize } from "./normalize.ts";
 import type { CheckReport, LoadReport } from "./report.ts";
 import type { ExportSettings, LoadSettings } from "./settings.ts";
 
@@ -18,7 +17,7 @@ export { Diagnostic } from "./diagnostics.ts";
 export type { Related, Severity } from "./diagnostics.ts";
 export { ExportFailure, LoadFailure } from "./report.ts";
 export type { CheckReport, LoadCounts, LoadReport } from "./report.ts";
-export type { ExportSettings, IdentityMode, LoadSettings, TagPolicy } from "./settings.ts";
+export type { ExportSettings, IdentityMode, LoadSettings } from "./settings.ts";
 
 export interface RelateGram {
   /** Read gram text and report every error and warning, without a database. */
@@ -27,8 +26,6 @@ export interface RelateGram {
   load(conn: Connection, text: string | Uint8Array, settings?: LoadSettings): LoadReport;
   /** Export the database as gram text; throws `ExportFailure`. */
   export(conn: Connection, settings?: ExportSettings): string;
-  /** Rewrite gram text in the interchange form. */
-  normalize(text: string | Uint8Array, settings?: LoadSettings, exportSettings?: ExportSettings): string;
   /** Every element of every input, renaming identifiers an earlier input uses; no database (ADR-024). */
   sum(inputs: readonly ComposeInput[], settings?: LoadSettings): ComposeResult;
   /** Every input as one graph: the same identifier is the same element. */
@@ -44,7 +41,6 @@ export async function init(): Promise<RelateGram> {
     check: (text, settings) => check(frame, text, settings),
     load: (conn, text, settings) => load(frame, conn, text, settings),
     export: (conn, settings) => exportGram(conn, settings),
-    normalize: (text, settings, exportSettings) => normalize(frame, text, settings, exportSettings),
     sum: (inputs, settings) => sum(frame, inputs, settings),
     merge: (inputs, settings) => merge(frame, inputs, settings),
     part: (input, files, settings) => part(frame, input, files, settings),

@@ -1,6 +1,6 @@
 # The conformance collection
 
-Cases that state what relate-gram accepts, rejects, loads, exports and fixes, written so that an
+Cases that state what relate-gram accepts, rejects, loads, exports, normalizes and fixes, written so that an
 implementation in another language can run the same files. The decision is ADR-015 (design/adr);
 this file is the guide to the files. Version: `VERSION`. The grammar the cases were written against:
 `GRAMMAR_VERSION`.
@@ -15,12 +15,13 @@ A case is a directory `conformance/<kind>/<id>/`. The kinds:
 | `load` | `case.gram`, `input.txt`, `expected.gram`, optional `start.cypher`, optional `exported.txt` | `load`, and `export` with `exported.txt` |
 | `export` | `case.gram`, `start.cypher`, `exported.txt` or `Error` nodes | `export` |
 | `fix` | `case.gram`, `input.txt`, `fixed.txt` | `fix` |
+| `normalize` | `case.gram`, `input.txt` or `input-1.txt` and up to two more, `normalized.txt` or `Error` nodes | `normalize` (ADR-025 section 2.4), with no database; several inputs are written as one; settings `format`, `stripComments`, `extensions`. A command of the Rust crate; the packages declare the capability `normalize` unsupported |
 | `identify` | `case.gram`, `input.txt`, `identified.txt` or `Error` nodes, optional `mapping.txt` | `identify` on one file |
 | `sum`, `merge`, `part` | `case.gram`, `input-1.txt` and up to two more, `composed.txt` or `Error` nodes | the command of ADR-024 on the inputs; `part` reads several as one directory and `composed.txt` holds each file under a `== name` line; setting `files` |
 
 `case.gram` has a header record with `requires` (capabilities), optional `settings` (lowerCamelCase
 keys) and optional `transaction: true`, then expectation nodes: `Error`, `Warning`, `Counts`,
-`Applied`, `Remaining`. `input.txt`, `input.bin`, `exported.txt` and `fixed.txt` are byte strings, never
+`Applied`, `Remaining`. `input.txt`, `input.bin`, `exported.txt`, `normalized.txt` and `fixed.txt` are byte strings, never
 parsed; `.gitattributes` keeps a checkout from changing their line endings. `expected.gram` is the graph
 after a load: nodes defined once at the top level, single-hop relationships whose ends are named by an
 identifier and defined earlier. A `reject` case without `start.cypher` uses `conformance/start.cypher`.
@@ -31,11 +32,10 @@ Details beyond ADR-015, found while converting the Rust tests:
 
 - A `reject` case whose errors include a `match.*` code, or that requires `!vector-16-bit`, is not
   checked without a database, because `check` cannot report those.
-- A `fix` case may carry the loader's `tags` setting beside the fixer's options.
 - Cypher in `start.cypher` has no `\r`, `\b` or `\f` string escapes (Relate keeps the backslash); use
   `\u000D`, `\u0008` and `\u000c`.
 - Annotation cases carry the marker text, message included, in `fixed.txt`.
-- The `format` setting of an `export` case (`multiline` or `lines`, ADR-021 section 2.6) and the same `format` setting of a `fix` case (ADR-021 section 2.5) need the capability `multiline-form`, which an implementation declares until it offers the multiline writer. The Python and TypeScript packages declare it unsupported, so their runners skip these cases by name.
+- The `format` setting of an `export` case (`multiline` or `lines`, ADR-021 section 2.6) and of a `normalize` case need the capability `multiline-form`, which an implementation declares until it offers the multiline writer. The Python and TypeScript packages declare it unsupported, so their runners skip these cases by name.
 - The `extensions` setting (ADR-019 section 2.1) is one string of extension names separated by commas,
   for a load or an export; a case that sets it requires the capability named for the extension
   (`annotations`), which an implementation declares until it offers the extension. In a `load` case the
@@ -127,7 +127,7 @@ Each diagnostic code of the library has a case, except these, each with its reas
 - `extension.unknown`: raised where a caller names the extensions (the command line, the settings of a case), never by a file, so a case file cannot reach it; `tests/cli.rs` and the settings unit test cover it.
 - `load.database-error`: a failure of the database itself while writing; no input makes Relate fail that way.
 - `id.undefined-reference`: reported only by the strict check over several inputs (ADR-020), which has no single-file case form in this collection; `tests/strict.rs` and `tests/cli_strict.rs` cover it. A multi-input case kind would amend ADR-015 and comes with the Python and TypeScript follow-up.
-- `format.drift`: reported only by `check --format multiline` (ADR-021 section 2.5), which a reject case does not run; the fix that clears it is the `fix` cases `multiline-*`, and the unit and command tests are in `tests/canonical.rs`.
+- `format.drift`: reported only by `check --format multiline` (ADR-021 section 2.5), which a reject case does not run; the text that clears it is the `normalize` cases `format-*`, and the unit and command tests are in `tests/canonical.rs`.
 - `layout.root`: the root file of a layout directory is malformed. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
 - `layout.file-name`: a file of a layout directory has a name no partition has. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
 - `layout.misplaced`: an element is in a partition file other than the one its partition key selects. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.

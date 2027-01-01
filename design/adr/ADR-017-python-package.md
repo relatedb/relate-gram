@@ -9,6 +9,8 @@ created: 2026-12-08
 
 # ADR-017: The Python Package
 
+> Amended 2027-01-01 (while implementing ADR-025): `normalize` is removed from the package. It is a command of the Rust crate; see design/notes/2027-01-01-composition-in-the-packages.md. The `tags` setting is removed (ADR-025).
+
 ## 1. Context
 
 A Python program that already holds a Relate connection (`relate.connect(":memory:")`, from the `relate-db` package) cannot load a gram file into it today: the Rust library takes a connection from the Rust `relate` crate, and the `relate` command opens its own database. Frameworks that serve gram to a web page (an Astro or Next.js site, a notebook) want the same thing from their own language.

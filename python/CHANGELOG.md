@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **Breaking** (ADR-025): a string value is quoted or tagged. New errors `value.string-unquoted`, `value.string-backticked` and `value.tag-unknown`; only the text tags (`md`, `html`, `css`, `svg`, `json`, `yaml`, `sql`, `cypher`, `gram`) load as strings with `value.tag-dropped`, which `check` no longer reports. The `tags` setting, `TagPolicy` and `value.tag` are removed.
+- **Breaking**: `normalize` is removed. Use the Rust command `relate-gram normalize` to respell strings, or `load` into an in-memory database and `export` for the exported form.
+- Changed: `export`, `sum`, `merge` and `part` write plain strings double-quoted and tagged strings inline, the layout root's `kind` and `partition` included; values that differ only in a text tag are equal, and the tag is kept. `fix` quotes refused strings and no longer deletes tags.
 - Changed: reads gram with `gram-frame` 0.1.11 (`tree-sitter-gram` 0.9.0), and takes comment locations from it. Some text that loaded before is now a syntax error: anything between a tag and its string (``md `x` ``), a space between a fence and its tag (```` ``` md ````), a comment on a fence's opening line, and `/**/`.
 - Fixed: `sum`, `merge` and `part` keep comments (ADR-021 section 2.7). They were dropped.
 - Fixed: a file with a syntax error is reported even when `max_diagnostics` is 0 (it was dropped, and the command or call succeeded); a relationship identifier holding a backtick is found when another file defines it; a layout's `root.gram` must be of kind `composite-property-graph`.

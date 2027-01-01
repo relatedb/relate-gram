@@ -1,0 +1,2 @@
+/** The stream rearranges the graph and quotes every plain string (ADR-025 section 2.4). */
+{requires: ["multiline-form"], settings: {format: "lines"}}

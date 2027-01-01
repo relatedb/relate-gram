@@ -15,7 +15,6 @@ ACCEPTED = [
     ("float", "1.0"),
     ("float, long", "0.30000000000000004"),
     ("string", '"Ada"'),
-    ("bare word (a string)", "Ada"),
     ("boolean", "true"),
     ("array of integers", "[1, 2, 3]"),
     ("empty array", "[]"),
@@ -24,10 +23,13 @@ ACCEPTED = [
     ("duration", "duration`P1Y2M3DT4H`"),
     ("point", "point`SRID=4326;4.9 52.4`"),
     ("uuid", "uuid`123e4567-e89b-12d3-a456-426614174000`"),
-    ("unknown tag (dropped)", "md`# hello`"),
+    ("text tag (not stored)", "md`# hello`"),
 ]
 
 REJECTED = [
+    ("bare word", "Ada"),
+    ("backticked string", "`Ada`"),
+    ("unknown tag", "Date`2024-01-15`"),
     ("integer beyond 64 bits", "9223372036854775808"),
     ("exponent notation", "1e3"),
     ("array of mixed kinds", '[1, "a"]'),

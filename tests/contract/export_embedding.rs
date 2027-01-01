@@ -111,7 +111,7 @@ fn other_values_are_written_as_before() {
     run(&mut c, "CREATE (:P {s: 'active', n: 1, f: 1.5, l: [1, 2]})");
     let text = export_str(&mut c).unwrap();
     assert!(
-        text.contains("s: active") && text.contains("l: [1, 2]"),
+        text.contains("s: \"active\"") && text.contains("l: [1, 2]"),
         "{text}"
     );
 }

@@ -3,10 +3,52 @@
 `relate-gram` loads a strict subset of [gram](https://github.com/gram-data/tree-sitter-gram): the part that
 maps directly to Cypher's property graph model. A file that uses anything else is rejected with an
 error that names the construct, shows where it is, and says what to write instead. Nothing is
-approximated or dropped silently; the two reported exceptions are an unrecognized tag on a tagged string
-and the top-level record's properties, which are listed as warnings.
+approximated or dropped silently. `load` reports the two things a database has no place for, a text tag
+and the top-level record's properties, as warnings.
 
 Run `relate-gram check FILE` to find every problem in a file at once.
+
+## Which commands take what
+
+| Profile | Commands | Accepts |
+|---|---|---|
+| data | `check`, `load`, `sum`, `merge`, `part`, and the output of every writer | the strict subset this page describes |
+| input | `normalize` | the same, and also strings written bare, backticked or fenced, which it rewrites |
+| storage | `check --require-ids`, `check DIR`, the output of `identify` | the data profile, with the identity rules for graphs kept in files |
+
+`fix` reads a file that is meant to be data and is not, and corrects mistakes in it (below). A pattern
+profile for searching is proposed (RFC-010) and not built. The decision is ADR-025.
+
+## Strings
+
+A string value is written in double or single quotes, or as a tagged string with a known tag:
+
+```gram
+{city: "London", nick: 'Ada', born: date`1815-12-10`, bio: md`# Ada`}
+```
+
+- A bare word as a value (`city: London`) is `value.string-unquoted`. `true` and `false` are booleans.
+- A backticked or fenced string without a tag (``city: `London` ``) is `value.string-backticked`.
+- The rule is about values. Identifiers, labels, relationship types and keys are written as before,
+  backticked where they need it (`` `Big Person` ``).
+- In a quoted or inline tagged string a backslash before `b`, `f`, `n`, `r`, `t`, `/`, a backslash or
+  the string's own quote character is an escape; any other backslash sequence, and a raw line break, is a
+  syntax error. A fenced string has no escapes and keeps its line breaks.
+- Every writer (`export`, the multiline form, the stream, a correction) writes plain strings in double
+  quotes and tagged strings inline.
+
+## Tags
+
+Tags are lower case and matched exactly. There are two groups.
+
+- **Value tags** give a typed value: `date`, `time`, `localtime`, `datetime`, `localdatetime`,
+  `duration`, `point`, `uuid`, `embedding` (see [Typed values](#typed-values)).
+- **Text tags** name the language of a string: `md`, `html`, `css`, `svg`, `json`, `yaml`, `sql`,
+  `cypher`, `gram`. The value is a string and its content is not checked. A text tag does not make a
+  value different (``md`x` `` equals `"x"`). The commands that work on text keep it; a database has
+  no place for it, so `load` warns `value.tag-dropped` and `export` writes a quoted string.
+
+Any other tag is the error `value.tag-unknown`, which lists the known ones.
 
 ## Supported
 
@@ -16,11 +58,11 @@ Run `relate-gram check FILE` to find every problem in a file at once.
 - **Paths** `(a)-[:R]->(b)-[:S]->(c)`: shorthand for the nodes and relationships they spell out.
 - **Identifiers** `a`, `42`, `` `my id` ``: name an element so other parts of the file can refer to it.
   Each is stored as the property `@id`, and a later load matches by it.
-- **Property values**: strings (double-quoted, single-quoted, backticked or fenced), integers (decimal
-  or `0x` hexadecimal, 64 bits), decimals (stored as 64-bit floats; a literal with more digits than a
-  float holds loads as the nearest float and gets a `value.decimal-precision` warning), `true` and `false`, bare words (`active` is the string
-  `"active"`), and arrays of one kind (`[1, 2, 3]`). A tag touches its string (``md`x` ``, or ```` ```md ```` for a fence), and
-  nothing but blanks may follow a fence on its opening line.
+- **Property values**: [strings](#strings), integers (decimal or `0x` hexadecimal, 64 bits), decimals
+  (stored as 64-bit floats; a literal with more digits than a float holds loads as the nearest float and
+  gets a `value.decimal-precision` warning), `true` and `false`, and arrays of one kind (`[1, 2, 3]`).
+  A tag touches its string (``md`x` ``, or ```` ```md ```` for a fence), and nothing but blanks may follow a
+  fence on its opening line.
 - **Typed values**: a tagged string whose tag is one of nine names becomes a value of that Relate type
   (see the table below), and an array of strings with one such tag becomes a list of that type.
 - **The top-level record** `{kind: "property-graph", name: "roster"}`: checked, and its properties are
@@ -42,8 +84,7 @@ Run `relate-gram check FILE` to find every problem in a file at once.
 | `uuid` | UUID | 32 hexadecimal digits in 8-4-4-4-12 groups | ``uuid`123e4567-e89b-12d3-a456-426614174000` `` |
 | `embedding` | VECTOR | Base64 of a SafeTensors buffer holding one vector of `F32`, `F64` (and `F16`, `BF16`, see below) with 1 to 4096 finite elements | ``embedding`QAAAAAAAAAB7ImVtYmVkZGluZyI6eyJkdHlwZSI6IkYzMiIsInNoYXBlIjpbMl0sImRhdGFfb2Zmc2V0cyI6WzAsOF19fSAgAACAPwAAAMA=` `` |
 
-Tags are lower case and matched exactly; any other tag (`md`, `Date`) is dropped and reported as
-before. A recognized tag with content that does not follow its form is an error, never a plain string.
+A recognized tag with content that does not follow its form is an error, never a plain string.
 A tagged string whose tag the reader cannot lower at all (a tag spelled `true`, for example) is a
 `construct.unsupported` error at the value, where it was a dropped tag before the reader changed (ADR-016).
 
@@ -51,7 +92,7 @@ The forms are the known tags of [gram-value](https://github.com/gram-data/gram-v
 a time or datetime needs an offset (Relate would otherwise assume UTC without saying so), and a point needs one of
 the four SRIDs with the matching number of coordinates. Seconds are optional (`10:30` is `10:30:00`); second 60
 and `24:00:00` are not accepted. The tags `week` and `weekDate`, which gram-value knows, are not recognized here: they
-are dropped like any other unrecognized tag. The forms are ISO 8601 extended format, with three extensions that Relate itself reads and prints: a negative year, a zone name in
+are `value.tag-unknown` like any other unknown tag. The forms are ISO 8601 extended format, with three extensions that Relate itself reads and prints: a negative year, a zone name in
 brackets after a datetime's offset (RFC 9557 notation), and a sign on each number of a duration, because a
 duration keeps months, days and nanoseconds apart and their signs can differ. A leading `-` before the `P` of
 a duration, weeks, and a fraction on anything but seconds are not accepted. `check` verifies the form
@@ -118,6 +159,9 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | A pattern nested more than 256 levels deep | `construct.unsupported` | Flatten the document; nesting is pattern notation, which is not loaded anyway |
 | `@desc("x") (a)` | `construct.annotation` | Remove the annotation and put the information in a property, or name the `annotations` extension (see Extensions below) |
 | `(a::Label)`, `{k:: 1}` | `construct.double-colon` | Use a single colon |
+| `{city: London}` | `value.string-unquoted` | Quote it: `{city: "London"}` |
+| ``{city: `London`}``, or a fence with no tag | `value.string-backticked` | Write it in double or single quotes |
+| ``{d: Date`2024-01-15`}``, ``{d: week`2024-W01`}`` | `value.tag-unknown` | Use a known tag (see [Tags](#tags)), or a quoted string |
 | `{r: 1..5}` | `value.range` | Store the bounds as two properties (`low: 1, high: 5`) |
 | `{h: 168cm}`, `{w: 3.5kg}` | `value.measurement` | Store a number and a unit (`height: 168, unit: "cm"`) |
 | `{m: {k: 1}}` | `value.map` | Flatten the entries into separate properties |
@@ -139,7 +183,7 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `{kind: "schema"}` | `file.kind` | Only `property-graph` files are loaded |
 | `(a)-[:R]->(b)` and `b` is defined in no input (`check --join`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
 | An element with no identifier (`check --require-ids`) | `id.missing` | Give every element an identifier |
-| A file that is not written in the multiline format (`check --format multiline`), such as `(a {x: 1})` on one line | `format.drift` | `relate-gram fix --format multiline`, or `normalize --format multiline`, writes the multiline text, with its comments |
+| A file that is not written in the multiline format (`check --format multiline`), such as `(a {x: 1})` on one line | `format.drift` | `relate-gram normalize --format multiline` writes the multiline text, with its comments |
 | A `root.gram` of a layout directory with an element, a `kind` other than `composite-property-graph`, no `files` or a `files` that is not a power of two from 1 to 65536, or a `partition` other than `sha256` (`check DIR`) | `layout.root` | Write the root file as `relate-gram export --dir` does |
 | In a layout directory, a `*.gram` file that is not `root.gram` or a partition file named for this `files` (`p00.gram` to `pff.gram` for 256), at any depth | `layout.file-name` | Move or rename the file; partition files are written only by `export --dir` |
 | In a layout directory, an element in a file other than the one its partition key selects, such as after a merge across a change of `files` | `layout.misplaced` | The message names both files; write the layout again with `export --dir` from a database loaded from the merged directory |
@@ -168,7 +212,7 @@ and their values follow the same rules as any record, so `v: {k: 1}` is `value.m
 directory.
 
 `relate-gram export --db PATH --dir DIR [--files N]` writes a graph as a directory (ADR-022): `root.gram` (the
-record `kind: composite-property-graph`, `files`, `partition: sha256`), one multiline partition file for each
+record `kind: "composite-property-graph"`, `files`, `partition: "sha256"`), one multiline partition file for each
 partition that has elements (`p000.gram` to `pfff.gram` for the default 4,096), and a `.gitignore` for the files
 Relate keeps beside a graph. An element is in the file that a hash of its identifier selects, and a relationship is
 in the file of its start node, so two people who change different elements rarely touch the same file. Every
@@ -229,9 +273,29 @@ stream (`--lines`), `sum`, `merge`, `part` or `identify` write a file anew (ADR-
 | after the last element | the file | at the end; in `root.gram` when a graph is divided |
 
 When `merge` or `sum` combine things, their comments are all kept, in the order of the inputs, and an identical
-comment once. Comments play no part in whether two graphs are equal. `fix` without `--format` leaves comments where
-they are. Two things still drop them: `normalize` without `--format` or `--lines`, and `export`, since a database
-has nowhere to keep a comment.
+comment once. Comments play no part in whether two graphs are equal. The default form of `normalize` and `fix`
+leave comments where they are. `export` has none to write, since a database has nowhere to keep a comment.
+`normalize --strip-comments` leaves every comment out, in all its forms.
+
+### Rewriting a file: `normalize`
+
+`relate-gram normalize INPUT...` writes a file that passes `check`, with no database.
+
+```bash
+relate-gram normalize loose.gram -o data.gram        # quote the strings; leave everything else as written
+relate-gram normalize a.gram b.gram -o one.gram      # several files, or a directory, under one header record
+relate-gram normalize --format multiline data.gram   # one property per line, in a fixed order
+relate-gram normalize --lines data.gram              # one element per line, for line tools
+relate-gram normalize --strip-comments data.gram     # without the comments
+```
+
+By default it keeps the statements, their order, the layout, the comments and the identifiers, and rewrites
+only the strings the data profile does not accept: a bare word, and a backticked or fenced string without a
+tag, become double-quoted strings. Anything else `check` refuses, `normalize` refuses too, with the same
+error. Running it twice changes nothing more. Several files are written one after another in the byte order
+of their paths. `--format multiline` and `--format lines` rearrange the graph into a fixed order; they do not
+cover annotations. To give elements identifiers use [`identify`](#naming-elements-identify); to get the
+text a database would export, use `load` and `export`.
 
 ### Combining and dividing graphs: `sum`, `merge`, `part`
 
@@ -301,7 +365,8 @@ relate-gram check people.fixed.gram        # compare the two files in your edito
 | `construct.double-colon` | Writes `:` for `::` | nothing |
 | `value.octal` | Writes the value in decimal: `010` becomes `10` or `8` | `--octal decimal\|octal` |
 | `value.array-mixed` | Writes the integers of a number array as decimals: `[1, 2.5]` becomes `[1.0, 2.5]` | nothing |
-| `value.tag` | Removes the tag (with `--tags error`) | nothing |
+| `value.string-unquoted`, `value.string-backticked` | Writes the string in double quotes | nothing |
+| `value.tag-unknown` | Nothing: the intended tag is unknown, so the error is annotated | nothing |
 | `value.tag-content` | Nothing: the intended value is unknown, so the error is annotated | nothing |
 
 A correction that needs a choice is applied only when you give it, and then to every occurrence in the

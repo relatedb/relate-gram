@@ -1,0 +1,3 @@
+/** An unknown tag on a fence is an error (ADR-025 section 2.3). */
+{requires: []}
+(:Error {code: "value.tag-unknown", line: 1, column: 8, offset: 7})

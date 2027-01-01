@@ -1,0 +1,3 @@
+/** The string rules reach a relationship (ADR-025 section 2.2). */
+{requires: []}
+(:Error {code: "value.string-unquoted", line: 1, column: 15, offset: 14})

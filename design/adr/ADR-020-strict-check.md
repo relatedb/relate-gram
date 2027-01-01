@@ -14,6 +14,8 @@ created: 2026-12-20
 >
 > Amended 2026-12-30 (section 8): a graph read from several files has one header record. A second one is an error that says how to repair it.
 
+> Amended 2027-01-01 by ADR-025: `check --join` no longer takes `--tags`, and the data rules for strings and tags apply to every input (ADR-025, sections 2.1 to 2.3).
+
 ## 1. Context
 
 A gram graph kept in git is merged as text, and a text merge cannot see what the text means. Two branches can merge without a conflict into a graph that is wrong:

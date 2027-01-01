@@ -2,13 +2,13 @@
 //! output is compared byte for byte with `fixed.txt`; `Applied` nodes give the count of each code
 //! corrected, and `Remaining` nodes the errors left in the output, with their positions in it.
 //!
-//! The settings are the fixer's options. A key that only the loader reads (`tags`, which makes a
-//! tag an error to fix) is passed on to the loader settings the fixer checks the text with.
+//! The settings are the fixer's options. A key that only the loader reads is passed on to the
+//! loader settings the fixer checks the text with.
 use super::case::{Case, Diag, Setting};
 use super::{expect, export::first_difference, settings};
 use std::collections::BTreeMap;
 
-const FIX_KEYS: [&str; 5] = ["relType", "direction", "octal", "annotate", "format"];
+const FIX_KEYS: [&str; 4] = ["relType", "direction", "octal", "annotate"];
 
 /// Run a `fix` case on its input and expected text.
 pub fn run_fix_text(case: &Case, input: &[u8], fixed: &[u8]) -> Result<(), String> {

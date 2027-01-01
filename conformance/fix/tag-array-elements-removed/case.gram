@@ -1,3 +1,0 @@
-/** A tag on an array element is removed when tags are errors, in both spellings. */
-{requires: [], settings: {tags: "error"}}
-(:Applied {code: "value.tag", count: 4})

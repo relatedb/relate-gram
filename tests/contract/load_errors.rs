@@ -1,7 +1,7 @@
 //! Story 2, scenarios 3 to 6 (ADR-001, ADR-003, ADR-006, ADR-007).
 use super::common::*;
 use relate_gram::diagnostics::code;
-use relate_gram::settings::{LoadSettings, TagPolicy};
+use relate_gram::settings::LoadSettings;
 
 fn errors(f: &relate_gram::LoadFailure) -> Vec<&'static str> {
     f.diagnostics
@@ -52,15 +52,18 @@ fn nothing_before_an_error_is_written() {
 }
 
 #[test]
-fn the_tag_error_policy_reports_every_tagged_string_and_loads_nothing() {
+fn every_unknown_tag_is_reported_and_nothing_is_loaded() {
     let (_db, mut c) = fresh_db();
-    let settings = LoadSettings {
-        tags: TagPolicy::Error,
-        ..LoadSettings::default()
-    };
-    let f = relate_gram::load(&mut c, b"(a {s: md`x`})\n(b {t: ```py\ny\n```})", &settings)
-        .unwrap_err();
-    assert_eq!(errors(&f), vec![code::VALUE_TAG, code::VALUE_TAG]);
+    let f = relate_gram::load(
+        &mut c,
+        b"(a {s: note`x`})\n(b {t: ```py\ny\n```})",
+        &LoadSettings::default(),
+    )
+    .unwrap_err();
+    assert_eq!(
+        errors(&f),
+        vec![code::VALUE_TAG_UNKNOWN, code::VALUE_TAG_UNKNOWN]
+    );
     assert_eq!(f.diagnostics[0].span.unwrap().line, 1);
     assert_eq!(f.diagnostics[1].span.unwrap().line, 2);
     assert_eq!(
@@ -70,7 +73,7 @@ fn the_tag_error_policy_reports_every_tagged_string_and_loads_nothing() {
 }
 
 #[test]
-fn the_default_tag_policy_warns_and_loads() {
+fn a_text_tag_warns_and_loads() {
     let (_db, mut c) = fresh_db();
     let r = load_str(&mut c, "(a {s: md`x`})").unwrap();
     assert_eq!(r.counts.tags_dropped, 1);

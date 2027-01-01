@@ -10,6 +10,7 @@ use crate::comments::Notes;
 use crate::diagnostics::{code, Diagnostic, LineIndex, Span};
 use crate::export::LayoutExport;
 use crate::layout;
+use crate::names;
 use crate::settings::LoadSettings;
 use crate::strict::{self, check_set_with, Input, SetDiagnostic, SetOptions};
 use gram_value::Value;
@@ -526,9 +527,14 @@ fn unite(into: &mut Vec<Prop>, from: Vec<Prop>, replaced: &mut usize) {
             Some(q) => {
                 let mut notes = std::mem::take(&mut q.notes);
                 notes.absorb(&p.notes);
-                if *q != p {
-                    *replaced += 1;
-                    *q = p;
+                // Values that differ only in a text tag are one value (ADR-025 section 2.3).
+                match crate::names::same_value(&q.text, &p.text) {
+                    Some(text) => q.text = text,
+                    None if *q != p => {
+                        *replaced += 1;
+                        *q = p;
+                    }
+                    None => {}
                 }
                 q.notes = notes;
             }
@@ -792,7 +798,10 @@ fn type_of(v: &Value) -> String {
         Value::Decimal(_) | Value::BigDecimal(_) => "float".into(),
         Value::Boolean(_) => "boolean".into(),
         Value::String(_) => "string".into(),
-        Value::Tagged(t) => format!("`{}` value", t.tag()),
+        Value::Tagged(t) if !crate::typed::TEXT_TAGS.contains(&t.tag()) => {
+            format!("`{}` value", t.tag())
+        }
+        Value::Tagged(_) => "string".into(),
         Value::Range(_) => "range".into(),
         Value::Measurement(_) => "measurement".into(),
         Value::Array(_) => "list".into(),
@@ -807,12 +816,16 @@ fn accumulate(files: &Files, key: &str, values: &[(Place, Value)]) -> Result<Pro
     };
     let (first_at, first) = &values[0];
     let first = written(*first_at, first)?;
-    let mut equal = true;
+    let mut one = Some(first.clone());
     for (at, v) in &values[1..] {
-        equal &= written(*at, v)? == first;
+        let next = written(*at, v)?;
+        one = one.and_then(|mut have| {
+            have.text = crate::names::same_value(&have.text, &next.text)?;
+            Some(have)
+        });
     }
-    if equal {
-        return Ok(first);
+    if let Some(one) = one {
+        return Ok(one);
     }
     let conflict = |at: Place, what: String| {
         files.error(
@@ -825,7 +838,8 @@ fn accumulate(files: &Files, key: &str, values: &[(Place, Value)]) -> Result<Pro
         )
     };
     let mut items: Vec<Value> = Vec::new();
-    let mut seen: HashSet<String> = HashSet::new();
+    // The place of each value in `items`, by its text without a text tag.
+    let mut seen: HashMap<String, usize> = HashMap::new();
     let mut kind: Option<String> = None;
     for (at, v) in values {
         let list = match v {
@@ -850,8 +864,17 @@ fn accumulate(files: &Files, key: &str, values: &[(Place, Value)]) -> Result<Pro
                 Some(_) => {}
                 None => kind = Some(is),
             }
-            if seen.insert(written(*at, &item)?.text) {
-                items.push(item);
+            let plain = written(*at, &crate::names::without_text_tag(&item))?.text;
+            match seen.get(&plain) {
+                Some(&i) => {
+                    if matches!(&item, Value::Tagged(_)) {
+                        items[i] = item;
+                    }
+                }
+                None => {
+                    seen.insert(plain, items.len());
+                    items.push(item);
+                }
             }
         }
     }
@@ -977,9 +1000,9 @@ pub fn part(source: &Source, settings: &LoadSettings, count: u32) -> Result<Comp
         let (mut record_notes, tail) = combined_comments(&read, &mut record);
         let at = read[0].header.as_ref().map(|h| h.place);
         let mut root = vec![
-            ("kind", layout::ROOT_KIND.to_string()),
+            ("kind", names::string_literal(layout::ROOT_KIND)),
             ("files", count.to_string()),
-            ("partition", layout::PARTITION_RULE.to_string()),
+            ("partition", names::string_literal(layout::PARTITION_RULE)),
         ]
         .into_iter()
         .map(|(key, text)| Prop {

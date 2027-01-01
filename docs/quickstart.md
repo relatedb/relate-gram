@@ -98,7 +98,6 @@ An element written without an identifier cannot be recognized, so it is created 
 
 ```bash
 relate-gram export --db ./people > people-out.gram
-relate-gram normalize people.gram        # the same, from a file, without your database
 ```
 
 A graph kept in git is better written in the multiline form (one property per line, in a fixed order), so that two
@@ -107,11 +106,17 @@ edits to one element merge cleanly:
 ```bash
 relate-gram normalize --format multiline people.gram > people-multiline.gram
 relate-gram check --format multiline people-multiline.gram    # reports a file that has drifted from it
-relate-gram fix --format multiline people.gram                # writes the multiline text, keeping comments
 relate-gram normalize --lines people.gram              # one element per line, for grep and other line tools
 ```
 
 Exports are deterministic: the same database always gives the same text.
+
+A string is written in double or single quotes. A file that writes `name: Ada` or ``name: `Ada` `` is
+converted once with `normalize`, which changes nothing else:
+
+```bash
+relate-gram normalize loose.gram -o data.gram
+```
 
 ## 8. Keep a graph in git as a directory
 
@@ -167,5 +172,5 @@ section 8. See [supported gram](supported-gram.md#combining-and-dividing-graphs-
 
 - [What is supported, and why](supported-gram.md): every construct that is rejected, its error code,
   and what to write instead.
-- `relate-gram --help` lists the options (identity properties, tag policy, identifier modes).
+- `relate-gram --help` lists the options (identity properties, identifier modes, extensions).
 - The library is `relate_gram::{check, load, export}`; see the [README](../README.md).

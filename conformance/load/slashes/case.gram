@@ -1,3 +1,4 @@
 /** Quoted text that starts with slashes (tree-sitter-gram 0.6.2 fixes the 0.6.1 parse error). */
 {requires: []}
-(:Counts {nodesCreated: 2, relationshipsCreated: 0})
+(:Warning {code: "value.tag-dropped", line: 3, column: 61, offset: 159})
+(:Counts {nodesCreated: 2, relationshipsCreated: 0, tagsDropped: 1})

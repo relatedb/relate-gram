@@ -2,7 +2,7 @@
 use super::common::*;
 use relate::Value;
 use relate_gram::diagnostics::code;
-use relate_gram::settings::{LoadSettings, TagPolicy};
+use relate_gram::settings::LoadSettings;
 
 fn text(v: &Value) -> String {
     match v {
@@ -127,29 +127,25 @@ fn relationship_properties_are_typed_too() {
 }
 
 #[test]
-fn unrecognized_and_wrong_case_tags_load_as_strings_and_are_reported() {
+fn a_text_tag_loads_as_a_string_and_a_wrong_case_tag_is_refused() {
     let (_db, mut c) = fresh_db();
-    let r = load_str(&mut c, "(a {b: md`# x`, c: Date`2024-01-01`})").unwrap();
-    assert_eq!(r.counts.tags_dropped, 2);
+    let f = relate_gram::load(
+        &mut c,
+        b"(a {c: Date`2024-01-01`})",
+        &LoadSettings::default(),
+    )
+    .unwrap_err();
+    assert!(f
+        .diagnostics
+        .iter()
+        .any(|d| d.code == code::VALUE_TAG_UNKNOWN));
+    let r = load_str(&mut c, "(a {b: md`# x`})").unwrap();
+    assert_eq!(r.counts.tags_dropped, 1);
     assert_eq!(node_prop_type(&mut c, "b").0, "STRING NOT NULL");
-    assert_eq!(node_prop_type(&mut c, "c").0, "STRING NOT NULL");
     assert!(r
         .diagnostics
         .iter()
         .any(|d| d.code == code::VALUE_TAG_DROPPED));
-}
-
-#[test]
-fn the_tags_setting_governs_only_unrecognized_tags() {
-    let (_db, mut c) = fresh_db();
-    let settings = LoadSettings {
-        tags: TagPolicy::Error,
-        ..LoadSettings::default()
-    };
-    let f = relate_gram::load(&mut c, b"(a {b: md`x`})", &settings).unwrap_err();
-    assert!(f.diagnostics.iter().any(|d| d.code == code::VALUE_TAG));
-    relate_gram::load(&mut c, b"(a {d: date`2024-01-15`})", &settings).unwrap();
-    assert_eq!(node_prop_type(&mut c, "d").0, "DATE NOT NULL");
 }
 
 #[test]
@@ -234,11 +230,13 @@ fn an_array_of_unrecognized_tags_is_a_list_of_strings_with_the_drops_reported() 
 }
 
 #[test]
-fn a_vector_tag_is_unrecognized_so_the_content_loads_as_a_string() {
+fn a_vector_tag_is_unknown() {
     let (_db, mut c) = fresh_db();
-    let r = load_str(&mut c, "(a {v: vector`FLOAT32[1.0, 2.0]`})").unwrap();
-    assert_eq!(r.counts.tags_dropped, 1);
-    assert_eq!(node_prop_type(&mut c, "v").0, "STRING NOT NULL");
+    let f = load_str(&mut c, "(a {v: vector`FLOAT32[1.0, 2.0]`})").unwrap_err();
+    assert!(f
+        .diagnostics
+        .iter()
+        .any(|d| d.code == code::VALUE_TAG_UNKNOWN));
 }
 
 // ADR-012: known tags come from gram-value, with a Relate profile.
@@ -337,17 +335,16 @@ fn points_in_the_general_form_load_and_other_forms_do_not() {
 }
 
 #[test]
-fn week_and_weekdate_are_unrecognized_tags() {
+fn week_and_weekdate_are_unknown_tags() {
     let (_db, mut c) = fresh_db();
-    let r = load_str(&mut c, "(a {w: week`2024-W05`, x: weekDate`2024-W05-1`})").unwrap();
-    assert_eq!(r.counts.tags_dropped, 2);
-    assert_eq!(node_prop_type(&mut c, "w").0, "STRING NOT NULL");
-    let strict = LoadSettings {
-        tags: TagPolicy::Error,
-        ..LoadSettings::default()
-    };
-    let f = relate_gram::load(&mut c, b"(a {w: week`2024-W05`})", &strict).unwrap_err();
-    assert!(f.diagnostics.iter().any(|d| d.code == code::VALUE_TAG));
+    let f = load_str(&mut c, "(a {w: week`2024-W05`, x: weekDate`2024-W05-1`})").unwrap_err();
+    assert_eq!(
+        f.diagnostics
+            .iter()
+            .filter(|d| d.code == code::VALUE_TAG_UNKNOWN)
+            .count(),
+        2
+    );
 }
 
 #[test]

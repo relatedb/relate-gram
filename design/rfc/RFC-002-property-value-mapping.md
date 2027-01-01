@@ -48,6 +48,8 @@ The mapping tables, edge cases and metadata format are left to ADRs.
 
 4.5. Preserving a tag that does not name a Cypher type. In the first phase it is dropped.
 
+_Changed by ADR-025: a tag on the list of language names is accepted, kept by commands that work on text, and not stored by a database. Any other tag is an error._
+
 ## 5. Proposed Approach (high-level)
 
 ### 5.1 Strict first phase
@@ -64,6 +66,8 @@ Cypher stores types such as temporal values and spatial points that gram has no 
 
 - A tag naming a well-known Cypher type (the vocabulary is left to an ADR) produces a value of that type on load, and a value of that type is written as a tagged string on export. This is part of the strict phase, because the tag only names a type the stored value then has.
 - Any other tag is accepted and dropped: the content loads as an ordinary string. The tag is lost in the first phase, which is the gap the advanced mapping closes.
+
+_Changed by ADR-025: only a listed language tag is accepted and dropped by a database. Any other tag is an error._
 
 ### 5.3 Advanced mapping with property metadata
 
@@ -102,6 +106,8 @@ The mapping applies equally to node properties, relationship properties and the 
 7.5. How are lists mapped, given that Cypher lists hold one type and gram arrays hold scalars? What happens to an empty list, whose element type cannot be inferred from its text, and to a list of mixed types? Do lists of tagged values (for example temporal values) work?
 
 7.6. Is dropping an unrecognized tag reported by default (as a warning), and can the user make it an error or silence it?
+
+_Resolved by ADR-025: an unrecognized tag is not dropped. It is an error._
 
 7.7. Where is property metadata recorded, and at what granularity? Candidates are the meta node (keyed by label and property key), per-element annotations, or a separate structure. How does metadata interact with named graphs, where each graph may carry its own?
 

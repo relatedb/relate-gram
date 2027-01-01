@@ -8,6 +8,8 @@ created: 2026-11-15
 
 # ADR-013: gram-value Is the Value Model for Load and Export
 
+> Amended 2027-01-01 by ADR-025: a plain string is written double-quoted, including one that is a symbol, which reverses the bare spelling of section 2.5 (ADR-025, section 2.2).
+
 ## 1. Context
 
 relate-gram holds a gram property value in memory in its own type, `PropValue` (`src/values.rs`), an enum of an integer, a float, a boolean, a string, a validated typed value and a list. On export it reads values back from the database as Relate values and writes each with its own functions (`scalar_text`, `float_text`, `names::string_literal`, `temporal_value_text` in `src/export.rs`). These are a second model of what `gram-value` already defines: eleven value kinds, equality, a total order and one canonical text, with packages for Rust, TypeScript, Python, Go and Swift checked against a shared conformance corpus. ADR-012 already moved the validation of the eight typed tags to `gram-value`, so the crate is a dependency and the two models now sit side by side in `typed/` and `values.rs`.

@@ -1,0 +1,2 @@
+/** Several files are one graph, written one after another under one header record (ADR-025 section 2.4). */
+{requires: []}

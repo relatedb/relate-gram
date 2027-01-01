@@ -59,7 +59,7 @@ ACCEPTED = [
     '(a)-[k:KNOWS {since: 1840}]->(b)\n(a:A)\n(b:B)',
     "(a:A)<-[:KNOWS]-(b:B)",
     "(a:A)-[:R]->(b:B)-[:S]->(c:C)",
-    '(`my id` {a: 1, b: 0x10, c: 1.5, d: true, e: active, f: [1, 2, 3], g: "s", h: \'t\'})',
+    '(`my id` {a: 1, b: 0x10, c: 1.5, d: true, e: "active", f: [1, 2, 3], g: "s", h: \'t\'})',
     "(42)",
     '{kind: "property-graph", name: "roster"}\n(a)',
     "// a comment\n/** another */\n(a)",
@@ -78,16 +78,12 @@ def test_accepted(text):
 
 
 def test_empty_name_in_fence_is_not_an_octal():
-    assert errors('(a {s: "010", t: `0123`})') == []
+    assert errors('(a {s: "010", t: "0123"})') == []
 
 
-def test_unrecognized_tag_is_a_warning_or_an_error():
-    r = check("(a {s: md`x`})")
-    assert [(d.code, d.severity) for d in r.diagnostics] == [("value.tag-dropped", "warning")]
-    from relate_gram.settings import TagPolicy
-
-    r = check("(a {s: md`x`})", LoadSettings(tags=TagPolicy.ERROR))
-    assert [d.code for d in r.diagnostics] == ["value.tag"]
+def test_a_text_tag_is_not_reported_and_another_tag_is_an_error():
+    assert check("(a {s: md`x`})").diagnostics == []
+    assert [d.code for d in check("(a {s: Date`x`})").diagnostics] == ["value.tag-unknown"]
 
 
 def test_a_node_that_is_only_referenced_is_not_reported_by_check():

@@ -3,5 +3,5 @@
 (a)-[`a~w4k2m7qxa3c.2`:KNOWS]->(w4k2m7qxa3c.1)
 
 (w4k2m7qxa3c.1:Person {
-  name: Bo,
+  name: "Bo",
 })

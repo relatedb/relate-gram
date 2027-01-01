@@ -7,15 +7,15 @@ pf.gram
 root.gram
 
 {
-  kind: composite-property-graph,
+  kind: "composite-property-graph",
   files: 16,
-  partition: sha256,
+  partition: "sha256",
 }
 
 == 2. A partition file is multiline gram: a node, and the relationships that start at it
 (ada:Person {
-  name: Ada,
-  role: engineer,
+  name: "Ada",
+  role: "engineer",
 })
 
 (ada)-[`ada~k1`:KNOWS {

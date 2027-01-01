@@ -17,7 +17,6 @@ console.log(gram.check("(a)-->(b)").diagnostics.filter((d) => d.isError()).map((
 - `check(text, settings?)` reads and plans text without a database and returns the diagnostics (code, severity, message, line, column, byte offset).
 - `load(connection, text, settings?)` is synchronous and loads in one transaction; a failed load changes nothing and throws `LoadFailure` (`.diagnostics`, `.total`). It is refused inside an open transaction (`load.in-transaction`).
 - `export(connection, settings?)` returns gram text, or throws `ExportFailure`.
-- `normalize(text)` returns the text a load and an export of it would give.
 - `sum(inputs, settings?)`, `merge(inputs, settings?)` and `part(input, files = 4096, settings?)` combine and divide graphs as text, with no database (ADR-024): `sum` keeps every element and renames colliding identifiers, `merge` makes elements with one identifier one element, and `part` gives the files of a layout directory. They return a `ComposeResult` (`diagnostics`, `hasErrors`, `text` or `layout`).
 
 The composition functions work on text and read and write no files. An input is a string or `Uint8Array`, or for a directory `{files: [{name, data}], root?: {name: "root.gram", data}}`:
@@ -26,6 +25,17 @@ The composition functions work on text and read and write no files. An input is 
 console.log(gram.merge(['(ada:Person {name: "Ada"})', "(ada:Author)"]).text);
 const layout = gram.part("(a)-[`a~1`:T]->(b)\n(a:A)\n(b:B)", 4).layout; // layout.root, layout.files
 ```
+
+### Strings and tags
+
+A string value is double or single quoted, or tagged: a value tag (`date`, `time`, `localtime`, `datetime`, `localdatetime`, `duration`, `point`, `uuid`, `embedding`) or a text tag (`md`, `html`, `css`, `svg`, `json`, `yaml`, `sql`, `cypher`, `gram`). A bare word, an untagged backticked string and any other tag are errors. The database does not keep a text tag: `load` reports `value.tag-dropped`, and `export` writes a quoted string.
+
+### Converting existing files and scripts
+
+- Convert existing files once with the Rust command, `relate-gram normalize FILE -o FILE`. An unknown tag needs a person.
+- The `tags` setting and the `TagPolicy` type are gone: remove them.
+- `normalize` is removed from the package, with no replacement function. It is a command of the Rust crate. For the text a database would export, `load` into `Database.open(":memory:")` and `export`.
+- A layout directory written before has a bare `kind` and `partition` in `root.gram`: quote them (`kind: "composite-property-graph"`, `partition: "sha256"`).
 
 What is accepted and rejected is in the repository's `docs/supported-gram.md`; the decision for this package is ADR-018.
 

@@ -1,10 +1,10 @@
 == root.gram
 // about
 {
-  kind: composite-property-graph,
+  kind: "composite-property-graph",
   files: 4,
-  name: g,
-  partition: sha256,
+  name: "g",
+  partition: "sha256",
 }
 
 // end

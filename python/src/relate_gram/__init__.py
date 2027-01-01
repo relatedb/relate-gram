@@ -5,10 +5,10 @@ from .compose import ComposeResult, Layout, Source, merge, part, sum
 from .join import InputFile, SetDiagnostic
 from .diagnostics import Diagnostic, LineIndex, Span
 from .fix import Direction, Edit, Fix, FixFailure, FixOptions, FixResult, OctalAs, fix
-from .export import ExportFailure, export, normalize
+from .export import ExportFailure, export
 from .load import load
 from .report import CheckReport, LoadCounts, LoadFailure, LoadReport
-from .settings import ExportSettings, IdentityMode, LoadSettings, TagPolicy
+from .settings import ExportSettings, IdentityMode, LoadSettings
 
 __version__ = "0.2.0"
 
@@ -25,7 +25,6 @@ __all__ = [
     "InputFile",
     "Layout",
     "SetDiagnostic",
-    "normalize",
     "CheckReport",
     "LoadReport",
     "LoadCounts",
@@ -34,7 +33,6 @@ __all__ = [
     "LoadSettings",
     "ExportSettings",
     "IdentityMode",
-    "TagPolicy",
     "Diagnostic",
     "LineIndex",
     "Span",

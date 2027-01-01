@@ -194,10 +194,8 @@ def test_each_fixable_code_names_the_option_it_needs_or_none():
     assert needs("rel.arrow-family") is None
 
 
-def test_a_tag_is_removed_when_tags_are_errors():
-    from relate_gram import TagPolicy
-
-    src = "(a {k: ```md\nx\n```, m: [```js\ny\n```]})\n"
-    out = run(src, None, LoadSettings(tags=TagPolicy.ERROR))
-    assert out.text.decode() == "(a {k: ```\nx\n```, m: [```\ny\n```]})\n"
-    assert [f.code for f in out.applied] == ["value.tag", "value.tag"]
+def test_strings_are_quoted_and_an_unknown_tag_stays():
+    out = run("(a {k: London, m: [`x`, js`y`]})\n", None)
+    assert out.text.decode() == '(a {k: "London", m: ["x", js`y`]})\n'
+    assert [f.code for f in out.applied] == ["value.string-unquoted", "value.string-backticked"]
+    assert [d.code for d in out.remaining if d.is_error()] == ["value.tag-unknown"]

@@ -1,0 +1,4 @@
+/** An unknown tag has no fix and is marked (ADR-025 section 2.5). */
+{requires: [], settings: {annotate: true}}
+(:Applied {code: "value.string-unquoted", count: 1})
+(:Remaining {code: "value.tag-unknown", line: 2, column: 8, offset: 228})

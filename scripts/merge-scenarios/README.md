@@ -32,7 +32,7 @@ cleanly (one property per line), it shows as `miss*`.
 
 ## Forms
 
-A form says how a graph is written into the repository. `export` writes one file as `relate-gram normalize`
+A form says how a graph is written into the repository. `export` writes one file as `relate-gram export`
 does, which is today's export. A later layout adds a form to `run.sh` (`form_write`, `form_join`) and is measured on
 the same scenarios: `run.sh export NEWFORM` prints a section for each. `multiline` writes the file with
 `relate-gram normalize --format multiline` (ADR-021); its table is `expected-multiline.txt`: 9 of the 16 pairs merge cleanly

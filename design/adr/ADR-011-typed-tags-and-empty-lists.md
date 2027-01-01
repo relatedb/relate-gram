@@ -14,6 +14,8 @@ created: 2026-11-13
 >
 > Amended 2026-11-14 (section 2.9): the forms of 2.2 are relate-gram's profile of the general known-tag forms that the `gram-value` project defines, not the definition of the tags. Amended again by ADR-012 (accepted with it): the tags are validated by `gram-value` plus a smaller profile, seconds are no longer required, and a point is written `SRID=n;x y` (or `x y z`) instead of extended well-known text. Typed tags were unreleased, so no released behavior changes.
 
+> Amended 2027-01-01 by ADR-025: the `tags` setting is removed, text tags (`md`, `cypher` and others) join the nine value tags, any other tag is an error, and an array may mix plain and text-tagged strings (ADR-025, section 2.3).
+
 ## 1. Context
 
 Relate stores eight kinds of property value that gram has no literal for and that a person can read and write: dates, zoned and local times, zoned and local datetimes, durations, points and UUIDs. (It also stores vectors, which this decision leaves out; see 2.8.) A database that holds one cannot be exported today, because ADR-006 makes every such value an export error, and a gram file cannot say that a string is a date. Gram's tagged string (a tag symbol followed by a backtick-quoted string, as in ``date`2024-01-15` ``) is the notation's way to name a type for a string, and the loader currently drops every tag and reports the drop.

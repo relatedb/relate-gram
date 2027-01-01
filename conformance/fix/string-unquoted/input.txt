@@ -1,0 +1,3 @@
+// who
+{kind: property-graph}
+(a {city: London,  xs: [b, "c"], s: 'd'}) // end

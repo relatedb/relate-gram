@@ -246,7 +246,22 @@ fn identifier_of(p: &Prop) -> Result<String, String> {
     if p.embedding {
         return Err("it is an embedding, not a string or an integer".to_string());
     }
-    let t = p.text.as_str();
+    // A text tag does not make a value different (ADR-025 section 2.3).
+    let written = p.text.as_str();
+    let plain;
+    let t = match written.split_once('`') {
+        Some((tag, rest)) if crate::typed::TEXT_TAGS.contains(&tag) => {
+            plain = format!(
+                "\"{}\"",
+                rest.strip_suffix('`')
+                    .unwrap_or(rest)
+                    .replace("\\`", "`")
+                    .replace('"', "\\\"")
+            );
+            plain.as_str()
+        }
+        _ => written,
+    };
     let value = if is_integer(t) {
         t.to_string()
     } else if t.starts_with('"') {

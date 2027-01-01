@@ -1,4 +1,4 @@
-"""Unit tests of export.py: names, transaction handling, 16-bit vectors, normalize (ports the tests of src/names.rs)."""
+"""Unit tests of export.py: names, transaction handling, 16-bit vectors (ports the tests of src/names.rs)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import pytest
 import relate
 
 from relate_gram import diagnostics as codes
-from relate_gram.export import ExportFailure, export, identifier, name, normalize
+from relate_gram.export import ExportFailure, export, identifier, name
 from relate_gram.settings import ExportSettings
 
 
@@ -100,8 +100,3 @@ def test_sixteen_bit_vectors_when_the_preview_is_open():
 
     assert payload("a") == bytes([0x00, 0x3C, 0x00, 0xC0])
     assert payload("b") == bytes([0x80, 0x3F, 0x00, 0xC0])
-
-
-def test_normalize():
-    text = normalize("(a:Person {name: 'Ann'})-[:KNOWS]->(b)\n")
-    assert text == "(a:Person {name: Ann})\n(b)\n\n(a)-[r0:KNOWS]->(b)\n"  # as `relate-gram normalize` prints it

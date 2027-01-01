@@ -1,5 +1,5 @@
 // `check` against the `load` cases of the conformance collection: no errors, and the warnings the case lists
-// that a check can find (those that are not `load.*`), at their positions (ports python/tests/test_check_load_cases.py).
+// that a check can find (not `load.*`, nor the dropped text tags only a load reports), at their positions (ports python/tests/test_check_load_cases.py).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +19,7 @@ for (const [id, dir] of collection.cases("load")) {
     const { errors, warnings } = expect.split(report.diagnostics);
     assert.deepEqual(errors, []);
     if (fileExists(c, "start.cypher")) return; // a load against stored data reports reference-only nodes only when it creates them
-    const want = caseWarnings(c).filter((w) => !w.code.startsWith("load.") && w.code !== "id.reference-only");
+    const want = caseWarnings(c).filter((w) => !w.code.startsWith("load.") && w.code !== "id.reference-only" && w.code !== "value.tag-dropped");
     const got = warnings.filter((w) => w.position !== null);
     assert.equal(expect.compareDiagnostics("check Warning", want, got), null);
   });

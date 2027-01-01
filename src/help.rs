@@ -20,7 +20,6 @@ OPTIONS
     --node-id-property NAME         Use a node property as identity instead of `@id`
     --relationship-id-property NAME Use a relationship property as identity
     --extension NAME                Turn on an experimental extension (repeatable): annotations
-    --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --max-errors N                  List at most N errors (default 100)
     -q, --quiet                     Do not print warnings
     -h, --help                      Show this help
@@ -44,7 +43,6 @@ OPTIONS
     --node-id-property NAME         Use a node property as identity instead of `@id`
     --relationship-id-property NAME Use a relationship property as identity
     --extension NAME                Turn on an experimental extension (repeatable): annotations
-    --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --max-errors N                  List at most N errors (default 100)
     -q, --quiet                     Do not print warnings
     -h, --help                      Show this help
@@ -82,36 +80,35 @@ EXAMPLE
 ";
 
 const NORMALIZE: &str = "\
-Print a gram file as normalized gram.
+Print any gram as data gram, without a database.
 
 USAGE
-    relate-gram normalize FILE [OPTIONS]
-    relate-gram normalize --format multiline|lines FILE [OPTIONS]
+    relate-gram normalize INPUT... [OPTIONS]
+    relate-gram normalize --format multiline|lines INPUT... [OPTIONS]
 
-Without --format the file is loaded into a scratch in-memory database and exported. With it, the
-text comes from the file's own parse. FILE may be `-` or a DIRECTORY, read as one graph.
+An INPUT is a file, `-` or a directory. A bare word used as a value and a backticked or fenced
+string without a tag become double-quoted strings. Statements, order, layout, comments and
+identifiers stay as written, and several files are written one after another under one header
+record. A construct that has no data form is an error, and then nothing is written.
 
 OPTIONS
     --format multiline|lines        Write each property or each element on its own line, in
-                                    identifier order (comments are kept)
+                                    identifier order, with every plain string double quoted
     --lines                         The same as --format lines
+    --strip-comments                Leave every comment out
     -o, --output FILE               Write to FILE instead of standard output
-    --identity auto|generate|property
-                                    How identifiers are chosen (default auto)
-    --node-id-property NAME         Use a node property as identity instead of `@id`
-    --relationship-id-property NAME Use a relationship property as identity
     --extension NAME                Turn on an experimental extension (repeatable): annotations
-    --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --max-errors N                  List at most N errors (default 100)
     -q, --quiet                     Do not print warnings
     -h, --help                      Show this help
 
 EXAMPLE
-    relate-gram normalize --lines people.gram
+    relate-gram normalize people.gram -o people.data.gram
 ";
 
 const FIX: &str = "\
-Correct the errors of a file that have a mechanical fix.
+Correct the errors of a file that have a mechanical fix. Only what is corrected changes; to
+convert a file from wider gram, or to lay it out again, use `normalize`.
 
 USAGE
     relate-gram fix FILE [OPTIONS]
@@ -124,9 +121,6 @@ OPTIONS
     --direction right|left          Point every undirected or bidirectional arrow right (from the
                                     left node to the right node, as written) or left
     --octal decimal|octal           Read an octal literal such as 010 as ten or as eight
-    --tags error                    Treat a tag on a tagged string as an error, so it is removed
-    --format multiline|lines        Write that format (comments are kept)
-    --lines                         The same as --format lines
     -o, --output FILE               Write to FILE instead (`-` for standard output)
     --in-place                      Replace FILE, after copying it to FILE.orig
     --no-backup                     With --in-place, do not copy the original

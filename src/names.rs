@@ -1,6 +1,8 @@
 //! Writing names as gram text and as Cypher text (ADR-002 section 2.6,
 //! ADR-006 section 2.5, ADR-008 section 2.4; research R6).
 
+use gram_value::Value;
+
 fn is_symbol(text: &str) -> bool {
     let mut chars = text.chars();
     match chars.next() {
@@ -23,13 +25,12 @@ fn is_integer(text: &str) -> bool {
 
 /// Write `text` with the escapes of a quoted gram text.
 ///
-/// A `/` in the leading run of blanks and slashes is escaped as `\/`. In
-/// tree-sitter-gram 0.6.1 a comment token (`//...` or `/**...*/`) can start
-/// where a quoted text starts, and when it matches more than the text does it
-/// wins, so a text that begins (after any blanks) with `//` or `/**` would not
-/// parse (SPIKE-003). A slash after the first other character is safe.
-fn escape_into(out: &mut String, text: &str, specials: &[(char, &str)]) {
-    let mut leading = true;
+/// With `escape_slashes`, for a name, a `/` in the leading run of blanks and slashes is
+/// escaped as `\/`. In tree-sitter-gram 0.6.1 a comment token (`//...` or `/**...*/`) can
+/// start where a quoted text starts (SPIKE-003). A value is written as it is (ADR-013
+/// section 2.5).
+fn escape_into(out: &mut String, text: &str, specials: &[(char, &str)], escape_slashes: bool) {
+    let mut leading = escape_slashes;
     for c in text.chars() {
         if leading && c == '/' {
             out.push_str("\\/");
@@ -45,7 +46,7 @@ fn escape_into(out: &mut String, text: &str, specials: &[(char, &str)]) {
     }
 }
 
-fn backticked(text: &str) -> String {
+fn backticked(text: &str, escape_slashes: bool) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     out.push('`');
     escape_into(
@@ -57,10 +58,112 @@ fn backticked(text: &str) -> String {
             ('\n', "\\n"),
             ('\r', "\\r"),
             ('\t', "\\t"),
+            ('\u{8}', "\\b"),
+            ('\u{c}', "\\f"),
         ],
+        escape_slashes,
     );
     out.push('`');
     out
+}
+
+/// A string value as gram text: double quoted (ADR-025 sections 2.2 and 2.7).
+pub fn string_literal(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    escape_into(
+        &mut out,
+        text,
+        &[
+            ('"', "\\\""),
+            ('\\', "\\\\"),
+            ('\n', "\\n"),
+            ('\r', "\\r"),
+            ('\t', "\\t"),
+            ('\u{8}', "\\b"),
+            ('\u{c}', "\\f"),
+        ],
+        false,
+    );
+    out.push('"');
+    out
+}
+
+/// A property value as gram text: every plain string double quoted, a tagged string inline, and
+/// anything else as gram-value writes it. The reason, when the value has no gram text.
+pub fn value_text(value: &Value) -> Result<String, String> {
+    Ok(match value {
+        Value::String(s) => string_literal(s),
+        Value::Tagged(t) => {
+            let quoted = backticked(t.content(), false);
+            format!("{}{quoted}", t.tag())
+        }
+        Value::Array(items) => {
+            let mut parts = Vec::with_capacity(items.len());
+            for item in items.iter() {
+                if matches!(item, Value::Array(_) | Value::Map(_)) {
+                    return Err("an array holds only scalars".to_string());
+                }
+                parts.push(value_text(item)?);
+            }
+            format!("[{}]", parts.join(", "))
+        }
+        other => other.to_text().map_err(|ds| {
+            ds.into_iter()
+                .map(|d| d.message)
+                .collect::<Vec<_>>()
+                .join("; ")
+        })?,
+    })
+}
+
+/// `value` with its text tags left off, in an array too: what it means (ADR-025 section 2.3).
+pub(crate) fn without_text_tag(value: &Value) -> Value {
+    match value {
+        Value::Tagged(t) if crate::typed::TEXT_TAGS.contains(&t.tag()) => {
+            Value::string(t.content().to_string())
+        }
+        Value::Array(items) => Value::array(items.iter().map(without_text_tag)),
+        other => other.clone(),
+    }
+}
+
+/// The text of the one value that the texts `earlier` and `later` stand for, or `None` when they
+/// differ in more than text tags. A tag is kept, and of two the later one.
+pub(crate) fn same_value(earlier: &str, later: &str) -> Option<String> {
+    if earlier == later {
+        return Some(later.to_string());
+    }
+    // Only a tag can make two texts of one value differ, and a tag is written with a backtick.
+    if !earlier.contains('`') && !later.contains('`') {
+        return None;
+    }
+    let (a, b) = (read_value(earlier)?, read_value(later)?);
+    if without_text_tag(&a) != without_text_tag(&b) {
+        return None;
+    }
+    let pick = |a: &Value, b: &Value| match (a, b) {
+        (Value::Tagged(_), Value::String(_)) => a.clone(),
+        _ => b.clone(),
+    };
+    let united = match (&a, &b) {
+        (Value::Array(x), Value::Array(y)) => {
+            Value::array(x.iter().zip(y.iter()).map(|(x, y)| pick(x, y)))
+        }
+        _ => pick(&a, &b),
+    };
+    value_text(&united).ok()
+}
+
+/// The value a text written by [`value_text`] stands for.
+fn read_value(text: &str) -> Option<Value> {
+    let low = gram_frame::lower(&format!("(x {{v: {text}}})"));
+    let found = low
+        .frame
+        .rows()
+        .iter()
+        .find_map(|r| r.props.get("v").cloned());
+    found
 }
 
 /// An element identifier as gram text: a bare integer or symbol when it
@@ -70,7 +173,7 @@ pub fn identifier(text: &str) -> String {
     if is_integer(text) || (is_symbol(text) && text != "true" && text != "false") {
         text.to_string()
     } else {
-        backticked(text)
+        backticked(text, true)
     }
 }
 
@@ -79,7 +182,7 @@ pub fn name(text: &str) -> String {
     if is_symbol(text) {
         text.to_string()
     } else {
-        backticked(text)
+        backticked(text, true)
     }
 }
 

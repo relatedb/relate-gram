@@ -113,5 +113,6 @@ pub fn operations(case: &Case) -> Vec<&'static str> {
         Kind::Sum => vec!["sum"],
         Kind::Merge => vec!["merge"],
         Kind::Part => vec!["part"],
+        Kind::Normalize => vec!["normalize"],
     }
 }

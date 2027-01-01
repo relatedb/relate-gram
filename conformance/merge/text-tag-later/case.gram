@@ -1,0 +1,2 @@
+/** Of two different text tags the later is kept (ADR-025 section 2.3). */
+{requires: []}

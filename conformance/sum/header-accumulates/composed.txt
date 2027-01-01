@@ -1,8 +1,8 @@
 {
-  name: [a, b],
+  name: ["a", "b"],
   only: 1,
   same: true,
-  tags: [x, y],
+  tags: ["x", "y"],
 }
 
 (a {})

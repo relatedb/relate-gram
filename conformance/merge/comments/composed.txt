@@ -1,6 +1,6 @@
 // about the graph
 {
-  name: g,
+  name: "g",
 }
 
 /** Ada, the first. */
@@ -11,7 +11,7 @@
   born: 1815,
   // full name
   // trailing
-  name: Ada,
+  name: "Ada",
 })
 
 // Bo

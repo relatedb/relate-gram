@@ -1,6 +1,6 @@
 (ada:Admin:Person {
   age: 36,
-  name: Ada,
+  name: "Ada",
 })
 
 (ada)-[`ada~k`:KNOWS {
@@ -10,5 +10,5 @@
 (empty {})
 
 (grace:Person {
-  name: Grace,
+  name: "Grace",
 })
