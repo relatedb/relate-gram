@@ -175,7 +175,7 @@ fn normalize_returns_a_data_file_as_it_is() {
 #[test]
 fn normalize_rejects_an_invalid_file_and_writes_nothing() {
     let o = run(&["normalize", &reject_input("rel-no-type")]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(2));
     assert!(o.stdout.is_empty());
 }
 
@@ -237,7 +237,7 @@ fn a_failed_load_says_the_database_is_unchanged() {
     let dir = scratch("fail");
     let db = dir.to_str().unwrap();
     let o = run(&["load", &reject_input("rel-no-type"), "--db", db]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(2));
     assert!(text(&o.stderr).contains("the database is unchanged"));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -256,7 +256,7 @@ fn export_options_choose_identifiers() {
         text(&o.stdout)
     );
     let o = run(&["export", "--db", db, "--identity", "property"]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(2));
     assert!(text(&o.stderr).contains("export.config"));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -600,7 +600,7 @@ fn load_and_export_take_the_extension_and_the_report_counts_annotations() {
     let o = run(&["export", "--db", d]);
     assert_eq!(
         o.status.code(),
-        Some(1),
+        Some(2),
         "a relationship annotation needs the extension"
     );
     assert!(text(&o.stderr).contains("--extension annotations"));

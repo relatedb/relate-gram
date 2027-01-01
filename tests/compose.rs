@@ -86,7 +86,7 @@ fn nothing_is_written_when_there_are_errors() {
     put(&d, "b.gram", "(r {})\n");
     put(&d, "out.gram", "before\n");
     let o = run(&d, &["merge", "a.gram", "b.gram", "-o", "out.gram"]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(2));
     assert!(text(&o.stderr).contains("id.kind-conflict"));
     assert_eq!(read(&d, "out.gram"), "before\n");
 }
@@ -113,7 +113,9 @@ fn a_second_header_record_is_refused_and_the_printed_commands_repair_it() {
         vec!["normalize", "--format", "multiline", "g"],
     ] {
         let o = run(&d, &args);
-        assert_eq!(o.status.code(), Some(1), "{args:?}");
+        // `check` answers no; the other commands cannot do what was asked.
+        let status = if args[0] == "check" { 1 } else { 2 };
+        assert_eq!(o.status.code(), Some(status), "{args:?}");
         assert!(
             text(&o.stderr).contains("file.duplicate-record"),
             "{args:?}"
@@ -259,7 +261,8 @@ fn a_reserved_key_in_a_layout_root_is_refused_as_in_any_file() {
     put(&d, "g/p0.gram", "(a {})\n");
     for args in [vec!["check", "g"], vec!["merge", "g"]] {
         let o = run(&d, &args);
-        assert_eq!(o.status.code(), Some(1), "{args:?}");
+        let status = if args[0] == "check" { 1 } else { 2 };
+        assert_eq!(o.status.code(), Some(status), "{args:?}");
         assert!(
             text(&o.stderr).contains("key.reserved"),
             "{}",

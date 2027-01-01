@@ -387,6 +387,17 @@ to replace the earlier output.
 Other ways to write the result: `-o FILE` (or `-o -` for standard output), and `--in-place`, which
 replaces your file after copying it to `FILE.orig`.
 
+## Exit status
+
+One rule holds for every command of `relate-gram`: **0** is success and the answer yes, **1** means the command ran and the answer is no, and **2** means it could not do what was asked. A usage mistake, or trouble reading or writing, is 2 for every command.
+
+| Command | 1 | 2 also when |
+|---|---|---|
+| `check` | errors found | |
+| `fix` | errors remain | |
+| `load`, `normalize`, `sum`, `merge`, `part`, `identify` | not used | the input is refused |
+| `export` | not used | the database holds what cannot be written |
+
 ## Why so strict
 
 A loaded database that quietly differs from its file cannot be trusted. Each rule above exists because

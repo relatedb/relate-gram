@@ -317,7 +317,7 @@ fn export_lists_the_elements_a_layout_cannot_hold() {
     run(&["load", s(&g.join("g.gram")), "--db", s(&dbp)]);
     let dir = scratch("hold").join("out");
     let o = run(&["export", "--db", s(&dbp), "--dir", s(&dir)]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(2));
     assert!(!dir.exists());
 }
 
@@ -362,7 +362,8 @@ fn the_root_file_alone_names_the_directory_form() {
             args.extend(["--db", s(&db)]);
         }
         let o = run(&args);
-        assert_eq!(o.status.code(), Some(1), "{cmd}");
+        let status = if cmd == "check" { 1 } else { 2 };
+        assert_eq!(o.status.code(), Some(status), "{cmd}");
         assert!(
             text(&o.stderr)
                 .contains("this file describes a directory of partition files; pass the directory"),
@@ -569,7 +570,7 @@ fn a_directory_with_errors_loads_nothing() {
     put(&dir, "p0.gram", "(zed)\n");
     let db = scratch("noload-db").join("g");
     let o = run(&["load", s(&dir), "--db", s(&db)]);
-    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(o.status.code(), Some(2));
     assert!(
         text(&o.stderr).contains("not loaded"),
         "{}",

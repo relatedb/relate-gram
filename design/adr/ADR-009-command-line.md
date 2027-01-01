@@ -12,7 +12,7 @@ created: 2026-11-09
 
 > Amended 2027-01-01 by ADR-025: `normalize` accepts any valid gram and, without `--format`, rewrites only what a data file may not hold, with no database; it loses `--identity`, `--node-id-property` and `--relationship-id-property` and gains `--strip-comments`. The `--tags` option is removed from every command (ADR-025, sections 2.3 and 2.4).
 
-> Amended 2027-01-01: exit status follows one rule across commands (section 2.3; RFC-010, question 7.5). Not yet implemented.
+> Amended 2027-01-01: exit status follows one rule across commands (section 2.3; RFC-010, question 7.5).
 
 ## 1. Context
 
