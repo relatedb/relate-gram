@@ -83,8 +83,8 @@ Locations refer to the source text. These options replace the gram output. At mo
 
 Inputs are read as one graph, as `check --join` reads them. The layout rules of a directory are not applied.
 
-- **Searched, and reported:** references that nothing defines (`id.undefined-reference`, `id.rel-never-defined`), duplicate definitions (`id.duplicate-definition`), and the other conflicts between appearances (`id.kind-conflict`, `id.endpoints-differ`, `file.duplicate-record`).
-- **Not searched:** a file with any other error, such as a syntax error or a bare word. It is reported, and the other inputs are searched.
+- **Searched, and reported:** references that nothing defines (`id.undefined-reference`, `id.rel-never-defined`), duplicate definitions (`id.duplicate-definition`), differing end nodes (`id.endpoints-differ`), a second header record (`file.duplicate-record`), and an identifier that names a node in one file and a relationship in another (`id.kind-conflict`).
+- **Not searched:** a file with any other error, such as a syntax error, a bare word, or one identifier used as both a node and a relationship within the file (`id.kind-conflict`). It is reported, and the other inputs are searched. Relationships in such a file can be left out of the load plan with no text to re-read (2.6).
 
 An element with several definitions matches when one of them satisfies the whole of its part of the pattern, and then every definition is written. A node that nothing defines matches `()` but no label or property, and stays a bare reference in the output.
 
@@ -92,9 +92,9 @@ Diagnostics go to standard error.
 
 ### 2.6 Definitions the reader drops
 
-For a second definition of an identifier (`duplicate-definition`), and for a relationship that names other end nodes (`endpoint-conflict`), `gram-frame` drops the element and reports the span of its text. `match` reads that span on its own with `gram-frame`, shifts its positions back to the place in the file, and matches and writes it like any other definition. Comments on a dropped definition stay with it. A reference in the re-read text to something defined elsewhere in the file is not reported again.
+For a second definition of an identifier (`duplicate-definition`), and for a relationship that names other end nodes (`endpoint-conflict`), `gram-frame` drops the element and reports the span of its text. `match` reads that span on its own with `gram-frame`, shifts its positions back to the place in the file, and matches and writes it like any other definition. The reported span leaves out the comments around an element, so comments are attached from the whole file, using the positions of both the kept and the re-read elements. A reference in the re-read text to something defined elsewhere in the file is not reported again.
 
-Tests cover a dropped node, a dropped relationship and one with its end nodes defined inline, comparing labels, properties, positions and comments. They also cover an identifier used as both a node and a relationship, to show that no element is lost.
+Tests cover a dropped node, a dropped relationship and one with its end nodes defined inline, comparing labels, properties, positions, and leading and trailing comments. They also show that a file with a kind conflict is reported and not searched.
 
 ### 2.7 Exit status
 
@@ -127,7 +127,7 @@ The statuses are those of ADR-009, section 2.3, as amended: 0 success and yes, 1
 - Re-reading dropped definitions depends on the span `gram-frame` reports. The pinned version and the tests of 2.6 guard it.
 - `match` on one file of a divided graph reports the references into other files and exits with 2. Searching the directory avoids this.
 - Output taken from input with duplicates holds the duplicates, and with undefined references holds those, so it fails `check --join`.
-- Merging `--empty-ends` output back into the original does not overwrite the end nodes. Whole output can overwrite newer values with older ones.
+- For identified elements, merging `--empty-ends` output back into the original does not overwrite the end nodes, and whole output can overwrite newer values with older ones. Anonymous elements cannot be merged back: a relationship with an identifier and an anonymous end fails with `id.endpoints-differ`, and an anonymous relationship is added a second time (ADR-024, section 2.3).
 - Every run reads all inputs. There is no index.
 - Left for later: pattern forms gram cannot spell, opt-in ranges and regular expressions, patterns in other commands (RFC-010, questions 7.9 to 7.11), and output that includes neighbours beyond a match's own ends (7.2).
 - Demo 16 gains the `match` half with the implementation.
