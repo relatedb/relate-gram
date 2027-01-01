@@ -2,6 +2,8 @@
 #![allow(dead_code, unused_imports)]
 #[path = "../../../../../src/canonical.rs"]
 pub mod canonical;
+#[path = "../../../../../src/comments.rs"]
+pub mod comments;
 #[path = "../../../../../src/compose.rs"]
 pub mod compose;
 #[path = "../../../../../src/diagnostics.rs"]

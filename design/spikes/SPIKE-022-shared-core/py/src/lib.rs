@@ -7,7 +7,7 @@ type Diag = (usize, &'static str, bool, Option<(usize, usize)>, String);
 /// `merge` of single files: (diagnostics, merged text).
 #[pyfunction]
 fn merge(py: Python<'_>, inputs: Vec<PyBackedStr>) -> PyResult<(Vec<Diag>, Option<String>)> {
-    let done = py.allow_threads(|| {
+    let done = py.detach(|| {
         let names: Vec<String> = (0..inputs.len()).map(|i| format!("input{}", i + 1)).collect();
         let sources: Vec<compose::Source> = inputs
             .iter()
