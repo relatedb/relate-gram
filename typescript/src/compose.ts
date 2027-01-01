@@ -689,6 +689,20 @@ function accumulate(frame: Frame, files: Files, key: string, values: [Place, Val
 }
 
 /**
+ * The value one key has in the headers where a later value wins. Values that differ only in a text tag are
+ * one value, which keeps its tag (ADR-025 section 2.3).
+ */
+function latest(frame: Frame, files: Files, key: string, values: [Place, Value][]): Prop {
+  let one = written(files, key, ...values[0]);
+  for (const [at, v] of values.slice(1)) {
+    const next = written(files, key, at, v);
+    const text = sameValue(frame, one.text, next.text);
+    one = text === null ? next : { ...next, text };
+  }
+  return one;
+}
+
+/**
  * The header of the result: the keys of all inputs united. `sum` accumulates differing values; otherwise a
  * later value wins. A header with no key but `kind` is the same as none.
  */
@@ -706,9 +720,8 @@ function headerOf(frame: Frame, files: Files, read: Read[], sum: boolean, out: S
   const props: Prop[] = [];
   for (const key of [...keys.keys()].sort(compareUtf8)) {
     const values = keys.get(key)!;
-    const [at, last] = values[values.length - 1];
     try {
-      props.push(sum && key !== "kind" ? accumulate(frame, files, key, values) : written(files, key, at, last));
+      props.push(sum && key !== "kind" ? accumulate(frame, files, key, values) : latest(frame, files, key, values));
     } catch (e) {
       if (!(e instanceof Conflict)) throw e;
       out.push(e.diagnostic);

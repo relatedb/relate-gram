@@ -1,0 +1,2 @@
+{title: "x", xs: ["p", sql`q`]}
+(b:B)

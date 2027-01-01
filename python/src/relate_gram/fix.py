@@ -7,6 +7,7 @@ errors than the input.
 
 from __future__ import annotations
 
+import bisect
 import enum
 import re
 from dataclasses import dataclass, field
@@ -381,8 +382,10 @@ def _propose(read: fix_frame.Reading, d: Diagnostic, options: FixOptions) -> Fix
         return Fix(d.code, "write the integers of the array as decimals", tuple(edits))
 
     if d.code in (code.VALUE_STRING_UNQUOTED, code.VALUE_STRING_BACKTICKED):
-        for (start, end), quoted in read.literals():
-            if start == span.start:
-                return Fix(d.code, "quote the string", (Edit(start, end, quoted),))
+        literals = read.literals()  # in source order
+        at = bisect.bisect_left(literals, span.start, key=lambda x: x[0][0])
+        if at < len(literals) and literals[at][0][0] == span.start:
+            (start, end), quoted = literals[at]
+            return Fix(d.code, "quote the string", (Edit(start, end, quoted),))
 
     return None

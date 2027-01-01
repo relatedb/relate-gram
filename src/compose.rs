@@ -881,6 +881,24 @@ fn accumulate(files: &Files, key: &str, values: &[(Place, Value)]) -> Result<Pro
     written(*first_at, &Value::Array(items))
 }
 
+/// The value one key has in the headers where a later value wins. Values that differ only in a text tag
+/// are one value, which keeps its tag (ADR-025 section 2.3).
+fn latest(files: &Files, key: &str, values: &[(Place, Value)]) -> Result<Prop, SetDiagnostic> {
+    let written = |at: Place, v: &Value| {
+        prop_of(key, v).map_err(|reason| files.error(at, code::CONSTRUCT_UNSUPPORTED, reason))
+    };
+    let (first_at, first) = &values[0];
+    let mut one = written(*first_at, first)?;
+    for (at, v) in &values[1..] {
+        let mut next = written(*at, v)?;
+        if let Some(text) = crate::names::same_value(&one.text, &next.text) {
+            next.text = text;
+        }
+        one = next;
+    }
+    Ok(one)
+}
+
 /// The header of the result: the keys of all inputs united. `sum` accumulates differing values;
 /// otherwise a later value wins. A header with no key but `kind` is the same as none.
 fn header(
@@ -900,12 +918,10 @@ fn header(
     }
     let mut props = Vec::new();
     for (key, values) in keys {
-        let last = &values[values.len() - 1];
         let combined = if sum && key != "kind" {
             accumulate(files, key, &values)
         } else {
-            prop_of(key, &last.1)
-                .map_err(|reason| files.error(last.0, code::CONSTRUCT_UNSUPPORTED, reason))
+            latest(files, key, &values)
         };
         match combined {
             Ok(p) => props.push(p),

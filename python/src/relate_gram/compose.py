@@ -658,6 +658,17 @@ def _accumulate(files: _Files, key: str, values: list) -> Prop:
     return _written(files, key, first_at, gram_value.array(items))
 
 
+def _latest(files: _Files, key: str, values: list) -> Prop:
+    """The value one key has in the headers where a later value wins. Values that differ only in a
+    text tag are one value, which keeps its tag (ADR-025 section 2.3)."""
+    one = _written(files, key, *values[0])
+    for at, v in values[1:]:
+        nxt = _written(files, key, at, v)
+        united = same_value(one.text, nxt.text)
+        one = nxt if united is None else replace(nxt, text=united)
+    return one
+
+
 def _header(files: _Files, read: list[_Read], is_sum: bool, out: list) -> "list[Prop] | None":
     """The header of the result: the keys of all inputs united. `sum` accumulates differing
     values; otherwise a later value wins. A header with no key but `kind` is the same as none."""
@@ -677,7 +688,7 @@ def _header(files: _Files, read: list[_Read], is_sum: bool, out: list) -> "list[
             if is_sum and key != "kind":
                 props.append(_accumulate(files, key, values))
             else:
-                props.append(_written(files, key, *values[-1]))
+                props.append(_latest(files, key, values))
         except _Conflict as c:
             out.append(c.diagnostic)
     return props
