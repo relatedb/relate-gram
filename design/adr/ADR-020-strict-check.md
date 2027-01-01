@@ -85,6 +85,8 @@ The check does not find a type changed in place on one branch while the other br
 
 ### 2.6 Exit status and output
 
+> Amended 2027-01-01: ADR-009, section 2.3, now states one exit status rule for all commands. For `check` the statuses below are unchanged.
+
 Exit status follows ADR-009, section 2.3: 0 when there are no errors, 1 when any input has an error, 2 for a usage mistake or a problem reading an input. Under `--join` the summary line on standard output reports the number of files, errors and warnings. Diagnostics go to standard error, each rendered with its own file, line, column and source line, ordered by path and then position, so the same inputs always produce the same output.
 
 `--max-errors` counts across all inputs, and the report says when it stopped early.

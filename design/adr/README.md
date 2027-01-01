@@ -83,3 +83,4 @@ Use `/adr-review` before moving a draft to `accepted`.
 | [ADR-023](ADR-023-identity-for-stored-graphs.md) | Identity for Graphs Kept in Files | accepted | RFC-009 |
 | [ADR-024](ADR-024-composition-and-division.md) | Composition and Division: sum, merge and part | accepted | RFC-009 |
 | [ADR-025](ADR-025-gram-profiles.md) | Gram Profiles | accepted | RFC-001, RFC-002, RFC-004, RFC-009, RFC-010 |
+| [ADR-026](ADR-026-match-command.md) | The match Command | accepted | RFC-010 |

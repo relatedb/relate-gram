@@ -73,4 +73,4 @@ Use `/rfc-review` before moving a draft to `review`/`accepted`.
 | [RFC-007](RFC-007-gram-frame-as-the-semantic-layer.md) | gram-frame as the Semantic Layer | accepted | ADR-016 |
 | [RFC-008](RFC-008-extended-gram-profile.md) | Extended Gram Constructs as Opt-in Extensions | draft | ADR-019 |
 | [RFC-009](RFC-009-graphs-in-git.md) | Graphs in Git | accepted | ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025 |
-| [RFC-010](RFC-010-match-elements.md) | Finding Elements in Gram | draft | ADR-025 |
+| [RFC-010](RFC-010-match-elements.md) | Finding Elements in Gram | review | ADR-025, ADR-026 |

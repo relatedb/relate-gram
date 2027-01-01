@@ -12,6 +12,8 @@ created: 2026-11-09
 
 > Amended 2027-01-01 by ADR-025: `normalize` accepts any valid gram and, without `--format`, rewrites only what a data file may not hold, with no database; it loses `--identity`, `--node-id-property` and `--relationship-id-property` and gains `--strip-comments`. The `--tags` option is removed from every command (ADR-025, sections 2.3 and 2.4).
 
+> Amended 2027-01-01: exit status follows one rule across commands (section 2.3; RFC-010, question 7.5). Not yet implemented.
+
 ## 1. Context
 
 The library can load and export, but a person who wants to try gram with Relate has to write Rust. The parent RFC wants load and export available through the `relate` command-line tool (goal 3.9), and leaves how open (question 7.11). Relate's tool hosts extensions (`relate run <name>`), but that mechanism and its contract are not yet used by any project outside Relate, and Relate has just launched. A person also needs to find out what is wrong with a file without a database: every error the loader reports carries a line, a column and a message, which are only useful if they are shown next to the source text.
@@ -39,7 +41,19 @@ Each option maps to a setting of the library (ADR-001 section 2.10, ADR-002 sect
 
 ### 2.3 Output and exit status
 
-Data goes to standard output (the exported text, or a one-line summary of a `check` or `load`). Diagnostics go to standard error, each rendered with its file, line and column, the source line, and a marker under the text at fault (the library's `render`, a plain-text format with no colour). Exit status is 0 on success, 1 when a file has errors (and, for `load`, nothing was written for that file), and 2 for a usage mistake or a problem reading or writing a file. A `load` of several files stops at the first file that fails; earlier files stay loaded, since each is its own transaction.
+Data goes to standard output (the exported text, or a one-line summary of a `check` or `load`). Diagnostics go to standard error, each rendered with its file, line and column, the source line, and a marker under the text at fault (the library's `render`, a plain-text format with no colour). Exit status follows the rule below. When `load` refuses a file, nothing is written for that file. A `load` of several files stops at the first file that fails; earlier files stay loaded, since each is its own transaction.
+
+One rule holds for every command: **0** is success and the answer yes, **1** means the command ran and the answer is no, and **2** means it could not do what was asked.
+
+| Command | 1 | 2, besides usage mistakes and trouble reading or writing |
+|---|---|---|
+| `check` | errors found | none |
+| `fix` | errors remain | none |
+| `load`, `normalize`, `sum`, `merge`, `part` | not used | the input is refused |
+| `export` | not used | the database holds what cannot be written |
+| `identify` | not used | the input is refused |
+
+Before this amendment, `load`, `normalize`, `export`, `sum`, `merge` and `part` gave 1 for these refusals.
 
 ### 2.4 The library supports it
 

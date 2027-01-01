@@ -1,9 +1,9 @@
 ---
 id: RFC-010
 title: Finding Elements in Gram
-status: draft
+status: review
 created: 2026-12-31
-adrs: [ADR-025]
+adrs: [ADR-025, ADR-026]
 ---
 
 # RFC-010: Finding Elements in Gram
@@ -92,7 +92,7 @@ As in Cypher, a node with no relationship in the asked direction does not match 
 
 Matching follows Cypher. An identifier in a pattern is a variable, so `(ada)` matches every node. Listed labels and properties must be present, and others are allowed. Finding one element by its identifier is therefore a request of its own, outside the pattern (7.1).
 
-The spelling is gram's, narrowed as it is for data. A string is quoted, `city: "London"`, or tagged, as in ``date`2024-01-15` `` or ``md`# Title` ``. A bare word as a value, `city: London`, is an error that suggests the quoted form: gram's wider grammar reads it as a string, and Cypher reads it as a variable. Names, unlike values, may be backquoted. The tags are the ones data may use, which name either a type of value or the language of a string; a tag that names a language does not have to be present in what is searched, since a database does not keep it. These are the data rules proposed in [ADR-025](../adr/ADR-025-gram-profiles.md), and sharing them is what lets a copied element find itself.
+The spelling is gram's, narrowed as it is for data. A string is quoted, `city: "London"`, or tagged, as in ``date`2024-01-15` `` or ``md`# Title` ``. A bare word as a value, `city: London`, is an error that suggests the quoted form: gram's wider grammar reads it as a string, and Cypher reads it as a variable. Names, unlike values, may be backquoted. The tags are the ones data may use, which name either a type of value or the language of a string; a tag that names a language does not have to be present in what is searched, since a database does not keep it. These are the data rules of [ADR-025](../adr/ADR-025-gram-profiles.md), and sharing them is what lets a copied element find itself.
 
 ### 5.3 Several patterns mean "any of these"
 
@@ -151,21 +151,21 @@ So these hold for every pattern, however matching is carried out (7.7):
 
 ## 7. Open Questions
 
-7.1. How an element is looked up by its identifier: an option such as `--id ada`, or a bare word that is not a pattern.
+7.1. _Decided 2027-01-01._ Lookup by identifier is an option, `--id ada`. It can be repeated, and what it finds is united with what the patterns match (5.3).
 
-7.2. Which answer is the default, and how the others are asked for, including context around a match beyond its own ends.
+7.2. _Resolved by ADR-026 (2.4)._ The default answer is the matched elements as gram; locations, a count, the file names or only the exit status are asked for by option. Still open: context around a match beyond its own ends.
 
-7.3. Whether matched elements are written as they appear in the file, with their layout and comments, or rewritten in one of the written forms, and in what order.
+7.3. _Decided 2027-01-01._ Matched elements are rewritten, not copied from the source: each once, however many patterns match it, in identifier order, keeping comments. The default is one element per line, and `--format` chooses the multiline form. Locations still point to the source.
 
-7.4. Whether an end node is written with its whole definition or only as a reference with a definition that has no content. A whole copy, combined back into the original later, can overwrite newer values with older ones.
+7.4. _Decided 2027-01-01._ An end node is written with its whole definition by default, and on request as a reference with a definition that has no content, `(ada {})`, which, for identified elements, can be combined back into the original without changing it. The option is `--empty-ends` (ADR-026). A node that a node pattern matches is written whole even when empty end nodes are asked for, so the result does not depend on the order of the patterns.
 
-7.5. The exit status. `grep` uses 1 for "no match"; relate-gram's commands use 1 for a file with errors.
+7.5. _Decided 2027-01-01._ One rule for every relate-gram command: 0 is success and the answer yes, 1 means the command ran and the answer is no, and 2 means it could not do what was asked. For `match`: 0 something matched, 1 nothing matched, 2 a bad input file, a usage mistake or trouble reading or writing. `check` keeps 1 for a file with errors, since finding them is its job, and `fix` keeps 1 when errors remain. `load`, `normalize`, `export`, `sum`, `merge` and `part` change from 1 to 2 when they refuse their input, which amends ADR-009, section 2.3, and breaks scripts that test for 1.
 
-7.6. What `match` does with input that fails a check. Finding the two definitions of one element after a bad merge needs it to read such a file.
+7.6. _Decided 2027-01-01._ `match` tolerates graph problems: it searches input that parses and follows the data rules, even with duplicate definitions or undefined references. It prints what matches, reports the problems on standard error and exits with 2 (7.5). Input that does not parse or breaks the data rules is not searched.
 
-7.7. Whether matching needs a database or reads the files directly. Patterns this small need no path search.
+7.7. _Decided 2027-01-01._ `match` reads the files directly and uses no database. Its purpose is to work with gram and answer in gram, which is harder through a database; a more complex search is a Cypher query against a loaded graph. Matching is then relate-gram's own code, so agreement with Cypher (3.2) has to be tested.
 
-7.8. How values compare where gram and Cypher meet: integer with float, and typed values.
+7.8. _Resolved by ADR-026 (2.3)._ Values compare as Cypher compares them, and a text tag does not change a string. A test compares `match` with Relate.
 
 7.9. Which forms of an element-sized Cypher pattern gram cannot spell, such as a choice of relationship types, and whether any is worth adding to the notation.
 
@@ -173,8 +173,9 @@ So these hold for every pattern, however matching is carried out (7.7):
 
 7.11. Which other commands take patterns first, and what a pattern means to each.
 
-7.12. Whether the Python and TypeScript packages of relate-gram offer `match`, and how the three stay in agreement, including on the limits of 5.5 and 5.7, and how each measures and enforces the time limit.
+7.12. _Deferred 2027-01-01._ `match` is first a command-line operation, and the Python and TypeScript packages do not offer it. Open for later: whether they will, and how the implementations would stay in agreement, including on the limits of 5.5 and 5.7.
 
 ## 8. ADRs
 
 - [ADR-025](../adr/ADR-025-gram-profiles.md): Gram Profiles
+- [ADR-026](../adr/ADR-026-match-command.md): The match Command
