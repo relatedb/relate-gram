@@ -3,7 +3,7 @@ id: RFC-010
 title: Finding Elements in Gram
 status: draft
 created: 2026-12-31
-adrs: [ADR-025]
+adrs: [ADR-025, ADR-026]
 ---
 
 # RFC-010: Finding Elements in Gram
@@ -155,13 +155,13 @@ So these hold for every pattern, however matching is carried out (7.7):
 
 7.2. _Partly decided 2027-01-01._ The default answer is the matched elements as gram. Still open: how the other answers are asked for, including context around a match beyond its own ends.
 
-7.3. Whether matched elements are written as they appear in the file, with their layout and comments, or rewritten in one of the written forms, and in what order.
+7.3. _Decided 2027-01-01._ Matched elements are rewritten, not copied from the source: each once, however many patterns match it, in identifier order, keeping comments. The default is one element per line, and `--format` chooses the multiline form. Locations still point to the source.
 
-7.4. _Decided 2027-01-01._ An end node is written with its whole definition by default, and on request as a reference with a definition that has no content, `(ada {})`, which can be combined back into the original without changing it. The name of the option is open.
+7.4. _Decided 2027-01-01._ An end node is written with its whole definition by default, and on request as a reference with a definition that has no content, `(ada {})`, which can be combined back into the original without changing it. The name of the option is open. A node that a node pattern matches is written whole even when empty end nodes are asked for, so the result does not depend on the order of the patterns.
 
 7.5. _Decided 2027-01-01._ One rule for every relate-gram command: 0 is success and the answer yes, 1 means the command ran and the answer is no, and 2 means it could not do what was asked. For `match`: 0 something matched, 1 nothing matched, 2 a bad input file, a usage mistake or trouble reading or writing. `check` keeps 1 for a file with errors, since finding them is its job, and `fix` keeps 1 when errors remain. `load`, `normalize`, `export`, `sum`, `merge` and `part` change from 1 to 2 when they refuse their input, which amends ADR-009, section 2.3, and breaks scripts that test for 1.
 
-7.6. What `match` does with input that fails a check. Finding the two definitions of one element after a bad merge needs it to read such a file.
+7.6. _Decided 2027-01-01._ `match` tolerates graph problems: it searches input that parses and follows the data rules, even with duplicate definitions or undefined references. It prints what matches, reports the problems on standard error and exits with 2 (7.5). Input that does not parse or breaks the data rules is not searched.
 
 7.7. _Decided 2027-01-01._ `match` reads the files directly and uses no database. Its purpose is to work with gram and answer in gram, which is harder through a database; a more complex search is a Cypher query against a loaded graph. Matching is then relate-gram's own code, so agreement with Cypher (3.2) has to be tested.
 
@@ -178,3 +178,4 @@ So these hold for every pattern, however matching is carried out (7.7):
 ## 8. ADRs
 
 - [ADR-025](../adr/ADR-025-gram-profiles.md): Gram Profiles
+- [ADR-026](../adr/ADR-026-match-command.md): The match Command
