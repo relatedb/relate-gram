@@ -33,7 +33,7 @@ layout = part("(a)-[`a~1`:T]->(b)\n(a:A)\n(b:B)", files=4).layout   # layout.roo
 
 What is accepted and rejected is in the repository's `docs/supported-gram.md`; the decision for this package is ADR-017.
 
-Requires Python 3.10 or later and installs wheels only: `gram-frame` 0.1.10 (reads gram, with provenance), `gram-value` and `relate-db`.
+Requires Python 3.10 or later and installs wheels only: `gram-frame` 0.1.11 (reads gram, with provenance), `gram-value` and `relate-db`.
 
 ## Conformance
 

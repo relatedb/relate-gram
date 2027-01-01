@@ -249,20 +249,34 @@ fn record_range(bytes: &[u8]) -> Option<std::ops::Range<usize>> {
 }
 
 /// The files of one graph as one text, to be read as a single file: the header record, which may
-/// be in any of them, is put first (ADR-020 section 8).
+/// be in any of them, is put first (ADR-020 section 8). The comments above it move with it, and
+/// the comments after a file's last element move to the end (ADR-021 section 2.7).
 pub fn joined_text(files: &[Input]) -> Vec<u8> {
     let mut record: Vec<u8> = Vec::new();
     let mut body: Vec<u8> = Vec::new();
+    let mut tails: Vec<u8> = Vec::new();
     for (i, file) in files.iter().enumerate() {
         let bytes = file
             .bytes
             .strip_prefix(&[0xEF, 0xBB, 0xBF][..])
             .unwrap_or(file.bytes);
+        let bytes = match std::str::from_utf8(bytes) {
+            Ok(text) => {
+                let (kept, tail) = bytes.split_at(crate::comments::tail_start(text));
+                if !tail.is_empty() {
+                    tails.extend_from_slice(tail);
+                    if !tails.ends_with(b"\n") {
+                        tails.push(b'\n');
+                    }
+                }
+                kept
+            }
+            Err(_) => bytes,
+        };
         match record_range(bytes).filter(|_| i > 0 && record.is_empty()) {
             Some(r) => {
-                record.extend_from_slice(&bytes[r.clone()]);
+                record.extend_from_slice(&bytes[..r.end]);
                 record.push(b'\n');
-                body.extend_from_slice(&bytes[..r.start]);
                 body.extend_from_slice(&bytes[r.end..]);
             }
             None => body.extend_from_slice(bytes),
@@ -272,6 +286,7 @@ pub fn joined_text(files: &[Input]) -> Vec<u8> {
         }
     }
     record.extend_from_slice(&body);
+    record.extend_from_slice(&tails);
     record
 }
 

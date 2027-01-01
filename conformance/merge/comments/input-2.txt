@@ -1,0 +1,8 @@
+// a reference to Bo
+(bo)
+
+/** Ada, the first. */
+(ada {born: 1815}) // second file
+
+(ada)-[k]->(bo) // restated
+// the end of the second file

@@ -180,10 +180,10 @@ fn a_record_comes_first_with_kind_first() {
 }
 
 #[test]
-fn comments_are_not_kept() {
+fn comments_move_with_the_text_next_to_them() {
     assert_eq!(
-        canon("// note\n(a {x: 1}) // tail\n"),
-        "(a {\n  x: 1,\n})\n"
+        canon("// b\n(b)\n(a {x: 1, // x\n}) // a\n// end\n"),
+        "// a\n(a {\n  // x\n  x: 1,\n})\n\n// b\n(b)\n\n// end\n"
     );
 }
 
@@ -326,7 +326,7 @@ fn the_command_fixes_into_the_lines_format() {
         assert_eq!(o.status.code(), Some(0), "{flags:?}");
         assert_eq!(
             String::from_utf8_lossy(&o.stdout),
-            "(a {})\n(b {x: 1, y: 2})\n",
+            "(a {})\n// who\n(b {x: 1, y: 2})\n",
             "{flags:?}"
         );
     }

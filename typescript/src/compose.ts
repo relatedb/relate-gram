@@ -9,11 +9,13 @@
 
 import type { Frame } from "@gram-data/frame";
 import { array, compareUtf8, type Value } from "@gram-data/value";
-import { entriesOf, fromLowering, NoText, propOf, write, type End, type Hop, type Node, type Pos, type Prop, type Unit } from "./canonical.ts";
+import { entriesOf, fromLowering, NoText, propOf, write, type Document, type End, type Hop, type Node, type Pos, type Prop, type Unit } from "./canonical.ts";
+import { absorb } from "./comments.ts";
 import { Code, Diagnostic, type Span } from "./diagnostics.ts";
 import { checkSet, recordSpan, sortSet, type Input, type SetDiagnostic } from "./join.ts";
 import { checkRoot, DEFAULT_FILES, fileName, MAX_FILES, PARTITION_RULE, partitionOf, ROOT_FILE, ROOT_KIND, rootHeader, validFiles } from "./layout.ts";
 import { Source as Text } from "./profile.ts";
+import { invalidUtf8 } from "./read.ts";
 import type { LoadSettings } from "./settings.ts";
 
 export type { SetDiagnostic } from "./join.ts";
@@ -76,6 +78,47 @@ interface Header {
 interface Read {
   units: [number, Unit][];
   header: Header | null;
+  comments: Loose;
+}
+
+/** The comments of the header record, of its keys, and after the last element. */
+class Loose {
+  readonly record: string[] = [];
+  readonly keys: [string, string[]][] = [];
+  readonly tail: string[] = [];
+
+  take(doc: Document): void {
+    absorb(this.record, doc.recordNotes ?? []);
+    for (const p of doc.record ?? []) this.keys.push([p.key, p.notes]);
+    absorb(this.tail, doc.tail ?? []);
+  }
+}
+
+/**
+ * Put the comments of every input's header record on `record`, and return those of the record itself and of
+ * the end of the file. A comment of a key the result lacks stays with the record.
+ */
+function combinedComments(read: Read[], record: Prop[] | null): { recordNotes: string[]; tail: string[] } {
+  const recordNotes: string[] = [];
+  const tail: string[] = [];
+  const byKey = new Map((record ?? []).map((p) => [p.key, p]));
+  for (const r of read) {
+    absorb(recordNotes, r.comments.record);
+    for (const [key, notes] of r.comments.keys) absorb(byKey.get(key)?.notes ?? recordNotes, notes);
+    absorb(tail, r.comments.tail);
+  }
+  return { recordNotes, tail };
+}
+
+/** The root file of a layout directory as a document, for its comments. */
+function rootComments(frame: Frame, data: Uint8Array): Document | null {
+  if (invalidUtf8(data) !== null) return null;
+  try {
+    return fromLowering(data, frame.lowerWithProvenance(new TextDecoder("utf-8", { ignoreBOM: true }).decode(data)));
+  } catch (e) {
+    if (e instanceof NoText) return null;
+    throw e;
+  }
 }
 
 /** The files of all inputs, for messages and positions. */
@@ -138,7 +181,10 @@ function readInputs(frame: Frame, sources: Resolved[], settings: LoadSettings, o
   for (const source of sources) {
     let header: Header | null = null;
     let held: string | null = null;
+    const loose = new Loose();
     if (source.root !== null) {
+      const doc = rootComments(frame, source.root.data);
+      if (doc !== null) loose.take(doc);
       const index = files.length;
       files.push(source.root);
       for (const d of checkRoot(frame, source.root.data)) if (d.isError()) out.push({ input: index, diagnostic: d });
@@ -156,7 +202,9 @@ function readInputs(frame: Frame, sources: Resolved[], settings: LoadSettings, o
     const diagnostics = checkSet(frame, source.files, settings, held, (i, low) => {
       const data = source.files[i].data;
       try {
-        for (const u of fromLowering(data, low).units) units.push([first + i, u]);
+        const doc = fromLowering(data, low);
+        loose.take(doc);
+        for (const u of doc.units) units.push([first + i, u]);
       } catch (e) {
         if (!(e instanceof NoText)) throw e;
         failures.push({ input: first + i, diagnostic: Diagnostic.error(Code.CONSTRUCT_UNSUPPORTED, null, e.message) });
@@ -175,7 +223,7 @@ function readInputs(frame: Frame, sources: Resolved[], settings: LoadSettings, o
     }
     // A file the check rejects has a reason of its own for having no text.
     if (!errors) for (const f of failures) out.push(f);
-    read.push({ units, header });
+    read.push({ units, header, comments: loose });
   }
   return { files, read, out };
 }
@@ -372,9 +420,14 @@ class Graph {
       if (i === undefined) {
         at.set(p.key, into.length);
         into.push(p);
-      } else if (into[i].text !== p.text || into[i].embedding !== p.embedding) {
-        this.replacedValues += 1;
-        into[i] = p;
+      } else {
+        const notes = into[i].notes;
+        absorb(notes, p.notes);
+        if (into[i].text !== p.text || into[i].embedding !== p.embedding) {
+          this.replacedValues += 1;
+          into[i] = p;
+        }
+        into[i].notes = notes;
       }
     }
   }
@@ -384,7 +437,7 @@ class Graph {
     this.standalone.add(id);
     const have = this.nodes.get(id);
     if (have === undefined) {
-      this.nodes.set(id, { ...n, labels: [...n.labels], props: [...n.props], labelSet: new Set(n.labels), propAt: new Map(n.props.map((p, i) => [p.key, i])) });
+      this.nodes.set(id, { ...n, labels: [...n.labels], props: [...n.props], notes: [...n.notes], labelSet: new Set(n.labels), propAt: new Map(n.props.map((p, i) => [p.key, i])) });
       return;
     }
     for (const l of n.labels) {
@@ -395,6 +448,7 @@ class Graph {
     }
     this.unite(have.props, have.propAt, n.props);
     have.defined ||= n.defined;
+    absorb(have.notes, n.notes);
   }
 
   rel(files: Files, input: number, at: Place, start: End, hop: Hop, out: SetDiagnostic[]): void {
@@ -417,14 +471,22 @@ class Graph {
       return;
     }
     have.input = input;
-    if (!defined) return;
+    if (!defined) {
+      absorb(have.hop.notes, hop.notes);
+      this.unite(have.hop.props, new Map(have.hop.props.map((p, i) => [p.key, i])), hop.props);
+      return;
+    }
     if (!have.defined) {
+      const notes = have.hop.notes;
+      absorb(notes, hop.notes);
+      hop.notes = notes;
       have.at = at;
       have.start = start;
       have.hop = hop;
       have.defined = true;
       return;
     }
+    absorb(have.hop.notes, hop.notes);
     if (have.hop.type !== hop.type) {
       this.replacedTypes += 1;
       have.hop.type = hop.type;
@@ -519,6 +581,12 @@ class Graph {
       const n = this.nodes.get(id)!;
       // A reference to an undefined node is a statement only where nothing else names it.
       if (n.defined || (this.standalone.has(id) && !ends.has(id))) units.push({ kind: "node", node: n });
+      else if (n.notes.length > 0) {
+        // The reference is not written, so its comments go to a relationship that names it.
+        const names = (e: End) => e.kind === "id" && e.id === id;
+        const first = [...this.rels.keys()].sort(compareUtf8).find((k) => names(this.rels.get(k)!.start) || names(this.rels.get(k)!.hop.to));
+        if (first !== undefined) absorb(this.rels.get(first)!.hop.notes, n.notes);
+      }
     }
     for (const id of [...this.rels.keys()].sort(compareUtf8)) {
       const r = this.rels.get(id)!;
@@ -637,11 +705,12 @@ function compose(frame: Frame, inputs: readonly ComposeInput[], settings: LoadSe
   const { files, read, out } = readInputs(frame, resolve(inputs), settings, !sum);
   if (hasErrors(out)) return result(out);
   const record = headerOf(files, read, sum, out);
+  const comments = combinedComments(read, record);
   const renamed = sum ? rename(files, read, out) : 0;
   const graph = Graph.combine(files, read, out);
   if (!sum) graph.unresolved(files, out);
   const made: Partial<ComposeResult> = { renamed, replacedValues: graph.replacedValues, replacedTypes: graph.replacedTypes };
-  if (!hasErrors(out)) made.text = write({ record, units: graph.units() });
+  if (!hasErrors(out)) made.text = write({ record, units: graph.units(), ...comments });
   return result(out, made);
 }
 
@@ -671,14 +740,18 @@ export function part(frame: Frame, input: ComposeInput, files: number = DEFAULT_
   const { files: all, read, out } = readInputs(frame, resolve([input]), settings, false);
   if (hasErrors(out)) return result(out);
   const record = headerOf(all, read, false, out);
+  const { recordNotes, tail } = combinedComments(read, record);
   const at: Place = read[0].header?.place ?? { file: 0, at: [0, 0] };
   const root: Prop[] = [
     ["kind", ROOT_KIND],
     ["files", String(files)],
     ["partition", PARTITION_RULE],
-  ].map(([key, text]) => ({ key, text, embedding: false }));
+  ].map(([key, text]) => ({ key, text, embedding: false, notes: [] }));
   for (const p of record ?? []) {
-    if (p.key === "kind") continue;
+    if (p.key === "kind") {
+      absorb(recordNotes, p.notes);
+      continue;
+    }
     if (p.key === "files" || p.key === "partition") {
       out.push(all.error(at, Code.HEADER_RESERVED_KEY, `the header key \`${p.key}\` describes the layout in a root file; rename it`));
     } else root.push(p);
@@ -694,7 +767,7 @@ export function part(frame: Frame, input: ComposeInput, files: number = DEFAULT_
   }
   return result(out, {
     layout: {
-      root: write({ record: root, units: [] }),
+      root: write({ record: root, units: [], recordNotes, tail }),
       files: [...docs.keys()].sort((a, b) => a - b).map((n) => [fileName(n, files), write({ record: null, units: docs.get(n)! })]),
     },
   });

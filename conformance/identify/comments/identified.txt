@@ -1,0 +1,17 @@
+// about
+{
+  name: g,
+}
+
+// the path
+(a {})
+
+(a)-[`a~w4k2m7qxa3c.2`:R {
+  // why
+  w: 1,
+}]->(w4k2m7qxa3c.1)
+
+// to nowhere
+(w4k2m7qxa3c.1:B)
+
+// end

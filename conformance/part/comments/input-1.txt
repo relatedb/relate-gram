@@ -1,0 +1,8 @@
+// about
+{name: "g"}
+// Ada
+(a {n: 1})
+(b:X) // bee
+// links
+(a)-[k:R]->(b)
+// end

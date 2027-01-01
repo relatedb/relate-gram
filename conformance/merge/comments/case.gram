@@ -1,0 +1,2 @@
+/** Comments move with the text next to them, and an identical comment of one element is kept once. */
+{requires: ["merge"]}

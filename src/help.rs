@@ -93,7 +93,7 @@ text comes from the file's own parse. FILE may be `-` or a DIRECTORY, read as on
 
 OPTIONS
     --format multiline|lines        Write each property or each element on its own line, in
-                                    identifier order (comments are lost)
+                                    identifier order (comments are kept)
     --lines                         The same as --format lines
     -o, --output FILE               Write to FILE instead of standard output
     --identity auto|generate|property
@@ -125,7 +125,7 @@ OPTIONS
                                     left node to the right node, as written) or left
     --octal decimal|octal           Read an octal literal such as 010 as ten or as eight
     --tags error                    Treat a tag on a tagged string as an error, so it is removed
-    --format multiline|lines        Write that format (comments are lost)
+    --format multiline|lines        Write that format (comments are kept)
     --lines                         The same as --format lines
     -o, --output FILE               Write to FILE instead (`-` for standard output)
     --in-place                      Replace FILE, after copying it to FILE.orig
@@ -182,7 +182,7 @@ An identifier that an earlier input uses is renamed (`ada` becomes `ada#2`) and 
 follow. Each input must define what it references.
 
 Each INPUT is a file, `-` or a directory, and a directory is one input. The result is in the
-multiline format (comments are lost) and is written only when there are no errors.
+multiline format, with the inputs' comments, and is written only when there are no errors.
 
 OPTIONS
     -o, --output FILE               Write to FILE instead of standard output
@@ -204,7 +204,7 @@ Labels and properties are united and a later value wins. An input may refer to e
 none of them defines.
 
 Each INPUT is a file, `-` or a directory, and a directory is one input. The result is in the
-multiline format (comments are lost) and is written only when there are no errors.
+multiline format, with the inputs' comments, and is written only when there are no errors.
 
 OPTIONS
     -o, --output FILE               Write to FILE instead of standard output

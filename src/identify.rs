@@ -15,6 +15,7 @@
 //! returns the new texts.
 
 use crate::canonical::{self, Document, End, Hop, Node, OutputForm, Pos, Prop, Unit};
+use crate::comments::Notes;
 use crate::diagnostics::{code, Diagnostic, LineIndex};
 use crate::layout;
 use crate::settings::LoadSettings;
@@ -164,6 +165,7 @@ struct FRel {
     source: Ref,
     target: Ref,
     pos: Pos,
+    notes: Notes,
     file: usize,
 }
 
@@ -190,6 +192,9 @@ pub struct Prepared {
     texts: Vec<String>,
     layout_files: Option<u32>,
     record: Option<Vec<Prop>>,
+    record_notes: Notes,
+    /// The comments after the last element of each input.
+    tails: Vec<Notes>,
     generator: Generator,
     keep: Vec<(usize, Unit)>,
     nodes: Vec<FNode>,
@@ -417,6 +422,13 @@ pub fn prepare(
     } else {
         None
     };
+    // A partition file has no header record.
+    let record_notes = if layout_files.is_none() {
+        docs[0].record_notes.clone()
+    } else {
+        Notes::default()
+    };
+    let tails: Vec<Notes> = docs.iter().map(|d| d.tail.clone()).collect();
 
     // One document: the units of every input, each remembering its input, in canonical order.
     let mut merged: Vec<Unit> = Vec::new();
@@ -515,6 +527,7 @@ pub fn prepare(
                         source,
                         target,
                         pos: h.pos,
+                        notes: h.notes.clone(),
                         file,
                     });
                 }
@@ -661,6 +674,8 @@ pub fn prepare(
         texts,
         layout_files,
         record,
+        record_notes,
+        tails,
         generator: options.generator.clone(),
         keep,
         nodes,
@@ -812,6 +827,7 @@ impl Prepared {
                     // identifier becomes a definition.
                     defined: n.node.defined || n.orig.is_none(),
                     pos: n.node.pos,
+                    notes: n.node.notes.clone(),
                 }),
             ));
         }
@@ -831,6 +847,7 @@ impl Prepared {
                         backward: false,
                         to: End::Id(resolve(&r.target)),
                         pos: r.pos,
+                        notes: r.notes.clone(),
                     }],
                 },
             ));
@@ -872,6 +889,8 @@ impl Prepared {
         let doc = Document {
             record: self.record.clone(),
             units: units.into_iter().map(|(_, u)| u).collect(),
+            record_notes: self.record_notes.clone(),
+            tail: self.tails[0].clone(),
         };
         let text = canonical::write(&doc, OutputForm::Multiline);
         if text == self.texts[0] {
@@ -922,12 +941,17 @@ impl Prepared {
         names.sort();
         for name in names {
             let before = self.names.iter().position(|n| *n == name);
-            match groups.remove(&name) {
+            let tail = before.map_or_else(Notes::default, |i| self.tails[i].clone());
+            let held = groups.remove(&name);
+            // A file whose elements all leave is kept for the comments at its end.
+            match held.or_else(|| (!tail.0.is_empty()).then(Vec::new)) {
                 Some(units) => {
                     let text = canonical::write(
                         &Document {
                             record: None,
                             units,
+                            record_notes: Notes::default(),
+                            tail,
                         },
                         OutputForm::Multiline,
                     );

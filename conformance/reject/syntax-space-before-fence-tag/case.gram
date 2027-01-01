@@ -1,0 +1,4 @@
+/** A space between a fence and its tag is a syntax error. */
+{requires: []}
+(:Error {code: "parse.error", line: 1, column: 9, offset: 8})
+(:Error {code: "parse.error", line: 3, column: 1, offset: 17})

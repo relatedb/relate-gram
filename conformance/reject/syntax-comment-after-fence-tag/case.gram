@@ -1,0 +1,3 @@
+/** A comment on the opening line of a fence is a syntax error. */
+{requires: []}
+(:Error {code: "parse.error", line: 1, column: 9, offset: 8})

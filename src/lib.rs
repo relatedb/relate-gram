@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod canonical;
+pub(crate) mod comments;
 pub mod compose;
 pub mod diagnostics;
 pub mod export;

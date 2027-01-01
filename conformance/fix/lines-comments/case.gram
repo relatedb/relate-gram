@@ -1,0 +1,3 @@
+/** A file rewritten in the lines format keeps its comments; a comment mark inside a string is not one (ADR-021 section 2.7). */
+{requires: ["multiline-form"], settings: {format: "lines"}}
+(:Applied {code: "format.drift", count: 1})

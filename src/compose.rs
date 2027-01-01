@@ -6,6 +6,7 @@
 //! (`merge`), or divided into the partition files of a layout directory (`part`).
 
 use crate::canonical::{self, prop_of, Document, End, Hop, Node, OutputForm, Prop, Unit};
+use crate::comments::Notes;
 use crate::diagnostics::{code, Diagnostic, LineIndex, Span};
 use crate::export::LayoutExport;
 use crate::layout;
@@ -59,10 +60,47 @@ struct Header {
     props: Vec<(String, Value)>,
 }
 
-/// One input as read: its units with the file of each, and its header record.
+/// One input as read: its units with the file of each, its header record, and the comments that
+/// belong to no element.
 struct Read {
     units: Vec<(usize, Unit)>,
     header: Option<Header>,
+    comments: Loose,
+}
+
+/// The comments of the header record, of its keys, and after the last element.
+#[derive(Default)]
+struct Loose {
+    record: Notes,
+    keys: Vec<(String, Notes)>,
+    tail: Notes,
+}
+
+impl Loose {
+    fn take(&mut self, doc: &Document) {
+        self.record.absorb(&doc.record_notes);
+        for p in doc.record.iter().flatten() {
+            self.keys.push((p.key.clone(), p.notes.clone()));
+        }
+        self.tail.absorb(&doc.tail);
+    }
+}
+
+/// Put the comments of every input's header record on `record`, and return those of the record
+/// itself and of the end of the file. A comment of a key the result lacks stays with the record.
+fn combined_comments(read: &[Read], record: &mut Option<Vec<Prop>>) -> (Notes, Notes) {
+    let (mut own, mut tail) = (Notes::default(), Notes::default());
+    for r in read {
+        own.absorb(&r.comments.record);
+        for (key, notes) in &r.comments.keys {
+            match record.iter_mut().flatten().find(|p| &p.key == key) {
+                Some(p) => p.notes.absorb(notes),
+                None => own.absorb(notes),
+            }
+        }
+        tail.absorb(&r.comments.tail);
+    }
+    (own, tail)
 }
 
 /// The files of all inputs, for messages and positions.
@@ -130,7 +168,14 @@ fn read<'a>(
     for source in sources {
         let mut header: Option<Header> = None;
         let mut held: Option<String> = None;
+        let mut loose = Loose::default();
         if let Some(root) = source.root {
+            if let Some(doc) = std::str::from_utf8(root.bytes)
+                .ok()
+                .and_then(|t| canonical::from_source(t).ok())
+            {
+                loose.take(&doc);
+            }
             let index = files.all.len();
             files.push(root);
             let (_, diags) = layout::check_root(root.bytes);
@@ -170,7 +215,10 @@ fn read<'a>(
                 let input = source.files[i];
                 let text = std::str::from_utf8(input.bytes).unwrap_or_default();
                 match canonical::from_lowering(text, low) {
-                    Ok(doc) => units.extend(doc.units.into_iter().map(|u| (first + i, u))),
+                    Ok(doc) => {
+                        loose.take(&doc);
+                        units.extend(doc.units.into_iter().map(|u| (first + i, u)));
+                    }
                     Err(reason) => failures.push(SetDiagnostic {
                         input: first + i,
                         diagnostic: Diagnostic::error_without_span(
@@ -216,7 +264,11 @@ fn read<'a>(
         if !errors {
             out.extend(failures);
         }
-        read.push(Read { units, header });
+        read.push(Read {
+            units,
+            header,
+            comments: loose,
+        });
     }
     Ok((files, read, out))
 }
@@ -472,10 +524,13 @@ fn unite(into: &mut Vec<Prop>, from: Vec<Prop>, replaced: &mut usize) {
     for p in from {
         match into.iter_mut().find(|q| q.key == p.key) {
             Some(q) => {
+                let mut notes = std::mem::take(&mut q.notes);
+                notes.absorb(&p.notes);
                 if *q != p {
                     *replaced += 1;
                     *q = p;
                 }
+                q.notes = notes;
             }
             None => into.push(p),
         }
@@ -495,6 +550,7 @@ impl Graph {
                 }
                 unite(&mut have.props, n.props, &mut self.replaced_values);
                 have.defined |= n.defined;
+                have.notes.absorb(&n.notes);
             }
             None => {
                 self.nodes.insert(id, n);
@@ -540,15 +596,22 @@ impl Graph {
         }
         have.input = input;
         if !defined {
+            have.hop.notes.absorb(&hop.notes);
+            unite(&mut have.hop.props, hop.props, &mut self.replaced_values);
             return;
         }
         if !have.defined {
+            let mut hop = hop;
+            let mut notes = std::mem::take(&mut have.hop.notes);
+            notes.absorb(&hop.notes);
+            hop.notes = notes;
             have.at = at;
             have.start = start;
             have.hop = hop;
             have.defined = true;
             return;
         }
+        have.hop.notes.absorb(&hop.notes);
         if have.hop.ty != hop.ty {
             self.replaced_types += 1;
             have.hop.ty = hop.ty;
@@ -678,8 +741,8 @@ impl Graph {
 
     fn units(self) -> Vec<Unit> {
         let mut units = self.rest;
-        let ends: HashSet<String> = self
-            .rels
+        let mut rels = self.rels;
+        let ends: HashSet<String> = rels
             .values()
             .flat_map(|r| [end_id(&r.start), end_id(&r.hop.to)])
             .flatten()
@@ -689,9 +752,17 @@ impl Graph {
             // A reference to an undefined node is a statement only where nothing else names it.
             if n.defined || (self.standalone.contains(&id) && !ends.contains(&id)) {
                 units.push(Unit::Node(n));
+            } else if !n.notes.0.is_empty() {
+                // The reference is not written, so its comments go to a relationship that
+                // names the node.
+                let names =
+                    |r: &&mut Rel| end_id(&r.start) == Some(&id) || end_id(&r.hop.to) == Some(&id);
+                if let Some(r) = rels.values_mut().find(names) {
+                    r.hop.notes.absorb(&n.notes);
+                }
             }
         }
-        for r in self.rels.into_values() {
+        for r in rels.into_values() {
             let mut hop = r.hop;
             hop.backward = false;
             units.push(Unit::Chain {
@@ -827,7 +898,8 @@ fn compose(sources: &[Source], settings: &LoadSettings, sum: bool) -> Result<Com
     let (files, mut read, mut out) = read(sources, settings, !sum)?;
     let mut result = Composed::default();
     if !out.iter().any(|d| d.diagnostic.is_error()) {
-        let record = header(&files, &read, sum, &mut out);
+        let mut record = header(&files, &read, sum, &mut out);
+        let (record_notes, tail) = combined_comments(&read, &mut record);
         if sum {
             result.renamed = rename(&files, &mut read, &mut out);
         }
@@ -841,6 +913,8 @@ fn compose(sources: &[Source], settings: &LoadSettings, sum: bool) -> Result<Com
             let doc = Document {
                 record,
                 units: graph.units(),
+                record_notes,
+                tail,
             };
             result.text = Some(canonical::write(&doc, OutputForm::Multiline));
         }
@@ -890,7 +964,8 @@ pub fn part(source: &Source, settings: &LoadSettings, count: u32) -> Result<Comp
     let (files, read, mut out) = read(std::slice::from_ref(source), settings, false)?;
     let mut result = Composed::default();
     if !out.iter().any(|d| d.diagnostic.is_error()) {
-        let record = header(&files, &read, false, &mut out);
+        let mut record = header(&files, &read, false, &mut out);
+        let (mut record_notes, tail) = combined_comments(&read, &mut record);
         let at = read[0].header.as_ref().map(|h| h.place);
         let mut root = vec![
             ("kind", layout::ROOT_KIND.to_string()),
@@ -902,11 +977,12 @@ pub fn part(source: &Source, settings: &LoadSettings, count: u32) -> Result<Comp
             key: key.to_string(),
             text,
             embedding: false,
+            notes: Notes::default(),
         })
         .collect::<Vec<_>>();
         for p in record.into_iter().flatten() {
             match p.key.as_str() {
-                "kind" => {}
+                "kind" => record_notes.absorb(&p.notes),
                 "files" | "partition" => out.push(files.error(
                     at.unwrap_or(Place {
                         file: 0,
@@ -931,6 +1007,8 @@ pub fn part(source: &Source, settings: &LoadSettings, count: u32) -> Result<Comp
                 &Document {
                     record: Some(root),
                     units: Vec::new(),
+                    record_notes,
+                    tail,
                 },
                 OutputForm::Multiline,
             );

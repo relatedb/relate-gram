@@ -74,7 +74,7 @@ Try it: `cargo run --example load_and_query -- tests/fixtures/valid/people.gram`
 
 Nodes with labels and properties; relationships with exactly one type and a direction (`-[:T]->` or
 `<-[:T]-`); paths; the top-level record (checked, not stored). Property values are strings,
-integers, decimals, booleans and arrays of one of these. Comments are ignored. Annotations, subject
+integers, decimals, booleans and arrays of one of these. Comments are ignored when loading. Annotations, subject
 patterns, ranges, measurements, nested maps, mixed arrays, octal literals, untyped, undirected and
 bidirectional relationships are errors.
 

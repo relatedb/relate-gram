@@ -107,7 +107,7 @@ edits to one element merge cleanly:
 ```bash
 relate-gram normalize --format multiline people.gram > people-multiline.gram
 relate-gram check --format multiline people-multiline.gram    # reports a file that has drifted from it
-relate-gram fix --format multiline people.gram                # writes the multiline text (comments are lost)
+relate-gram fix --format multiline people.gram                # writes the multiline text, keeping comments
 relate-gram normalize --lines people.gram              # one element per line, for grep and other line tools
 ```
 
