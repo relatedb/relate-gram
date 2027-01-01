@@ -153,7 +153,7 @@ So these hold for every pattern, however matching is carried out (7.7):
 
 7.1. _Decided 2027-01-01._ Lookup by identifier is an option, `--id ada`. It can be repeated, and what it finds is united with what the patterns match (5.3).
 
-7.2. _Partly decided 2027-01-01._ The default answer is the matched elements as gram. Still open: how the other answers are asked for, including context around a match beyond its own ends.
+7.2. _Resolved by ADR-026 (2.4)._ The default answer is the matched elements as gram; locations, a count, the file names or only the exit status are asked for by option. Still open: context around a match beyond its own ends.
 
 7.3. _Decided 2027-01-01._ Matched elements are rewritten, not copied from the source: each once, however many patterns match it, in identifier order, keeping comments. The default is one element per line, and `--format` chooses the multiline form. Locations still point to the source.
 
@@ -165,7 +165,7 @@ So these hold for every pattern, however matching is carried out (7.7):
 
 7.7. _Decided 2027-01-01._ `match` reads the files directly and uses no database. Its purpose is to work with gram and answer in gram, which is harder through a database; a more complex search is a Cypher query against a loaded graph. Matching is then relate-gram's own code, so agreement with Cypher (3.2) has to be tested.
 
-7.8. How values compare where gram and Cypher meet: integer with float, and typed values.
+7.8. _Resolved by ADR-026 (2.3)._ Values compare as Cypher compares them, and a text tag does not change a string. A test compares `match` with Relate.
 
 7.9. Which forms of an element-sized Cypher pattern gram cannot spell, such as a choice of relationship types, and whether any is worth adding to the notation.
 

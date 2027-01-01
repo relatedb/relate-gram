@@ -1,7 +1,7 @@
 ---
 id: ADR-026
 title: The match Command
-status: proposed
+status: accepted
 rfcs: [RFC-010]
 created: 2027-01-01
 ---
