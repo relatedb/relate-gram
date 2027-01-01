@@ -495,6 +495,8 @@ class _Graph:
     def units(self) -> list:
         units = list(self.rest)
         ends = {e for r in self.rels.values() for e in (r.start, r.hop.to) if isinstance(e, str)}
+        # The first relationship naming each node, in identifier order, built when first needed.
+        first: "dict | None" = None
         for ident in sorted(self.nodes):
             n = self.nodes[ident]
             # A reference to an undefined node is a statement only where nothing else names it.
@@ -502,10 +504,13 @@ class _Graph:
                 units.append(n)
             elif n.notes:
                 # The reference is not written, so its comments go to a relationship that names it.
-                for _, r in sorted(self.rels.items()):
-                    if ident in (r.start, r.hop.to):
-                        absorb(r.hop.notes, n.notes)
-                        break
+                if first is None:
+                    first = {}
+                    for _, r in sorted(self.rels.items()):
+                        first.setdefault(r.start, r)
+                        first.setdefault(r.hop.to, r)
+                if ident in first:
+                    absorb(first[ident].hop.notes, n.notes)
         for ident in sorted(self.rels):
             r = self.rels[ident]
             r.hop.backward = False

@@ -55,6 +55,8 @@ pub(crate) enum Target {
 pub(crate) struct Pattern {
     pub start: usize,
     pub statement: usize,
+    /// The row of the relationship this arrow writes again.
+    pub restates: Option<usize>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -73,17 +75,18 @@ fn trimmed(comment: &str) -> String {
 }
 
 /// The patterns of a document, in source order, each with its byte range.
-fn patterns(provenance: &Provenance) -> Vec<(Range<usize>, usize)> {
+fn patterns(provenance: &Provenance) -> Vec<(Range<usize>, Pattern)> {
     let rows = provenance.rows();
     let mut nodes: Vec<Range<usize>> = Vec::new();
-    let mut arrows: Vec<Range<usize>> = Vec::new();
+    let mut arrows: Vec<(Range<usize>, Option<usize>)> = Vec::new();
     // A relationship written again is listed as a whole hop: its arrow lies between the nodes.
-    let mut restated: Vec<Range<usize>> = Vec::new();
-    for row in rows.iter().skip(1) {
+    let mut restated: Vec<(Range<usize>, usize)> = Vec::new();
+    for (h, row) in rows.iter().enumerate().skip(1) {
         match row.spelling {
             Spelling::Arrow => {
-                arrows.extend(row.arrow.as_ref().map(|a| a.span.clone()));
-                restated.extend(row.mentions.iter().filter(|m| **m != row.span).cloned());
+                arrows.extend(row.arrow.as_ref().map(|a| (a.span.clone(), None)));
+                let again = row.mentions.iter().filter(|m| **m != row.span);
+                restated.extend(again.map(|m| (m.clone(), h)));
             }
             Spelling::Node | Spelling::BareReference if !row.mentions.is_empty() => {
                 nodes.extend(row.mentions.iter().cloned())
@@ -95,32 +98,37 @@ fn patterns(provenance: &Provenance) -> Vec<(Range<usize>, usize)> {
     }
     nodes.sort_by_key(|n| n.start);
     nodes.dedup();
-    for hop in restated {
+    for (hop, row) in restated {
         let from = nodes.partition_point(|n| n.start < hop.start);
         let inside: Vec<&Range<usize>> = nodes[from..]
             .iter()
             .take_while(|n| n.end <= hop.end)
             .collect();
-        arrows.extend(inside.windows(2).map(|w| w[0].end..w[1].start));
+        arrows.extend(inside.windows(2).map(|w| (w[0].end..w[1].start, Some(row))));
     }
     let header = rows.first().and_then(|r| r.record_span.clone());
-    let mut all: Vec<(Range<usize>, bool)> = header
+    let mut all: Vec<(Range<usize>, bool, Option<usize>)> = header
         .into_iter()
         .chain(nodes)
-        .map(|r| (r, false))
-        .chain(arrows.into_iter().map(|r| (r, true)))
+        .map(|r| (r, false, None))
+        .chain(arrows.into_iter().map(|(r, row)| (r, true, row)))
         .collect();
     all.sort_by_key(|p| p.0.start);
     // A node after an arrow, and an arrow after a node, continue the statement.
     let mut statement = 0;
     let mut after_arrow = false;
     all.into_iter()
-        .map(|(range, arrow)| {
+        .map(|(range, arrow, restates)| {
             if !arrow && !after_arrow {
                 statement += 1;
             }
             after_arrow = arrow;
-            (range, statement)
+            let pattern = Pattern {
+                start: range.start,
+                statement,
+                restates,
+            };
+            (range, pattern)
         })
         .collect()
 }
@@ -183,13 +191,7 @@ pub(crate) fn scan(text: &str, provenance: &Provenance) -> Scan {
         return scan;
     }
     let all = patterns(provenance);
-    scan.patterns = all
-        .iter()
-        .map(|(range, statement)| Pattern {
-            start: range.start,
-            statement: *statement,
-        })
-        .collect();
+    scan.patterns = all.iter().map(|(_, pattern)| *pattern).collect();
     let mut entries: Vec<Entry> = provenance
         .props()
         .iter()
@@ -200,9 +202,19 @@ pub(crate) fn scan(text: &str, provenance: &Provenance) -> Scan {
         .collect();
     entries.sort_by_key(|e| e.range.start);
     let code = masked(text, comments);
+    // The end of the last text before the comment and whether a line ends after it, both carried
+    // forward so that a long run of comments is read once.
+    let (mut written, mut newline, mut last) = (0, false, 0);
     for c in comments {
-        let written = code[..c.start].trim_ascii_end().len();
-        let own_line = written == 0 || text[written..c.start].contains('\n');
+        let between = code[last..c.start].trim_ascii_end().len();
+        if between > 0 {
+            written = last + between;
+            newline = text[written..c.start].contains('\n');
+        } else {
+            newline |= text[last..c.start].contains('\n');
+        }
+        last = c.start;
+        let own_line = written == 0 || newline;
         // The first pattern that starts after the comment, and the one before it.
         let next = all.partition_point(|p| p.0.start <= c.start);
         let previous = next.checked_sub(1);
@@ -225,6 +237,18 @@ pub(crate) fn scan(text: &str, provenance: &Provenance) -> Scan {
         scan.comments.push((target, trimmed(&text[c.clone()])));
     }
     scan
+}
+
+/// The end of the comments written after `at` on its line, or `at` when there are none.
+pub(crate) fn line_end(text: &str, at: usize) -> usize {
+    let lowering = gram_frame::lower(text);
+    let mut end = at;
+    for c in lowering.provenance.comment_spans() {
+        if c.start >= end && text[end..c.start].trim_matches([' ', '\t']).is_empty() {
+            end = c.end;
+        }
+    }
+    end
 }
 
 /// The bytes of the comments that follow everything else in `text`, from the first of them.
@@ -288,6 +312,13 @@ mod tests {
                 .len(),
             5
         );
+    }
+
+    #[test]
+    fn line_end_takes_the_comments_on_the_line() {
+        let text = "{k: 1} /** a */ // b\n// c\n(x)\n";
+        assert_eq!(&text[line_end(text, 6)..], "\n// c\n(x)\n");
+        assert_eq!(line_end("{k: 1}\n// c\n", 6), 6);
     }
 
     #[test]

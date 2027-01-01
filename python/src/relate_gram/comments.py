@@ -24,6 +24,8 @@ def absorb(into: list[str], other: list[str]) -> None:
 class Pattern:
     start: int
     statement: int
+    #: The row of the relationship this arrow writes again.
+    restates: "int | None" = None
 
 
 @dataclass
@@ -39,42 +41,42 @@ def _trimmed(comment: str) -> str:
     return "\n".join(line.rstrip(" \t\r") for line in comment.split("\n"))
 
 
-def _patterns(provenance) -> "list[tuple[int, int, int]]":
-    """The patterns of a document as `(start, end, statement)`, in source order."""
+def _patterns(provenance) -> "list[tuple[int, int, int, int | None]]":
+    """The patterns of a document as `(start, end, statement, restates)`, in source order."""
     rows = provenance.rows
     nodes: set = set()
     arrows: list = []
     # A relationship written again is listed as a whole hop: its arrow lies between the nodes.
     restated: list = []
-    for row in rows[1:]:
+    for h, row in enumerate(rows[1:], 1):
         if row.spelling == "arrow":
             if row.arrow is not None:
-                arrows.append(tuple(row.arrow.span))
-            restated += [tuple(m) for m in row.mentions if tuple(m) != tuple(row.span)]
+                arrows.append((tuple(row.arrow.span), None))
+            restated += [(tuple(m), h) for m in row.mentions if tuple(m) != tuple(row.span)]
         elif row.spelling in ("node", "bare-reference") and row.mentions:
             nodes.update(tuple(m) for m in row.mentions)
         # A "path" row spans a whole chain, whose nodes and arrows have rows of their own.
         elif row.spelling in ("node", "bare-reference"):
             nodes.add(tuple(row.span))
     ordered = sorted(nodes)
-    for start, end in restated:
+    for (start, end), row in restated:
         inside = []
         for node in ordered[bisect_left(ordered, (start,)) :]:
             if node[1] > end:
                 break
             inside.append(node)
-        arrows += [(left[1], right[0]) for left, right in zip(inside, inside[1:])]
+        arrows += [((left[1], right[0]), row) for left, right in zip(inside, inside[1:])]
     header = rows[0].record_span if rows else None
-    every = [(tuple(header), False)] if header is not None else []
-    every += [(r, False) for r in ordered] + [(r, True) for r in arrows]
+    every = [(tuple(header), False, None)] if header is not None else []
+    every += [(r, False, None) for r in ordered] + [(r, True, row) for r, row in arrows]
     every.sort(key=lambda p: p[0][0])
     # A node after an arrow, and an arrow after a node, continue the statement.
     out, statement, after_arrow = [], 0, False
-    for (start, end), arrow in every:
+    for (start, end), arrow, restates in every:
         if not arrow and not after_arrow:
             statement += 1
         after_arrow = arrow
-        out.append((start, end, statement))
+        out.append((start, end, statement, restates))
     return out
 
 
@@ -104,16 +106,25 @@ def scan(data: bytes, provenance) -> Scan:
     if not comments:
         return result
     every = _patterns(provenance)
-    result.patterns = [Pattern(start, statement) for start, _, statement in every]
+    result.patterns = [Pattern(start, statement, restates) for start, _, statement, restates in every]
     entries = sorted((p.key_span[0], p.value_span[1], p.key) for p in provenance.props)
     # The text with every comment blanked, its line ends kept.
     code = bytearray(data)
     for start, end in comments:
         code[start:end] = bytes(c if c == 0x0A else 0x20 for c in code[start:end])
     code = bytes(code)
+    # The end of the last text before the comment and whether a line ends after it, both carried
+    # forward so that a long run of comments is read once.
+    written, newline, last = 0, False, 0
     for start, end in comments:
-        written = len(code[:start].rstrip())
-        own_line = written == 0 or b"\n" in data[written:start]
+        between = len(code[last:start].rstrip())
+        if between:
+            written = last + between
+            newline = b"\n" in data[written:start]
+        else:
+            newline = newline or b"\n" in data[last:start]
+        last = start
+        own_line = written == 0 or newline
         # The first pattern that starts after the comment, and the one before it.
         following = bisect_right(every, start, key=lambda p: p[0])
         previous = following - 1 if following else None

@@ -271,7 +271,7 @@ def from_lowering(data: bytes, rows: list, provenance) -> Document:
         record = _props_of(rows[0][2].entries)
     doc = Document(units, record)
     mentions = [(m[0], rows[h][0]) for h in range(1, n) if rows[h][0] is not None for m in prov[h].mentions]
-    _attach(doc, scan(data, provenance), mentions)
+    _attach(doc, scan(data, provenance), mentions, [row[0] for row in rows])
     return doc
 
 
@@ -293,7 +293,7 @@ def _give(bag: "tuple[list, dict]", notes: list, props: list) -> None:
         notes += by_key[key]
 
 
-def _attach(doc: Document, found, mentions: list) -> None:
+def _attach(doc: Document, found, mentions: list, ids: list) -> None:
     """Give each comment to the header record, an element or a property of `doc` (ADR-021 section
     2.7). `mentions` are the places an identifier appears."""
     if not found.comments:
@@ -328,11 +328,14 @@ def _attach(doc: Document, found, mentions: list) -> None:
     mentioned = {at: by_id[ident] for at, ident in mentions if ident in by_id}
 
     def slot(i: int, after: bool) -> "int | None":
-        """The slot for pattern `i`: its own; else one of its statement, looking forward first for
-        a comment before it and backward first for one after it; else the element it names."""
+        """The slot for pattern `i`: its own, or that of the relationship it writes again; else one
+        of its statement, looking forward first for a comment before it and backward first for one
+        after it; else the element it names."""
         p = patterns[i]
         if p.start in slots:
             return p.start
+        if p.restates is not None and ids[p.restates] in by_id:
+            return by_id[ids[p.restates]]
 
         def own(indexes):
             for j in indexes:

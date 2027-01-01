@@ -748,6 +748,8 @@ impl Graph {
             .flatten()
             .map(str::to_string)
             .collect();
+        // The first relationship naming each node, in identifier order, built when first needed.
+        let mut first: Option<HashMap<String, String>> = None;
         for (id, n) in self.nodes {
             // A reference to an undefined node is a statement only where nothing else names it.
             if n.defined || (self.standalone.contains(&id) && !ends.contains(&id)) {
@@ -755,9 +757,16 @@ impl Graph {
             } else if !n.notes.0.is_empty() {
                 // The reference is not written, so its comments go to a relationship that
                 // names the node.
-                let names =
-                    |r: &&mut Rel| end_id(&r.start) == Some(&id) || end_id(&r.hop.to) == Some(&id);
-                if let Some(r) = rels.values_mut().find(names) {
+                let first = first.get_or_insert_with(|| {
+                    let mut named = HashMap::new();
+                    for (key, r) in &rels {
+                        for end in [end_id(&r.start), end_id(&r.hop.to)].into_iter().flatten() {
+                            named.entry(end.to_string()).or_insert_with(|| key.clone());
+                        }
+                    }
+                    named
+                });
+                if let Some(r) = first.get(&id).and_then(|key| rels.get_mut(key)) {
                     r.hop.notes.absorb(&n.notes);
                 }
             }

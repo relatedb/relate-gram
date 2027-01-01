@@ -301,7 +301,7 @@ export function fromLowering(data: Uint8Array, low: LoweredWithProvenance): Docu
     const id = rows[h].id;
     if (id !== null) for (const m of prov[h].mentions) mentions.push([m[0], id]);
   }
-  attach(doc, scan(data, low.provenance), mentions);
+  attach(doc, scan(data, low.provenance), mentions, rows.map((r) => r.id));
   return doc;
 }
 
@@ -331,7 +331,7 @@ function nodesOf(u: Unit): Node[] {
  * Give each comment to the header record, an element or a property of `doc` (ADR-021 section 2.7). `mentions`
  * are the places an identifier appears.
  */
-function attach(doc: Document, found: Scan, mentions: readonly [number, string][]): void {
+function attach(doc: Document, found: Scan, mentions: readonly [number, string][], ids: readonly (string | null)[]): void {
   if (found.comments.length === 0) return;
   const patterns = found.patterns;
   // The patterns that have an element of their own, by where they start.
@@ -376,6 +376,10 @@ function attach(doc: Document, found: Scan, mentions: readonly [number, string][
   const slot = (i: number, after: boolean): number | null => {
     const p = patterns[i];
     if (slots.has(p.start)) return p.start;
+    // An arrow that writes a relationship again belongs to that relationship.
+    const again = p.restates === null ? null : ids[p.restates];
+    const named = again === null ? undefined : byId.get(again);
+    if (named !== undefined) return named;
     const own = (step: number): number | null => {
       for (let j = i + step; j >= 0 && j < patterns.length && patterns[j].statement === p.statement; j += step) {
         if (slots.has(patterns[j].start)) return patterns[j].start;

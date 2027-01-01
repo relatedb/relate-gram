@@ -558,7 +558,9 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
         .filter_map(|h| rows[h].id.as_deref().map(|id| (h, id)))
         .flat_map(|(h, id)| prov[h].mentions.iter().map(move |m| (m.start, id)))
         .collect();
-    attach(&mut doc, comments::scan(text, &low.provenance), &mentions);
+    let ids: Vec<Option<&str>> = rows.iter().map(|r| r.id.as_deref()).collect();
+    let scan = comments::scan(text, &low.provenance);
+    attach(&mut doc, scan, &mentions, &ids);
     Ok(doc)
 }
 
@@ -602,7 +604,12 @@ fn each_node(u: &mut Unit, f: &mut dyn FnMut(&mut Node)) {
 
 /// Give each comment to the header record, an element or a property of `doc` (ADR-021 section
 /// 2.7). `mentions` are the places an identifier appears.
-fn attach(doc: &mut Document, scan: comments::Scan, mentions: &[(usize, &str)]) {
+fn attach(
+    doc: &mut Document,
+    scan: comments::Scan,
+    mentions: &[(usize, &str)],
+    ids: &[Option<&str>],
+) {
     if scan.comments.is_empty() {
         return;
     }
@@ -650,12 +657,17 @@ fn attach(doc: &mut Document, scan: comments::Scan, mentions: &[(usize, &str)]) 
         .filter_map(|(at, id)| by_id.get(*id).map(|&slot| (*at, slot)))
         .collect();
 
-    // The slot for pattern `i`: its own; else one of its statement, looking forward first for a
+    // The slot for pattern `i`: its own, or that of the relationship it writes again; else one of
+    // its statement, looking forward first for a
     // comment before it and backward first for one after it; else the element it names.
     let slot = |i: usize, after: bool| -> Option<usize> {
         let p = patterns[i];
         if slots.contains(&p.start) {
             return Some(p.start);
+        }
+        let again = p.restates.and_then(|row| by_id.get(ids[row]?));
+        if let Some(&at) = again {
+            return Some(at);
         }
         let same = |q: &&comments::Pattern| q.statement == p.statement;
         let forward = || patterns[i + 1..].iter().take_while(same);

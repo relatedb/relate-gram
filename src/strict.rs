@@ -275,9 +275,12 @@ pub fn joined_text(files: &[Input]) -> Vec<u8> {
         };
         match record_range(bytes).filter(|_| i > 0 && record.is_empty()) {
             Some(r) => {
-                record.extend_from_slice(&bytes[..r.end]);
+                // A comment on the record's closing line stays with it.
+                let end = std::str::from_utf8(bytes)
+                    .map_or(r.end, |text| crate::comments::line_end(text, r.end));
+                record.extend_from_slice(&bytes[..end]);
                 record.push(b'\n');
-                body.extend_from_slice(&bytes[r.end..]);
+                body.extend_from_slice(&bytes[end..]);
             }
             None => body.extend_from_slice(bytes),
         }

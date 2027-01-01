@@ -577,15 +577,23 @@ class Graph {
     for (const r of this.rels.values()) {
       for (const e of [r.start, r.hop.to]) if (e.kind === "id") ends.add(e.id);
     }
+    // The first relationship naming each node, in identifier order, built when first needed.
+    let first: Map<string, Rel> | null = null;
     for (const id of [...this.nodes.keys()].sort(compareUtf8)) {
       const n = this.nodes.get(id)!;
       // A reference to an undefined node is a statement only where nothing else names it.
       if (n.defined || (this.standalone.has(id) && !ends.has(id))) units.push({ kind: "node", node: n });
       else if (n.notes.length > 0) {
         // The reference is not written, so its comments go to a relationship that names it.
-        const names = (e: End) => e.kind === "id" && e.id === id;
-        const first = [...this.rels.keys()].sort(compareUtf8).find((k) => names(this.rels.get(k)!.start) || names(this.rels.get(k)!.hop.to));
-        if (first !== undefined) absorb(this.rels.get(first)!.hop.notes, n.notes);
+        if (first === null) {
+          first = new Map();
+          for (const k of [...this.rels.keys()].sort(compareUtf8)) {
+            const r = this.rels.get(k)!;
+            for (const e of [r.start, r.hop.to]) if (e.kind === "id" && !first.has(e.id)) first.set(e.id, r);
+          }
+        }
+        const named = first.get(id);
+        if (named !== undefined) absorb(named.hop.notes, n.notes);
       }
     }
     for (const id of [...this.rels.keys()].sort(compareUtf8)) {

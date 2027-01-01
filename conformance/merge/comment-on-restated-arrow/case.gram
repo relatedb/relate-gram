@@ -1,0 +1,2 @@
+/** A comment inside a relationship written again stays with that relationship. */
+{requires: ["merge"]}
