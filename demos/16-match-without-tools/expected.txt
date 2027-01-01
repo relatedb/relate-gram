@@ -1,0 +1,58 @@
+== 1. What works: one element per line, and grep returns whole elements that are a graph on their own
+(ada:Person {born: 1815, city: "London", name: "Ada"})
+(cy:Person {born: 1990, city: "London", name: "Cy"})
+(engine:Project {city: "London", name: "Engine"})
+checked 1 file(s): 0 error(s), 0 warning(s)
+
+== 2. The element `ada`: grep also finds adam, a note about ada, and ada's relationships
+1:(ada:Person {born: 1815, city: "London", name: "Ada"})
+2:(adam:PersonAlias {name: "Adam", note: "cousin of ada"})
+3:(ada)-[`ada~k1`:KNOWS {since: 1840}]->(grace)
+4:(ada)-[`ada~w1`:WORKS_ON]->(engine)
+-- anchoring on the label separator finds the one node, if you know how it is written
+1:(ada:Person {born: 1815, city: "London", name: "Ada"})
+-- with one property per line, the same expression finds only the first line of the element
+1:(ada:Person {
+
+== 3. People: a label is also the start of a longer label
+1:(ada:Person {born: 1815, city: "London", name: "Ada"})
+2:(adam:PersonAlias {name: "Adam", note: "cousin of ada"})
+5:(cy:Person {born: 1990, city: "London", name: "Cy"})
+8:(grace:Person {born: 1906, city: "New York", name: "Grace"})
+-- -w does not help: it also wants no letter before the colon, so nothing matches
+with -w: 0 line(s)
+-- naming what may not follow the label repairs it
+1:(ada:Person {born: 1815, city: "London", name: "Ada"})
+5:(cy:Person {born: 1990, city: "London", name: "Cy"})
+8:(grace:Person {born: 1906, city: "New York", name: "Grace"})
+
+== 4. Who is in London, with one property per line: property lines, and no element
+3:  city: "London",
+20:  city: "London",
+27:  city: "London",
+-- in a layout directory: a file and a line for each property, and no element
+team.dir/p0.gram:3:  city: "London",
+team.dir/p3.gram:19:  city: "London",
+team.dir/p3.gram:3:  city: "London",
+
+== 5. Who works on something: the relationships come without their end nodes
+(ada)-[`ada~w1`:WORKS_ON]->(engine)
+(cy)-[`cy~w1`:WORKS_ON]->(engine)
+-- a check of that file alone passes
+checked 1 file(s): 0 error(s), 0 warning(s)
+-- a check that every reference is defined does not
+error[id.undefined-reference]: `ada` is referenced but no input defines it
+error[id.undefined-reference]: `engine` is referenced but no input defines it
+error[id.undefined-reference]: `cy` is referenced but no input defines it
+checked 1 file(s): 3 error(s), 0 warning(s)
+
+== 6. People in London who work on a project: the condition spans a node, a relationship and a second node
+lines with both London and WORKS_ON: 0
+
+== 7. A line copied from the hand-written file: grep finds it there, and in no other form
+(ada:Person {name: "Ada", born: 1815, city: "London"})
+team.gram: 1 match(es)
+stream.gram: 0 match(es)
+multiline.gram: 0 match(es)
+-- the other forms hold the same element, with its properties in another order
+(ada:Person {born: 1815, city: "London", name: "Ada"})
