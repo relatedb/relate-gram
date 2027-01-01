@@ -1,0 +1,2 @@
+/** `identify` keeps comments, also where it splits a path into statements. */
+{requires: ["identify"]}

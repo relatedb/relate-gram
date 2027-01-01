@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import gram_frame
 import gram_value
 from gram_value import (
     ArrayValue,
@@ -28,7 +29,8 @@ from gram_value import (
 
 from . import diagnostics as code
 from . import layout
-from .canonical import Chain, Hop, Node, NoText, Prop, from_lowering, prop_of, write
+from .canonical import Chain, Document, Hop, Node, NoText, Prop, from_lowering, prop_of, write
+from .comments import absorb
 from .diagnostics import Diagnostic, LineIndex, Span
 from .export import _unwrap
 from .join import InputFile, SetDiagnostic, check_set, record_range, sort_diagnostics
@@ -86,6 +88,44 @@ class _Place:
 class _Read:
     units: list  # (file, unit)
     header: "tuple[_Place, list] | None"  # where, and the (key, value) pairs
+    comments: "_Loose"
+
+
+@dataclass
+class _Loose:
+    """The comments of the header record, of its keys, and after the last element."""
+
+    record: list = field(default_factory=list)
+    keys: list = field(default_factory=list)
+    tail: list = field(default_factory=list)
+
+    def take(self, doc: Document) -> None:
+        absorb(self.record, doc.record_notes)
+        self.keys += [(p.key, p.notes) for p in doc.record or []]
+        absorb(self.tail, doc.tail)
+
+
+def _combined_comments(read: list, record: "list[Prop] | None") -> "tuple[list, list]":
+    """Put the comments of every input's header record on `record`, and return those of the record
+    itself and of the end of the file. A comment of a key the result lacks stays with the record."""
+    own: list = []
+    tail: list = []
+    by_key = {p.key: p for p in record or []}
+    for r in read:
+        absorb(own, r.comments.record)
+        for key, notes in r.comments.keys:
+            absorb(by_key[key].notes if key in by_key else own, notes)
+        absorb(tail, r.comments.tail)
+    return own, tail
+
+
+def _root_comments(data: bytes) -> "Document | None":
+    """The root file of a layout directory as a document, for its comments."""
+    try:
+        rows, _, provenance = gram_frame.lower_with_provenance(data.decode("utf-8"))
+        return from_lowering(data, rows, provenance)
+    except (UnicodeDecodeError, NoText):
+        return None
 
 
 class _Files:
@@ -125,7 +165,11 @@ def _read(sources: list[Source], settings: LoadSettings, open_: bool):
     for source in sources:
         header = None
         held = None
+        loose = _Loose()
         if source.root is not None:
+            doc = _root_comments(source.root.bytes)
+            if doc is not None:
+                loose.take(doc)
             index = len(files.all)
             files.push(source.root)
             out += [SetDiagnostic(index, d) for d in layout.check_root(source.root.bytes) if d.is_error()]
@@ -143,7 +187,9 @@ def _read(sources: list[Source], settings: LoadSettings, open_: bool):
         def seen(i, low) -> None:
             nonlocal header
             try:
-                units.extend((first + i, u) for u in from_lowering(low.data, low.rows, low.provenance))
+                doc = from_lowering(low.data, low.rows, low.provenance)
+                loose.take(doc)
+                units.extend((first + i, u) for u in doc.units)
             except NoText as reason:
                 failures.append(
                     SetDiagnostic(first + i, Diagnostic.error(code.CONSTRUCT_UNSUPPORTED, None, str(reason)))
@@ -165,7 +211,7 @@ def _read(sources: list[Source], settings: LoadSettings, open_: bool):
         # A file the check rejects has a reason of its own for having no text.
         if not errors:
             out += failures
-        read.append(_Read(units, header))
+        read.append(_Read(units, header, loose))
     return files, read, out
 
 
@@ -351,9 +397,13 @@ class _Graph:
             if i is None:
                 at[p.key] = len(into)
                 into.append(p)
-            elif into[i] != p:
-                self.replaced_values += 1
-                into[i] = p
+            else:
+                notes = into[i].notes
+                absorb(notes, p.notes)
+                if into[i] != p:
+                    self.replaced_values += 1
+                    into[i] = p
+                into[i].notes = notes
 
     def node(self, n: Node) -> None:
         self.standalone.add(n.id)
@@ -364,6 +414,7 @@ class _Graph:
         have.labels += [label for label in n.labels if label not in have.labels]
         self.unite(have.props, n.props)
         have.defined = have.defined or n.defined
+        absorb(have.notes, n.notes)
 
     def rel(self, files: _Files, input: int, at: _Place, start, hop: Hop, out: list) -> None:
         ident = hop.id
@@ -386,10 +437,16 @@ class _Graph:
             return
         have.input = input
         if not defined:
+            absorb(have.hop.notes, hop.notes)
+            self.unite(have.hop.props, hop.props)
             return
         if not have.defined:
+            notes = have.hop.notes
+            absorb(notes, hop.notes)
+            hop.notes = notes
             have.at, have.start, have.hop, have.defined = at, start, hop, True
             return
+        absorb(have.hop.notes, hop.notes)
         if have.hop.ty != hop.ty:
             self.replaced_types += 1
             have.hop.ty = hop.ty
@@ -438,11 +495,22 @@ class _Graph:
     def units(self) -> list:
         units = list(self.rest)
         ends = {e for r in self.rels.values() for e in (r.start, r.hop.to) if isinstance(e, str)}
+        # The first relationship naming each node, in identifier order, built when first needed.
+        first: "dict | None" = None
         for ident in sorted(self.nodes):
             n = self.nodes[ident]
             # A reference to an undefined node is a statement only where nothing else names it.
             if n.defined or (ident in self.standalone and ident not in ends):
                 units.append(n)
+            elif n.notes:
+                # The reference is not written, so its comments go to a relationship that names it.
+                if first is None:
+                    first = {}
+                    for _, r in sorted(self.rels.items()):
+                        first.setdefault(r.start, r)
+                        first.setdefault(r.hop.to, r)
+                if ident in first:
+                    absorb(first[ident].hop.notes, n.notes)
         for ident in sorted(self.rels):
             r = self.rels[ident]
             r.hop.backward = False
@@ -638,6 +706,7 @@ def _compose(inputs, settings, is_sum: bool) -> ComposeResult:
     result = ComposeResult()
     if not _has_errors(out):
         record = _header(files, read, is_sum, out)
+        record_notes, tail = _combined_comments(read, record)
         if is_sum:
             result.renamed = _rename(files, read, out)
         graph = _combine(files, read, out)
@@ -646,7 +715,7 @@ def _compose(inputs, settings, is_sum: bool) -> ComposeResult:
         result.replaced_values = graph.replaced_values
         result.replaced_types = graph.replaced_types
         if not _has_errors(out):
-            result.text = write(record, graph.units())
+            result.text = write(Document(graph.units(), record, record_notes, tail))
     sort_diagnostics(out)
     result.diagnostics = out
     return result
@@ -683,6 +752,7 @@ def part(input, files: int = layout.DEFAULT_FILES, settings: "LoadSettings | Non
     result = ComposeResult()
     if not _has_errors(out):
         record = _header(found, read, False, out)
+        record_notes, tail = _combined_comments(read, record)
         at = read[0].header[0] if read[0].header is not None else _Place(0, (0, 0))
         root = [
             Prop("kind", layout.ROOT_KIND),
@@ -691,6 +761,7 @@ def part(input, files: int = layout.DEFAULT_FILES, settings: "LoadSettings | Non
         ]
         for p in record or []:
             if p.key == "kind":
+                absorb(record_notes, p.notes)
                 continue
             if p.key in ("files", "partition"):
                 out.append(
@@ -708,8 +779,8 @@ def part(input, files: int = layout.DEFAULT_FILES, settings: "LoadSettings | Non
             for u in graph.units():
                 parts.setdefault(_partition(u, files), []).append(u)
             result.layout = Layout(
-                write(root, []),
-                [(layout.file_name(n, files), write(None, parts[n])) for n in sorted(parts)],
+                write(Document([], root, record_notes, tail)),
+                [(layout.file_name(n, files), write(Document(parts[n]))) for n in sorted(parts)],
             )
     sort_diagnostics(out)
     result.diagnostics = out

@@ -1335,3 +1335,137 @@ file = "records.txt"
 name = "Record: doubled trailing comma is not ok"
 expect = "reject"
 codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "doc_comments.txt"
+name = "Empty plain block comment does not extend to a later doc comment"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "doc_comments.txt"
+name = "Comment opening with an empty block comment is not a doc comment"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Tag touching a backtick string"
+expect = "accept"
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Tag touching a fence, with trailing spaces"
+expect = "accept"
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Untagged fence whose first content line is a word"
+expect = "accept"
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Doc comment after a symbol value"
+expect = "accept"
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Space between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Line break between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Line comment between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Doc comment between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Spaced doc comment between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Space between fence and tag"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Doc comment between fence and tag"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Line comment after fence tag"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Doc comment after fence tag"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Line comment on untagged fence line"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Doc comment on untagged fence line"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Form feed before a comment after a fence tag"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Form feed before a comment on an untagged fence line"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Tab between fence and tag"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Doc comment on its own line between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Two doc comments between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]
+
+[[case]]
+file = "tagged_strings.txt"
+name = "Line comment then doc comment between tag and string"
+expect = "reject"
+codes = ["parse.error", "parse.missing"]

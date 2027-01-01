@@ -5,11 +5,13 @@
 //! file's own gram-frame lowering with no database (ADR-021 section 2.4). The same text comes out
 //! either way, and writing it a second time gives the same bytes.
 
+use crate::comments::{self, Notes, Target};
 use crate::diagnostics::{code, Diagnostic, LineIndex};
 use crate::names;
 use crate::profile::has_record;
 use gram_frame::{lower, Code as FrameCode, Direction, Handle, Spelling};
 use gram_value::Value;
+use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
 /// What a caller asks for (ADR-021 section 2.6).
@@ -67,6 +69,7 @@ pub(crate) struct Prop {
     pub key: String,
     pub text: String,
     pub embedding: bool,
+    pub notes: Notes,
 }
 
 /// Where an element was written in its source text: byte offsets of its pattern. Two positions are
@@ -96,6 +99,7 @@ pub(crate) struct Node {
     pub props: Vec<Prop>,
     pub defined: bool,
     pub pos: Pos,
+    pub notes: Notes,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,6 +112,7 @@ pub(crate) struct Hop {
     pub backward: bool,
     pub to: End,
     pub pos: Pos,
+    pub notes: Notes,
 }
 
 /// One thing written as a statement.
@@ -128,6 +133,10 @@ pub(crate) struct Document {
     /// The top-level record's properties, `None` when the file has none.
     pub record: Option<Vec<Prop>>,
     pub units: Vec<Unit>,
+    /// The comments of the header record itself; those of a key are on its property.
+    pub record_notes: Notes,
+    /// The comments after the last element.
+    pub tail: Notes,
 }
 
 fn ordered(props: &[Prop]) -> Vec<&Prop> {
@@ -136,15 +145,30 @@ fn ordered(props: &[Prop]) -> Vec<&Prop> {
     v
 }
 
+/// How an element is written.
+#[derive(Clone, Copy)]
+struct Style {
+    multi: bool,
+    /// Write the comments of properties; the text that orders elements leaves them out.
+    notes: bool,
+}
+
 /// `head`, the properties in `{ }`, `tail`. Multi-line puts one property on each line.
-fn block(head: &str, props: &[&Prop], tail: &str, multi: bool) -> String {
+fn block(head: &str, props: &[&Prop], tail: &str, style: Style) -> String {
     if props.is_empty() {
         return format!("{head}{tail}");
     }
     let item = |p: &Prop| format!("{}: {}", names::name(&p.key), p.text);
-    if multi {
+    if style.multi {
         let mut out = format!("{head} {{\n");
         for p in props {
+            if style.notes {
+                for note in &p.notes.0 {
+                    out.push_str("  ");
+                    out.push_str(note);
+                    out.push('\n');
+                }
+            }
             out.push_str("  ");
             out.push_str(&item(p));
             out.push_str(",\n");
@@ -164,7 +188,7 @@ fn sorted_labels(labels: &[String]) -> Vec<&String> {
     v
 }
 
-fn node_text(n: &Node, multi: bool) -> String {
+fn node_text(n: &Node, style: Style) -> String {
     let mut head = String::from("(");
     if let Some(id) = &n.id {
         head.push_str(&names::identifier(id));
@@ -177,17 +201,17 @@ fn node_text(n: &Node, multi: bool) -> String {
     if props.is_empty() && n.labels.is_empty() && n.defined && n.id.is_some() {
         return format!("{head} {{}})");
     }
-    block(&head, &props, ")", multi)
+    block(&head, &props, ")", style)
 }
 
-fn end_text(e: &End, multi: bool) -> String {
+fn end_text(e: &End, style: Style) -> String {
     match e {
         End::Id(id) => format!("({})", names::identifier(id)),
-        End::Anon(n) => node_text(n, multi),
+        End::Anon(n) => node_text(n, style),
     }
 }
 
-fn hop_text(h: &Hop, multi: bool) -> String {
+fn hop_text(h: &Hop, style: Style) -> String {
     let mut head = String::from("[");
     if let Some(id) = &h.id {
         head.push_str(&names::identifier(id));
@@ -197,7 +221,7 @@ fn hop_text(h: &Hop, multi: bool) -> String {
         head.push_str(&names::name(ty));
     }
     let props = ordered(&h.props);
-    let body = block(&head, &props, "]", multi);
+    let body = block(&head, &props, "]", style);
     if h.backward {
         format!("<-{body}-")
     } else {
@@ -205,14 +229,14 @@ fn hop_text(h: &Hop, multi: bool) -> String {
     }
 }
 
-fn unit_text(u: &Unit, multi: bool) -> String {
+fn unit_text(u: &Unit, style: Style) -> String {
     match u {
-        Unit::Node(n) => node_text(n, multi),
+        Unit::Node(n) => node_text(n, style),
         Unit::Chain { start, hops } => {
-            let mut out = end_text(start, multi);
+            let mut out = end_text(start, style);
             for h in hops {
-                out.push_str(&hop_text(h, multi));
-                out.push_str(&end_text(&h.to, multi));
+                out.push_str(&hop_text(h, style));
+                out.push_str(&end_text(&h.to, style));
             }
             out
         }
@@ -242,7 +266,13 @@ pub(crate) fn sorted_indices(units: &[Unit]) -> Vec<usize> {
         .map(|(i, u)| {
             let id = identity(u);
             let text = if id.is_none() {
-                unit_text(u, true)
+                unit_text(
+                    u,
+                    Style {
+                        multi: true,
+                        notes: false,
+                    },
+                )
             } else {
                 String::new()
             };
@@ -265,27 +295,75 @@ fn sorted_units(units: &[Unit]) -> Vec<&Unit> {
         .collect()
 }
 
-fn record_text(props: &[Prop], multi: bool) -> String {
+fn record_order(props: &[Prop]) -> Vec<&Prop> {
     // `kind` first, the others in byte order (ADR-021 section 2.2).
     let mut v: Vec<&Prop> = props.iter().collect();
     v.sort_by(|a, b| (a.key != "kind", a.key.as_bytes()).cmp(&(b.key != "kind", b.key.as_bytes())));
+    v
+}
+
+fn record_text(props: &[Prop], style: Style) -> String {
+    let v = record_order(props);
     if v.is_empty() {
         return "{}".to_string();
     }
-    let text = block("", &v, "", multi);
+    let text = block("", &v, "", style);
     text.trim_start().to_string()
+}
+
+fn lines_of<'a>(notes: impl IntoIterator<Item = &'a String>) -> String {
+    notes.into_iter().map(|n| format!("{n}\n")).collect()
+}
+
+/// The comments written above an element: its own, and where it is on one line, those of its
+/// properties.
+fn above<'a>(notes: &'a Notes, props: Vec<&'a Prop>, multi: bool, out: &mut Vec<&'a String>) {
+    out.extend(&notes.0);
+    if !multi {
+        out.extend(props.into_iter().flat_map(|p| &p.notes.0));
+    }
+}
+
+fn unit_notes(u: &Unit, multi: bool) -> String {
+    let mut out: Vec<&String> = Vec::new();
+    match u {
+        Unit::Node(n) => above(&n.notes, ordered(&n.props), multi, &mut out),
+        Unit::Chain { start, hops } => {
+            if let End::Anon(n) = start {
+                above(&n.notes, ordered(&n.props), multi, &mut out);
+            }
+            for h in hops {
+                above(&h.notes, ordered(&h.props), multi, &mut out);
+                if let End::Anon(n) = &h.to {
+                    above(&n.notes, ordered(&n.props), multi, &mut out);
+                }
+            }
+        }
+    }
+    lines_of(out)
 }
 
 /// The text of a file in the given form.
 pub(crate) fn write(doc: &Document, form: OutputForm) -> String {
     let multi = form == OutputForm::Multiline;
+    let style = Style { multi, notes: true };
     let sep = if multi { "\n\n" } else { "\n" };
     let mut parts: Vec<String> = Vec::new();
+    // With no header record to sit above, its comments lead the first element.
+    let mut lead = lines_of(&doc.record_notes.0);
     if let Some(r) = &doc.record {
-        parts.push(record_text(r, multi));
+        let mut notes: Vec<&String> = Vec::new();
+        above(&doc.record_notes, record_order(r), multi, &mut notes);
+        parts.push(lines_of(notes) + &record_text(r, style));
+        lead.clear();
     }
     for u in sorted_units(&doc.units) {
-        parts.push(unit_text(u, multi));
+        parts.push(std::mem::take(&mut lead) + &unit_notes(u, multi) + &unit_text(u, style));
+    }
+    let mut tail = lead + &lines_of(&doc.tail.0);
+    if tail.ends_with('\n') {
+        tail.pop();
+        parts.push(tail);
     }
     if parts.is_empty() {
         return String::new();
@@ -309,6 +387,7 @@ pub(crate) fn prop_of(key: &str, v: &Value) -> Result<Prop, String> {
         key: key.to_string(),
         text,
         embedding,
+        notes: Notes::default(),
     })
 }
 
@@ -380,6 +459,7 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
             props: props_of(&row.props)?,
             defined,
             pos: Pos(Some((prov[h].span.start, prov[h].span.end))),
+            notes: Notes::default(),
         })
     };
     let end_of = |m: Handle| -> Result<End, String> {
@@ -444,6 +524,7 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
                 backward,
                 to: end_of(right)?,
                 pos: Pos(Some((prov[h].span.start, prov[h].span.end))),
+                notes: Notes::default(),
             },
         });
     }
@@ -473,7 +554,177 @@ pub(crate) fn from_lowering(text: &str, low: &gram_frame::Lowering) -> Result<Do
         }
         i = j + 1;
     }
+    let mentions: Vec<(usize, &str)> = (1..n)
+        .filter_map(|h| rows[h].id.as_deref().map(|id| (h, id)))
+        .flat_map(|(h, id)| prov[h].mentions.iter().map(move |m| (m.start, id)))
+        .collect();
+    let ids: Vec<Option<&str>> = rows.iter().map(|r| r.id.as_deref()).collect();
+    let scan = comments::scan(text, &low.provenance);
+    attach(&mut doc, scan, &mentions, &ids);
     Ok(doc)
+}
+
+/// The comments of one pattern.
+#[derive(Default)]
+struct Bag {
+    element: Vec<String>,
+    props: HashMap<String, Vec<String>>,
+}
+
+impl Bag {
+    fn give(&mut self, notes: &mut Notes, props: &mut [Prop]) {
+        notes.0.append(&mut self.element);
+        for p in props {
+            if let Some(mut found) = self.props.remove(&p.key) {
+                p.notes.0.append(&mut found);
+            }
+        }
+        // A comment of a property the element does not have stays with the element.
+        let mut rest: Vec<_> = self.props.drain().collect();
+        rest.sort();
+        notes.0.extend(rest.into_iter().flat_map(|r| r.1));
+    }
+}
+
+fn each_node(u: &mut Unit, f: &mut dyn FnMut(&mut Node)) {
+    match u {
+        Unit::Node(n) => f(n),
+        Unit::Chain { start, hops } => {
+            if let End::Anon(n) = start {
+                f(n);
+            }
+            for h in hops {
+                if let End::Anon(n) = &mut h.to {
+                    f(n);
+                }
+            }
+        }
+    }
+}
+
+/// Give each comment to the header record, an element or a property of `doc` (ADR-021 section
+/// 2.7). `mentions` are the places an identifier appears.
+fn attach(
+    doc: &mut Document,
+    scan: comments::Scan,
+    mentions: &[(usize, &str)],
+    ids: &[Option<&str>],
+) {
+    if scan.comments.is_empty() {
+        return;
+    }
+    let patterns = &scan.patterns;
+    // The patterns that have an element of their own, by where they start.
+    let mut slots: HashSet<usize> = HashSet::new();
+    let mut by_id: HashMap<String, usize> = HashMap::new();
+    for u in &mut doc.units {
+        each_node(u, &mut |n| {
+            if let Some((start, _)) = n.pos.0 {
+                slots.insert(start);
+                if let Some(id) = &n.id {
+                    by_id.insert(id.clone(), start);
+                }
+            }
+        });
+    }
+    let arrow_of = |h: &Hop| -> Option<usize> {
+        let (start, end) = h.pos.0?;
+        let from = patterns.partition_point(|p| p.start <= start);
+        patterns.get(from).map(|p| p.start).filter(|&s| s < end)
+    };
+    for u in &doc.units {
+        if let Unit::Chain { hops, .. } = u {
+            for h in hops {
+                if let Some(at) = arrow_of(h) {
+                    slots.insert(at);
+                    if let Some(id) = &h.id {
+                        by_id.insert(id.clone(), at);
+                    }
+                }
+            }
+        }
+    }
+    // The header record is the pattern that starts where no element does, at the front.
+    let header = doc
+        .record
+        .is_some()
+        .then(|| patterns.first().map(|p| p.start))
+        .flatten()
+        .filter(|s| !slots.contains(s));
+    slots.extend(header);
+    let mentioned: HashMap<usize, usize> = mentions
+        .iter()
+        .filter_map(|(at, id)| by_id.get(*id).map(|&slot| (*at, slot)))
+        .collect();
+
+    // The slot for pattern `i`: its own, or that of the relationship it writes again; else one of
+    // its statement, looking forward first for a
+    // comment before it and backward first for one after it; else the element it names.
+    let slot = |i: usize, after: bool| -> Option<usize> {
+        let p = patterns[i];
+        if slots.contains(&p.start) {
+            return Some(p.start);
+        }
+        let again = p.restates.and_then(|row| by_id.get(ids[row]?));
+        if let Some(&at) = again {
+            return Some(at);
+        }
+        let same = |q: &&comments::Pattern| q.statement == p.statement;
+        let forward = || patterns[i + 1..].iter().take_while(same);
+        let backward = || patterns[..i].iter().rev().take_while(same);
+        let own = |q: &comments::Pattern| slots.contains(&q.start).then_some(q.start);
+        let found = if after {
+            backward().find_map(own).or_else(|| forward().find_map(own))
+        } else {
+            forward().find_map(own).or_else(|| backward().find_map(own))
+        };
+        found.or_else(|| mentioned.get(&p.start).copied())
+    };
+
+    let mut bags: HashMap<usize, Bag> = HashMap::new();
+    let mut tail = Vec::new();
+    for (target, note) in scan.comments {
+        let (at, key) = match target {
+            Target::Element(i) => (slot(i, false), None),
+            Target::Before(i) => (slot(i, false), None),
+            Target::After(i) => (slot(i, true), None),
+            Target::Property(i, key) => {
+                let own = slots.contains(&patterns[i].start);
+                (slot(i, false), own.then_some(key))
+            }
+            Target::Tail => (None, None),
+        };
+        match at {
+            None => tail.push(note),
+            Some(at) => {
+                let bag = bags.entry(at).or_default();
+                match key {
+                    Some(key) => bag.props.entry(key).or_default().push(note),
+                    None => bag.element.push(note),
+                }
+            }
+        }
+    }
+    doc.tail.0 = tail;
+    if let (Some(at), Some(record)) = (header, doc.record.as_mut()) {
+        if let Some(mut bag) = bags.remove(&at) {
+            bag.give(&mut doc.record_notes, record);
+        }
+    }
+    for u in &mut doc.units {
+        each_node(u, &mut |n| {
+            if let Some(mut bag) = n.pos.0.and_then(|p| bags.remove(&p.0)) {
+                bag.give(&mut n.notes, &mut n.props);
+            }
+        });
+        if let Unit::Chain { hops, .. } = u {
+            for h in hops {
+                if let Some(mut bag) = arrow_of(h).and_then(|at| bags.remove(&at)) {
+                    bag.give(&mut h.notes, &mut h.props);
+                }
+            }
+        }
+    }
 }
 
 /// The canonical text (or the stream) of `source` from its own parse, or why it has none.

@@ -1,0 +1,2 @@
+/** Each copy of an element keeps its comments; the file and header comments are written once. */
+{requires: ["sum"]}

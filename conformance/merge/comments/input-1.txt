@@ -1,0 +1,18 @@
+// about the graph
+{name: "g"}
+
+/** Ada, the first. */
+(ada:Person {
+  // full name
+  name: "Ada", // trailing
+  born: 1815,
+  // after the last property
+}) // closing line
+
+// Bo
+(bo:Person {
+})
+
+// links them
+(ada)-[k:KNOWS {since: /** day */ 1}]->(bo)
+// the end of the first file

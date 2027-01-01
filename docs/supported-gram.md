@@ -19,12 +19,14 @@ Run `relate-gram check FILE` to find every problem in a file at once.
 - **Property values**: strings (double-quoted, single-quoted, backticked or fenced), integers (decimal
   or `0x` hexadecimal, 64 bits), decimals (stored as 64-bit floats; a literal with more digits than a
   float holds loads as the nearest float and gets a `value.decimal-precision` warning), `true` and `false`, bare words (`active` is the string
-  `"active"`), and arrays of one kind (`[1, 2, 3]`).
+  `"active"`), and arrays of one kind (`[1, 2, 3]`). A tag touches its string (``md`x` ``, or ```` ```md ```` for a fence), and
+  nothing but blanks may follow a fence on its opening line.
 - **Typed values**: a tagged string whose tag is one of nine names becomes a value of that Relate type
   (see the table below), and an array of strings with one such tag becomes a list of that type.
 - **The top-level record** `{kind: "property-graph", name: "roster"}`: checked, and its properties are
   reported as not stored.
-- **Comments**, `//` and `/** ... */`: ignored.
+- **Comments**, `//` and `/** ... */`: ignored when loading. The commands that write gram text from gram text
+  keep them; see [Comments](#comments).
 
 ### Typed values
 
@@ -137,7 +139,7 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `{kind: "schema"}` | `file.kind` | Only `property-graph` files are loaded |
 | `(a)-[:R]->(b)` and `b` is defined in no input (`check --join`) | `id.undefined-reference` | Define the node, or remove the reference; `(b {})` defines a node with no content |
 | An element with no identifier (`check --require-ids`) | `id.missing` | Give every element an identifier |
-| A file that is not written in the multiline format (`check --format multiline`), such as `(a {x: 1})` on one line | `format.drift` | `relate-gram fix --format multiline`, or `normalize --format multiline`, writes the multiline text; comments are lost |
+| A file that is not written in the multiline format (`check --format multiline`), such as `(a {x: 1})` on one line | `format.drift` | `relate-gram fix --format multiline`, or `normalize --format multiline`, writes the multiline text, with its comments |
 | A `root.gram` of a layout directory with an element, a `kind` other than `composite-property-graph`, no `files` or a `files` that is not a power of two from 1 to 65536, or a `partition` other than `sha256` (`check DIR`) | `layout.root` | Write the root file as `relate-gram export --dir` does |
 | In a layout directory, a `*.gram` file that is not `root.gram` or a partition file named for this `files` (`p00.gram` to `pff.gram` for 256), at any depth | `layout.file-name` | Move or rename the file; partition files are written only by `export --dir` |
 | In a layout directory, an element in a file other than the one its partition key selects, such as after a merge across a change of `files` | `layout.misplaced` | The message names both files; write the layout again with `export --dir` from a database loaded from the merged directory |
@@ -211,14 +213,31 @@ relate-gram identify graph.gram --generate property:uuid   # nodes take the valu
 - **Limits.** A relationship from a shared node (a hub) is written beside the hub, so writers adding relationships
   to one hub conflict in git; start relationships at the element being created. The same relationship typed twice
   without an identifier is two relationships. `--all` on a graph other people hold renames what they refer to.
-  `identify` writes the multiline form, so a comment in the file is lost, and a path through an unnamed node is split
-  into single relationships.
+  `identify` writes the multiline form, so a path through an unnamed node is split into single relationships.
+
+### Comments
+
+A comment, `//` or `/** ... */`, belongs to the text next to it and moves with it when the multiline form, the
+stream (`--lines`), `sum`, `merge`, `part` or `identify` write a file anew (ADR-021 section 2.7):
+
+| Where the comment is | Belongs to | Written |
+|---|---|---|
+| on lines of its own before an element or a path | that element, or the first of the path | directly above it |
+| at the end of the line that opens or closes an element, or after the last property | that element | directly above it |
+| before a property, or at the end of its line | that property | above the property; above the element where the element is on one line |
+| before or inside the header record | the header record or its key | with it; in `root.gram` when a graph is divided |
+| after the last element | the file | at the end; in `root.gram` when a graph is divided |
+
+When `merge` or `sum` combine things, their comments are all kept, in the order of the inputs, and an identical
+comment once. Comments play no part in whether two graphs are equal. `fix` without `--format` leaves comments where
+they are. Two things still drop them: `normalize` without `--format` or `--lines`, and `export`, since a database
+has nowhere to keep a comment.
 
 ### Combining and dividing graphs: `sum`, `merge`, `part`
 
 These commands work on the text of gram files, with no database (ADR-024). Each INPUT is a file, `-` or a
-directory, and a directory is one input. The result is written in the multiline form, so comments are lost, and only
-when there are no errors.
+directory, and a directory is one input. The result is written in the multiline form, and only when there are no
+errors.
 
 ```bash
 relate-gram sum a.gram b.gram -o both.gram     # every element of both; a later `ada` becomes `ada#2`

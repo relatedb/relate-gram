@@ -19,7 +19,7 @@ created: 2026-12-23
 > - In prose, "canonical order" is **identifier order** and "canonical spelling" is **standard spelling**.
 > - `check` and `fix` accept both names, so checking and fixing the `lines` format are new.
 
-> Amended 2026-12-31: a correction. The form dropped every comment, which destroys text an author wrote. Comments are kept, under the rules of section 2.7. Not yet built.
+> Amended 2026-12-31: a correction. The form dropped every comment, which destroys text an author wrote. Comments are kept, under the rules of section 2.7.
 
 ## 1. Context
 

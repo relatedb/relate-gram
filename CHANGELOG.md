@@ -9,6 +9,7 @@ command line or the library interface.
 
 ### Fixed
 
+- Comments are kept by the multiline form, the stream (`--lines`), `sum`, `merge`, `part` and `identify` (ADR-021 section 2.7). They were dropped. `normalize` without `--format` still drops them.
 - A file with a syntax error is reported even when `max_diagnostics` is 0 (it was dropped, and the command or call succeeded).
 - `merge`, `sum` and the multiline form no longer read a `{` inside a comment as a node's record.
 - A relationship identifier holding a backtick is found when another file defines it.
@@ -27,6 +28,7 @@ command line or the library interface.
 
 ### Changed
 
+- Reads gram with `gram-frame` 0.1.11 (`tree-sitter-gram` 0.9.0), and takes comment locations from it. Some text that loaded before is now a syntax error: anything between a tag and its string (``md `x` ``), a space between a fence and its tag (```` ``` md ````), a comment on a fence's opening line, and `/**/`.
 - A layout `root.gram` with a syntax error after its record is reported; before, `check` and the composition operations accepted it.
 - A layout directory whose `root.gram` has a key with a value outside the value rules, such as a nested map, is refused; before, `check` and `load` accepted it with a warning.
 - `check --join` and `check DIR` refuse a second header record, which they accepted before although `load` failed on it.

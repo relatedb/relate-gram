@@ -66,7 +66,7 @@ OPTIONS
                                     How `export` and `normalize` choose identifiers (default auto)
     --format multiline|lines        `export`, `normalize`: write that format, each property or each
                                     element on its own line, in identifier order; `check`: report
-                                    drift from it; `fix`: write it (comments are lost)
+                                    drift from it; `fix`: write it (comments are kept)
     --lines                         The same as --format lines
     --dir DIR                       `export`: write a layout directory (ADR-022) instead of one file
     --files N                       With --dir: the number of partition files, a power of two from 1 to
@@ -79,7 +79,7 @@ OPTIONS
 
 SUM, MERGE AND PART
     Each INPUT is a file, `-` or a directory, and a directory is one input. The result is written
-    in the multiline format (comments are lost), to standard output or -o, and only when there are
+    in the multiline format, with their comments, to standard output or -o, and only when there are
     no errors. `sum` renames a later `ada` to `ada#2` and follows its references; each input must
     define what it references. `merge` unites labels and properties, and may leave references
     that no input defines. `part` chooses a partition file by the node identifier (a relationship
@@ -759,7 +759,7 @@ fn repair_note(args: &[String], o: &Options) -> Result<String, String> {
     }
     let mut out = String::from(
         "one header record has to go. `merge` combines them, taking the inputs in this order, \
-         so a later value wins; comments are lost:\n",
+         so a later value wins:\n",
     );
     out.push_str(&format!(
         "    relate-gram merge {} -o graph.gram\n",

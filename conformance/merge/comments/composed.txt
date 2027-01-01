@@ -1,0 +1,29 @@
+// about the graph
+{
+  name: g,
+}
+
+/** Ada, the first. */
+// after the last property
+// closing line
+// second file
+(ada:Person {
+  born: 1815,
+  // full name
+  // trailing
+  name: Ada,
+})
+
+// Bo
+// a reference to Bo
+(bo:Person)
+
+// links them
+// restated
+(ada)-[k:KNOWS {
+  /** day */
+  since: 1,
+}]->(bo)
+
+// the end of the first file
+// the end of the second file

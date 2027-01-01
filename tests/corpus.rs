@@ -175,7 +175,8 @@ fn the_crate_parses_every_corpus_input_as_the_corpus_says() {
             let tree = parse_tree(&case.input);
             assert_eq!(
                 tree.root_node().has_error(),
-                case.is_error(),
+                // A case can hold an error node without the `:error` mark.
+                case.is_error() || case.tree.contains("(ERROR"),
                 "{file}: {}",
                 case.name
             );

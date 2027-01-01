@@ -436,6 +436,7 @@ fn record_props(
                     key: key.clone(),
                     text: t,
                     embedding: false,
+                    notes: Default::default(),
                 }),
                 Err(why) => errors.push(Diagnostic::error_without_span(
                     code::EXPORT_VALUE,
@@ -449,6 +450,7 @@ fn record_props(
                 key: key.clone(),
                 text,
                 embedding: matches!(value, Value::Vector { .. }),
+                notes: Default::default(),
             }),
             Err(why) => errors.push(Diagnostic::error_without_span(
                 code::EXPORT_VALUE,
@@ -745,6 +747,7 @@ fn layout_files(
                 defined: true,
                 id: Some(ident),
                 pos: Default::default(),
+                notes: Default::default(),
             }));
     }
     for (r, ident) in rels.iter().zip(rel_ident) {
@@ -762,6 +765,7 @@ fn layout_files(
                     backward: false,
                     to: end_of(r.end),
                     pos: Default::default(),
+                    notes: Default::default(),
                 }],
             });
     }
@@ -773,6 +777,8 @@ fn layout_files(
                 prop("partition", layout::PARTITION_RULE),
             ]),
             units: Vec::new(),
+            record_notes: Default::default(),
+            tail: Default::default(),
         },
         OutputForm::Multiline,
     );
@@ -796,6 +802,7 @@ fn prop(key: &str, text: &str) -> canonical::Prop {
         key: key.to_string(),
         text: text.to_string(),
         embedding: false,
+        notes: Default::default(),
     }
 }
 
@@ -1075,6 +1082,7 @@ fn export_with(
                 props: record_props(Kind::Node, n.id, &n.props, &n.temporal, &mut sink),
                 defined: true,
                 pos: Default::default(),
+                notes: Default::default(),
             }));
         }
         for (i, r) in rels.iter().enumerate() {
@@ -1088,6 +1096,7 @@ fn export_with(
                     backward: false,
                     to: end_of(r.end),
                     pos: Default::default(),
+                    notes: Default::default(),
                 }],
             });
         }

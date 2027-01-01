@@ -143,7 +143,7 @@ fn one_header_record_may_be_in_any_file() {
     ok(&run(&d, &["normalize", "g"]));
     let o = run(&d, &["normalize", "--format", "multiline", "g"]);
     ok(&o);
-    assert!(text(&o.stdout).starts_with("{\n  name: late,\n}\n"));
+    assert!(text(&o.stdout).starts_with("// about\n{\n  name: late,\n}\n"));
 }
 
 #[test]

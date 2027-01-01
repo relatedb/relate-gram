@@ -1,0 +1,2 @@
+/** Comments of elements go with them, and those of the header and the end of the file go to the root file. */
+{requires: ["part"], settings: {files: 4}}

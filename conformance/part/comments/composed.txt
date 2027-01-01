@@ -1,0 +1,21 @@
+== root.gram
+// about
+{
+  kind: composite-property-graph,
+  files: 4,
+  name: g,
+  partition: sha256,
+}
+
+// end
+== p0.gram
+// bee
+(b:X)
+== p3.gram
+// Ada
+(a {
+  n: 1,
+})
+
+// links
+(a)-[k:R]->(b)

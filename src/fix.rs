@@ -40,8 +40,8 @@ pub struct FixOptions {
     /// Write a `// relate-gram:` comment above each line that still has an error
     /// (ADR-010 section 2.7). Earlier markers are always removed first.
     pub annotate: bool,
-    /// Write the text in this format (ADR-021 section 2.5). It loses comments, so it is applied only
-    /// when asked for, and no marker comments are written beside it.
+    /// Write the text in this format (ADR-021 section 2.5). It is applied only when asked for, and no
+    /// marker comments are written beside it.
     pub format: Option<crate::canonical::TextFormat>,
 }
 
@@ -188,8 +188,7 @@ pub fn fix(
             if rewritten.as_bytes() != text.as_slice() {
                 applied.push(Fix {
                     code: code::FORMAT_DRIFT,
-                    description: "rewrite in the requested format (comments are removed)"
-                        .to_string(),
+                    description: "rewrite in the requested format".to_string(),
                     edits: vec![Edit {
                         start: 0,
                         end: text.len(),

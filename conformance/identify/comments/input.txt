@@ -1,0 +1,9 @@
+// about
+{name: "g"}
+
+// the path
+(a {})-[:R {
+  // why
+  w: 1,
+}]->(:B) // to nowhere
+// end
