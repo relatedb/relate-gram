@@ -1,7 +1,7 @@
 ---
 id: RFC-010
 title: Finding Elements in Gram
-status: draft
+status: review
 created: 2026-12-31
 adrs: [ADR-025, ADR-026]
 ---
