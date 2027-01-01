@@ -111,7 +111,7 @@ def test_values_are_typed_gram_values():
     assert props["e"].value == gram_value.ArrayValue(())
 
 
-def test_unrecognized_tag_loads_as_string_with_a_warning():
+def test_text_tag_loads_as_string_with_a_warning():
     p = plan("(a {s: md`x`})")
     assert dict(p.nodes[0].props)["s"].value == gram_value.StringValue("x")
     assert [d.code for d in p.diagnostics] == ["value.tag-dropped"]

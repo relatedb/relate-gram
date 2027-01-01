@@ -26,19 +26,14 @@ def _check_keys(s: Settings, allowed: tuple[str, ...], operation: str) -> None:
 
 
 def load_settings(s: Settings):
-    from relate_gram.settings import LoadSettings, TagPolicy
+    from relate_gram.settings import LoadSettings
 
-    _check_keys(s, ("nodeIdProperty", "relationshipIdProperty", "tags", "maxDiagnostics", "fileName"), "a load")
+    _check_keys(s, ("nodeIdProperty", "relationshipIdProperty", "maxDiagnostics", "fileName"), "a load")
     kwargs: dict = {
         "node_id_property": _string(s, "nodeIdProperty"),
         "relationship_id_property": _string(s, "relationshipIdProperty"),
         "file_name": _string(s, "fileName"),
     }
-    t = _string(s, "tags")
-    if t is not None:
-        if t not in ("warn", "error"):
-            raise CaseFileError(f"setting `tags` is `warn` or `error`, found `{t}`")
-        kwargs["tags"] = TagPolicy(t)
     if "maxDiagnostics" in s:
         v = s["maxDiagnostics"]
         if isinstance(v, bool) or not isinstance(v, int) or v < 0:
@@ -67,8 +62,8 @@ FIX_KEYS = ("relType", "direction", "octal", "annotate")
 
 
 def split_fix(s: Settings) -> tuple[Settings, Settings]:
-    """The keys the fixer reads, and the rest (a key only the loader reads, as `tags`, is passed on to
-    the loader settings the fixer checks the text with)."""
+    """The keys the fixer reads, and the rest (passed on to the loader
+    settings the fixer checks the text with)."""
     return {k: v for k, v in s.items() if k in FIX_KEYS}, {k: v for k, v in s.items() if k not in FIX_KEYS}
 
 

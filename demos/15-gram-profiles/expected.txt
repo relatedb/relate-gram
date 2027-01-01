@@ -8,15 +8,6 @@
 6:London
 8:(flo:Person {name: "Flo", city: "Paris", note: "moved from London"})
 
-== 2. All of them are valid today, and the fenced one is a different string
-checked 1 file(s): 0 error(s), 0 warning(s)
-(ada:Person {city: London, name: Ada})
-(cy:Person {city: London, name: Cy})
-(dee:Person {city: London, name: Dee})
-(eve:Person {city: "London\n", name: Eve})
-(flo:Person {city: Paris, name: Flo, note: "moved from London"})
-(grace:Person {city: London, name: Grace})
-
 == 3. Without the tool: sed quotes the bare words, and turns a boolean into a string that still passes
 (shop:Shop {city: "London", open: "true"})
 checked 1 file(s): 0 error(s), 0 warning(s)
@@ -28,22 +19,41 @@ error[parse.error]: syntax error
 (shop:"Corner Shop" {"opening hours": "9 to 5", motto: "say "hi""})
 checked 1 file(s): 3 error(s), 0 warning(s)
 
-== 5. Misspelled type names get the same warning as Markdown, and the check succeeds
-warning[value.tag-dropped]: the tag `md` was dropped; the content was loaded as a string
-warning[value.tag-dropped]: the tag `Date` was dropped; the content was loaded as a string
-warning[value.tag-dropped]: the tag `datetme` was dropped; the content was loaded as a string
-checked 1 file(s): 0 error(s), 3 warning(s)
-exit status: 0
-
-== 6. Without the tool: grep for tags also takes a backticked label for one
+== 5. Without the tool: grep for tags also takes a backticked label for one
 `Blog Post`
 md`# Title`
 Date`2024-01-15`
 datetme`2024-02-01T10:00:00Z`
 
-== 7. Today no command settles it
--- fix has nothing to say about the spellings
-spellings.gram: no errors; nothing to fix
--- the two forms of normalize disagree about tags
-(post:`Blog Post` {body: "# Title", published: "2024-01-15", updated: "2024-02-01T10:00:00Z"})
-(post:`Blog Post` {body: md`# Title`, published: Date`2024-01-15`, updated: datetme`2024-02-01T10:00:00Z`})
+== 6. With the tool: check accepts one form of a string, and names the others
+error[value.string-unquoted]: a string is quoted; write `"London"`
+error[value.string-backticked]: a string without a tag is written in double or single quotes
+error[value.string-backticked]: a string without a tag is written in double or single quotes
+checked 1 file(s): 3 error(s), 0 warning(s)
+
+== 7. normalize rewrites the spellings and nothing else
+(ada:Person {name: "Ada", city: "London"})
+(grace:Person {name: "Grace", city: "London"})
+(cy:Person {name: "Cy", city: 'London'})
+(dee:Person {name: "Dee", city: "London"})
+(eve:Person {name: "Eve", city: "London\n"})
+(flo:Person {name: "Flo", city: "Paris", note: "moved from London"})
+-- the boolean, the text inside a string and the names are as they were
+(shop:Shop {city: "London", open: true})
+(shop:Shop {hours: "closed: Mondays"})
+(shop:`Corner Shop` {`opening hours`: "9 to 5", motto: "say \"hi\""})
+-- the fenced string keeps its newline, now written as an escape; single quotes are data too, so grep takes both
+5
+
+== 8. fix makes the same corrections in a file that is meant to be data
+  1 x value.string-unquoted: quote the string
+  2 x value.string-backticked: quote the string
+
+== 9. A tag that is not known is an error; a text tag is data
+error[value.tag-unknown]: `Date` is not a known tag; the known tags are: date, time, localtime, datetime, localdatetime, duration, point, uuid, embedding, md, html, css, svg, json, yaml, sql, cypher, gram
+error[value.tag-unknown]: `datetme` is not a known tag; the known tags are: date, time, localtime, datetime, localdatetime, duration, point, uuid, embedding, md, html, css, svg, json, yaml, sql, cypher, gram
+checked 1 file(s): 2 error(s), 0 warning(s)
+exit status: 1
+-- neither normalize nor fix guesses what a misspelled name meant
+tags.gram: not normalized (2 error(s))
+tags.gram: no fix applies and no annotation to change; nothing was written

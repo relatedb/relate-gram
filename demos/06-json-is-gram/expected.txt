@@ -14,9 +14,9 @@ checked 1 file(s): 0 error(s), 1 warning(s)
 warning[load.anonymous]: 3 element(s) were loaded without an identifier
 
 people.gram: 3 node(s) and 0 relationship(s) created, 0 and 0 updated
-(n0:Person {born: 1815, fields: [mathematics], name: Ada})
-(n1:Person {born: 1906, fields: [computing, navy], name: Grace})
-(n2:Person {active: true, born: 1912, name: Alan})
+(n0:Person {born: 1815, fields: ["mathematics"], name: "Ada"})
+(n1:Person {born: 1906, fields: ["computing", "navy"], name: "Grace"})
+(n2:Person {active: true, born: 1912, name: "Alan"})
 
 == 3. JSON that is not shallow: what check says about each line
 (:Person {"name": "Ada", "born": 1815})
@@ -31,10 +31,6 @@ error[parse.error]: syntax error
 
 checked 1 file(s): 1 error(s), 0 warning(s)
 (the syntax error hides the rest; take line 3 out, and the next is shown)
+error[value.string-unquoted]: a string is quoted; write `"null"`
 error[value.map]: a nested map has no Cypher type; write its entries as separate properties
-checked 1 file(s): 1 error(s), 0 warning(s)
-
-null is not an error, though: it is a bare word, so it loads as the string "null"
-warning[load.anonymous]: 1 element(s) were loaded without an identifier
-
-(n0:Person {active: null, name: Grace})
+checked 1 file(s): 2 error(s), 0 warning(s)

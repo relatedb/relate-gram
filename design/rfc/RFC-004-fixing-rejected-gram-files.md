@@ -65,6 +65,8 @@ A fix is a set of edits to the source text, each replacing a byte range with new
 
 Some corrections need nothing from the user: dropping a tag the loader would drop anyway, writing `:` for `::`, replacing a fat or wavy arrow with a thin one, writing the integers of a mixed numeric array as decimals. Others need a value only the user has: the type of an untyped relationship, the direction of an undirected or bidirectional arrow, the meaning of an octal literal. These apply only when the user states the value.
 
+_Changed by ADR-025: `fix` no longer drops a tag, and it quotes bare and backticked strings._
+
 ### 5.3 Rounds
 
 A correction can reveal another: after an undirected arrow gets a direction, the relationship may still need a type. The fixer repeats check, fix and re-check until nothing applies, and reports whatever errors remain.

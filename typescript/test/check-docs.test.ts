@@ -44,6 +44,9 @@ const REJECTED: [string, string][] = [
   ["(a)-[r:R]->(b)\n(a)-[r]->(c)", "id.endpoints-differ"],
   ["(a)-[r]->(b)", "id.rel-never-defined"],
   ['{kind: "schema"}', "file.kind"],
+  ["(a {s: Ann})", "value.string-unquoted"],
+  ["(a {s: `Ann`})", "value.string-backticked"],
+  ["(a {s: Date`2024-01-15`})", "value.tag-unknown"],
 ];
 
 for (const [text, expected] of REJECTED) {
@@ -55,7 +58,7 @@ const ACCEPTED = [
   '(a)-[k:KNOWS {since: 1840}]->(b)\n(a:A)\n(b:B)',
   "(a:A)<-[:KNOWS]-(b:B)",
   "(a:A)-[:R]->(b:B)-[:S]->(c:C)",
-  "(`my id` {a: 1, b: 0x10, c: 1.5, d: true, e: active, f: [1, 2, 3], g: \"s\", h: 't'})",
+  "(`my id` {a: 1, b: 0x10, c: 1.5, d: true, e: \"active\", f: [1, 2, 3], g: \"s\", h: 't'})",
   "(42)",
   '{kind: "property-graph", name: "roster"}\n(a)',
   "// a comment\n/** another */\n(a)",
@@ -72,13 +75,12 @@ for (const text of ACCEPTED) {
 }
 
 test("an empty-looking name in a fence is not an octal", () => {
-  assert.deepEqual(errors('(a {s: "010", t: `0123`})'), []);
+  assert.deepEqual(errors('(a {s: "010", t: "0123"})'), []);
 });
 
-test("an unrecognized tag is a warning or an error", () => {
-  const r = api.check("(a {s: md`x`})");
-  assert.deepEqual(r.diagnostics.map((d) => [d.code, d.severity]), [["value.tag-dropped", "warning"]]);
-  assert.deepEqual(api.check("(a {s: md`x`})", { tags: "error" }).diagnostics.map((d) => d.code), ["value.tag"]);
+test("a text tag is not reported by check, and another tag is an error", () => {
+  assert.deepEqual(api.check("(a {s: md`x`})").diagnostics, []);
+  assert.deepEqual(api.check("(a {s: Date`x`})").diagnostics.map((d) => [d.code, d.severity]), [["value.tag-unknown", "error"]]);
 });
 
 test("a node that is only referenced is not reported by check", () => {
@@ -112,6 +114,6 @@ test("strings hide arrows and octals", () => {
 });
 
 test("every code of the table is declared", () => {
-  assert.equal(new Set(Object.values(Code)).size, 53);
+  assert.equal(new Set(Object.values(Code)).size, 55);
   for (const [, code] of REJECTED) assert.ok(Object.values(Code).includes(code as never), code);
 });

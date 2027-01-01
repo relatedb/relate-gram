@@ -42,6 +42,8 @@ def run_case(case: Case) -> str | None:
             return "identify is not offered by this package"
         if case.kind in (Kind.SUM, Kind.MERGE, Kind.PART):
             return compose.run_compose(case)
+        if case.kind is Kind.NORMALIZE:
+            return "normalize is not offered by this package"
         return fix.run_fix(case)
     except (ImportError, NotImplementedError) as e:
         return f"package: {type(e).__name__}: {e}"

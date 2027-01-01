@@ -13,7 +13,7 @@ test("usage errors are thrown", () => {
 });
 
 test("merge of the parts is the graph, header record included", () => {
-  const graph = '{\n  kind: property-graph,\n  name: people,\n}\n\n(ada:P)\n\n(ada)-[`ada~k1`:KNOWS]->(bo)\n\n(bo:P)\n';
+  const graph = '{\n  kind: "property-graph",\n  name: "people",\n}\n\n(ada:P)\n\n(ada)-[`ada~k1`:KNOWS]->(bo)\n\n(bo:P)\n';
   const g = api.merge([graph]).text!;
   const made = api.part(g, 4).layout!;
   const back = api.merge([{ root: { name: "d/root.gram", data: made.root }, files: made.files.map(([name, data]) => ({ name: `d/${name}`, data })) }]);
@@ -22,7 +22,7 @@ test("merge of the parts is the graph, header record included", () => {
 });
 
 test("a directory has one header record", () => {
-  const two = { files: [{ name: "d/a.gram", data: "{name: x}\n(a)" }, { name: "d/b.gram", data: "{name: x}\n(b)" }] };
+  const two = { files: [{ name: "d/a.gram", data: '{name: "x"}\n(a)' }, { name: "d/b.gram", data: '{name: "x"}\n(b)' }] };
   const r = api.merge([two]);
   assert.deepEqual(codes(r), [[1, "file.duplicate-record"]]);
   assert.match(r.diagnostics[0].diagnostic.message, /at d\/a\.gram:1:1;/);
@@ -30,8 +30,8 @@ test("a directory has one header record", () => {
 });
 
 test("the root file of a layout is checked and numbered first", () => {
-  const root = { name: "d/root.gram", data: "{kind: composite-property-graph, files: 3, partition: sha256}" };
-  const r = api.merge(["(z)", { root, files: [{ name: "d/p0.gram", data: "{name: x}\n(a)" }] }]);
+  const root = { name: "d/root.gram", data: '{kind: "composite-property-graph", files: 3, partition: "sha256"}' };
+  const r = api.merge(["(z)", { root, files: [{ name: "d/p0.gram", data: '{name: "x"}\n(a)' }] }]);
   assert.deepEqual(codes(r), [[1, "layout.root"], [2, "file.duplicate-record"]]);
 });
 
@@ -47,7 +47,7 @@ test("a counter has no largest value", () => {
 });
 
 test("a root file with a syntax error is reported", () => {
-  const root = { name: "d/root.gram", data: "{kind: composite-property-graph, files: 4, partition: sha256}\n(a\n" };
+  const root = { name: "d/root.gram", data: '{kind: "composite-property-graph", files: 4, partition: "sha256"}\n(a\n' };
   const r = api.merge([{ root, files: [] }]);
   assert.equal(r.hasErrors, true);
   assert.equal(r.text, null);
@@ -79,4 +79,10 @@ test("a root file of another kind is an error", () => {
 
 test("part takes a number of files, not something that converts to one", () => {
   for (const files of [true, "4"]) assert.throws(() => api.part("(a)", files as unknown as number), RangeError);
+});
+
+test("values that differ only in a text tag are one value", () => {
+  const r = api.merge(["(a {s: md`x`, l: [md`y`, \"z\"]})", '(a {s: "x", l: ["y", sql`z`]})']);
+  assert.equal(r.replacedValues, 0);
+  assert.equal(r.text, '(a {\n  l: [md`y`, sql`z`],\n  s: md`x`,\n})\n');
 });

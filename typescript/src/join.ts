@@ -149,6 +149,8 @@ export function checkSet(
   plans.forEach((plan, i) => {
     if (plan === null) return;
     for (const d of plan.diagnostics) {
+      // Only a load cannot keep a text tag (ADR-025 section 2.3).
+      if (d.code === Code.VALUE_TAG_DROPPED) continue;
       if (d.code === Code.ID_REL_NEVER_DEFINED) {
         const key = neverDefinedKey(d.message);
         if (key !== null && relDefs.has(key)) continue; // defined in another file

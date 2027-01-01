@@ -10,7 +10,7 @@ import difflib
 from pathlib import Path
 
 import relate
-from relate_gram import export, load, normalize
+from relate_gram import export, load
 
 source = Path(__file__).with_name("team.gram").read_bytes()
 
@@ -34,9 +34,3 @@ for line in difflib.unified_diff(
     before.splitlines(), after.splitlines(), "team.gram", "team.gram", lineterm="", n=0
 ):
     print(line)
-
-# Loading a file you edited by hand is the same trip the other way. `normalize` writes the text a
-# load and an export would give, so hand edits and exports can share one interchange form.
-messy = b'(a:Person {role: "x", name:"Ada"})   (b:Person{name:"Bo"})\n(a)-[:KNOWS]->(b)\n'
-print("\n== normalize: hand-written text in interchange form")
-print(normalize(messy), end="")

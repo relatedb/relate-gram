@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from gram_value import TaggedValue
 
 from .comments import scan
-from .export import _canonical, identifier, name
+from .export import identifier, name, value_text
 from .profile import _has_record
 
 
@@ -67,7 +67,7 @@ Unit = "Node | Chain"
 
 def prop_of(key: str, value) -> Prop:
     try:
-        text = _canonical(value)
+        text = value_text(value)
     except Exception as e:  # noqa: BLE001 - the reason becomes a diagnostic
         raise NoText(str(e)) from None
     return Prop(key, text, isinstance(value, TaggedValue) and value.tag == "embedding")

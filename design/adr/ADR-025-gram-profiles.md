@@ -1,12 +1,16 @@
 ---
 id: ADR-025
 title: Gram Profiles
-status: proposed
+status: accepted
 rfcs: [RFC-001, RFC-002, RFC-004, RFC-009, RFC-010]
 created: 2026-12-31
 ---
 
 # ADR-025: Gram Profiles
+
+> Amended 2027-01-01 while implementing: section 2.7 asked for `\/` at the start of a string value, citing ADR-006. ADR-013 had already dropped that escape for values, and it stays dropped; names keep it.
+
+> Amended 2027-01-01: `normalize` is a command of the Rust crate only. The Python and TypeScript packages do not have it, so where this record says the three implementations agree, that holds for reading, writing and `check`, and `fix` in Python, not for `normalize`.
 
 ## 1. Context
 
@@ -116,7 +120,7 @@ An unknown tag, a range, a measurement, a nested map, an undirected or double-he
 | `value.string-unquoted`, `value.string-backticked`: quote the string | new |
 | `construct.double-colon`, `rel.arrow-family`, `value.array-mixed` (integers among decimals) | kept |
 | `rel.no-type` (`--rel-type`), `rel.undirected` and `rel.bidirectional` (`--direction`), `value.octal` (`--octal`) | kept: the author makes the choice |
-| `--format NAME` (`format.drift`): rewrite the whole file | removed: it reformats and loses comments; `normalize --format` writes that text |
+| `--format NAME` (`format.drift`): rewrite the whole file | removed: rewriting a whole file corrects no mistake; `normalize --format` writes that text |
 | `value.tag`: delete the tag under `--tags error` | removed, with `--tags` |
 
 `value.tag-unknown` has no fix. The author may have meant a known tag, a plain string, or a type that is not supported. Errors without a fix are listed and annotated as ADR-010 defines.
@@ -139,7 +143,7 @@ The Rust crate (parser and writers) and the Python and TypeScript packages apply
 | double-quoted, single-quoted, backticked | a backslash before `b`, `f`, `n`, `r`, `t`, `/`, a backslash or the literal's own quote character is an escape; any other backslash sequence, and a raw newline, is `parse.error` | double-quoted for plain strings, backticked for tagged ones; the backslash, the literal's quote character, newline, carriage return, tab, backspace and form feed are escaped |
 | fenced | no escapes; the content is taken as written | never produced anew; kept as written by the default `normalize` and by `fix` |
 
-A `/` in a leading run of blanks and slashes is written `\/`, as ADR-006 defines. Text is unescaped once, by the reader. Conformance cases hold the three implementations to the same result: each escape in each literal style, the quote characters of the other styles, a backslash before an ordinary letter, and tagged strings holding backticks, backslashes and newlines. A value read from any accepted spelling, written and read again, equals the first reading.
+A value that begins with `/` is written as it is (ADR-013; ADR-006 gives the `\/` escape for names). Text is unescaped once, by the reader. Conformance cases hold the three implementations to the same result: each escape in each literal style, the quote characters of the other styles, a backslash before an ordinary letter, and tagged strings holding backticks, backslashes and newlines. A value read from any accepted spelling, written and read again, equals the first reading.
 
 ### 2.8 Comments are preserved
 
@@ -170,15 +174,15 @@ A command that reads gram text and writes gram text keeps its comments, unless t
 - Canonical output (the multiline form, the stream and `export`) changes wherever a string is a symbol, including `kind: "property-graph"` and the root file of a layout directory. Conformance expectations, demo fixtures and `expected.txt` files change with it, and files kept in git show a one-time diff.
 - The default form of `normalize` changes: it no longer reorders elements, generates identifiers or drops the header record. Anyone relying on it for a sorted form uses `--format lines`.
 - `check --format` still reports `format.drift`, and its message points to `normalize`.
-- `sum`, `merge`, `part`, `identify`, the multiline form and the stream drop comments today. Keeping them is a correction to build in all three languages.
+- `sum`, `merge`, `part`, `identify`, the multiline form and the stream already keep comments (ADR-021, section 2.7). The default form of `normalize` still drops them until it is rebuilt as 2.4 describes.
 - A graph with text tags does not round-trip through a database: the tags are gone on export. This is an accepted limitation until ontology support can record them.
 - The Rust crate and the Python and TypeScript packages change together, held to the same conformance cases. New codes: `value.string-unquoted`, `value.string-backticked`, `value.tag-unknown`.
 - `docs/supported-gram.md` gets the profile table, the string rules and the tag list.
 - This settles RFC-002 question 7.6: an unknown tag is an error. RFC-002 goal 3.4, a fact such as "this string is markdown" surviving a round trip through a database, stays open until ontology support.
-- Once accepted, this amends ADR-006 (string spellings, unknown tags, the `tags` setting), ADR-009 (`normalize`, `--tags`), ADR-010 (the correction table), ADR-011 and ADR-012 (tags outside the nine value tags; text tags are not among the tags of the shared value model, gram-value), ADR-021 (spelling of strings, `format.drift` has no fix), ADR-022 (strings in the root file) and ADR-024 (equality of tagged strings).
+- Once accepted, this amends ADR-006 (string spellings, unknown tags, the `tags` setting), ADR-013 (strings that are symbols are written quoted), ADR-017 and ADR-018 (the packages' `normalize`), ADR-020 (`--tags`), ADR-009 (`normalize`, `--tags`), ADR-010 (the correction table), ADR-011 and ADR-012 (tags outside the nine value tags; text tags are not among the tags of the shared value model, gram-value), ADR-021 (spelling of strings, `format.drift` has no fix), ADR-022 (strings in the root file) and ADR-024 (equality of tagged strings).
 - Testable: every element in the conformance cases that the rule of 2.6 covers, run as a pattern, matches itself; every `normalize` output passes `check` and is a fixed point.
 
 ## 5. Related
 
 - RFCs: RFC-001, RFC-002, RFC-004, RFC-009, RFC-010
-- ADRs: ADR-006, ADR-007, ADR-009, ADR-010, ADR-011, ADR-012, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024
+- ADRs: ADR-006, ADR-007, ADR-009, ADR-010, ADR-011, ADR-012, ADR-013, ADR-017, ADR-018, ADR-019, ADR-020, ADR-021, ADR-022, ADR-023, ADR-024

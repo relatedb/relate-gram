@@ -40,9 +40,6 @@ pub struct FixOptions {
     /// Write a `// relate-gram:` comment above each line that still has an error
     /// (ADR-010 section 2.7). Earlier markers are always removed first.
     pub annotate: bool,
-    /// Write the text in this format (ADR-021 section 2.5). It is applied only when asked for, and no
-    /// marker comments are written beside it.
-    pub format: Option<crate::canonical::TextFormat>,
 }
 
 /// Replace the bytes `start..end` of the input with `replacement`.
@@ -180,33 +177,13 @@ pub fn fix(
         applied.extend(done);
         rounds += 1;
     }
-    if let Some(format) = options.format {
-        if let Ok(rewritten) = std::str::from_utf8(&text)
-            .map_err(|e| e.to_string())
-            .and_then(|t| crate::canonical::text_of(t, format.into()))
-        {
-            if rewritten.as_bytes() != text.as_slice() {
-                applied.push(Fix {
-                    code: code::FORMAT_DRIFT,
-                    description: "rewrite in the requested format".to_string(),
-                    edits: vec![Edit {
-                        start: 0,
-                        end: text.len(),
-                        replacement: rewritten.clone(),
-                    }],
-                });
-                text = rewritten.into_bytes();
-                rounds += 1;
-            }
-        }
-    }
     let mut remaining = crate::check(&text, settings).diagnostics;
     let after = errors_of(&remaining);
     if after > before {
         return Err(FixFailure { before, after });
     }
     let mut annotations_added = 0;
-    if options.annotate && options.format.is_none() {
+    if options.annotate {
         if let Some((annotated, n)) = annotate(&text, &remaining) {
             // Markers are comments, so the errors are the same ones; keep them only if so.
             let again = crate::check(&annotated, settings).diagnostics;
@@ -480,12 +457,16 @@ pub(crate) fn propose(read: &Reading, d: &Diagnostic, options: &FixOptions) -> O
                 edits,
             })
         }
-        code::VALUE_TAG => {
-            let tag = read.tag_at(&span)?;
+        code::VALUE_STRING_UNQUOTED | code::VALUE_STRING_BACKTICKED => {
+            let literals = read.literals();
+            let at = literals
+                .binary_search_by_key(&span.start, |(r, _)| r.start)
+                .ok()?;
+            let (range, quoted) = &literals[at];
             Some(Fix {
                 code: d.code,
-                description: format!("remove the tag {}", &source[tag.clone()]),
-                edits: vec![edit(tag.start, tag.end, String::new())],
+                description: "quote the string".to_string(),
+                edits: vec![edit(range.start, range.end, quoted.clone())],
             })
         }
         _ => None,

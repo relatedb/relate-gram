@@ -6,8 +6,7 @@
 #
 # A scenario is a base graph and a change on each of two branches (scenarios/<id>/). A FORM says how a
 # graph is written into the repository, so later layouts add a form here and are measured on the same
-# scenarios. The forms: `export`, one file written as `relate-gram normalize` writes it (today's
-# export); `multiline`, one file written as `relate-gram normalize --format multiline` writes it (ADR-021);
+# scenarios. The forms: `export`, one file written as `relate-gram export` writes it; `multiline`, one file written as `relate-gram normalize --format multiline` writes it (ADR-021);
 # `layout`, a layout directory written as `relate-gram export --dir` writes it (ADR-022), with
 # LAYOUT_FILES partition files (default 4096). The scenarios name relationships `w1`; the layout form
 # renames each to `start~w1` (and gives a relationship with no identifier one), as ADR-023 requires.
@@ -42,6 +41,11 @@ layout_source() {
     -e 's/^\(([^)]+)\)-\[:([A-Za-z0-9_]+)([^]]*)\]->\(([^)]+)\)/(\1)-[`\1~to-\4-\2`:\2\3]->(\4)/' \
     -e 's/^\(([^)]+)\)-\[([A-Za-z0-9_]+)([]:{ ])/(\1)-[`\1~\2`\3/' "$1"
 }
+# as_export SOURCE OUT: the graph in SOURCE as `export` writes it, through a scratch database.
+as_export() {
+  rm -rf "$work/export-db" && "$RELATE_GRAM" load -q "$1" --db "$work/export-db" >/dev/null &&
+    "$RELATE_GRAM" export -q --db "$work/export-db" -o "$2"
+}
 # form_write FORM SOURCE DIR: write the graph in SOURCE into DIR as the form lays it out.
 form_write() {
   case $1 in
@@ -49,7 +53,7 @@ form_write() {
       layout_source "$2" > "$work/layout-source.gram"
       rm -rf "$work/layout-db" && "$RELATE_GRAM" load -q "$work/layout-source.gram" --db "$work/layout-db" >/dev/null &&
         "$RELATE_GRAM" export --db "$work/layout-db" --dir "$3" --files "${LAYOUT_FILES:-4096}" >/dev/null ;;
-    export) "$RELATE_GRAM" normalize -q "$2" -o "$3/graph.gram" ;;
+    export) as_export "$2" "$3/graph.gram" ;;
     multiline) "$RELATE_GRAM" normalize -q --format multiline "$2" -o "$3/graph.gram" ;;
     *) echo "run.sh: unknown form $1" >&2; exit 2 ;;
   esac
@@ -70,7 +74,7 @@ form_expected() {
 }
 # canon TEXTFILE: the graph as sorted export lines, with generated relationship identifiers removed.
 canon() {
-  "$RELATE_GRAM" normalize -q "$1" 2>/dev/null | sed -E 's/\[r[0-9]+:/[:/' | sort
+  as_export "$1" "$work/canon.gram" 2>/dev/null && sed -E 's/\[r[0-9]+:/[:/' "$work/canon.gram" | sort
 }
 
 field() { sed -n "s/^$2=//p" "$1/scenario.txt"; }

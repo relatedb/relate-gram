@@ -60,7 +60,7 @@ import type {
 import { floatText, type MapValue, type Value } from "@gram-data/value";
 import { Code, Diagnostic, LineIndex, type Span } from "./diagnostics.ts";
 import { resolveLoadSettings, type ResolvedLoadSettings } from "./settings.ts";
-import { tagFromName, TagFault, validateTag } from "./typed.ts";
+import { knownTags, tagFromName, TagFault, TEXT_TAGS, validateTag } from "./typed.ts";
 
 const BOM = [0xef, 0xbb, 0xbf];
 const ENCODER = new TextEncoder();
@@ -452,7 +452,16 @@ class Profile {
       }
       return lowered({ kind: "decimal", value: f });
     }
-    if (kind === "boolean_literal" || kind === "symbol" || kind === "string_literal") return lowered(value);
+    if (kind === "boolean_literal") return lowered(value);
+    // The value is kept beside the error, so that one fault is reported once.
+    if (kind === "symbol") {
+      this.reject(Code.VALUE_STRING_UNQUOTED, `a string is quoted; write \`"${abbreviate(text)}"\``, span);
+      return lowered(value);
+    }
+    if (kind === "string_literal") {
+      if (text.startsWith("`")) this.reject(Code.VALUE_STRING_BACKTICKED, "a string without a tag is written in double or single quotes", span);
+      return lowered(value);
+    }
     if (kind === "tagged_string") {
       if (value.kind !== "tagged") {
         return reject(Code.CONSTRUCT_UNSUPPORTED, `the value \`${abbreviate(text)}\` (${kind}) is not supported`);
@@ -491,12 +500,13 @@ class Profile {
       }
       return { value: { kind: "tagged", tag, content }, span, items: [] };
     }
-    if (this.settings.tags === "warn") {
+    if (TEXT_TAGS.includes(tag)) {
+      // `check` leaves this one out: only a load has nowhere to keep the tag.
       this.diags.push(
-        Diagnostic.warning(Code.VALUE_TAG_DROPPED, span, `the tag \`${tag}\` was dropped; the content was loaded as a string`),
+        Diagnostic.warning(Code.VALUE_TAG_DROPPED, span, `the tag \`${tag}\` is not kept by the database; the content was loaded as a string`),
       );
     } else {
-      this.reject(Code.VALUE_TAG, `the tag \`${tag}\` is not supported; remove it to load the content as a string`, span);
+      this.reject(Code.VALUE_TAG_UNKNOWN, `\`${abbreviate(tag)}\` is not a known tag; the known tags are: ${knownTags()}`, span);
     }
     return { value: { kind: "string", value: body }, span, items: [] };
   }
@@ -574,7 +584,9 @@ class Profile {
     for (const p of this.byRow.get(0) ?? []) {
       if (p.key !== "kind") continue;
       const v = entries.get("kind");
-      const kind = (p.valueNodeKind === "string_literal" || p.valueNodeKind === "symbol") && v?.kind === "string" ? v.value : null;
+      let kind: string | null = null;
+      if ((p.valueNodeKind === "string_literal" || p.valueNodeKind === "symbol") && v?.kind === "string") kind = v.value;
+      else if (p.valueNodeKind === "tagged_string" && v?.kind === "tagged" && TEXT_TAGS.includes(v.tag)) kind = v.content;
       if (kind !== "property-graph") {
         const shown = kind !== null ? kind : this.src.slice(p.valueSpan);
         this.reject(Code.FILE_KIND, kindMessage(shown), this.span(p.valueSpan));

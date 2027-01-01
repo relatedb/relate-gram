@@ -8,6 +8,8 @@ created: 2026-11-14
 
 # ADR-012: Known Tags Come from gram-value
 
+> Amended 2027-01-01 by ADR-025: `week` and `weekDate`, like every tag outside the list of ADR-025 section 2.3, are errors instead of being dropped.
+
 ## 1. Context
 
 A tagged string such as ``date`2024-01-15` `` names a type for a piece of text. relate-gram loads eight such tags as Relate values and writes them back on export, and for that it carries its own validators: 794 lines in `src/typed/` (with their unit tests) that check the content forms of dates, times, durations, points and UUIDs (calendar rules, leap years, offsets, fractions, SRIDs) with no database, so that `check` can find a bad value.

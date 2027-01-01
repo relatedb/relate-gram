@@ -6,9 +6,9 @@
  */
 
 import type { LoweredWithProvenance, Span as FrameSpan } from "@gram-data/frame";
-import { compareUtf8, toText, type Value } from "@gram-data/value";
+import { compareUtf8, type Value } from "@gram-data/value";
 import { scan, type Scan } from "./comments.ts";
-import { identifier, name } from "./export.ts";
+import { identifier, name, valueToText } from "./export.ts";
 import { hasRecord } from "./profile.ts";
 
 /** One property as written: the key, the text of its value, and whether it is an embedding. */
@@ -174,7 +174,7 @@ export function write(doc: Document): string {
 
 /** A value as a property; throws `NoText` when the value has no text. */
 export function propOf(key: string, value: Value): Prop {
-  const r = toText(value);
+  const r = valueToText(value);
   if (!r.ok) throw new NoText(r.diagnostics.map((d) => d.message).join("; "));
   return { key, text: r.value, embedding: value.kind === "tagged" && value.tag === "embedding", notes: [] };
 }

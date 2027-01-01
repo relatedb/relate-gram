@@ -505,7 +505,7 @@ fn layout_root(dir: &Path, files: u32) {
         dir,
         "root.gram",
         &format!(
-            "{{\n  kind: composite-property-graph,\n  files: {files},\n  partition: sha256,\n}}\n"
+            "{{\n  kind: \"composite-property-graph\",\n  files: {files},\n  partition: \"sha256\",\n}}\n"
         ),
     );
 }
@@ -572,7 +572,10 @@ fn the_property_generator_uses_the_value_and_keeps_the_property() {
     ]);
     assert!(out.status.success(), "{}", text(&out.stderr));
     let got = read(&f);
-    assert!(got.contains("(ann:P") && got.contains("key: ann"), "{got}");
+    assert!(
+        got.contains("(ann:P") && got.contains("key: \"ann\""),
+        "{got}"
+    );
     assert!(got.contains("(bob:P"), "{got}");
 }
 

@@ -70,8 +70,8 @@ from gram_value import (
 
 from . import diagnostics as code
 from .diagnostics import Diagnostic, LineIndex, Span
-from .settings import LoadSettings, TagPolicy
-from .typed import Tag, TagFault
+from .settings import LoadSettings
+from .typed import TEXT_TAGS, Tag, TagFault, known_tags
 
 BOM = b"\xef\xbb\xbf"
 
@@ -468,7 +468,21 @@ class _Profile:
                     )
                 )
             return Lowered(DecimalValue(f), span)
-        if kind in ("boolean_literal", "symbol", "string_literal"):
+        if kind == "boolean_literal":
+            return Lowered(value, span)
+        # The value is kept beside the error, so that one fault is reported once.
+        if kind == "symbol":
+            self.reject(
+                code.VALUE_STRING_UNQUOTED, f'a string is quoted; write `"{_abbreviate(text)}"`', span
+            )
+            return Lowered(value, span)
+        if kind == "string_literal":
+            if text.startswith("`"):
+                self.reject(
+                    code.VALUE_STRING_BACKTICKED,
+                    "a string without a tag is written in double or single quotes",
+                    span,
+                )
             return Lowered(value, span)
         if kind == "tagged_string":
             if not isinstance(value, TaggedValue):
@@ -510,18 +524,19 @@ class _Profile:
                 )
                 return None
             return Lowered(TaggedValue(tag, content), span)
-        if self.settings.tags == TagPolicy.WARN:
+        if tag in TEXT_TAGS:
+            # `check` leaves this one out: only a load has nowhere to keep the tag.
             self.diags.append(
                 Diagnostic.warning(
                     code.VALUE_TAG_DROPPED,
                     span,
-                    f"the tag `{tag}` was dropped; the content was loaded as a string",
+                    f"the tag `{tag}` is not kept by the database; the content was loaded as a string",
                 )
             )
         else:
             self.reject(
-                code.VALUE_TAG,
-                f"the tag `{tag}` is not supported; remove it to load the content as a string",
+                code.VALUE_TAG_UNKNOWN,
+                f"`{_abbreviate(tag)}` is not a known tag; the known tags are: {known_tags()}",
                 span,
             )
         return Lowered(StringValue(body), span)
@@ -611,7 +626,11 @@ class _Profile:
             if p.key != "kind":
                 continue
             v = entries.get("kind")
-            kind = v.value if p.value_node_kind in ("string_literal", "symbol") and isinstance(v, StringValue) else None
+            kind = None
+            if p.value_node_kind in ("string_literal", "symbol") and isinstance(v, StringValue):
+                kind = v.value
+            elif p.value_node_kind == "tagged_string" and isinstance(v, TaggedValue) and v.tag in TEXT_TAGS:
+                kind = v.content
             if kind != "property-graph":
                 shown = kind if kind is not None else self.src.slice(p.value_span)
                 self.reject(code.FILE_KIND, _kind_message(shown), self.span(p.value_span))

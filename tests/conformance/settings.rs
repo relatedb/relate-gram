@@ -2,7 +2,8 @@
 //! absent key means the library's default, an unknown or ill-typed key fails.
 use super::case::Setting;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
-use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings, TagPolicy};
+use relate_gram::normalize::NormalizeOptions;
+use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings};
 use std::collections::BTreeMap;
 
 type Settings = BTreeMap<String, Setting>;
@@ -38,7 +39,6 @@ pub fn load_settings(s: &Settings) -> Result<LoadSettings, String> {
         &[
             "nodeIdProperty",
             "relationshipIdProperty",
-            "tags",
             "maxDiagnostics",
             "fileName",
             "extensions",
@@ -52,17 +52,6 @@ pub fn load_settings(s: &Settings) -> Result<LoadSettings, String> {
         extensions: extensions(s)?,
         ..LoadSettings::default()
     };
-    if let Some(t) = string(s, "tags")? {
-        out.tags = match t.as_str() {
-            "warn" => TagPolicy::Warn,
-            "error" => TagPolicy::Error,
-            other => {
-                return Err(format!(
-                    "setting `tags` is `warn` or `error`, found `{other}`"
-                ))
-            }
-        };
-    }
     match s.get("maxDiagnostics") {
         None => {}
         Some(Setting::Int(i)) if *i >= 0 => out.max_diagnostics = *i as usize,
@@ -120,11 +109,7 @@ pub fn export_settings(s: &Settings) -> Result<ExportSettings, String> {
 }
 
 pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
-    check_keys(
-        s,
-        &["relType", "direction", "octal", "annotate", "format"],
-        "a fix",
-    )?;
+    check_keys(s, &["relType", "direction", "octal", "annotate"], "a fix")?;
     let mut out = FixOptions {
         rel_type: string(s, "relType")?,
         ..FixOptions::default()
@@ -150,16 +135,6 @@ pub fn fix_options(s: &Settings) -> Result<FixOptions, String> {
                 ))
             }
         });
-    }
-    if let Some(f) = string(s, "format")? {
-        out.format = match relate_gram::canonical::TextFormat::from_name(&f) {
-            Some(form) => Some(form),
-            None => {
-                return Err(format!(
-                    "setting `format` is `multiline` or `lines`, found `{f}`"
-                ))
-            }
-        };
     }
     match s.get("annotate") {
         None => {}
@@ -232,4 +207,39 @@ pub fn compose_settings(s: &Settings, kind: super::case::Kind) -> Result<u32, St
             "setting `files` must be a power of two, found {other:?}"
         )),
     }
+}
+
+/// The settings of a `normalize` case: `format`, `stripComments` and `extensions`.
+pub fn normalize_options(s: &Settings) -> Result<NormalizeOptions, String> {
+    check_keys(
+        s,
+        &["format", "stripComments", "extensions"],
+        "a normalize case",
+    )?;
+    let format = match string(s, "format")? {
+        None => None,
+        Some(f) => Some(
+            relate_gram::canonical::TextFormat::from_name(&f).ok_or_else(|| {
+                format!("setting `format` is `multiline` or `lines`, found `{f}`")
+            })?,
+        ),
+    };
+    let strip_comments = match s.get("stripComments") {
+        None => false,
+        Some(Setting::Bool(b)) => *b,
+        Some(other) => {
+            return Err(format!(
+                "setting `stripComments` must be a boolean, found {other:?}"
+            ))
+        }
+    };
+    Ok(NormalizeOptions {
+        format,
+        strip_comments,
+        join: false,
+        load: LoadSettings {
+            extensions: extensions(s)?,
+            ..LoadSettings::default()
+        },
+    })
 }

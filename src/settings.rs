@@ -2,16 +2,6 @@
 
 use crate::diagnostics::{code, Diagnostic};
 
-/// What a load does with a tag on a tagged string (ADR-006 section 2.3).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum TagPolicy {
-    /// Drop the tag and report it as a warning.
-    #[default]
-    Warn,
-    /// Report every tagged string as an error.
-    Error,
-}
-
 /// The extensions a caller turns on (ADR-019 section 2.1). The set is empty by default, and an
 /// empty set leaves every behavior of the strict loader unchanged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -56,7 +46,6 @@ pub struct LoadSettings {
     pub node_id_property: Option<String>,
     /// Property whose value is a relationship's identity.
     pub relationship_id_property: Option<String>,
-    pub tags: TagPolicy,
     /// Cap on the errors and positions a report lists (ADR-007 section 2.2).
     pub max_diagnostics: usize,
     /// The file's name, used only to check its kind (ADR-003 section 2.1).
@@ -70,7 +59,6 @@ impl Default for LoadSettings {
         LoadSettings {
             node_id_property: None,
             relationship_id_property: None,
-            tags: TagPolicy::Warn,
             max_diagnostics: 100,
             file_name: None,
             extensions: Extensions::default(),
@@ -107,7 +95,6 @@ mod tests {
         let s = LoadSettings::default();
         assert_eq!(s.node_id_property, None);
         assert_eq!(s.relationship_id_property, None);
-        assert_eq!(s.tags, TagPolicy::Warn);
         assert_eq!(s.max_diagnostics, 100);
         assert_eq!(s.file_name, None);
         assert!(!s.extensions.annotations());

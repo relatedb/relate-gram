@@ -1,6 +1,6 @@
 // The package under test: the interface of `src/index.ts`, reached once per process.
 //
-// The runner calls exactly `init()` and then check, load, export and normalize, and the classes
+// The runner calls exactly `init()` and then check, load and export, and the classes
 // LoadFailure and ExportFailure.
 import { init, type RelateGram } from "../../src/index.ts";
 

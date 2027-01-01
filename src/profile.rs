@@ -7,7 +7,7 @@
 //! at the positions the collection fixes, and lists the nodes and relationships the loader writes.
 
 use crate::diagnostics::{code, Diagnostic, LineIndex, Span};
-use crate::settings::{LoadSettings, TagPolicy};
+use crate::settings::LoadSettings;
 use crate::typed::Tag;
 use gram_frame::{
     classify, ArrowFamily, Code as FrameCode, Direction, Frame, GraphClass, Handle, ItemProvenance,
@@ -586,7 +586,24 @@ impl Profile<'_> {
                     GramValue::decimal(f).ok().map(|v| Lowered::scalar(v, span))
                 }
             }
-            "boolean_literal" | "symbol" | "string_literal" => {
+            "boolean_literal" => Some(Lowered::scalar(value.clone(), span)),
+            // The value is kept beside the error, so that one fault is reported once.
+            "symbol" => {
+                self.diags.push(Diagnostic::error(
+                    code::VALUE_STRING_UNQUOTED,
+                    span,
+                    format!("a string is quoted; write `\"{}\"`", abbreviate(&text)),
+                ));
+                Some(Lowered::scalar(value.clone(), span))
+            }
+            "string_literal" => {
+                if text.starts_with('`') {
+                    self.diags.push(Diagnostic::error(
+                        code::VALUE_STRING_BACKTICKED,
+                        span,
+                        "a string without a tag is written in double or single quotes",
+                    ));
+                }
                 Some(Lowered::scalar(value.clone(), span))
             }
             "tagged_string" => {
@@ -612,19 +629,24 @@ impl Profile<'_> {
                         ),
                     };
                 }
-                let diag = match self.settings.tags {
-                    TagPolicy::Warn => Diagnostic::warning(
+                self.diags.push(if crate::typed::TEXT_TAGS.contains(&tag.as_str()) {
+                    // `check` leaves this one out: only a load has nowhere to keep the tag.
+                    Diagnostic::warning(
                         code::VALUE_TAG_DROPPED,
                         span,
-                        format!("the tag `{tag}` was dropped; the content was loaded as a string"),
-                    ),
-                    TagPolicy::Error => Diagnostic::error(
-                        code::VALUE_TAG,
+                        format!("the tag `{tag}` is not kept by the database; the content was loaded as a string"),
+                    )
+                } else {
+                    Diagnostic::error(
+                        code::VALUE_TAG_UNKNOWN,
                         span,
-                        format!("the tag `{tag}` is not supported; remove it to load the content as a string"),
-                    ),
-                };
-                self.diags.push(diag);
+                        format!(
+                            "`{}` is not a known tag; the known tags are: {}",
+                            abbreviate(&tag),
+                            crate::typed::known_tags()
+                        ),
+                    )
+                });
                 Some(Lowered::scalar(GramValue::string(body), span))
             }
             "range" => reject(
@@ -783,6 +805,11 @@ impl Profile<'_> {
             }
             let kind = match (p.value_node_kind.as_str(), row.props.get("kind")) {
                 ("string_literal" | "symbol", Some(GramValue::String(s))) => Some(s.clone()),
+                ("tagged_string", Some(GramValue::Tagged(t)))
+                    if crate::typed::TEXT_TAGS.contains(&t.tag()) =>
+                {
+                    Some(t.content().to_string())
+                }
                 _ => None,
             };
             if kind.as_deref() != Some(SUPPORTED_KIND) {

@@ -4,8 +4,7 @@ integer                 42                                                  INTE
 hexadecimal integer     0x1F                                                INTEGER                 31
 float                   1.0                                                 FLOAT                   1.0
 float, long             0.30000000000000004                                 FLOAT                   0.30000000000000004
-string                  "Ada"                                               STRING                  Ada
-bare word (a string)    Ada                                                 STRING                  Ada
+string                  "Ada"                                               STRING                  "Ada"
 boolean                 true                                                BOOLEAN                 true
 array of integers       [1, 2, 3]                                           LIST<INTEGER NOT NULL>  [1, 2, 3]
 empty array             []                                                  LIST<NOTHING>           []
@@ -14,9 +13,15 @@ datetime                datetime`2024-01-15T10:30:00+01:00[Europe/Paris]`   ZONE
 duration                duration`P1Y2M3DT4H`                                DURATION                duration`P1Y2M3DT4H`
 point                   point`SRID=4326;4.9 52.4`                           POINT                   point`SRID=4326;4.9 52.4`
 uuid                    uuid`123e4567-e89b-12d3-a456-426614174000`          UUID                    uuid`123e4567-e89b-12d3-a456-426614174000`
-unknown tag (dropped)   md`# hello`                                         STRING                  "# hello"  (value.tag-dropped)
+text tag (not stored)   md`# hello`                                         STRING                  "# hello"  (value.tag-dropped)
 
 == Rejected values: gram has them, Cypher does not
+bare word: Ada
+    value.string-unquoted: a string is quoted; write `"Ada"`
+backticked string: `Ada`
+    value.string-backticked: a string without a tag is written in double or single quotes
+unknown tag: Date`2024-01-15`
+    value.tag-unknown: `Date` is not a known tag; the known tags are: date, time, localtime, datetime, localdatetime, duration, point, uuid, embedding, md, html, css, svg, json, yaml, sql, cypher, gram
 integer beyond 64 bits: 9223372036854775808
     value.integer-range: the integer `9223372036854775808` does not fit in 64 bits
 exponent notation: 1e3

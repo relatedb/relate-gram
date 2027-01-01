@@ -20,6 +20,16 @@ from gram_value import tags as gv_tags
 MAX_VECTOR_DIMENSION = 4096
 
 
+#: The tags that name the language of a string (ADR-025 section 2.3). The value is a string and
+#: its content is not validated.
+TEXT_TAGS = ("md", "html", "css", "svg", "json", "yaml", "sql", "cypher", "gram")
+
+
+def known_tags() -> str:
+    """Every tag a data value may carry, for a message."""
+    return ", ".join([t.value for t in Tag] + list(TEXT_TAGS))
+
+
 class TagFault(Exception):
     """The content of a recognized tag is not valid; the message says what is wrong."""
 

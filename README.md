@@ -26,6 +26,7 @@ target/release/relate-gram load people.gram --db ./people    # load it into a Re
 relate query --database ./people "MATCH (n) RETURN n"        # query it with Relate
 target/release/relate-gram export --db ./people              # write it back out
 target/release/relate-gram fix people.gram --rel-type KNOWS  # correct what can be corrected, into people.fixed.gram
+target/release/relate-gram normalize people.gram             # quote loose strings; leave the rest as written
 ```
 
 Runnable [demos](demos/) show the workflows gram is for (a graph as source data in Python and Node, review in git, a CI gate), and the [five-minute quickstart](docs/quickstart.md) walks through this, and
@@ -60,7 +61,7 @@ Try it: `cargo run --example load_and_query -- tests/fixtures/valid/people.gram`
   Identifiers in the file resolve references within it and are stored on each element as the
   reserved property `@id`; loading an edited file into the same database matches elements by
   `@id` and updates them instead of creating them again. `LoadSettings` can name a property to use
-  as identity instead, choose whether a tag on a tagged string is a warning or an error, cap the
+  as identity instead, cap the
   errors listed, and give the file name for the file-kind check.
 - **Export** (`relate_gram::export`): nodes, a blank line, relationships, in a deterministic order, so
   two exports of one database are identical. `ExportSettings` selects how element identifiers are
@@ -74,7 +75,9 @@ Try it: `cargo run --example load_and_query -- tests/fixtures/valid/people.gram`
 
 Nodes with labels and properties; relationships with exactly one type and a direction (`-[:T]->` or
 `<-[:T]-`); paths; the top-level record (checked, not stored). Property values are strings,
-integers, decimals, booleans and arrays of one of these. Comments are ignored when loading. Annotations, subject
+integers, decimals, booleans and arrays of one of these. A string is written in double or single quotes, or
+with a known tag (``date`2024-01-15` ``, ``md`# Title` ``); bare words and untagged backticks are errors that
+`normalize` and `fix` correct. Comments are ignored when loading. Annotations, subject
 patterns, ranges, measurements, nested maps, mixed arrays, octal literals, untyped, undirected and
 bidirectional relationships are errors.
 
@@ -89,7 +92,7 @@ durations, points and UUIDs) and float vectors (`embedding`).
   have a reload update them.
 - The strict subset rejects ranges, measurements, nested maps, annotations, subject patterns, and
   untyped, undirected and bidirectional relationships. `relate-gram fix` corrects the mechanical ones.
-- A tag on a string gives a typed value only for the nine names in [what is supported](docs/supported-gram.md#typed-values) (`date`, `time`, `localtime`, `datetime`, `localdatetime`, `duration`, `point`, `uuid`, `embedding`); any other tag is dropped and reported.
+- A tag on a string is one of nine value tags, which give [typed values](docs/supported-gram.md#typed-values), or a [text tag](docs/supported-gram.md#tags) such as `md`, which a database does not keep. Any other tag is an error.
 - A UUID loses its type when a persisted database is reopened: it comes back as a string. `relate-gram` builds Relate without its default `parquet` snapshot codec, and without it Relate stores a UUID as a string on disk (every other typed value survives). In memory, and with a Relate built with its default features, it is a UUID.
 - Vectors cannot be written in gram: exporting a database that holds one fails and names it.
 - Named graphs and graph metadata are planned (see `design/rfc/RFC-003-named-graphs-and-reloading.md`).

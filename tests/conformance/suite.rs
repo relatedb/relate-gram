@@ -5,10 +5,10 @@
 use super::capabilities::{applicable, apply_declared, operations, probe};
 use super::case::{read_case, Case, Kind};
 use super::results::{decide, known_failures, results_text, Status};
-use super::{collection, compose, export, fix, identify, load, reject};
+use super::{collection, compose, export, fix, identify, load, normalize, reject};
 use std::path::PathBuf;
 
-const KINDS: [Kind; 8] = [
+const KINDS: [Kind; 9] = [
     Kind::Reject,
     Kind::Load,
     Kind::Export,
@@ -17,6 +17,7 @@ const KINDS: [Kind; 8] = [
     Kind::Sum,
     Kind::Merge,
     Kind::Part,
+    Kind::Normalize,
 ];
 
 fn run_case(case: &Case) -> Result<(), String> {
@@ -27,6 +28,7 @@ fn run_case(case: &Case) -> Result<(), String> {
         Kind::Fix => fix::run_fix(case),
         Kind::Identify => identify::run_identify(case),
         Kind::Sum | Kind::Merge | Kind::Part => compose::run_compose(case),
+        Kind::Normalize => normalize::run_normalize(case),
     }
 }
 

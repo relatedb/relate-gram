@@ -1,0 +1,2 @@
+// relate-gram: error[value.tag-unknown]: `note` is not a known tag; the known tags are: date, time, localtime, datetime, localdatetime, duration, point, uuid, embedding, md, html, css, svg, json, yaml, sql, cypher, gram
+(a {s: note`x`, c: "y"})

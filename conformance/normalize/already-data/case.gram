@@ -1,0 +1,2 @@
+/** A data file is returned byte for byte (ADR-025 section 2.4). */
+{requires: []}

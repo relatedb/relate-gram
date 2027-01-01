@@ -35,8 +35,10 @@ Every error and warning has a stable `code` (listed here), a severity, a source 
 | `value.integer-range` | error | an integer outside 64 bits | ADR-006 §2.1 |
 | `value.decimal` | error | a decimal that is not finite or rounds to zero | ADR-006 §2.1 |
 | `value.array-mixed` | error | an array of mixed kinds, including a recognized tag mixed with plain strings or with another recognized tag; the span is the first element that differs | ADR-006 §2.2, ADR-011 §2.4 |
-| `value.tag-dropped` | warning | an unrecognized tag dropped under `TagPolicy::Warn`; one per tagged string | ADR-006 §2.3 |
-| `value.tag` | error | a tagged string with an unrecognized tag under `TagPolicy::Error` | ADR-006 §2.3 |
+| `value.tag-dropped` | warning | a text tag (`md`, `html`, ...) that the database cannot keep; one per tagged string; reported by `load` | ADR-025 §2.3 |
+| `value.tag-unknown` | error | a tag that is neither a value tag nor a text tag; the message lists the known tags | ADR-025 §2.3 |
+| `value.string-unquoted` | error | a bare word used as a value | ADR-025 §2.2 |
+| `value.string-backticked` | error | a backticked or fenced string without a tag used as a value | ADR-025 §2.2 |
 | `value.tag-content` | error | the content of a recognized tag (`date`, `time`, `localtime`, `datetime`, `localdatetime`, `duration`, `point`, `uuid`) breaks its form or a range, or the database rejects it when the load builds the value; the span is the tagged string, and the message names the tag and the fault | ADR-011 §2.2, §2.3 |
 | `key.duplicate` | error | a repeated key; `related` holds the first | ADR-006 §2.4 |
 | `key.empty` | error | an empty key | ADR-006 §2.4 |

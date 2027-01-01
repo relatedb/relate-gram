@@ -8,8 +8,9 @@ Where it stops being easy, and what `check` does about it:
 
 - **Quoting.** A comma or a quote inside a field breaks the line-splitting and the string quoting; `check` points at the
   broken line, but a real CSV reader is needed to convert it.
-- **Types.** Every cell is text. `born: unknown` is written as a bare word, which is a *string*, so a bad number
-  becomes a string silently; the converter has to know which columns are numbers, dates or strings.
+- **Types.** Every cell is text. `born: unknown` is written as a bare word, which is neither a number nor a string,
+  so `check` stops there; the converter has to know which columns are numbers, dates or strings, and quote the
+  strings.
 - **Identity.** The ids of two tables can collide (`1` as a person and `1` as a project), so the demo prefixes them
   (`p1`, `j10`); a converter should do that from a mapping, not by hand.
 

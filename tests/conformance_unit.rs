@@ -14,7 +14,7 @@ use conformance::settings;
 fn a_case_reads_its_requirements_settings_transaction_and_expectations() {
     let text = r#"
 /** A relationship without a type. */
-{requires: ["vectors"], settings: {tags: "error", maxDiagnostics: 5}, transaction: true}
+{requires: ["vectors"], settings: {fileName: "a.gram", maxDiagnostics: 5}, transaction: true}
 (:Error {code: "rel.no-type", line: 2, column: 4, offset: 31})
 (:Warning {code: "load.anonymous"})
 (:Counts {nodesCreated: 2, total: 7})
@@ -132,15 +132,13 @@ fn scratch(name: &str) -> std::path::PathBuf {
 
 #[test]
 fn load_settings_map_from_lower_camel_case_and_default_when_absent() {
-    use relate_gram::settings::TagPolicy;
     let c = parse_case(
         Kind::Load,
         "x",
-        "{requires: [], settings: {tags: \"error\", maxDiagnostics: 5, nodeIdProperty: \"id\", fileName: \"a.gram\"}}\n",
+        "{requires: [], settings: {maxDiagnostics: 5, nodeIdProperty: \"id\", fileName: \"a.gram\"}}\n",
     )
     .unwrap();
     let s = settings::load_settings(&c.settings).unwrap();
-    assert_eq!(s.tags, TagPolicy::Error);
     assert_eq!(s.max_diagnostics, 5);
     assert_eq!(s.node_id_property.as_deref(), Some("id"));
     assert_eq!(s.file_name.as_deref(), Some("a.gram"));
@@ -829,7 +827,7 @@ mod export_runner {
     use super::conformance::load::run_load_export;
 
     const START: &str = "CREATE (a:Person {name: 'Ada'})-[:KNOWS]->(b:Person);\n";
-    const TEXT: &[u8] = b"(n0:Person {name: Ada})\n(n1:Person)\n\n(n0)-[r0:KNOWS]->(n1)\n";
+    const TEXT: &[u8] = b"(n0:Person {name: \"Ada\"})\n(n1:Person)\n\n(n0)-[r0:KNOWS]->(n1)\n";
 
     fn export(body: &str) -> Case {
         parse_case(Kind::Export, "t", body).unwrap()
@@ -890,7 +888,7 @@ mod export_runner {
         // the exporter writes the stored identifiers
         let text = b"(a:Person {`@id`: a})\n";
         let _ = text;
-        let exported = b"(a:Person {name: Ada})\n(b:Person)\n\n(a)-[r:KNOWS]->(b)\n";
+        let exported = b"(a:Person {name: \"Ada\"})\n(b:Person)\n\n(a)-[r:KNOWS]->(b)\n";
         run_load_export(&c, input, "", expected, Some(exported)).unwrap();
         let e = run_load_export(&c, input, "", expected, Some(b"(a)\n")).unwrap_err();
         assert!(e.contains("byte"), "{e}");
@@ -951,12 +949,6 @@ mod fix_runner {
         let c = fix("{requires: [], settings: {annotate: true}}\n(:Remaining {code: \"value.range\", line: 2, column: 7, offset: 0})\n");
         let e = run_fix_text(&c, b"(c {r: 1..2})\n", b"(c {r: 1..2})\n").unwrap_err();
         assert!(e.contains("byte"), "{e}");
-    }
-
-    #[test]
-    fn a_tag_policy_setting_reaches_the_loader() {
-        let c = fix("{requires: [], settings: {tags: \"error\"}}\n(:Applied {code: \"value.tag\", count: 1})\n");
-        run_fix_text(&c, b"(a {s: md`x`})", b"(a {s: `x`})").unwrap();
     }
 }
 

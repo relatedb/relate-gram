@@ -8,6 +8,8 @@ created: 2026-12-29
 
 # ADR-024: Composition and Division: sum, merge and part
 
+> Amended 2027-01-01 by ADR-025: a text tag does not make a value different (``md`x` `` equals `"x"`), so two graphs can be equal while their multiline text differs in a tag; the merged value keeps the tag (ADR-025, section 2.3).
+
 ## 1. Context
 
 A graph kept as gram text often has to be put together from several files, or cut into several. A file is a sequence of elements, optionally opened by a **header record** that describes the graph as a whole. A node or relationship is *defined* where it is written with its labels and properties, and *referred to* elsewhere by its identifier alone. An element written without an identifier is **anonymous**. The **multiline form** is a graph written in identifier order with each property on its own line (ADR-021), and a **layout directory** is a graph written as a root file and several partition files.

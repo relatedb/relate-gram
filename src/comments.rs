@@ -263,6 +263,58 @@ pub(crate) fn tail_start(text: &str) -> usize {
         .map_or(text.len(), |c| c.start)
 }
 
+/// `source` without its comments (ADR-025 section 2.4): a line that held only comments goes with
+/// them, as do the blanks before a comment that follows something.
+pub(crate) fn strip(source: &[u8]) -> Vec<u8> {
+    let Ok(text) = std::str::from_utf8(source) else {
+        return source.to_vec();
+    };
+    let comments = gram_frame::lower(text).provenance.comment_spans().to_vec();
+    if comments.is_empty() {
+        return source.to_vec();
+    }
+    let code = masked(text, &comments);
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    let mut i = 0;
+    while at < text.len() {
+        // A run of lines that no comment crosses out of: one line, or the lines of a block.
+        let mut end = text[at..].find('\n').map_or(text.len(), |n| at + n + 1);
+        let first = i;
+        while i < comments.len() && comments[i].start < end {
+            if comments[i].end > end {
+                let from = comments[i].end;
+                end = text[from..].find('\n').map_or(text.len(), |n| from + n + 1);
+            }
+            i += 1;
+        }
+        let here = &comments[first..i];
+        if here.is_empty() {
+            out.push_str(&text[at..end]);
+        } else if !code[at..end].trim_ascii().is_empty() {
+            let mut from = at;
+            for c in here {
+                let before = &text[from..c.start];
+                let kept = before.trim_end_matches([' ', '\t']);
+                out.push_str(kept);
+                from = c.end.min(end);
+                let rest = text[from..end].trim_start_matches([' ', '\t']);
+                // What is on both sides of a comment stays apart.
+                if !rest.is_empty() && !rest.starts_with(['\n', '\r']) && !kept.is_empty() {
+                    out.push_str(if before.len() == kept.len() {
+                        " "
+                    } else {
+                        &before[kept.len()..]
+                    });
+                }
+            }
+            out.push_str(text[from..end].trim_start_matches([' ', '\t']));
+        }
+        at = end;
+    }
+    out.into_bytes()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

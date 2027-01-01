@@ -47,4 +47,5 @@ def test_load_case_checks_clean(case: Path):
         for d in report.diagnostics
         if d.span is not None
     }
-    assert got == _warnings(text)
+    # Only a load cannot keep a text tag (ADR-025 section 2.3).
+    assert got == {w for w in _warnings(text) if w[0] != "value.tag-dropped"}

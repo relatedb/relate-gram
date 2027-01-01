@@ -24,16 +24,11 @@ function put<T extends object, K extends keyof T>(o: T, k: K, v: T[K] | undefine
 }
 
 export function loadSettings(s: CaseSettings): LoadSettings {
-  checkKeys(s, ["nodeIdProperty", "relationshipIdProperty", "tags", "maxDiagnostics", "fileName"], "a load");
+  checkKeys(s, ["nodeIdProperty", "relationshipIdProperty", "maxDiagnostics", "fileName"], "a load");
   const out: LoadSettings = {};
   put(out, "nodeIdProperty", str(s, "nodeIdProperty"));
   put(out, "relationshipIdProperty", str(s, "relationshipIdProperty"));
   put(out, "fileName", str(s, "fileName"));
-  const t = str(s, "tags");
-  if (t !== undefined) {
-    if (t !== "warn" && t !== "error") throw new CaseFileError(`setting \`tags\` is \`warn\` or \`error\`, found \`${t}\``);
-    out.tags = t;
-  }
   if ("maxDiagnostics" in s) {
     const v = s.maxDiagnostics;
     if (typeof v !== "number" || !Number.isInteger(v) || v < 0) {

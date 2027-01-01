@@ -29,6 +29,14 @@ export function tagFromName(name: string): Tag | null {
   return (TAGS as readonly string[]).includes(name) ? (name as Tag) : null;
 }
 
+/** The tags that name the language of a string (ADR-025 section 2.3): the value is a string, not validated. */
+export const TEXT_TAGS: readonly string[] = ["md", "html", "css", "svg", "json", "yaml", "sql", "cypher", "gram"];
+
+/** Every tag a data value may carry, for a message. */
+export function knownTags(): string {
+  return [...TAGS, ...TEXT_TAGS].join(", ");
+}
+
 /** Check `text` against the tag's form; return the normal content or throw `TagFault`. */
 export function validateTag(tag: Tag, text: string): string {
   const result = interpretTag(tag, text);

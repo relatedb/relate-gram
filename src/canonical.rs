@@ -376,12 +376,7 @@ pub(crate) fn write(doc: &Document, form: OutputForm) -> String {
 // ---- the file side ----------------------------------------------------------------------------
 
 pub(crate) fn prop_of(key: &str, v: &Value) -> Result<Prop, String> {
-    let text = v.to_text().map_err(|ds| {
-        ds.into_iter()
-            .map(|d| d.message)
-            .collect::<Vec<_>>()
-            .join("; ")
-    })?;
+    let text = names::value_text(v)?;
     let embedding = matches!(v, Value::Tagged(t) if t.tag() == "embedding");
     Ok(Prop {
         key: key.to_string(),
@@ -788,33 +783,9 @@ fn drift_from(source: &[u8], text: &str, expected: &str, format: TextFormat) -> 
         code::FORMAT_DRIFT,
         span,
         format!(
-            "the file is not in the {} format; line {line} should be {shown}",
+            "the file is not in the {} format; line {line} should be {shown} (`normalize --format {}` writes it)",
+            format.name(),
             format.name()
         ),
     ))
-}
-
-/// The canonical text or the stream of `source` from its own parse, or the diagnostics that say
-/// why there is none: a file with a syntax error reports it, and any other reason is
-/// `construct.unsupported`.
-pub fn normalize(source: &[u8], form: OutputForm) -> Result<String, Vec<Diagnostic>> {
-    let text = match std::str::from_utf8(source) {
-        Ok(t) => t,
-        Err(_) => return Err(crate::check(source, &Default::default()).diagnostics),
-    };
-    text_of(text, form).map_err(|reason| {
-        let errors: Vec<Diagnostic> = crate::check(source, &Default::default())
-            .diagnostics
-            .into_iter()
-            .filter(Diagnostic::is_error)
-            .collect();
-        if errors.is_empty() {
-            vec![Diagnostic::error_without_span(
-                code::CONSTRUCT_UNSUPPORTED,
-                reason,
-            )]
-        } else {
-            errors
-        }
-    })
 }

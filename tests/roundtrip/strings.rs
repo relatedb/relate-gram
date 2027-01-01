@@ -1,5 +1,5 @@
 //! String values are written as gram-value's canonical text and read back equal
-//! (ADR-013 sections 2.5 and 2.6), including text that begins with a slash.
+//! (ADR-013 section 2.6, ADR-025 section 2.2), including text that begins with a slash.
 use super::common::*;
 use relate::Value;
 use std::sync::Arc;
@@ -25,15 +25,15 @@ fn round_trip(text: &str, want_text: &str) -> Value {
 }
 
 #[test]
-fn symbols_are_bare_and_other_strings_are_quoted() {
+fn every_string_is_quoted() {
     for (text, want) in [
-        ("active", "active"),
-        ("a-b", "a-b"),
-        ("foo.bar", "foo.bar"),
-        ("e5", "e5"),
-        ("a-1.5", "a-1.5"),
-        ("x1", "x1"),
-        ("_", "_"),
+        ("active", "\"active\""),
+        ("a-b", "\"a-b\""),
+        ("foo.bar", "\"foo.bar\""),
+        ("e5", "\"e5\""),
+        ("a-1.5", "\"a-1.5\""),
+        ("x1", "\"x1\""),
+        ("_", "\"_\""),
         ("Ada Lovelace", "\"Ada Lovelace\""),
         ("true", "\"true\""),
         ("false", "\"false\""),

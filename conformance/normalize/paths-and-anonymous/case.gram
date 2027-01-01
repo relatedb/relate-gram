@@ -1,0 +1,2 @@
+/** Paths and anonymous elements stay as written (ADR-025 section 2.4). */
+{requires: []}

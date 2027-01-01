@@ -24,3 +24,4 @@
 (:Capability {name: "sum", how: "declared"})
 (:Capability {name: "merge", how: "declared"})
 (:Capability {name: "part", how: "declared"})
+(:Capability {name: "normalize", how: "declared"})

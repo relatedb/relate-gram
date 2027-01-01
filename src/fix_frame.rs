@@ -1,11 +1,12 @@
 //! What the fixer reads of a gram file: gram-frame provenance (ADR-016 section 2.3).
 //!
-//! The input is lowered once; the fixer asks for the arrow around a diagnostic, the tag of a tagged
-//! string, the elements of an array, and the span of every multi-line string. Spans count a leading
-//! byte order mark, as a diagnostic's do. A file with a syntax error is not returned: nothing is
-//! fixed in a malformed file.
+//! The input is lowered once; the fixer asks for the arrow around a diagnostic, the strings to
+//! respell, the elements of an array, and the span of every multi-line string. Spans count a
+//! leading byte order mark, as a diagnostic's do. A file with a syntax error is not returned:
+//! nothing is fixed in a malformed file.
 
 use crate::diagnostics::Span;
+use crate::normalize::Literal;
 use gram_frame::{lower, Arrow, Code, ItemProvenance, Lowering, RowProvenance};
 use std::cell::OnceCell;
 use std::ops::Range;
@@ -17,7 +18,7 @@ pub(crate) struct Reading {
     /// The arrow token of each relationship row, by start: arrows do not overlap.
     arrows: Vec<(Range<usize>, usize)>,
     /// The tag of each tagged string, found on the first need, by the start of its string.
-    tags: OnceCell<Vec<(Range<usize>, Range<usize>)>>,
+    literals: OnceCell<Vec<Literal>>,
     /// Each array value (of a property or of a map entry), found on the first need.
     arrays: OnceCell<Vec<(Range<usize>, ArrayAt)>>,
 }
@@ -52,7 +53,7 @@ pub(crate) fn parse(input: &[u8]) -> Option<Reading> {
         text,
         low,
         arrows,
-        tags: OnceCell::new(),
+        literals: OnceCell::new(),
         arrays: OnceCell::new(),
     })
 }
@@ -85,35 +86,10 @@ impl Reading {
         Some((row, row.arrow.as_ref()?))
     }
 
-    /// The span of the tag of the tagged string around a diagnostic's span.
-    pub(crate) fn tag_at(&self, span: &Span) -> Option<Range<usize>> {
-        let tags = self.tags.get_or_init(|| {
-            let mut found: Vec<(Range<usize>, Range<usize>)> = Vec::new();
-            let mut items = |items: &[ItemProvenance]| {
-                for it in items.iter().filter(|it| it.node_kind == "tagged_string") {
-                    if let Some(tag) = &it.tag_span {
-                        found.push((it.span.clone(), tag.clone()));
-                    }
-                }
-            };
-            let mut valued: Vec<(Range<usize>, Range<usize>)> = Vec::new();
-            for p in self.low.provenance.props() {
-                if let Some(tag) = &p.tag_span {
-                    valued.push((p.value_span.clone(), tag.clone()));
-                }
-                items(&p.array_items);
-                for e in &p.map_entries {
-                    if let Some(tag) = &e.tag_span {
-                        valued.push((e.value_span.clone(), tag.clone()));
-                    }
-                    items(&e.array_items);
-                }
-            }
-            found.extend(valued);
-            found.sort_by_key(|(r, _)| r.start);
-            found
-        });
-        find(tags, span).cloned()
+    /// The string literals the data profile does not accept, with their quoted spellings.
+    pub(crate) fn literals(&self) -> &[Literal] {
+        self.literals
+            .get_or_init(|| crate::normalize::literals(&self.text, &self.low))
     }
 
     /// The scalar elements of the array around a diagnostic's span.

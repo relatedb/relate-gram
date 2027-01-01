@@ -1,7 +1,7 @@
 """What the fixer reads of a gram file: gram-frame provenance (ports src/fix_frame.rs; ADR-016 section 2.3).
 
-The input is lowered once; the fixer asks for the arrow around a diagnostic, the tag of a tagged
-string, the elements of an array, and the span of every multi-line string. Spans are byte offsets
+The input is lowered once; the fixer asks for the arrow around a diagnostic, the strings to
+respell, the elements of an array, and the span of every multi-line string. Spans are byte offsets
 and count a leading byte order mark, as a diagnostic's do. A file with a syntax error is not
 returned: nothing is fixed in a malformed file.
 """
@@ -11,8 +11,10 @@ from __future__ import annotations
 import bisect
 
 import gram_frame
+from gram_value import StringValue
 
 from .diagnostics import Span
+from .export import string_literal
 
 Range = "tuple[int, int]"
 
@@ -29,7 +31,7 @@ class Reading:
             key=lambda x: x[0][0],
         )
         self._arrows = _Sorted(arrows)
-        self._tags: _Sorted | None = None
+        self._literals: list | None = None
         self._arrays: _Sorted | None = None
 
     def source(self) -> bytes:
@@ -48,29 +50,11 @@ class Reading:
         row = self._prov.rows[i]
         return (row, row.arrow) if row.arrow is not None else None
 
-    def tag_at(self, span: Span) -> "tuple[int, int] | None":
-        """The span of the tag of the tagged string around a diagnostic's span."""
-        if self._tags is None:
-            found: list = []
-            valued: list = []
-
-            def items(its) -> None:
-                for it in its:
-                    if it.node_kind == "tagged_string" and it.tag_span is not None:
-                        found.append((tuple(it.span), tuple(it.tag_span)))
-
-            for p in self._prov.props:
-                if p.tag_span is not None:
-                    valued.append((tuple(p.value_span), tuple(p.tag_span)))
-                items(p.array_items)
-                for e in p.map_entries:
-                    if e.tag_span is not None:
-                        valued.append((tuple(e.value_span), tuple(e.tag_span)))
-                    items(e.array_items)
-            found.extend(valued)
-            found.sort(key=lambda x: x[0][0])
-            self._tags = _Sorted(found)
-        return self._tags.find(span)
+    def literals(self) -> list:
+        """The string literals the data profile does not accept, with their quoted spellings."""
+        if self._literals is None:
+            self._literals = literals(self._data, self._prov)
+        return self._literals
 
     def array_at(self, span: Span):
         """The scalar elements of the array around a diagnostic's span."""
@@ -113,3 +97,38 @@ def parse(data: "bytes | str") -> Reading | None:
     if any(d.code in ("syntax-error", "missing-token") for d in diagnostics):
         return None
     return Reading(raw, provenance)
+
+
+def literals(data: bytes, provenance) -> "list[tuple[tuple[int, int], str]]":
+    """Every literal of `data` that is a string the data profile does not accept, with its quoted
+    spelling, in source order."""
+    found: dict = {}
+
+    def add(kind: str, span) -> None:
+        start, end = span
+        written = data[start:end].decode("utf-8", "replace")
+        content = None
+        if kind == "symbol":
+            content = written
+        elif kind == "string_literal" and written.startswith("`"):
+            content = _content_of(written)
+        if content is not None:
+            found.setdefault(start, ((start, end), string_literal(content)))
+
+    for p in provenance.props:
+        if p.value_node_kind == "array":
+            for item in p.array_items:
+                add(item.node_kind, item.span)
+        else:
+            add(p.value_node_kind, p.value_span)
+    return [found[start] for start in sorted(found)]
+
+
+def _content_of(literal: str) -> "str | None":
+    """The string a literal stands for, as the reader reads it."""
+    rows, _ = gram_frame.lower(f"(x {{v: {literal}}})")
+    for row in rows:
+        v = dict(row[2].entries).get("v")
+        if isinstance(v, StringValue):
+            return v.value
+    return None

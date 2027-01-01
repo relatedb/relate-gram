@@ -14,10 +14,11 @@ pub enum Kind {
     Sum,
     Merge,
     Part,
+    Normalize,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 8] = [
+    pub const ALL: [Kind; 9] = [
         Kind::Reject,
         Kind::Load,
         Kind::Export,
@@ -26,6 +27,7 @@ impl Kind {
         Kind::Sum,
         Kind::Merge,
         Kind::Part,
+        Kind::Normalize,
     ];
 
     pub fn dir(self) -> &'static str {
@@ -38,6 +40,7 @@ impl Kind {
             Kind::Sum => "sum",
             Kind::Merge => "merge",
             Kind::Part => "part",
+            Kind::Normalize => "normalize",
         }
     }
 
@@ -69,6 +72,17 @@ impl Kind {
             Kind::Identify => (
                 &["case.gram", "input.txt", "identified.txt", "mapping.txt"],
                 &["case.gram", "input.txt"],
+            ),
+            Kind::Normalize => (
+                &[
+                    "case.gram",
+                    "input.txt",
+                    "input-1.txt",
+                    "input-2.txt",
+                    "input-3.txt",
+                    "normalized.txt",
+                ],
+                &["case.gram"],
             ),
             Kind::Sum | Kind::Merge | Kind::Part => (
                 &[

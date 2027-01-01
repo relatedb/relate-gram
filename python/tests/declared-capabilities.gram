@@ -1,5 +1,6 @@
 /** What the Python package does not offer (ADR-015 section 2.6): a declared file may only remove a capability. */
 {kind: "declared-capabilities"}
 (:Capability {name: "annotations", supported: false, reason: "the Python package follows the Rust crate to the annotations extension in its own spec (ADR-019)"})
-(:Capability {name: "multiline-form", supported: false, reason: "the package follows the Rust crate to the multiline form in its own spec (ADR-021)"})
+(:Capability {name: "multiline-form", supported: false, reason: "the package has no `format` option on check or export; its multiline writer serves sum, merge and part (ADR-021)"})
 (:Capability {name: "identify", supported: false, reason: "the package follows the Rust crate to the identify command in its own spec (ADR-023 section 2.9)"})
+(:Capability {name: "normalize", supported: false, reason: "the package has no normalize; it is a command of the Rust crate (ADR-025, amended)"})

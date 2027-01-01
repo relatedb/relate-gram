@@ -75,7 +75,7 @@ The boundary of what is supported is set by one rule: a gram construct is accept
 
 The detailed mapping between gram values and Cypher values, including how alternative spellings are converted, is its own topic, taken up in RFC-002. Its first phase preserves Cypher types only; a later phase may record per-property metadata, for instance on the meta node, so that a property known to hold markdown can be written back as a tagged string.
 
-Anything outside this rule is a load error, reported with its position in the file. Silently dropping or approximating a construct would make a loaded database differ from its source without notice. The one planned exception, dropping an unrecognized tag from a tagged string (RFC-002), is reported to the user.
+Anything outside this rule is a load error, reported with its position in the file. Silently dropping or approximating a construct would make a loaded database differ from its source without notice. The one planned exception, dropping an unrecognized tag from a tagged string (RFC-002), is reported to the user. _Narrowed by ADR-025: only a tag on a listed set of language names is dropped; any other tag is an error._
 
 Constructs that carry schema or pattern intent in the wider gram ecosystem are rejected for the same reason: double-colon labels and property slots (`::`), which the pattern-rs schema work uses to mark type slots; fat-arrow and other non-thin relationship arrows, which it reserves for schema and ontology intent; and annotations. Accepting them as ordinary labels, properties or arrows would erase that meaning.
 

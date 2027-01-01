@@ -38,6 +38,7 @@ export async function runCase(c: Case): Promise<string | null> {
     if (c.kind === "reject") return await runReject(c);
     if (c.kind === "load") return await runLoad(c);
     if (c.kind === "export") return await runExport(c);
+    if (c.kind === "normalize") return "normalize is not offered by this package";
     if (c.kind === "identify") return "identify is not offered by this package";
     if (c.kind === "sum" || c.kind === "merge" || c.kind === "part") return await runCompose(c);
     return "fix is not offered by this package";

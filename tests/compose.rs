@@ -60,7 +60,7 @@ fn part_then_merge_gives_the_graph_again_and_the_directory_checks() {
     let back = run(&d, &["merge", "out"]);
     ok(&back);
     let whole = run(&d, &["normalize", "--format", "multiline", "g.gram"]);
-    let kindless = text(&back.stdout).replace("  kind: property-graph,\n", "");
+    let kindless = text(&back.stdout).replace("  kind: \"property-graph\",\n", "");
     assert_eq!(kindless, text(&whole.stdout));
     ok(&run(&d, &["sum", "out", "-o", "sum.gram"]));
     assert_eq!(read(&d, "sum.gram"), text(&back.stdout));
@@ -130,7 +130,7 @@ fn a_second_header_record_is_refused_and_the_printed_commands_repair_it() {
         let args: Vec<&str> = step.iter().map(String::as_str).collect();
         ok(&run(&d, &args));
     }
-    assert!(read(&d, "new/root.gram").contains("name: two"));
+    assert!(read(&d, "new/root.gram").contains("name: \"two\""));
 }
 
 #[test]
@@ -143,7 +143,7 @@ fn one_header_record_may_be_in_any_file() {
     ok(&run(&d, &["normalize", "g"]));
     let o = run(&d, &["normalize", "--format", "multiline", "g"]);
     ok(&o);
-    assert!(text(&o.stdout).starts_with("// about\n{\n  name: late,\n}\n"));
+    assert!(text(&o.stdout).starts_with("// about\n{\n  name: \"late\",\n}\n"));
 }
 
 #[test]

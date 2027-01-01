@@ -1,5 +1,7 @@
 # Contract: Library API
 
+> Amended 2027-01-01 by ADR-025: `TagPolicy` and `LoadSettings.tags` are removed. The string and tag rules are in `specs/020-gram-profiles`.
+
 The public interface of the `relate-gram` crate in this phase. Rust types are given to fix the contract; field and variant details follow [data-model.md](../data-model.md). Behavior is defined by the ADRs cited in the spec.
 
 ## Load

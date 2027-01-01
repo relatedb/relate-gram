@@ -8,6 +8,22 @@
 pub(crate) mod elements;
 mod profile;
 
+/// The tags that name the language of a string (ADR-025 section 2.3). The value is a string and
+/// its content is not validated.
+pub const TEXT_TAGS: [&str; 9] = [
+    "md", "html", "css", "svg", "json", "yaml", "sql", "cypher", "gram",
+];
+
+/// Every tag a data value may carry, for a message.
+pub fn known_tags() -> String {
+    Tag::ALL
+        .iter()
+        .map(|t| t.name())
+        .chain(TEXT_TAGS)
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// The tag of a tagged string that gives it a type. Tags are matched exactly, in lower case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Tag {

@@ -1,0 +1,5 @@
+(a {
+  s: md`x`,
+  t: html`y`,
+  xs: [md`p`, sql`q`],
+})

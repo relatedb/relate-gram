@@ -160,7 +160,9 @@ pub mod code {
     pub const VALUE_DECIMAL_PRECISION: &str = "value.decimal-precision";
     pub const VALUE_ARRAY_MIXED: &str = "value.array-mixed";
     pub const VALUE_TAG_DROPPED: &str = "value.tag-dropped";
-    pub const VALUE_TAG: &str = "value.tag";
+    pub const VALUE_TAG_UNKNOWN: &str = "value.tag-unknown";
+    pub const VALUE_STRING_UNQUOTED: &str = "value.string-unquoted";
+    pub const VALUE_STRING_BACKTICKED: &str = "value.string-backticked";
     pub const VALUE_TAG_CONTENT: &str = "value.tag-content";
     pub const KEY_DUPLICATE: &str = "key.duplicate";
     pub const KEY_EMPTY: &str = "key.empty";
@@ -237,7 +239,9 @@ pub mod code {
         VALUE_DECIMAL_PRECISION,
         VALUE_ARRAY_MIXED,
         VALUE_TAG_DROPPED,
-        VALUE_TAG,
+        VALUE_TAG_UNKNOWN,
+        VALUE_STRING_UNQUOTED,
+        VALUE_STRING_BACKTICKED,
         VALUE_TAG_CONTENT,
         KEY_DUPLICATE,
         KEY_EMPTY,

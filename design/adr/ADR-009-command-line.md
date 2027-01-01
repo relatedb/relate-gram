@@ -10,6 +10,8 @@ created: 2026-11-09
 
 > Extended 2026-11-09 by ADR-010, which adds the `fix` command.
 
+> Amended 2027-01-01 by ADR-025: `normalize` accepts any valid gram and, without `--format`, rewrites only what a data file may not hold, with no database; it loses `--identity`, `--node-id-property` and `--relationship-id-property` and gains `--strip-comments`. The `--tags` option is removed from every command (ADR-025, sections 2.3 and 2.4).
+
 ## 1. Context
 
 The library can load and export, but a person who wants to try gram with Relate has to write Rust. The parent RFC wants load and export available through the `relate` command-line tool (goal 3.9), and leaves how open (question 7.11). Relate's tool hosts extensions (`relate run <name>`), but that mechanism and its contract are not yet used by any project outside Relate, and Relate has just launched. A person also needs to find out what is wrong with a file without a database: every error the loader reports carries a line, a column and a message, which are only useful if they are shown next to the source text.

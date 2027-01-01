@@ -1,7 +1,7 @@
 #!/bin/sh
 # The problem demo for gram profiles (ADR-025): plain shell tools on a file that spells one string in several ways,
-# and on tagged strings, one of which is meant as Markdown and two of which are misspelled type names. The tool's
-# half is added when it ships. Uses $RELATE_GRAM (default: relate-gram on the PATH).
+# and on tagged strings, one of which is meant as Markdown and two of which are misspelled type names; then the
+# same files with `check`, `normalize` and `fix`. Uses $RELATE_GRAM (default: relate-gram on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
 export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
@@ -13,11 +13,6 @@ echo "== 1. Without the tool: grep for the quoted string finds one of the people
 grep -n '"London"' spellings.gram
 echo "-- grep for the bare word finds the others, a line that is not a property, and a note"
 grep -n London spellings.gram
-
-echo
-echo "== 2. All of them are valid today, and the fenced one is a different string"
-"$BIN" check spellings.gram 2>&1
-"$BIN" normalize --lines spellings.gram
 
 echo
 echo "== 3. Without the tool: sed quotes the bare words, and turns a boolean into a string that still passes"
@@ -33,19 +28,33 @@ tr '`' '"' < names.gram | tee names.quoted.gram
 "$BIN" check names.quoted.gram 2>&1 | tail -1
 
 echo
-echo "== 5. Misspelled type names get the same warning as Markdown, and the check succeeds"
-"$BIN" check tags.gram 2>&1 | grep -e '^warning' -e '^checked'
-"$BIN" check tags.gram > /dev/null 2>&1
-echo "exit status: $?"
-
-echo
-echo "== 6. Without the tool: grep for tags also takes a backticked label for one"
+echo "== 5. Without the tool: grep for tags also takes a backticked label for one"
 grep -o '[A-Za-z]* *`[^`]*`' tags.gram
 
 echo
-echo "== 7. Today no command settles it"
-echo "-- fix has nothing to say about the spellings"
-"$BIN" fix spellings.gram 2>&1
-echo "-- the two forms of normalize disagree about tags"
-"$BIN" normalize tags.gram 2>/dev/null
-"$BIN" normalize --lines tags.gram 2>/dev/null
+echo "== 6. With the tool: check accepts one form of a string, and names the others"
+"$BIN" check spellings.gram 2>&1 | grep -e '^error' -e '^checked'
+
+echo
+echo "== 7. normalize rewrites the spellings and nothing else"
+"$BIN" normalize spellings.gram -o spellings.settled.gram 2>/dev/null
+cat spellings.settled.gram
+echo "-- the boolean, the text inside a string and the names are as they were"
+"$BIN" normalize flags.gram
+"$BIN" normalize hours.gram
+"$BIN" normalize names.gram
+echo "-- the fenced string keeps its newline, now written as an escape; single quotes are data too, so grep takes both"
+grep -c "[\"']London" spellings.settled.gram
+
+echo
+echo "== 8. fix makes the same corrections in a file that is meant to be data"
+"$BIN" fix spellings.gram -o - 2>&1 | grep 'x value'
+
+echo
+echo "== 9. A tag that is not known is an error; a text tag is data"
+"$BIN" check tags.gram 2>&1 | grep -e '^error' -e '^warning' -e '^checked'
+"$BIN" check tags.gram > /dev/null 2>&1
+echo "exit status: $?"
+echo "-- neither normalize nor fix guesses what a misspelled name meant"
+"$BIN" normalize tags.gram 2>&1 | tail -1
+"$BIN" fix --no-annotate tags.gram 2>&1 | tail -1

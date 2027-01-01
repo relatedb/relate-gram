@@ -1,0 +1,6 @@
+{kind: "property-graph"}
+(a {s: "// not", t: "/** nor */"})
+(b {
+  x: 1,
+  y: 2,
+})

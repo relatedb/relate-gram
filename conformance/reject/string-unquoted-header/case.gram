@@ -1,0 +1,3 @@
+/** The string rules reach the header record (ADR-025 section 2.2). */
+{requires: []}
+(:Error {code: "value.string-unquoted", line: 1, column: 8, offset: 7})

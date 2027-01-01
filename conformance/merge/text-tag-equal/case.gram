@@ -1,0 +1,2 @@
+/** A text tag does not make a value different, and is kept (ADR-025 section 2.3). */
+{requires: []}

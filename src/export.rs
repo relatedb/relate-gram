@@ -256,12 +256,7 @@ fn tagged(tag: &str, content: String) -> Result<GramValue, String> {
 
 /// The canonical text of a value; the writer's own errors are reported as the reason.
 fn canonical(v: &GramValue) -> Result<String, String> {
-    v.to_text().map_err(|ds| {
-        ds.into_iter()
-            .map(|d| d.message)
-            .collect::<Vec<_>>()
-            .join("; ")
-    })
+    crate::names::value_text(v)
 }
 
 /// A UUID as lower-case 8-4-4-4-12 hexadecimal.
@@ -772,9 +767,12 @@ fn layout_files(
     let root = canonical::write(
         &canonical::Document {
             record: Some(vec![
-                prop("kind", layout::ROOT_KIND),
+                prop("kind", &crate::names::string_literal(layout::ROOT_KIND)),
                 prop("files", &files.to_string()),
-                prop("partition", layout::PARTITION_RULE),
+                prop(
+                    "partition",
+                    &crate::names::string_literal(layout::PARTITION_RULE),
+                ),
             ]),
             units: Vec::new(),
             record_notes: Default::default(),

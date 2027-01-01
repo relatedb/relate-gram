@@ -1,0 +1,2 @@
+/** `--strip-comments` leaves no comment and no line that only held one (ADR-025 section 2.4). */
+{requires: [], settings: {stripComments: true}}

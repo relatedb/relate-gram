@@ -1,0 +1,10 @@
+// people
+{kind: "property-graph"} // header
+
+/** Ada */
+(ada:Person {city: "London",   nick: "Al", xs: ["b", "c"]}) // one
+(bo:Person {s: 'kept', n: md`kept`, f: ```md
+kept
+```, born: date`2024-01-15`, ok: true, i: 3})
+// between
+(ada)-[:KNOWS {how: "work"}]->(bo)

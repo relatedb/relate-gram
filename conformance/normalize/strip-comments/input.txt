@@ -1,0 +1,11 @@
+// top
+{kind: "property-graph"} // header
+/** doc */
+(a {s: "// not", t: `/** nor */`}) // tail
+  // alone
+(b {
+  // in
+  x: 1,
+  y: 2, // after
+})
+// end

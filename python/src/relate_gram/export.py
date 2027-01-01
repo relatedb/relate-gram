@@ -23,11 +23,13 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+import gram_frame
 import gram_value
 
 from . import diagnostics as codes
 from .diagnostics import Diagnostic
 from .settings import ExportSettings, IdentityMode
+from .typed import TEXT_TAGS
 
 
 # --- names (ports src/names.rs) -------------------------------------------------------------------
@@ -57,14 +59,17 @@ def _is_integer(text: str) -> bool:
     return digits[0] in "123456789" and all(c in "0123456789" for c in digits[1:])
 
 
-_BACKTICK_ESCAPES = {"`": "\\`", "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+_CONTROL_ESCAPES = {"\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t", "\b": "\\b", "\f": "\\f"}
+_BACKTICK_ESCAPES = {"`": "\\`", **_CONTROL_ESCAPES}
+_STRING_ESCAPES = {'"': '\\"', **_CONTROL_ESCAPES}
 
 
-def _backticked(text: str) -> str:
-    # A "/" in the leading run of blanks and slashes is escaped (SPIKE-003): a comment token can
-    # otherwise start where a quoted text starts.
+def _backticked(text: str, escape_slashes: bool = True) -> str:
+    # With `escape_slashes`, for a name, a "/" in the leading run of blanks and slashes is escaped
+    # (SPIKE-003): a comment token can otherwise start where a quoted text starts. A value is
+    # written as it is (ADR-013 section 2.5).
     out = ["`"]
-    leading = True
+    leading = escape_slashes
     for c in text:
         if leading and c == "/":
             out.append("\\/")
@@ -86,6 +91,68 @@ def identifier(text: str) -> str:
 def name(text: str) -> str:
     """A label, relationship type or property key as gram text."""
     return text if _is_symbol(text) else _backticked(text)
+
+
+def string_literal(text: str) -> str:
+    """A string value as gram text: double quoted (ADR-025 sections 2.2 and 2.7)."""
+    return '"' + "".join(_STRING_ESCAPES.get(c, c) for c in text) + '"'
+
+
+def value_text(value: Any) -> str:
+    """A gram value as gram text: every plain string double quoted, a tagged string inline, and
+    anything else as gram-value writes it."""
+    if isinstance(value, gram_value.StringValue):
+        return string_literal(value.value)
+    if isinstance(value, gram_value.TaggedValue):
+        return value.tag + _backticked(value.content, escape_slashes=False)
+    if isinstance(value, gram_value.ArrayValue):
+        if any(isinstance(i, (gram_value.ArrayValue, gram_value.MapValue)) for i in value.items):
+            raise _NoForm("an array holds only scalars")
+        return "[" + ", ".join(value_text(i) for i in value.items) + "]"
+    return _unwrap(gram_value.to_text(value))
+
+
+def without_text_tag(value: Any) -> Any:
+    """`value` with its text tags left off, in an array too: what it means (ADR-025 section 2.3)."""
+    if isinstance(value, gram_value.TaggedValue) and value.tag in TEXT_TAGS:
+        return _unwrap(gram_value.string(value.content))
+    if isinstance(value, gram_value.ArrayValue):
+        return gram_value.array([without_text_tag(i) for i in value.items])
+    return value
+
+
+def same_value(earlier: str, later: str) -> "str | None":
+    """The text of the one value that the texts `earlier` and `later` stand for, or None when they
+    differ in more than text tags. A tag is kept, and of two the later one."""
+    if earlier == later:
+        return later
+    # Only a tag can make two texts of one value differ, and a tag is written with a backtick.
+    if "`" not in earlier and "`" not in later:
+        return None
+    a, b = _read_value(earlier), _read_value(later)
+    if a is None or b is None or without_text_tag(a) != without_text_tag(b):
+        return None
+
+    def pick(x: Any, y: Any) -> Any:
+        if isinstance(x, gram_value.TaggedValue) and isinstance(y, gram_value.StringValue):
+            return x
+        return y
+
+    if isinstance(a, gram_value.ArrayValue) and isinstance(b, gram_value.ArrayValue):
+        united = gram_value.array([pick(x, y) for x, y in zip(a.items, b.items)])
+    else:
+        united = pick(a, b)
+    return value_text(united)
+
+
+def _read_value(text: str) -> Any:
+    """The value a text written by `value_text` stands for."""
+    rows, _ = gram_frame.lower(f"(x {{v: {text}}})")
+    for row in rows:
+        found = dict(row[2].entries).get("v")
+        if found is not None:
+            return found
+    return None
 
 
 # --- the failure ----------------------------------------------------------------------------------
@@ -305,10 +372,6 @@ def _tagged(tag: str, content: str) -> Any:
     return _unwrap(gram_value.tagged(tag, content))
 
 
-def _canonical(v: Any) -> str:
-    return _unwrap(gram_value.to_text(v))
-
-
 def _coordinate_text(v: float) -> str:
     """The shortest decimal that reads back as the same number, no exponent and no ``.0``; ``-0`` is ``0``."""
     if v == 0.0:
@@ -414,16 +477,16 @@ def _value_text(v: Any) -> str:
             parts.append(_scalar_value(item))
         if len({_kind_name(i) for i in v}) > 1:
             raise _NoForm("a list of mixed kinds has no gram form")
-        return _canonical(gram_value.array(parts))
+        return value_text(gram_value.array(parts))
     if type(v).__name__ == "Vector":
-        return _canonical(_vector_value(v))
-    return _canonical(_scalar_value(v))
+        return value_text(_vector_value(v))
+    return value_text(_scalar_value(v))
 
 
 def _typed_text(tag: str, text: "str | list[str]") -> str:
     if isinstance(text, str):
-        return _canonical(_tagged(tag, text))
-    return _canonical(gram_value.array([_tagged(tag, s) for s in text]))
+        return value_text(_tagged(tag, text))
+    return value_text(gram_value.array([_tagged(tag, s) for s in text]))
 
 
 # --- records and identifiers ----------------------------------------------------------------------
@@ -587,22 +650,3 @@ def export(conn: Any, settings: ExportSettings | None = None) -> str:
             text += " " + record
         out.append(text + f"]->({identifier(by_id.get(r.end, ''))})\n")
     return "".join(out)
-
-
-def normalize(text: "str | bytes", settings: ExportSettings | None = None, load_settings: Any = None) -> str:
-    """The exported text of loading ``text`` into an empty in-memory database (``relate-gram normalize``).
-
-    ``settings`` are the export settings, ``load_settings`` the load settings (default: the defaults).
-    A load failure (``LoadFailure``) or an export failure (``ExportFailure``) propagates.
-    """
-    import relate
-
-    from .load import load  # lazy: load.py is written separately
-    from .settings import LoadSettings
-
-    conn = relate.connect(":memory:")
-    try:
-        load(conn, text, load_settings if load_settings is not None else LoadSettings())
-        return export(conn, settings)
-    finally:
-        conn.close()

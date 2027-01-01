@@ -1,19 +1,18 @@
 //! The multiline and lines formats, their writer, the drift check (ADR-021, spec 015).
 use relate::Database;
-use relate_gram::canonical::{drift, normalize, OutputForm, TextFormat};
-use relate_gram::fix::{fix, FixOptions};
+use relate_gram::canonical::{drift, text_of, OutputForm, TextFormat};
 use relate_gram::settings::{ExportSettings, LoadSettings};
 use std::process::{Command, Output};
 
 const GRAPH: &str = "\
-(ada:Person:Admin {name: Ada, age: 36, tags: [x, y]})
+(ada:Person:Admin {name: \"Ada\", age: 36, tags: [\"x\", \"y\"]})
 (grace:Person {born: 1906, name: \"Grace Hopper\"})
 (empty {})
 (ada)-[`ada~k7m2q4x`:KNOWS {since: 2001}]->(grace)
 ";
 
 fn canon(src: &str) -> String {
-    normalize(src.as_bytes(), OutputForm::Multiline).expect("canonical")
+    text_of(src, OutputForm::Multiline).expect("canonical")
 }
 
 fn db_with(src: &str) -> relate::Connection {
@@ -47,8 +46,8 @@ fn an_element_is_one_property_per_line_in_byte_order() {
         "\
 (ada:Admin:Person {
   age: 36,
-  name: Ada,
-  tags: [x, y],
+  name: \"Ada\",
+  tags: [\"x\", \"y\"],
 })
 
 (ada)-[`ada~k7m2q4x`:KNOWS {
@@ -87,7 +86,7 @@ fn a_database_and_a_file_give_the_same_text() {
     assert_eq!(export(&mut conn, OutputForm::Multiline), canon(GRAPH));
     assert_eq!(
         export(&mut conn, OutputForm::Lines),
-        normalize(GRAPH.as_bytes(), OutputForm::Lines).unwrap()
+        text_of(GRAPH, OutputForm::Lines).unwrap()
     );
 }
 
@@ -106,11 +105,11 @@ fn one_property_changed_is_one_line_changed() {
 
 #[test]
 fn the_stream_is_the_same_elements_one_per_line() {
-    let stream = normalize(GRAPH.as_bytes(), OutputForm::Lines).unwrap();
+    let stream = text_of(GRAPH, OutputForm::Lines).unwrap();
     assert_eq!(
         stream,
         "\
-(ada:Admin:Person {age: 36, name: Ada, tags: [x, y]})
+(ada:Admin:Person {age: 36, name: \"Ada\", tags: [\"x\", \"y\"]})
 (ada)-[`ada~k7m2q4x`:KNOWS {since: 2001}]->(grace)
 (empty {})
 (grace:Person {born: 1906, name: \"Grace Hopper\"})
@@ -175,8 +174,8 @@ fn embeddings_come_after_the_other_properties() {
 
 #[test]
 fn a_record_comes_first_with_kind_first() {
-    let text = canon("{ z: 1, kind: property-graph, a: 2 }\n(a {})\n");
-    assert!(text.starts_with("{\n  kind: property-graph,\n  a: 2,\n  z: 1,\n}\n\n(a {})\n"));
+    let text = canon("{ z: 1, kind: \"property-graph\", a: 2 }\n(a {})\n");
+    assert!(text.starts_with("{\n  kind: \"property-graph\",\n  a: 2,\n  z: 1,\n}\n\n(a {})\n"));
 }
 
 #[test]
@@ -190,7 +189,7 @@ fn comments_move_with_the_text_next_to_them() {
 #[test]
 fn an_empty_file_stays_empty_and_a_syntax_error_has_no_text() {
     assert_eq!(canon(""), "");
-    assert!(normalize(b"(a", OutputForm::Multiline).is_err());
+    assert!(text_of("(a", OutputForm::Multiline).is_err());
 }
 
 #[test]
@@ -210,27 +209,6 @@ fn drift_names_the_first_line_and_the_line_expected() {
         drift(b"(a", TextFormat::Multiline).is_none(),
         "a syntax error is reported as itself, not as drift"
     );
-}
-
-#[test]
-fn fix_writes_the_canonical_text_only_when_asked() {
-    let src = "(b {y: 2, x: 1}) // c\n(a {})\n";
-    let plain = fix(
-        src.as_bytes(),
-        &LoadSettings::default(),
-        &FixOptions::default(),
-    )
-    .unwrap();
-    assert_eq!(plain.text, src.as_bytes());
-    let o = FixOptions {
-        format: Some(TextFormat::Multiline),
-        ..FixOptions::default()
-    };
-    let out = fix(src.as_bytes(), &LoadSettings::default(), &o).unwrap();
-    assert_eq!(String::from_utf8(out.text.clone()).unwrap(), canon(src));
-    assert_eq!(out.applied.last().unwrap().code, "format.drift");
-    let again = fix(&out.text, &LoadSettings::default(), &o).unwrap();
-    assert!(again.applied.is_empty());
 }
 
 fn run(args: &[&str]) -> Output {
@@ -315,19 +293,23 @@ fn the_command_checks_normalizes_and_rejects_bad_combinations() {
 }
 
 #[test]
-fn the_command_fixes_into_the_lines_format() {
-    let source = "// who\n(b {y: 2, x: 1})\n(a {})\n";
-    for flags in [&["--format", "lines"][..], &["--lines"][..]] {
-        let path = scratch("fix-lines", source);
-        let mut args = vec!["fix"];
-        args.extend_from_slice(flags);
-        args.extend_from_slice(&[&path, "-o", "-"]);
+fn removed_options_say_what_to_use_instead() {
+    let path = scratch("removed", "(a {})\n");
+    for (args, instead) in [
+        (&["fix", "--format", "lines"][..], "normalize --format"),
+        (&["fix", "--lines"][..], "normalize --format"),
+        (&["check", "--tags", "error"][..], "unknown"),
+        (&["normalize", "--identity", "generate"][..], "identify"),
+        (&["normalize", "--node-id-property", "name"][..], "identify"),
+    ] {
+        let mut args = args.to_vec();
+        args.push(&path);
         let o = run(&args);
-        assert_eq!(o.status.code(), Some(0), "{flags:?}");
-        assert_eq!(
-            String::from_utf8_lossy(&o.stdout),
-            "(a {})\n// who\n(b {x: 1, y: 2})\n",
-            "{flags:?}"
+        assert_eq!(o.status.code(), Some(2), "{args:?}");
+        let err = String::from_utf8_lossy(&o.stderr);
+        assert!(
+            err.contains(instead) || err.contains("outside the known"),
+            "{args:?}: {err}"
         );
     }
 }

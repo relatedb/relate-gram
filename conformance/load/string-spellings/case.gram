@@ -1,0 +1,6 @@
+/** Quoted and tagged strings load; a text tag is not kept by the database (ADR-025 sections 2.2 and 2.3). */
+{requires: ["temporal-values"]}
+(:Warning {code: "value.tag-dropped", line: 1, column: 34, offset: 33})
+(:Warning {code: "value.tag-dropped", line: 1, column: 50, offset: 49})
+(:Warning {code: "value.tag-dropped", line: 3, column: 11, offset: 76})
+(:Counts {nodesCreated: 1, relationshipsCreated: 0, tagsDropped: 3})

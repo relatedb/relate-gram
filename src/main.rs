@@ -7,8 +7,9 @@ use relate_gram::canonical::{OutputForm, TextFormat};
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
 use relate_gram::identify::{self, Generator, Minter};
+use relate_gram::normalize::NormalizeOptions;
 use relate_gram::render::render;
-use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings, TagPolicy};
+use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings};
 use relate_gram::writer::{self, Prefix};
 use std::io::{Read, Write};
 use std::process::ExitCode;
@@ -26,11 +27,10 @@ USAGE
                                           multiline partition files (every element needs an identifier)
     relate-gram check DIR                 Check a directory as one graph; a layout directory also gets
                                           the layout and identifier-shape rules
-    relate-gram normalize FILE            Print a file as normalized gram (load, then export,
-                                          in a scratch in-memory database)
-    relate-gram normalize --format multiline|lines FILE
-                                          Print a file with one property or one element per line,
-                                          from the file's own parse, without a database
+    relate-gram normalize INPUT...        Print any gram as data: strings quoted, everything else
+                                          as written, without a database
+    relate-gram normalize --format multiline|lines INPUT...
+                                          Print it with one property or one element per line
     relate-gram fix FILE [OPTIONS]        Correct the errors of a file that have a mechanical fix;
                                           writes FILE.fixed.gram and leaves FILE alone
     relate-gram identify INPUT [OPTIONS]  Give the elements of a file or layout directory that have
@@ -61,13 +61,13 @@ OPTIONS
     --relationship-id-property NAME Use a relationship property as identity
     --extension NAME                Turn on an experimental extension (repeatable; `check`, `load`, `export`
                                     and `normalize`): annotations
-    --tags warn|error               A tag on a tagged string: drop and warn (default) or fail
     --identity auto|generate|property
-                                    How `export` and `normalize` choose identifiers (default auto)
+                                    How `export` chooses identifiers (default auto)
     --format multiline|lines        `export`, `normalize`: write that format, each property or each
                                     element on its own line, in identifier order; `check`: report
-                                    drift from it; `fix`: write it (comments are kept)
+                                    drift from it
     --lines                         The same as --format lines
+    --strip-comments                `normalize`: leave every comment out
     --dir DIR                       `export`: write a layout directory (ADR-022) instead of one file
     --files N                       With --dir: the number of partition files, a power of two from 1 to
                                     65536 (default 4096, or the count of an existing layout)
@@ -106,7 +106,6 @@ FIX OPTIONS
     --direction right|left          Point every undirected or bidirectional arrow right (from the
                                     left node to the right node, as written) or left
     --octal decimal|octal           Read an octal literal such as 010 as ten or as eight
-    --tags error                    Treat a tag on a tagged string as an error, so it is removed
     -o, --output FILE               Write to FILE instead (`-` for standard output)
     --in-place                      Replace FILE, after copying it to FILE.orig
     --no-backup                     With --in-place, do not copy the original
@@ -131,6 +130,7 @@ struct Options {
     join: bool,
     require_ids: bool,
     format: Option<TextFormat>,
+    strip_comments: bool,
     dir: Option<String>,
     files_n: Option<u32>,
     load: LoadSettings,
@@ -246,6 +246,20 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
                     }
                 }
             }
+            "--identity" if matches!(command, Command::Normalize) => {
+                return usage(
+                    "--identity was removed from normalize, which keeps identifiers as written; \
+                     `identify` names elements",
+                )
+            }
+            "--node-id-property" | "--relationship-id-property"
+                if matches!(command, Command::Normalize) =>
+            {
+                return usage(format!(
+                    "{arg} was removed from normalize, which keeps identifiers as written; \
+                     `identify --generate property:NAME` names elements from a property"
+                ))
+            }
             "--node-id-property" => {
                 let v = value(&mut it, &arg)?;
                 o.load.node_id_property = Some(v.clone());
@@ -258,12 +272,12 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             }
             "--extension" => o.extensions.push(value(&mut it, &arg)?),
             "--tags" => {
-                o.load.tags = match value(&mut it, &arg)?.as_str() {
-                    "warn" => TagPolicy::Warn,
-                    "error" => TagPolicy::Error,
-                    other => return usage(format!("--tags takes warn or error, not `{other}`")),
-                }
+                return usage(
+                    "--tags was removed: a tag outside the known ones is an error, and a text \
+                     tag such as md is read as a string",
+                )
             }
+            "--strip-comments" => o.strip_comments = true,
             "--identity" => {
                 o.export.identity = match value(&mut it, &arg)?.as_str() {
                     "auto" => IdentityMode::Auto,
@@ -336,8 +350,8 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Command::Load | Command::Export if o.db.is_none() => {
             return usage("this command needs --db PATH")
         }
-        Command::Normalize if o.files.len() != 1 => {
-            return usage("normalize needs exactly one FILE")
+        Command::Normalize if o.files.is_empty() => {
+            return usage("normalize needs at least one INPUT")
         }
         Command::Export if !o.files.is_empty() => return usage("export takes no FILE"),
         Command::Fix if o.files.len() != 1 => return usage("fix needs exactly one FILE"),
@@ -463,8 +477,17 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
     if o.files_n.is_some() && o.dir.is_none() && !matches!(command, Command::Part) {
         return usage("--files is an option of export --dir and part");
     }
+    if o.format.is_some() && matches!(command, Command::Fix) {
+        return usage(
+            "--format was removed from fix, which only corrects mistakes; `normalize --format` \
+             writes that format",
+        );
+    }
+    if o.strip_comments && !matches!(command, Command::Normalize) {
+        return usage("--strip-comments is an option of normalize");
+    }
     if o.format.is_some() && matches!(command, Command::Load | Command::Identify) {
-        return usage("--format is an option of check, export, normalize and fix");
+        return usage("--format is an option of check, export and normalize");
     }
     if o.format.is_some()
         && !o.extensions.is_empty()
@@ -476,7 +499,6 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Command::Export | Command::Normalize => {
             o.export.form = o.format.map(OutputForm::from).unwrap_or_default();
         }
-        Command::Fix => o.fix.format = o.format,
         _ => {}
     }
     if o.join && !matches!(command, Command::Check) {
@@ -1193,79 +1215,73 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
         Command::Fix => return run_fix(o),
         Command::Identify => return run_identify(&o),
         Command::Sum | Command::Merge | Command::Part => return run_compose(&command, &o),
-        Command::Normalize if o.export.form != OutputForm::Interchange && is_dir(&o.files[0]) => {
-            // A directory is read as one graph (ADR-020 section 7) and written as one text.
-            let dir = &o.files[0];
-            let outcome = set_check(std::slice::from_ref(dir), &o, false)?;
-            if outcome.errors > 0 {
-                eprintln!("{dir}: not normalized ({} error(s))", outcome.errors);
-                failed = true;
-            } else {
-                let all = joined_text(dir)?;
-                match relate_gram::canonical::normalize(&all, o.export.form) {
-                    Ok(text) => emit(&text, &o.output)?,
-                    Err(diagnostics) => {
-                        show(&diagnostics, &all, dir, false);
-                        failed = true;
-                    }
-                }
-            }
-        }
-        Command::Normalize if is_dir(&o.files[0]) => {
-            let dir = &o.files[0];
-            let db = Database::open(":memory:").map_err(|e| e.to_string())?;
-            let mut conn = db.connect().map_err(|e| e.to_string())?;
-            if load_dir(&mut conn, dir, &o, false)? {
-                failed = true;
-            } else {
-                match relate_gram::export(&mut conn, &o.export) {
-                    Ok(text) => emit(&text, &o.output)?,
-                    Err(f) => {
-                        show(&f.diagnostics, b"", "", false);
-                        failed = true;
-                    }
-                }
-            }
-        }
-        Command::Normalize if o.export.form != OutputForm::Interchange => {
-            let (name, bytes) = read(&o.files[0])?;
-            match relate_gram::canonical::normalize(&bytes, o.export.form) {
-                Ok(text) => emit(&text, &o.output)?,
-                Err(diagnostics) => {
-                    show(&diagnostics, &bytes, &name, false);
-                    failed = true;
-                }
-            }
-        }
-        Command::Normalize => {
-            let (name, bytes) = read(&o.files[0])?;
-            let db = Database::open(":memory:").map_err(|e| e.to_string())?;
-            let mut conn = db.connect().map_err(|e| e.to_string())?;
-            let mut settings = o.load.clone();
-            settings.file_name = Some(name.clone());
-            match relate_gram::load(&mut conn, &bytes, &settings) {
-                Ok(report) => {
-                    show(&report.diagnostics, &bytes, &name, o.quiet);
-                    match relate_gram::export(&mut conn, &o.export) {
-                        Ok(text) => emit(&text, &o.output)?,
-                        Err(f) => {
-                            show(&f.diagnostics, b"", "", false);
-                            failed = true;
-                        }
-                    }
-                }
-                Err(f) => {
-                    show(&f.diagnostics, &bytes, &name, o.quiet);
-                    failed = true;
-                }
-            }
-        }
+        Command::Normalize => failed = run_normalize(&o)?,
     }
     Ok(if failed {
         ExitCode::from(1)
     } else {
         ExitCode::SUCCESS
     })
+}
+
+/// `normalize` (ADR-025 section 2.4): the inputs as one text in the data profile. True when
+/// nothing was written.
+fn run_normalize(o: &Options) -> Result<bool, String> {
+    let mut read_all = Vec::new();
+    for file in expand(&o.files)? {
+        read_all.push(read(&file)?);
+    }
+    let inputs: Vec<relate_gram::Input> = read_all
+        .iter()
+        .map(|(name, bytes)| relate_gram::Input { name, bytes })
+        .collect();
+    let layouts = layout_dirs(&o.files);
+    let layout_refs: Vec<&str> = layouts.iter().map(String::as_str).collect();
+    let options = NormalizeOptions {
+        format: o.format,
+        strip_comments: o.strip_comments,
+        join: o.files.len() > 1 || has_dir(&o.files),
+        load: o.load.clone(),
+    };
+    let (diagnostics, text) =
+        match relate_gram::normalize::normalize(&inputs, &layout_refs, &options) {
+            Ok(done) => (done.warnings, Some(done.text)),
+            Err(diagnostics) => (diagnostics, None),
+        };
+    let (mut errors, mut hidden) = (0, 0);
+    for d in &diagnostics {
+        if d.diagnostic.is_error() {
+            errors += 1;
+            if errors > o.load.max_diagnostics {
+                hidden += 1;
+                continue;
+            }
+        } else if o.quiet {
+            continue;
+        }
+        let (name, bytes) = read_all
+            .get(d.input)
+            .map_or(("", &[][..]), |(n, b)| (n.as_str(), b.as_slice()));
+        eprintln!("{}", render(&d.diagnostic, bytes, name));
+    }
+    if hidden > 0 {
+        eprintln!(
+            "{hidden} more error(s) not shown (--max-errors {})",
+            o.load.max_diagnostics
+        );
+    }
+    let Some(text) = text else {
+        eprintln!("{}: not normalized ({errors} error(s))", o.files.join(" "));
+        if diagnostics
+            .iter()
+            .any(|d| d.diagnostic.code == relate_gram::diagnostics::code::FILE_DUPLICATE_RECORD)
+        {
+            eprintln!("{}", repair_note(&o.files, o)?);
+        }
+        return Ok(true);
+    };
+    emit(&text, &o.output)?;
+    Ok(false)
 }
 
 /// `people.gram` becomes `people.fixed.gram`; any other name gets `.fixed` appended.

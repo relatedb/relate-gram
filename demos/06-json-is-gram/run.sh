@@ -24,6 +24,3 @@ cat messy.gram
 echo "(the syntax error hides the rest; take line 3 out, and the next is shown)"
 sed '3d' messy.gram > messy2.gram
 "$BIN" check messy2.gram 2>&1 | grep -E '^(error|warning)|^checked'
-echo
-echo "null is not an error, though: it is a bare word, so it loads as the string \"null\""
-printf '(:Person {name: "Grace", active: null})\n' | "$BIN" normalize - 2>&1

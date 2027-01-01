@@ -17,8 +17,9 @@ or that map by the documented mapping of an extension the caller names (ADR-019)
 named, the strict subset is all that loads. Every other construct MUST be a load error that reports
 its position in the source file, and an error that an extension would resolve names it. Nothing is
 dropped or approximated silently, and the report lists what each extension accepted. The documented
-exceptions are an unrecognized tag on a tagged string, whose tag is dropped, and the properties of a
-file's top-level record while nothing stores them; the loader MUST report each. Comments are not
+exceptions are a text tag (`md`, `html` and the others of ADR-025), which a database has no place to
+keep, and the properties of a file's top-level record while nothing stores them; the loader MUST report
+each. An unrecognized tag is an error. Comments are not
 graph data; a loader ignores them unless an extension that reads them is named, and that is not a
 drop.
 
@@ -85,4 +86,4 @@ or materially expanding guidance, PATCH for clarifications. Every plan and pull 
 verify compliance with the principles above, and any deviation MUST be justified in writing.
 Runtime guidance for agents lives in `CLAUDE.md`.
 
-**Version**: 2.7.0 | **Ratified**: 2026-11-06 | **Last Amended**: 2026-12-08
+**Version**: 2.8.0 | **Ratified**: 2026-11-06 | **Last Amended**: 2027-01-01

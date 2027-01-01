@@ -35,22 +35,59 @@ function isInteger(text: string): boolean {
 
 const WHITE_SPACE = /^[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]$/;
 
-const BACKTICK_ESCAPES: Record<string, string> = { "`": "\\`", "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t" };
+const COMMON_ESCAPES: Record<string, string> = { "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t", "\b": "\\b", "\f": "\\f" };
+const BACKTICK_ESCAPES: Record<string, string> = { ...COMMON_ESCAPES, "`": "\\`" };
+const QUOTE_ESCAPES: Record<string, string> = { ...COMMON_ESCAPES, '"': '\\"' };
 
-function backticked(text: string): string {
-  // A "/" in the leading run of blanks and slashes is escaped (SPIKE-003): a comment token can otherwise start
-  // where a quoted text starts.
-  let out = "`";
-  let leading = true;
+/**
+ * `text` with the escapes of a quoted gram text. With `escapeSlashes`, for a name, a "/" in the leading run of
+ * blanks and slashes is escaped (SPIKE-003): a comment token can otherwise start where a quoted text starts.
+ * A value is written as it is (ADR-013 section 2.5).
+ */
+function escaped(text: string, escapes: Record<string, string>, escapeSlashes: boolean): string {
+  let out = "";
+  let leading = escapeSlashes;
   for (const c of text) {
     if (leading && c === "/") {
       out += "\\/";
       continue;
     }
     if (!WHITE_SPACE.test(c)) leading = false;
-    out += BACKTICK_ESCAPES[c] ?? c;
+    out += escapes[c] ?? c;
   }
-  return out + "`";
+  return out;
+}
+
+function backticked(text: string): string {
+  return "`" + escaped(text, BACKTICK_ESCAPES, true) + "`";
+}
+
+/** A string value as gram text: double quoted (ADR-025 sections 2.2 and 2.7). */
+export function stringLiteral(text: string): string {
+  return '"' + escaped(text, QUOTE_ESCAPES, false) + '"';
+}
+
+/** The text of a value, or why it has none. */
+export type TextResult = { ok: true; value: string } | { ok: false; diagnostics: readonly { message: string }[] };
+
+/**
+ * A property value as gram text: every plain string double quoted, a tagged string inline, and anything else as
+ * gram-value writes it.
+ */
+export function valueToText(value: Value): TextResult {
+  if (value.kind === "string") return { ok: true, value: stringLiteral(value.value) };
+  if (value.kind === "tagged") return { ok: true, value: `${value.tag}\`${escaped(value.content, BACKTICK_ESCAPES, false)}\`` };
+  if (value.kind === "array") {
+    const parts: string[] = [];
+    for (const item of value.items) {
+      if (item.kind === "array" || item.kind === "map") return { ok: false, diagnostics: [{ message: "an array holds only scalars" }] };
+      const r = valueToText(item);
+      if (!r.ok) return r;
+      parts.push(r.value);
+    }
+    return { ok: true, value: `[${parts.join(", ")}]` };
+  }
+  return toText(value);
 }
 
 /** An element identifier as gram text: a bare integer or symbol when it can be one, else backticked. */
@@ -226,7 +263,7 @@ function readGraph(conn: Connection): { nodes: NodeElem[]; rels: RelElem[] } {
 
 // --- values ---------------------------------------------------------------------------------------
 
-function unwrap<T>(result: Result<T>): T {
+function unwrap<T>(result: Result<T> | { ok: true; value: T } | { ok: false; diagnostics: readonly { message: string }[] }): T {
   if (result.ok) return result.value;
   throw new NoForm(result.diagnostics.map((d) => d.message).join("; "));
 }
@@ -236,7 +273,7 @@ function tag(name: string, content: string): Value {
 }
 
 function canonical(v: Value): string {
-  return unwrap(toText(v));
+  return unwrap(valueToText(v));
 }
 
 /** The shortest decimal that reads back as the same number, no exponent and no `.0`; `-0` is `0`. */

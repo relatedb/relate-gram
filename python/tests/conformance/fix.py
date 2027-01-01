@@ -2,8 +2,7 @@
 settings. The output is compared byte for byte with `fixed.txt`; `Applied` nodes give the count of each
 code corrected, and `Remaining` nodes the errors left in the output, with their positions in it.
 
-The settings are the fixer's options. A key that only the loader reads (`tags`, which makes a tag an
-error to fix) is passed on to the loader settings the fixer checks the text with.
+The settings are the fixer's options. A key that only the loader reads is passed on to the loader settings the fixer checks the text with.
 """
 
 from __future__ import annotations
@@ -52,8 +51,6 @@ def run_fix(case: Case) -> str | None:
 def run_fix_is_a_fixed_point(case: Case) -> str | None:
     """Fixing a case's `fixed.txt` again, with the same settings, changes nothing and applies nothing
     (ADR-010: the fixer is idempotent)."""
-    if "format" in case.settings:
-        return None  # the multiline form is not a capability of this package yet (spec 015)
     fixed = (case.dir / "fixed.txt").read_bytes()
     try:
         again = _run(case, fixed)

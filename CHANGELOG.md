@@ -7,9 +7,30 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Upgrading: gram profiles (ADR-025)
+
+Some files and scripts that worked before are now refused.
+
+- **Quote your strings.** A bare word (`name: Ada`) and a backticked or fenced string without a tag are errors. Run `relate-gram normalize FILE -o FILE` once on each file; it rewrites those strings and nothing else.
+- **Layout directories written by an earlier build** have `kind` and `partition` without quotes in `root.gram`, and may have bare values in the partition files. Run `relate-gram fix --in-place --no-annotate` on each file of the directory. On `root.gram` it corrects the strings and then reports `file.kind`, which is expected for a root file on its own.
+- **Unknown tags are errors** (`value.tag-unknown`). The `--tags` option and the `tags` setting are gone. Text tags (`md`, `html`, `css`, `svg`, `json`, `yaml`, `sql`, `cypher`, `gram`) are data.
+- **`normalize` no longer loads and exports.** It keeps your file as written except for the strings. For the old output use `load` and `export`. `--identity`, `--node-id-property` and `--relationship-id-property` are removed from it; use `identify`.
+- **`fix` no longer takes `--format`.** Use `normalize --format`.
+- **Exported text** now has every plain string in double quotes, so a diff against an earlier export changes those lines.
+- **Library:** `LoadSettings.tags`, `TagPolicy`, `FixOptions.format` and `canonical::normalize` are removed; `relate_gram::normalize` is new.
+- **Python and TypeScript:** `normalize` is removed from both packages. It is a command of the Rust crate.
+
+### Changed: gram profiles (ADR-025)
+
+- A data string is double-quoted, single-quoted or tagged (`value.string-unquoted`, `value.string-backticked`).
+- The known tags are the nine value tags and nine text tags; `value.tag-unknown` replaces dropping an unknown tag. `value.tag` is removed. `check` is silent about text tags; `load` still warns `value.tag-dropped` for them.
+- `normalize` accepts any valid gram, takes several inputs, works without a database and has `--strip-comments`.
+- `fix` corrects the quoting of strings.
+- Writers emit plain strings double-quoted. Text tags are kept by the text commands and do not make values differ.
+
 ### Fixed
 
-- Comments are kept by the multiline form, the stream (`--lines`), `sum`, `merge`, `part` and `identify` (ADR-021 section 2.7). They were dropped. `normalize` without `--format` still drops them.
+- Comments are kept by the multiline form, the stream (`--lines`), `sum`, `merge`, `part` and `identify` (ADR-021 section 2.7). They were dropped.
 - A file with a syntax error is reported even when `max_diagnostics` is 0 (it was dropped, and the command or call succeeded).
 - `merge`, `sum` and the multiline form no longer read a `{` inside a comment as a node's record.
 - A relationship identifier holding a backtick is found when another file defines it.

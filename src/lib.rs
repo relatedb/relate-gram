@@ -16,6 +16,7 @@ pub mod identify;
 pub mod layout;
 pub(crate) mod load;
 pub mod names;
+pub mod normalize;
 pub(crate) mod profile;
 pub(crate) mod read;
 pub mod render;
@@ -131,6 +132,8 @@ fn check_inner(
     // A node that is only referenced is not reported: gram reads a bare `(a)` as declaring the
     // node, and only the strict check of a stored graph asks for more (`check --join`).
     let mut diagnostics = plan.diagnostics.clone();
+    // A text tag is a fault only of a load, which cannot keep it (ADR-025 section 2.3).
+    diagnostics.retain(|d| d.code != code::VALUE_TAG_DROPPED);
     if let Some(format) = format {
         diagnostics.extend(canonical::drift_of(source, &low, format));
     }

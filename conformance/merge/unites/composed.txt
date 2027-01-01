@@ -1,5 +1,5 @@
 {
-  name: b,
+  name: "b",
 }
 
 (ada:Author:Person {

@@ -1,9 +1,0 @@
-// header
-// about ada
-// tail
-(a {
-  x: "http://not-a-comment",
-  y: "/** nor this */",
-})
-
-// end

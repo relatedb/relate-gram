@@ -1,0 +1,3 @@
+/** A value tag mixed with a string is still a mixed array (ADR-025 section 2.3). */
+{requires: []}
+(:Error {code: "value.array-mixed", line: 1, column: 15, offset: 14})

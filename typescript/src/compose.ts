@@ -13,10 +13,13 @@ import { entriesOf, fromLowering, NoText, propOf, write, type Document, type End
 import { absorb } from "./comments.ts";
 import { Code, Diagnostic, type Span } from "./diagnostics.ts";
 import { checkSet, recordSpan, sortSet, type Input, type SetDiagnostic } from "./join.ts";
+import { stringLiteral } from "./export.ts";
 import { checkRoot, DEFAULT_FILES, fileName, MAX_FILES, PARTITION_RULE, partitionOf, ROOT_FILE, ROOT_KIND, rootHeader, validFiles } from "./layout.ts";
 import { Source as Text } from "./profile.ts";
+import { sameValue, withoutTextTag } from "./text-tags.ts";
 import { invalidUtf8 } from "./read.ts";
 import type { LoadSettings } from "./settings.ts";
+import { TEXT_TAGS } from "./typed.ts";
 
 export type { SetDiagnostic } from "./join.ts";
 
@@ -400,6 +403,11 @@ interface Rel {
 }
 
 class Graph {
+  readonly #frame: Frame;
+  constructor(frame: Frame) {
+    this.#frame = frame;
+  }
+
   readonly nodes = new Map<string, Node & { labelSet: Set<string>; propAt: Map<string, number> }>();
   readonly rels = new Map<string, Rel>();
   /** Identified relationships of chains through anonymous nodes: their input, place and whether defined. */
@@ -423,7 +431,10 @@ class Graph {
       } else {
         const notes = into[i].notes;
         absorb(notes, p.notes);
-        if (into[i].text !== p.text || into[i].embedding !== p.embedding) {
+        // Values that differ only in a text tag are one value (ADR-025 section 2.3).
+        const one = sameValue(this.#frame, into[i].text, p.text);
+        if (one !== null) into[i] = { ...into[i], text: one };
+        else if (into[i].text !== p.text || into[i].embedding !== p.embedding) {
           this.replacedValues += 1;
           into[i] = p;
         }
@@ -514,8 +525,8 @@ class Graph {
   }
 
   /** Combine the elements of every input, in input order. */
-  static combine(files: Files, read: Read[], out: SetDiagnostic[]): Graph {
-    const g = new Graph();
+  static combine(frame: Frame, files: Files, read: Read[], out: SetDiagnostic[]): Graph {
+    const g = new Graph(frame);
     // A node in one place and a relationship in another cannot be combined.
     const kinds = new Map<string, { rel: boolean; at: Place; input: number }>();
     const reported = new Set<string>();
@@ -616,7 +627,7 @@ function typeOf(v: Value): string {
     case "big_decimal":
       return "float";
     case "tagged":
-      return `\`${v.tag}\` value`;
+      return TEXT_TAGS.includes(v.tag) ? "string" : `\`${v.tag}\` value`;
     case "array":
       return "list";
     default:
@@ -642,19 +653,22 @@ function written(files: Files, key: string, at: Place, v: Value): Prop {
 }
 
 /** The values one key has in the headers, combined as `sum` does (ADR-024 section 2.2). */
-function accumulate(files: Files, key: string, values: [Place, Value][]): Prop {
+function accumulate(frame: Frame, files: Files, key: string, values: [Place, Value][]): Prop {
   const [firstAt, firstValue] = values[0];
   const first = written(files, key, firstAt, firstValue);
-  let equal = true;
+  let one: Prop | null = first;
   for (const [at, v] of values.slice(1)) {
-    const p = written(files, key, at, v);
-    equal &&= p.text === first.text && p.embedding === first.embedding;
+    const next = written(files, key, at, v);
+    if (one === null) continue;
+    const text: string | null = sameValue(frame, one.text, next.text);
+    one = text === null ? null : { ...one, text };
   }
-  if (equal) return first;
+  if (one !== null) return one;
   const conflict = (at: Place, what: string) =>
     new Conflict(files.error(at, Code.HEADER_TYPE_CONFLICT, `the header key \`${key}\` ${what}, unlike its value at ${files.at(firstAt)}; one list holds one type`));
   const items: Value[] = [];
-  const seen = new Set<string>();
+  // The place of each value in `items`, by its text without a text tag.
+  const seen = new Map<string, number>();
   let kind: string | null = null;
   for (const [at, v] of values) {
     for (const item of v.kind === "array" ? v.items : [v]) {
@@ -663,21 +677,36 @@ function accumulate(files: Files, key: string, values: [Place, Value][]): Prop {
       if (item.kind === "array") throw conflict(at, "is a list of lists");
       if (kind !== null && kind !== is) throw conflict(at, `has type ${is} here and type ${kind} before it`);
       kind = is;
-      const text = written(files, key, at, item).text;
-      if (!seen.has(text)) {
-        seen.add(text);
+      const plain = written(files, key, at, withoutTextTag(item)).text;
+      const i = seen.get(plain);
+      if (i === undefined) {
+        seen.set(plain, items.length);
         items.push(item);
-      }
+      } else if (item.kind === "tagged") items[i] = item;
     }
   }
   return written(files, key, firstAt, array(items));
 }
 
 /**
+ * The value one key has in the headers where a later value wins. Values that differ only in a text tag are
+ * one value, which keeps its tag (ADR-025 section 2.3).
+ */
+function latest(frame: Frame, files: Files, key: string, values: [Place, Value][]): Prop {
+  let one = written(files, key, ...values[0]);
+  for (const [at, v] of values.slice(1)) {
+    const next = written(files, key, at, v);
+    const text = sameValue(frame, one.text, next.text);
+    one = text === null ? next : { ...next, text };
+  }
+  return one;
+}
+
+/**
  * The header of the result: the keys of all inputs united. `sum` accumulates differing values; otherwise a
  * later value wins. A header with no key but `kind` is the same as none.
  */
-function headerOf(files: Files, read: Read[], sum: boolean, out: SetDiagnostic[]): Prop[] | null {
+function headerOf(frame: Frame, files: Files, read: Read[], sum: boolean, out: SetDiagnostic[]): Prop[] | null {
   const keys = new Map<string, [Place, Value][]>();
   for (const r of read) {
     if (r.header === null) continue;
@@ -691,9 +720,8 @@ function headerOf(files: Files, read: Read[], sum: boolean, out: SetDiagnostic[]
   const props: Prop[] = [];
   for (const key of [...keys.keys()].sort(compareUtf8)) {
     const values = keys.get(key)!;
-    const [at, last] = values[values.length - 1];
     try {
-      props.push(sum && key !== "kind" ? accumulate(files, key, values) : written(files, key, at, last));
+      props.push(sum && key !== "kind" ? accumulate(frame, files, key, values) : latest(frame, files, key, values));
     } catch (e) {
       if (!(e instanceof Conflict)) throw e;
       out.push(e.diagnostic);
@@ -712,10 +740,10 @@ function result(diagnostics: SetDiagnostic[], made: Partial<ComposeResult> = {})
 function compose(frame: Frame, inputs: readonly ComposeInput[], settings: LoadSettings, sum: boolean): ComposeResult {
   const { files, read, out } = readInputs(frame, resolve(inputs), settings, !sum);
   if (hasErrors(out)) return result(out);
-  const record = headerOf(files, read, sum, out);
+  const record = headerOf(frame, files, read, sum, out);
   const comments = combinedComments(read, record);
   const renamed = sum ? rename(files, read, out) : 0;
-  const graph = Graph.combine(files, read, out);
+  const graph = Graph.combine(frame, files, read, out);
   if (!sum) graph.unresolved(files, out);
   const made: Partial<ComposeResult> = { renamed, replacedValues: graph.replacedValues, replacedTypes: graph.replacedTypes };
   if (!hasErrors(out)) made.text = write({ record, units: graph.units(), ...comments });
@@ -747,13 +775,13 @@ export function part(frame: Frame, input: ComposeInput, files: number = DEFAULT_
   if (typeof files !== "number" || !validFiles(files)) throw new RangeError(`the number of files must be a power of two from 1 to ${MAX_FILES}`);
   const { files: all, read, out } = readInputs(frame, resolve([input]), settings, false);
   if (hasErrors(out)) return result(out);
-  const record = headerOf(all, read, false, out);
+  const record = headerOf(frame, all, read, false, out);
   const { recordNotes, tail } = combinedComments(read, record);
   const at: Place = read[0].header?.place ?? { file: 0, at: [0, 0] };
   const root: Prop[] = [
-    ["kind", ROOT_KIND],
+    ["kind", stringLiteral(ROOT_KIND)],
     ["files", String(files)],
-    ["partition", PARTITION_RULE],
+    ["partition", stringLiteral(PARTITION_RULE)],
   ].map(([key, text]) => ({ key, text, embedding: false, notes: [] }));
   for (const p of record ?? []) {
     if (p.key === "kind") {
@@ -764,7 +792,7 @@ export function part(frame: Frame, input: ComposeInput, files: number = DEFAULT_
       out.push(all.error(at, Code.HEADER_RESERVED_KEY, `the header key \`${p.key}\` describes the layout in a root file; rename it`));
     } else root.push(p);
   }
-  const graph = Graph.combine(all, read, out);
+  const graph = Graph.combine(frame, all, read, out);
   if (hasErrors(out)) return result(out);
   const docs = new Map<number, Unit[]>();
   for (const u of graph.units()) {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from . import diagnostics as code
 from .report import CheckReport
 from .read import Malformed, read
 from .settings import LoadSettings
@@ -20,6 +21,7 @@ def check(source: "bytes | str", settings: LoadSettings | None = None) -> CheckR
     except Malformed as f:
         return CheckReport(list(f.diagnostics))
     # A node that is only referenced is not reported: gram reads a bare `(a)` as declaring it (load still warns).
-    diagnostics = list(plan.diagnostics)
+    # A text tag is a fault only of a load, which cannot keep it (ADR-025 section 2.3).
+    diagnostics = [d for d in plan.diagnostics if d.code != code.VALUE_TAG_DROPPED]
     diagnostics.sort(key=lambda d: d.span.start if d.span is not None else math.inf)
     return CheckReport(diagnostics)

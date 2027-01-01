@@ -13,8 +13,10 @@ ADR-0429/0431 upstream). It may be brought in-house later.
 - Gram graph notation only: nodes, relationships, paths, and the top-level record. Annotations load only through the opt-in `annotations` extension (ADR-019, RFC-008); pattern notation stays out.
 - **Strictness rule:** reject anything that does not map directly to Cypher, with a located error. Property values are
   string, integer, float, boolean and homogeneous arrays of scalars; no nested maps, ranges or
-  measurements. A tagged string with one of nine tags (`date`, `time`, `localtime`, `datetime`, `localdatetime`,
-  `duration`, `point`, `uuid`, `embedding`) loads as a typed value (ADR-011); any other tag is dropped and reported (ADR-006).
+  measurements. A string is quoted or tagged (ADR-025): a bare word or an untagged backticked or fenced
+  string is an error. A tagged string with one of nine value tags (`date`, `time`, `localtime`, `datetime`, `localdatetime`,
+  `duration`, `point`, `uuid`, `embedding`) loads as a typed value (ADR-011); the text tags `md`, `html`, `css`, `svg`, `json`, `yaml`, `sql`,
+  `cypher` and `gram` name a string's language (a database drops them, reported by `load`); any other tag is an error.
   Float vectors are carried by the ninth tag `embedding` (ADR-014); integer vectors cannot be written. Nodes may have several labels; a relationship has exactly one type.
 - **Phases** (RFC-003 §5.9): the first phase is one unconstrained graph space with no named graphs, no ontology and no metadata nodes; named graphs and their metadata come second, behind `RELATE_PREVIEW=ontology`; meta nodes are third.
 - The top-level record: in the first phase it is checked (`kind`) and its properties are reported as not stored (ADR-003). Later, graph metadata (name, digest, record properties) lives in the ontology document under `extensions.custom.relate-gram`, and the third phase materializes it as `Graph` meta nodes in the reserved graph `@@` (ADR-005, proposed).
@@ -36,9 +38,9 @@ ADR-0429/0431 upstream). It may be brought in-house later.
   order). If the id-property is missing on some elements or not unique, export errors and lists the offenders (no silent
   fallback). The property stays in the exported record. Non-symbol identifiers are quoted automatically.
 
-- **Python package** (ADR-017, spec 010 and 011): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `normalize`, `fix` over a `relate-db` connection), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel and its provenance (`lower_with_provenance`, pinned `==0.1.11`).
+- **Python package** (ADR-017, spec 010 and 011): `python/` is the `relate-gram` package for Python (`check`, `load`, `export`, `fix` over a `relate-db` connection, and `sum`, `merge`, `part` over text), tested by the same `conformance/` collection (`pytest python/tests`, both flag passes). It reads gram through the `gram-frame` wheel and its provenance (`lower_with_provenance`, pinned `==0.1.11`).
 
-- **TypeScript package** (ADR-018, spec 012): `typescript/` is the `@relate/contrib-gram` package for Node (a contributed package, outside the primary distribution) (`check`, `load`, `export`, `normalize`, synchronous over a `@relate/relate` connection; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.11`).
+- **TypeScript package** (ADR-018, spec 012): `typescript/` is the `@relate/contrib-gram` package for Node (a contributed package, outside the primary distribution) (`check`, `load`, `export`, synchronous over a `@relate/relate` connection, and `sum`, `merge`, `part` over text; `fix` and a CLI later), tested by the same `conformance/` collection (`npm test` in `typescript/`, both flag passes). It reads gram through `@gram-data/frame` provenance (`lowerWithProvenance`, pinned `0.1.11`).
 
 - **Demos** (`demos/`): three runnable workflows (a graph as source data in Python and Node, edit-and-review in git, a repair and CI gate), each with an `expected.txt`; `demos/run.sh` checks them and CI runs it. A change to output formats or diagnostics may change an `expected.txt`.
 
@@ -64,7 +66,15 @@ from `.claude/skills/`.
   The constitution is `.specify/memory/constitution.md`; every plan checks itself against it.
 - Write design documents for a newcomer: name project artifacts on first use.
 
-- **Multiline form** (ADR-021, spec 015): `src/canonical.rs` is the one writer (`--format multiline|lines`, `--lines`, on `export` and `normalize`; `check --format multiline` reports `format.drift`; `fix --format multiline` writes it). The default of `export` stays the interchange form until `export --dir` ships (increment 3). `scripts/merge-scenarios/run.sh multiline` measures it (9 of 16 pairs).
+- **Profiles** (ADR-025, spec 020): data (what `check` and `load` accept), input (`normalize` accepts any valid
+  gram and rewrites only what the data profile refuses; `src/normalize.rs`, in the Rust crate only), storage,
+  and pattern (proposed, RFC-010). `fix` corrects mistakes and converts nothing else. Writers double-quote every
+  plain string. The conformance kind is `normalize`.
+
+- **What the languages share** is defined on in-memory representations, not on files, directories or a CLI.
+  `sum`, `merge` and `part` in the packages are to be redesigned (`design/notes/2027-01-01-composition-in-the-packages.md`).
+
+- **Multiline form** (ADR-021, spec 015): `src/canonical.rs` is the one writer (`--format multiline|lines`, `--lines`, on `export` and `normalize`; `check --format multiline` reports `format.drift`, and `normalize --format` clears it). The default of `export` stays the interchange form until `export --dir` ships (increment 3). `scripts/merge-scenarios/run.sh multiline` measures it (9 of 16 pairs).
 
 - **Layout directory** (ADR-022, ADR-023 section 2.7, spec 016): `src/layout.rs` holds the pure rules (SHA-256 partition, file names, root file, identifier shape); `export --dir DIR [--files N]` writes a root file and multiline partition files (storage mode: every element needs an identifier); `check`, `load` and `normalize` read a directory as one graph, and `check` on a directory with a `root.gram` of kind `composite-property-graph` adds `layout.root`, `layout.file-name`, `layout.misplaced` and the identifier-shape codes. `scripts/merge-scenarios/run.sh layout` measures it (11 of 16 pairs); `conformance/layout-vectors.txt` carries the partition vectors.
 
@@ -74,7 +84,7 @@ from `.claude/skills/`.
 
 ## Command
 
-`relate-gram check|load|export|normalize|fix|identify|sum|merge|part` (ADR-009 and ADR-010; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
+`relate-gram check|load|export|normalize|fix|identify|sum|merge|part` (ADR-009 and ADR-010; `normalize` takes several inputs and `--strip-comments`, ADR-025; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
 `docs/`: `quickstart.md` and `supported-gram.md`. When a rejection rule or a diagnostic code changes, update the
 table in `docs/supported-gram.md`.
 

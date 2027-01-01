@@ -1,0 +1,2 @@
+/** A header value that differs only in a text tag keeps its tag (ADR-025 section 2.3). */
+{requires: []}

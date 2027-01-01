@@ -1,0 +1,2 @@
+/** A rearranged file keeps its comments; a comment mark inside a string is not one (ADR-021 section 2.7). */
+{requires: ["multiline-form"], settings: {format: "lines"}}

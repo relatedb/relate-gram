@@ -1,0 +1,2 @@
+/** Values inside an annotation follow the same rules (ADR-025 section 2.1). */
+{requires: ["annotations"], settings: {extensions: "annotations"}}

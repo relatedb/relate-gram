@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from relate_gram.check import check
-from relate_gram.settings import LoadSettings, TagPolicy
+from relate_gram.settings import LoadSettings
 
 ROOT = Path(__file__).resolve().parents[2] / "conformance" / "reject"
 
@@ -37,14 +37,6 @@ def _input(case: Path) -> bytes:
     raise FileNotFoundError(case)
 
 
-def _settings(text: str) -> LoadSettings:
-    kwargs: dict = {}
-    m = re.search(r'tags:\s*"(\w+)"', text)
-    if m:
-        kwargs["tags"] = TagPolicy(m.group(1))
-    return LoadSettings(**kwargs)
-
-
 def _skipped(errors: list[tuple], text: str) -> bool:
     return (
         any(e[0].startswith("match.") for e in errors)
@@ -66,7 +58,7 @@ def _disagreements() -> tuple[int, list[tuple]]:
         checked += 1
         got = {
             (d.code, d.span.line, d.span.column, d.span.start) if d.span is not None else (d.code, None, None, None)
-            for d in check(_input(case), _settings(text)).diagnostics
+            for d in check(_input(case), LoadSettings()).diagnostics
             if d.is_error()
         }
         if got != set(want):

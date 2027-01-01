@@ -1,6 +1,7 @@
 /** What the TypeScript package does not offer (ADR-015 section 2.6): a declared file may only remove a capability. */
 {kind: "declared-capabilities"}
-(:Capability {name: "fix", supported: false, reason: "the TypeScript package offers check, load, export and normalize; the fixer is held for later (ADR-018 section 2.2)"})
+(:Capability {name: "fix", supported: false, reason: "the TypeScript package offers check, load, export and composition; the fixer is held for later (ADR-018 section 2.2)"})
 (:Capability {name: "annotations", supported: false, reason: "the TypeScript package follows the Rust crate to the annotations extension in its own spec (ADR-019)"})
-(:Capability {name: "multiline-form", supported: false, reason: "the package follows the Rust crate to the multiline form in its own spec (ADR-021)"})
+(:Capability {name: "multiline-form", supported: false, reason: "the package offers no multiline or lines output format on export (ADR-021); its composition writes the multiline form"})
 (:Capability {name: "identify", supported: false, reason: "the package follows the Rust crate to the identify command in its own spec (ADR-023 section 2.9)"})
+(:Capability {name: "normalize", supported: false, reason: "the package has no normalize; it is a command of the Rust crate (ADR-025, amended)"})

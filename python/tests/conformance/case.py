@@ -23,6 +23,7 @@ class Kind(enum.Enum):
     SUM = "sum"
     MERGE = "merge"
     PART = "part"
+    NORMALIZE = "normalize"
 
     @property
     def dir(self) -> str:
@@ -44,6 +45,9 @@ class Kind(enum.Enum):
         if self in (Kind.SUM, Kind.MERGE, Kind.PART):
             inputs = ("input-1.txt", "input-2.txt", "input-3.txt")
             return ("case.gram", *inputs, "composed.txt"), ("case.gram", "input-1.txt")
+        if self is Kind.NORMALIZE:
+            inputs = ("input.txt", "input-1.txt", "input-2.txt", "input-3.txt")
+            return ("case.gram", *inputs, "normalized.txt"), ("case.gram",)
         return ("case.gram", "input.txt", "fixed.txt"), ("case.gram", "input.txt", "fixed.txt")
 
 
@@ -56,6 +60,7 @@ ALL_KINDS = (
     Kind.SUM,
     Kind.MERGE,
     Kind.PART,
+    Kind.NORMALIZE,
 )
 
 

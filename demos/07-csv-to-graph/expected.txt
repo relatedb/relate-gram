@@ -9,10 +9,10 @@
 (p3)-[:WORKS_ON {since: date`2025-09-01`}]->(j11)
 checked 1 file(s): 0 error(s), 0 warning(s)
 graph.gram: 5 node(s) and 3 relationship(s) created, 0 and 0 updated
-(p1:Person {born: 1815, name: Ada})
-(p2:Person {born: 1906, name: Grace})
-(p3:Person {born: 1912, name: Alan})
-(j10:Project {name: Relate})
+(p1:Person {born: 1815, name: "Ada"})
+(p2:Person {born: 1906, name: "Grace"})
+(p3:Person {born: 1912, name: "Alan"})
+(j10:Project {name: "Relate"})
 
 == 2. Real CSV: a comma and a quote inside a field break the naive conversion, and check says where
 (p4:Person {name: ""Hopper", born:  G."})

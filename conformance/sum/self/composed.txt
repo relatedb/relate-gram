@@ -1,13 +1,13 @@
 {
-  name: people,
+  name: "people",
 }
 
 (ada:Person {
-  name: Ada,
+  name: "Ada",
 })
 
 (`ada#2`:Person {
-  name: Ada,
+  name: "Ada",
 })
 
 (bo:Person)
@@ -19,9 +19,9 @@
 (`ada#2`)-[`k1#2`:KNOWS]->(`bo#2`)
 
 (:Note {
-  by: ada,
+  by: "ada",
 })
 
 (:Note {
-  by: ada,
+  by: "ada",
 })
