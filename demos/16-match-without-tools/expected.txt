@@ -56,3 +56,36 @@ stream.gram: 0 match(es)
 multiline.gram: 0 match(es)
 -- the other forms hold the same element, with its properties in another order
 (ada:Person {born: 1815, city: "London", name: "Ada"})
+
+== 8. With match: the element `ada`, by identifier, in any form
+(ada:Person {born: 1815, city: "London", name: "Ada"})
+(ada:Person {born: 1815, city: "London", name: "Ada"})
+
+== 9. With match: people, and not the longer label
+(ada:Person {born: 1815, city: "London", name: "Ada"})
+(cy:Person {born: 1990, city: "London", name: "Cy"})
+(grace:Person {born: 1906, city: "New York", name: "Grace"})
+
+== 10. With match: who is in London, from a layout directory, as elements and as places
+(ada:Person {born: 1815, city: "London", name: "Ada"})
+(cy:Person {born: 1990, city: "London", name: "Cy"})
+(engine:Project {city: "London", name: "Engine"})
+team.dir/p0.gram:1:1	cy
+team.dir/p3.gram:1:1	ada
+team.dir/p3.gram:18:1	engine
+
+== 11. With match: people in London who work on a project, with their end nodes
+(ada:Person {born: 1815, city: "London", name: "Ada"})
+(ada)-[`ada~w1`:WORKS_ON]->(engine)
+(cy:Person {born: 1990, city: "London", name: "Cy"})
+(cy)-[`cy~w1`:WORKS_ON]->(engine)
+(engine:Project {city: "London", name: "Engine"})
+-- the result is a graph on its own
+checked 1 file(s): 0 error(s), 0 warning(s)
+
+== 12. With match: the same, with end nodes left empty, ready to edit and merge back
+(ada {})
+(ada)-[`ada~w1`:WORKS_ON]->(engine)
+(cy {})
+(cy)-[`cy~w1`:WORKS_ON]->(engine)
+(engine {})

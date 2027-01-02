@@ -74,7 +74,7 @@ Locations refer to the source text. These options replace the gram output. At mo
 
 | Option | Writes |
 |---|---|
-| `-n`, `--locations` | one line per matched definition: `file:line:column`, then a tab and the identifier when it has one |
+| `-n`, `--locations` | one line per matched definition: `file:line:column`, then a tab and the identifier when it has one, escaped as the fields of a mapping file are |
 | `-c`, `--count` | the number of matched elements, a duplicated element counted once |
 | `-l`, `--files-with-matches` | the input files that hold a matched definition, standard input as `-` |
 | `-q`, `--quiet` | nothing |
@@ -92,9 +92,9 @@ Diagnostics go to standard error.
 
 ### 2.6 Definitions the reader drops
 
-For a second definition of an identifier (`duplicate-definition`), and for a relationship that names other end nodes (`endpoint-conflict`), `gram-frame` drops the element and reports the span of its text. `match` reads that span on its own with `gram-frame`, shifts its positions back to the place in the file, and matches and writes it like any other definition. The reported span leaves out the comments around an element, so comments are attached from the whole file, using the positions of both the kept and the re-read elements. A reference in the re-read text to something defined elsewhere in the file is not reported again.
+For a second definition of an identifier (`duplicate-definition`), and for a relationship that names other end nodes (`endpoint-conflict`), `gram-frame` drops the element, and reports the span of its identifier. It also drops, with no diagnostic, every relationship written on a dropped element: in `(c)-[s:U]->(a:X)`, where `a` is already defined, `s` is gone. `match` therefore overwrites the reported identifier with blanks in a working copy of the file and reads the copy again, until neither diagnostic remains. Byte positions do not move. Each element whose identifier was blanked gets it back by its position, and is matched and written like any other definition. Comments are attached in the same reading. The problems reported are those of the file as written. An error that only the second reading shows, such as a bare word in a dropped definition, leaves the file unsearched (2.5).
 
-Tests cover a dropped node, a dropped relationship and one with its end nodes defined inline, comparing labels, properties, positions, and leading and trailing comments. They also show that a file with a kind conflict is reported and not searched.
+Tests cover a dropped node, a dropped relationship, one with its end nodes defined inline, and a relationship on a dropped node, comparing labels, properties, positions, and leading and trailing comments. They also show that a file with a kind conflict is reported and not searched.
 
 ### 2.7 Exit status
 
@@ -118,13 +118,15 @@ The statuses are those of ADR-009, section 2.3, as amended: 0 success and yes, 1
 
 3.8. **Write the first definition only and report where the others are.** Rejected: the definitions could not be compared in the output.
 
-3.9. **Change `gram-frame` to keep every definition.** Rejected for now: `match` would wait on a release. It would replace the re-reading of 2.6.
+3.9. **Read the reported span of a dropped element on its own.** Rejected: relationships written on a dropped element are lost without a diagnostic, so they have no span to read.
+
+3.10. **Change `gram-frame` to keep every definition.** Rejected for now: `match` would wait on a release. It would replace the second reading of 2.6.
 
 ## 4. Consequences
 
 - Matching is relate-gram's own code. It can drift from Cypher, and the comparison test of 2.3 is what holds it.
 - The amended exit statuses (ADR-009) break scripts that test for 1 from six commands. That change can ship before `match`.
-- Re-reading dropped definitions depends on the span `gram-frame` reports. The pinned version and the tests of 2.6 guard it.
+- Reading dropped definitions depends on the identifier span `gram-frame` reports. The pinned version and the tests of 2.6 guard it. A file with duplicates is read more than once.
 - `match` on one file of a divided graph reports the references into other files and exits with 2. Searching the directory avoids this.
 - Output taken from input with duplicates holds the duplicates, and with undefined references holds those, so it fails `check --join`.
 - For identified elements, merging `--empty-ends` output back into the original does not overwrite the end nodes, and whole output can overwrite newer values with older ones. Anonymous elements cannot be merged back: a relationship with an identifier and an anonymous end fails with `id.endpoints-differ`, and an anonymous relationship is added a second time (ADR-024, section 2.3).

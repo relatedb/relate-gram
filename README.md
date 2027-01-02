@@ -67,6 +67,8 @@ Try it: `cargo run --example load_and_query -- tests/fixtures/valid/people.gram`
   two exports of one database are identical. `ExportSettings` selects how element identifiers are
   chosen (`auto`, `generate` or `property`). A value that has no gram form (a date, a point, a
   non-finite float) is an error that lists every offender before any text is written.
+- **Match** (`relate-gram match PATTERN INPUT...`): finds nodes and relationships in gram files and
+  directories with a gram pattern, without a database, and prints them as gram, or their places.
 - **Errors and warnings** are `Diagnostic` values with a stable `code`, a severity, the span of the
   source text (line, column and byte offset) and a message. The codes are listed in
   [`specs/001-phase1-load-export/contracts/diagnostics.md`](specs/001-phase1-load-export/contracts/diagnostics.md).

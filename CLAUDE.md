@@ -68,7 +68,7 @@ from `.claude/skills/`.
 
 - **Profiles** (ADR-025, spec 020): data (what `check` and `load` accept), input (`normalize` accepts any valid
   gram and rewrites only what the data profile refuses; `src/normalize.rs`, in the Rust crate only), storage,
-  and pattern (proposed, RFC-010). `fix` corrects mistakes and converts nothing else. Writers double-quote every
+  and pattern (the queries of `match`, ADR-026). `fix` corrects mistakes and converts nothing else. Writers double-quote every
   plain string. The conformance kind is `normalize`.
 
 - **What the languages share** is defined on in-memory representations, not on files, directories or a CLI.
@@ -82,9 +82,15 @@ from `.claude/skills/`.
 
 - **Composition** (ADR-024, spec 018): `src/compose.rs` holds `sum`, `merge` and `part` over the multiline writer's model (`canonical::Document`), with no database; each input passes the join rules first. `strict.rs` holds the one-header-record rule (`file.duplicate-record`, ADR-020 section 8), and `main.rs` prints the repair commands. The conformance kinds are `sum`, `merge` and `part`, which all three languages pass (spec 019: each package has `canonical`, `layout`, `join` and `compose` modules that port the Rust ones, over text only), the demos `demos/12` and `demos/14`.
 
+- **Match** (ADR-026, spec 021, Rust crate only): `src/matching/` searches the join of its inputs in memory
+  (`pattern.rs` reads query patterns, `graph.rs` holds every definition, blanking the identifiers that
+  gram-frame drops so that no relationship is lost, `mod.rs` matches and writes); the profile's pattern mode
+  is `profile::build_pattern`. Tests are `tests/matching.rs` and `tests/matching_relate.rs` (the same answers
+  as Cypher in Relate), and the demo is `demos/16-match-without-tools`.
+
 ## Command
 
-`relate-gram check|load|export|normalize|fix|identify|sum|merge|part` (ADR-009 and ADR-010; `normalize` takes several inputs and `--strip-comments`, ADR-025; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
+`relate-gram check|load|export|normalize|fix|identify|sum|merge|part|match` (ADR-009 and ADR-010; `normalize` takes several inputs and `--strip-comments`, ADR-025; `check --join INPUT...` reads files and directories as one graph, ADR-020, spec 014, `src/strict.rs`; a repeatable `--extension NAME` on `check`, `load`, `export` and `normalize` turns on an extension, ADR-019, spec 013, experimental; `src/main.rs`; tested by `tests/cli.rs`). The fixer is `src/fix.rs`, tested by `tests/fix.rs`: when a rejection rule or error code is added or changed, decide whether it has a fix (ADR-010 section 4). User docs are in
 `docs/`: `quickstart.md` and `supported-gram.md`. When a rejection rule or a diagnostic code changes, update the
 table in `docs/supported-gram.md`.
 

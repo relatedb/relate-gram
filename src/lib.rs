@@ -15,6 +15,7 @@ pub(crate) mod fix_frame;
 pub mod identify;
 pub mod layout;
 pub(crate) mod load;
+pub mod matching;
 pub mod names;
 pub mod normalize;
 pub(crate) mod profile;

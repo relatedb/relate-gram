@@ -492,3 +492,45 @@ fn the_default_normalize_stays_near_check_on_100_000_elements() {
     assert_eq!(out.text, quoted);
     assert!(took < check.mul_f64(2.5), "{took:?} vs {check:?}");
 }
+
+/// Spec 021 SC-006: a search takes no more than twice as long as the strict check of the same
+/// input, with 1,000 patterns that every element has to be tried against.
+#[test]
+#[ignore = "performance check; run with --ignored"]
+fn a_search_with_a_thousand_patterns_takes_at_most_twice_the_strict_check() {
+    use relate_gram::matching::{parse_patterns, search, Query};
+    const NODES: usize = 50_000;
+    let text = gram(NODES, NODES, false);
+    let inputs = [relate_gram::Input {
+        name: "perf.gram",
+        bytes: text.as_bytes(),
+    }];
+    let patterns: String = (0..500)
+        .map(|i| format!("(:None{i})\n()-[]->(:None{i})\n"))
+        .collect();
+    let query = Query {
+        patterns: parse_patterns(&patterns).expect("patterns"),
+        ..Query::default()
+    };
+    // The best of three, so that a busy machine does not decide.
+    let best = |run: &dyn Fn()| {
+        (0..3)
+            .map(|_| {
+                let t = Instant::now();
+                run();
+                t.elapsed()
+            })
+            .min()
+            .unwrap_or_default()
+    };
+    let check = best(&|| {
+        relate_gram::check_set(&inputs, &Default::default(), &Default::default())
+            .expect("accepted");
+    });
+    let matched = best(&|| {
+        let found = search(&inputs, &Default::default(), &query).expect("searched");
+        assert_eq!(found.count, 0);
+    });
+    println!("strict check {check:?}, search with 1,000 patterns {matched:?}");
+    assert!(matched <= check * 2, "{matched:?} against {check:?}");
+}

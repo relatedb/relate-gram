@@ -16,8 +16,9 @@ Run `relate-gram check FILE` to find every problem in a file at once.
 | input | `normalize` | the same, and also strings written bare, backticked or fenced, which it rewrites |
 | storage | `check --require-ids`, `check DIR`, the output of `identify` | the data profile, with the identity rules for graphs kept in files |
 
-`fix` reads a file that is meant to be data and is not, and corrects mistakes in it (below). A pattern
-profile for searching is proposed (RFC-010) and not built. The decision is ADR-025.
+`fix` reads a file that is meant to be data and is not, and corrects mistakes in it (below). The
+patterns of [`match`](#finding-elements-match) are gram under a third profile (ADR-026). The profiles are
+ADR-025.
 
 ## Strings
 
@@ -156,6 +157,7 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `(a)<-->(b)`, `(a)<-[:T]->(b)` | `rel.bidirectional` | Pick a direction, or write two relationships |
 | `(a)==>(b)`, `(a)~~>(b)` | `rel.arrow-family` | Use a thin arrow: `(a)-[:T]->(b)` |
 | `[x \| (a), (b)]` | `construct.subject-pattern` | Write the nodes and relationships separately |
+| A `match` pattern that is not one node or one relationship with its two ends, or more than 1,000 patterns or 64 KiB of pattern text in one run | `match.pattern` | Give each node or relationship as its own pattern, with `-e` or `-f` |
 | A pattern nested more than 256 levels deep | `construct.unsupported` | Flatten the document; nesting is pattern notation, which is not loaded anyway |
 | `@desc("x") (a)` | `construct.annotation` | Remove the annotation and put the information in a property, or name the `annotations` extension (see Extensions below) |
 | `(a::Label)`, `{k:: 1}` | `construct.double-colon` | Use a single colon |
@@ -387,6 +389,31 @@ to replace the earlier output.
 Other ways to write the result: `-o FILE` (or `-o -` for standard output), and `--in-place`, which
 replaces your file after copying it to `FILE.orig`.
 
+### Finding elements: `match`
+
+`relate-gram match PATTERN INPUT...` prints the nodes and relationships that match a pattern, as gram, from
+files, `-` and directories read as one graph. No database is used. A pattern is gram:
+
+| Pattern | Finds |
+|---|---|
+| `(:Person {city: "London"})` | nodes with that label and that value |
+| `()-[:KNOWS]->()` | relationships of that type, with their end nodes |
+| `()-[{since: 1840}]-()` | relationships with that property, in either direction |
+| `(a)-->(a)` | self-loops: an identifier in a pattern is a variable |
+
+Matching is that of Cypher's `MATCH`: every label and property must be there; `1` equals `1.0`; a string
+equals one with a text tag; a string is never equal to a number or a typed value. `--id ID` selects an element
+by its identifier; `-e` and `-f` give several patterns, whose results are united.
+
+Relationships are printed with both ends; `--empty-ends` prints a node that is only an end as `(ada {})`.
+`-n` prints `file:line:column` and the identifier (a tab, newline, carriage return or backslash in it
+written `\t`, `\n`, `\r`, `\\`), `-c` the number of elements, `-l` the files, `-q` nothing.
+
+A file with duplicated or undefined elements is searched, and the problem reported. A file with any other
+error is reported and not searched. A longer path, a header record, a bracket pattern, an annotation and a
+two-headed arrow are not patterns (`match.pattern`, `rel.bidirectional` and the other codes of the table above).
+Behaviour: [ADR-026](../design/adr/ADR-026-match-command.md).
+
 ## Exit status
 
 One rule holds for every command of `relate-gram`: **0** is success and the answer yes, **1** means the command ran and the answer is no, and **2** means it could not do what was asked. A usage mistake, or trouble reading or writing, is 2 for every command.
@@ -395,6 +422,7 @@ One rule holds for every command of `relate-gram`: **0** is success and the answ
 |---|---|---|
 | `check` | errors found | |
 | `fix` | errors remain | |
+| `match` | nothing matches | a pattern or an input is refused, even when other inputs matched (`-q` with a match is 0) |
 | `load`, `normalize`, `sum`, `merge`, `part`, `identify` | not used | the input is refused |
 | `export` | not used | the database holds what cannot be written |
 

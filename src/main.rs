@@ -7,6 +7,7 @@ use relate_gram::canonical::{OutputForm, TextFormat};
 use relate_gram::diagnostics::Diagnostic;
 use relate_gram::fix::{Direction, FixOptions, OctalAs};
 use relate_gram::identify::{self, Generator, Minter};
+use relate_gram::matching;
 use relate_gram::normalize::NormalizeOptions;
 use relate_gram::render::render;
 use relate_gram::settings::{ExportSettings, Extensions, IdentityMode, LoadSettings};
@@ -27,6 +28,7 @@ USAGE
                                           multiline partition files (every element needs an identifier)
     relate-gram check DIR                 Check a directory as one graph; a layout directory also gets
                                           the layout and identifier-shape rules
+    relate-gram match PATTERN INPUT...    Print the nodes and relationships that match a pattern
     relate-gram normalize INPUT...        Print any gram as data: strings quoted, everything else
                                           as written, without a database
     relate-gram normalize --format multiline|lines INPUT...
@@ -116,7 +118,8 @@ FIX OPTIONS
     replaced. A fix that needs a choice is applied only when its option is given.
 
 EXIT STATUS
-    0 success, 1 the files have errors, 2 bad usage or an input/output problem
+    0 success, 1 the files have errors (`match`: nothing matched), 2 bad usage or an input/output
+    problem (`match`: also an input with errors)
 
 Behavior is specified in the ADRs under design/adr/ of the relate-gram repository.
 ";
@@ -147,7 +150,52 @@ struct Options {
     delegate: bool,
     mapping: Option<String>,
     json: bool,
+    /// `match`: the patterns of `-e` and `-f` in order, `--id`, `--empty-ends` and what to write
+    /// in place of gram.
+    patterns: Vec<PatternArg>,
+    ids: Vec<String>,
+    empty_ends: bool,
+    reports: Vec<Report>,
 }
+
+/// Where pattern text comes from.
+enum PatternArg {
+    Text(String),
+    File(String),
+}
+
+/// What `match` writes in place of the matched elements.
+#[derive(Clone, Copy, PartialEq)]
+enum Report {
+    Locations,
+    Count,
+    Files,
+    Quiet,
+}
+
+/// The options `match` takes; any other is a usage error (ADR-026 section 2.1).
+const MATCH_OPTIONS: [&str; 20] = [
+    "-e",
+    "-f",
+    "--id",
+    "--empty-ends",
+    "--format",
+    "--lines",
+    "-o",
+    "--output",
+    "-n",
+    "--locations",
+    "-c",
+    "--count",
+    "-l",
+    "--files-with-matches",
+    "-q",
+    "--quiet",
+    "--max-errors",
+    "-h",
+    "--help",
+    "-",
+];
 
 enum Command {
     Check,
@@ -159,6 +207,7 @@ enum Command {
     Sum,
     Merge,
     Part,
+    Match,
 }
 
 struct Usage(String);
@@ -200,13 +249,29 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
         Some("sum") => Command::Sum,
         Some("merge") => Command::Merge,
         Some("part") => Command::Part,
+        Some("match") => Command::Match,
         Some(other) => return usage(format!("unknown command `{other}`")),
     };
     let mut o = Options::default();
     // `fix` marks the errors it cannot fix with comments unless told not to.
     o.fix.annotate = true;
     while let Some(arg) = it.next() {
+        let matching = matches!(command, Command::Match);
+        if matching && arg.starts_with('-') && !MATCH_OPTIONS.contains(&arg.as_str()) {
+            return usage(format!("match does not take `{arg}`"));
+        }
         match arg.as_str() {
+            "-e" if matching => o.patterns.push(PatternArg::Text(value(&mut it, &arg)?)),
+            "-f" if matching => o.patterns.push(PatternArg::File(value(&mut it, &arg)?)),
+            "--id" if matching => o.ids.push(value(&mut it, &arg)?),
+            "--empty-ends" if matching => o.empty_ends = true,
+            "-n" | "--locations" if matching => o.reports.push(Report::Locations),
+            "-c" | "--count" if matching => o.reports.push(Report::Count),
+            "-l" | "--files-with-matches" if matching => o.reports.push(Report::Files),
+            "-q" | "--quiet" if matching => {
+                o.quiet = true;
+                o.reports.push(Report::Quiet);
+            }
             "-h" | "--help" => {
                 print!("{}", help::of(&name).unwrap_or(HELP));
                 return Ok(None);
@@ -343,6 +408,33 @@ fn parse(args: Vec<String>) -> Result<Option<(Command, Options)>, Usage> {
             flag if flag.starts_with('-') => return usage(format!("unknown option `{flag}`")),
             _ => o.files.push(arg),
         }
+    }
+    if matches!(command, Command::Match) {
+        o.reports.dedup();
+        if o.reports.len() > 1 {
+            return usage("give at most one of -n, -c, -l and -q");
+        }
+        if !o.reports.is_empty() && (o.format.is_some() || o.empty_ends) {
+            return usage("--format, --lines and --empty-ends apply to gram output only");
+        }
+        if o.patterns.is_empty() && o.ids.is_empty() {
+            if o.files.is_empty() {
+                return usage("match needs a PATTERN and at least one INPUT");
+            }
+            o.patterns.push(PatternArg::Text(o.files.remove(0)));
+        }
+        if o.files.is_empty() {
+            return usage("match needs at least one INPUT");
+        }
+        let stdin_patterns = o
+            .patterns
+            .iter()
+            .filter(|p| matches!(p, PatternArg::File(f) if f == "-"))
+            .count();
+        if stdin_patterns + o.files.iter().filter(|f| *f == "-").count() > 1 {
+            return usage("standard input can be given only once");
+        }
+        return Ok(Some((command, o)));
     }
     match command {
         Command::Check if o.files.is_empty() => return usage("check needs at least one FILE"),
@@ -1222,6 +1314,7 @@ fn run(command: Command, o: Options) -> Result<ExitCode, String> {
         Command::Fix => return run_fix(o),
         Command::Identify => return run_identify(&o),
         Command::Sum | Command::Merge | Command::Part => return run_compose(&command, &o),
+        Command::Match => return run_match(&o),
         Command::Normalize => {
             if run_normalize(&o)? {
                 status = COULD_NOT;
@@ -1289,6 +1382,129 @@ fn run_normalize(o: &Options) -> Result<bool, String> {
     };
     emit(&text, &o.output)?;
     Ok(false)
+}
+
+/// The patterns of a run, all read before any input is (ADR-026 section 2.2). `None` when one has
+/// errors, which are printed.
+fn read_patterns(o: &Options) -> Result<Option<Vec<matching::Pattern>>, String> {
+    let (mut patterns, mut bytes) = (Vec::new(), 0);
+    for arg in &o.patterns {
+        let (name, text) = match arg {
+            PatternArg::Text(text) => ("pattern".to_string(), text.clone()),
+            PatternArg::File(file) => {
+                let (name, bytes) = read(file)?;
+                let text =
+                    String::from_utf8(bytes).map_err(|_| format!("{name} is not valid UTF-8"))?;
+                (name, text)
+            }
+        };
+        bytes += text.len();
+        if bytes > matching::MAX_PATTERN_BYTES {
+            return Err(format!(
+                "more than {} bytes of pattern text",
+                matching::MAX_PATTERN_BYTES
+            ));
+        }
+        match matching::parse_patterns(&text) {
+            Ok(found) => patterns.extend(found),
+            Err(diagnostics) => {
+                for d in diagnostics {
+                    eprint!("{}", render(&d, text.as_bytes(), &name));
+                }
+                return Ok(None);
+            }
+        }
+        if patterns.len() > matching::MAX_PATTERNS {
+            return Err(format!("more than {} patterns", matching::MAX_PATTERNS));
+        }
+    }
+    if patterns.is_empty() && o.ids.is_empty() {
+        return Err("the pattern text holds no pattern".to_string());
+    }
+    Ok(Some(patterns))
+}
+
+/// `match` (ADR-026).
+fn run_match(o: &Options) -> Result<ExitCode, String> {
+    let Some(patterns) = read_patterns(o)? else {
+        return Ok(ExitCode::from(COULD_NOT));
+    };
+    let mut read_all = Vec::new();
+    for arg in &o.files {
+        if is_dir(arg) {
+            for file in graph_files(arg)? {
+                read_all.push(read(&file)?);
+            }
+        } else {
+            read_all.push(read(arg)?);
+        }
+    }
+    let inputs: Vec<relate_gram::Input> = read_all
+        .iter()
+        .map(|(name, bytes)| relate_gram::Input { name, bytes })
+        .collect();
+    let query = matching::Query {
+        patterns,
+        ids: o.ids.clone(),
+        empty_ends: o.empty_ends,
+        format: o.format,
+    };
+    let found = matching::search(&inputs, &o.load, &query)?;
+
+    let (mut errors, mut hidden) = (0, 0);
+    for d in &found.diagnostics {
+        if d.diagnostic.is_error() {
+            errors += 1;
+            if errors > o.load.max_diagnostics {
+                hidden += 1;
+                continue;
+            }
+        } else if o.quiet {
+            continue;
+        }
+        let (name, bytes) = &read_all[d.input];
+        eprint!("{}", render(&d.diagnostic, bytes, name));
+    }
+    if hidden > 0 {
+        eprintln!(
+            "{hidden} more error(s) not shown (--max-errors {})",
+            o.load.max_diagnostics
+        );
+    }
+
+    let name = |input: usize| match read_all[input].0.as_str() {
+        "<stdin>" => "-",
+        name => name,
+    };
+    let out = match o.reports.first() {
+        None => found.text.clone(),
+        Some(Report::Quiet) => String::new(),
+        Some(Report::Count) => format!("{}\n", found.count),
+        Some(Report::Locations) => found
+            .locations
+            .iter()
+            .map(|l| {
+                let id =
+                    l.id.as_ref()
+                        .map(|id| format!("\t{}", identify::escape_mapping_field(id)))
+                        .unwrap_or_default();
+                format!("{}:{}:{}{id}\n", name(l.input), l.line, l.column)
+            })
+            .collect(),
+        Some(Report::Files) => {
+            let mut inputs: Vec<usize> = found.locations.iter().map(|l| l.input).collect();
+            inputs.dedup();
+            inputs.iter().map(|&i| format!("{}\n", name(i))).collect()
+        }
+    };
+    emit(&out, &o.output)?;
+    Ok(ExitCode::from(if errors > 0 {
+        COULD_NOT
+    } else if found.count > 0 {
+        0
+    } else {
+        NO
+    }))
 }
 
 /// `people.gram` becomes `people.fixed.gram`; any other name gets `.fixed` appended.

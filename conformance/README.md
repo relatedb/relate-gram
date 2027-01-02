@@ -136,6 +136,7 @@ Each diagnostic code of the library has a case, except these, each with its reas
 - `id.relationship-shape`: a relationship identifier is not its start node's identifier, `~` and a suffix. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
 - `id.source-mismatch`: a relationship identifier's source part is not its start node. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
 - `id.prefix-shape`: a minted-form identifier has a malformed root prefix. Reported only by `check` on a layout directory (ADR-022 section 2.6, ADR-023 section 2.7), which needs a directory of files and has no case form in this collection, for the reason above; `tests/layout.rs` covers it.
+- `match.pattern`: reported only for the pattern text of `match` (ADR-026 section 2.2), which is not a file of this collection; `tests/matching.rs` covers it.
 - `id.missing`: reported only by the strict check with `--require-ids` (ADR-020); covered by `tests/strict.rs` and `tests/cli_strict.rs`, for the reason above.
 
 ## Partition vectors

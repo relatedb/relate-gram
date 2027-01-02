@@ -1,7 +1,7 @@
 #!/bin/sh
-# The problem demo for `match` (RFC-010, Finding Elements in Gram): line tools looking for nodes and relationships
+# The demo for `match` (RFC-010, Finding Elements in Gram): line tools looking for nodes and relationships
 # in one graph, in the forms relate-gram writes. Line tools find lines; the questions are about elements.
-# relate-gram only writes the forms and checks what grep cut out. Uses $RELATE_GRAM (default: on the PATH).
+# In sections 1 to 7 relate-gram only writes the forms and checks what grep cut out; 8 to 12 ask `match`. Uses $RELATE_GRAM (default: on the PATH).
 BIN=${RELATE_GRAM:-relate-gram}
 export LC_ALL=C
 case $BIN in */*) BIN=$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN") ;; esac
@@ -58,3 +58,27 @@ printf '%s\n' "$line"
 for f in team.gram stream.gram multiline.gram; do echo "$f: $(grep -cF -- "$line" "$f") match(es)"; done
 echo "-- the other forms hold the same element, with its properties in another order"
 grep '^(ada:' stream.gram
+
+echo
+echo "== 8. With match: the element \`ada\`, by identifier, in any form"
+"$BIN" match --id ada team.gram
+"$BIN" match --id ada multiline.gram
+
+echo
+echo "== 9. With match: people, and not the longer label"
+"$BIN" match '(:Person)' team.gram
+
+echo
+echo "== 10. With match: who is in London, from a layout directory, as elements and as places"
+"$BIN" match '({city: "London"})' team.dir
+"$BIN" match -n '({city: "London"})' team.dir
+
+echo
+echo "== 11. With match: people in London who work on a project, with their end nodes"
+"$BIN" match '(:Person {city: "London"})-[:WORKS_ON]->(:Project)' team.gram | tee found.gram
+echo "-- the result is a graph on its own"
+"$BIN" check --join found.gram 2>&1
+
+echo
+echo "== 12. With match: the same, with end nodes left empty, ready to edit and merge back"
+"$BIN" match --empty-ends '()-[:WORKS_ON]->()' team.gram
