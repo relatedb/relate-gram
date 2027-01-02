@@ -374,16 +374,29 @@ struct Profile<'a> {
     diags: Vec<Diagnostic>,
     /// The planned relationship of each frame row, for the annotations that name one.
     rel_index: HashMap<Handle, usize>,
+    /// Reading a pattern of `match`, not data (ADR-026 section 2.2): the undirected arrow is
+    /// accepted and a relationship needs no type.
+    pattern: bool,
 }
 
 /// Apply the Relate profile to a lowered file and list what the loader writes.
 pub(crate) fn build(low: &Lowering, src: &Source<'_>, settings: &LoadSettings) -> LoadPlan {
+    build_as(low, src, settings, false)
+}
+
+/// [`build`] for the text of one pattern of `match`.
+pub(crate) fn build_pattern(low: &Lowering, src: &Source<'_>, settings: &LoadSettings) -> LoadPlan {
+    build_as(low, src, settings, true)
+}
+
+fn build_as(low: &Lowering, src: &Source<'_>, settings: &LoadSettings, pattern: bool) -> LoadPlan {
     let mut p = Profile {
         src,
         low,
         settings,
         diags: Vec::new(),
         rel_index: HashMap::new(),
+        pattern,
     };
     p.check_file_name();
     let constructs = p.constructs();
@@ -951,7 +964,7 @@ impl Profile<'_> {
         }
 
         self.check_identity_properties(&mut plan);
-        for r in &plan.rels {
+        for r in plan.rels.iter().filter(|_| !self.pattern) {
             if let (Some(key), None) = (&r.key, &r.rel_type) {
                 let at = self
                     .low
@@ -1053,7 +1066,7 @@ impl Profile<'_> {
             return;
         }
         match arrow.direction {
-            Direction::Undirected => {
+            Direction::Undirected if !self.pattern => {
                 self.diags.push(Diagnostic::error(
                     code::REL_UNDIRECTED,
                     span,
@@ -1085,7 +1098,7 @@ impl Profile<'_> {
             ));
             return;
         }
-        if labels.is_empty() && (has_record || row.id.is_none()) {
+        if !self.pattern && labels.is_empty() && (has_record || row.id.is_none()) {
             self.diags.push(Diagnostic::error(
                 code::REL_NO_TYPE,
                 span,

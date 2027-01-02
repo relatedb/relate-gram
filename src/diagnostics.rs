@@ -188,6 +188,8 @@ pub mod code {
     pub const IDENTIFY_PROPERTY_DUPLICATE: &str = "identify.property-duplicate";
     pub const IDENTIFY_REISSUE: &str = "identify.reissue";
     pub const IDENTIFY_INPUT: &str = "identify.input";
+    /// A pattern of `match` that is not a node or a relationship with its two ends.
+    pub const MATCH_PATTERN: &str = "match.pattern";
     pub const MATCH_KIND_DIFFERS: &str = "match.kind-differs";
     pub const MATCH_TYPE_DIFFERS: &str = "match.type-differs";
     pub const MATCH_DB_DUPLICATE: &str = "match.db-duplicate";
@@ -252,6 +254,7 @@ pub mod code {
         ID_REL_NEVER_DEFINED,
         ID_REFERENCE_ONLY,
         ID_UNDEFINED_REFERENCE,
+        MATCH_PATTERN,
         ID_MISSING,
         FORMAT_DRIFT,
         LAYOUT_ROOT,

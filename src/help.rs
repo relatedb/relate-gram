@@ -30,6 +30,40 @@ EXAMPLE
     relate-gram check people.gram
 ";
 
+const MATCH: &str = "\
+Find nodes and relationships in gram files, and print them as gram. No database.
+
+USAGE
+    relate-gram match PATTERN INPUT... [OPTIONS]
+    relate-gram match [-e PATTERN]... [-f FILE]... [--id ID]... INPUT... [OPTIONS]
+
+A PATTERN is gram: one node, or one relationship with its two ends. Labels, properties, type and
+direction must all hold, as in Cypher's MATCH; an identifier in a pattern is a variable. An INPUT
+is a file, `-` or a directory, and the inputs are read as one graph.
+
+OPTIONS
+    -e PATTERN                      A pattern (repeatable)
+    -f FILE                         Patterns from FILE (repeatable)
+    --id ID                         Select the element with this identifier (repeatable)
+    --empty-ends                    Write a node that is only an end with no content
+    --format multiline|lines        Each property or each element on its own line (default lines)
+    --lines                         The same as --format lines
+    -o, --output FILE               Write to FILE instead of standard output
+    -n, --locations                 Print `file:line:column`, a tab and the identifier
+    -c, --count                     Print the number of matched elements
+    -l, --files-with-matches        Print the inputs that hold a match
+    -q, --quiet                     Print nothing
+    --max-errors N                  List at most N errors (default 100)
+    -h, --help                      Show this help
+
+EXIT STATUS
+    0 something matched, 1 nothing matched, 2 an input with errors, bad usage or an
+    input/output problem
+
+EXAMPLE
+    relate-gram match '(:Person {city: \"London\"})-[:WORKS_ON]->(:Project)' team.gram
+";
+
 const LOAD: &str = "\
 Load gram files into a Relate database. A load completes or changes nothing.
 
@@ -245,6 +279,7 @@ pub(crate) fn of(name: &str) -> Option<&'static str> {
         "sum" => Some(SUM),
         "merge" => Some(MERGE),
         "part" => Some(PART),
+        "match" => Some(MATCH),
         _ => None,
     }
 }
