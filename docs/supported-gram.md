@@ -157,7 +157,7 @@ In Cypher an annotation type needs backticks (``MATCH (n)-[r:`@Doc`]->(n)``). Un
 | `(a)<-->(b)`, `(a)<-[:T]->(b)` | `rel.bidirectional` | Pick a direction, or write two relationships |
 | `(a)==>(b)`, `(a)~~>(b)` | `rel.arrow-family` | Use a thin arrow: `(a)-[:T]->(b)` |
 | `[x \| (a), (b)]` | `construct.subject-pattern` | Write the nodes and relationships separately |
-| A `match` pattern that is not one node or one relationship with its two ends, or more patterns than the limit (1,000, 64 KiB each) | `match.pattern` | Give each node or relationship as its own pattern, with `-e` or `-f` |
+| A `match` pattern that is not one node or one relationship with its two ends, or more than 1,000 patterns or 64 KiB of pattern text in one run | `match.pattern` | Give each node or relationship as its own pattern, with `-e` or `-f` |
 | A pattern nested more than 256 levels deep | `construct.unsupported` | Flatten the document; nesting is pattern notation, which is not loaded anyway |
 | `@desc("x") (a)` | `construct.annotation` | Remove the annotation and put the information in a property, or name the `annotations` extension (see Extensions below) |
 | `(a::Label)`, `{k:: 1}` | `construct.double-colon` | Use a single colon |
