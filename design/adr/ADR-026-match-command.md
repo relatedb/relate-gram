@@ -74,7 +74,7 @@ Locations refer to the source text. These options replace the gram output. At mo
 
 | Option | Writes |
 |---|---|
-| `-n`, `--locations` | one line per matched definition: `file:line:column`, then a tab and the identifier when it has one |
+| `-n`, `--locations` | one line per matched definition: `file:line:column`, then a tab and the identifier when it has one, escaped as the fields of a mapping file are |
 | `-c`, `--count` | the number of matched elements, a duplicated element counted once |
 | `-l`, `--files-with-matches` | the input files that hold a matched definition, standard input as `-` |
 | `-q`, `--quiet` | nothing |

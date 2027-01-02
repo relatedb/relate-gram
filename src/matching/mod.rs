@@ -53,11 +53,13 @@ pub struct Found {
 /// its text tag, a typed value by type and content, arrays item by item.
 fn equal(a: &Value, b: &Value) -> bool {
     use Value::{Array, Boolean, Decimal, Integer, String, Tagged};
-    let text = |v: &Value| match v {
-        String(s) => Some(s.to_string()),
-        Tagged(t) if crate::typed::TEXT_TAGS.contains(&t.tag()) => Some(t.content().to_string()),
-        _ => None,
-    };
+    fn text(v: &Value) -> Option<&str> {
+        match v {
+            String(s) => Some(&**s),
+            Tagged(t) if crate::typed::TEXT_TAGS.contains(&t.tag()) => Some(t.content()),
+            _ => None,
+        }
+    }
     let whole = |i: i64, f: f64| f.fract() == 0.0 && f as i128 == i128::from(i);
     match (a, b) {
         (Integer(x), Integer(y)) => x == y,
@@ -65,8 +67,7 @@ fn equal(a: &Value, b: &Value) -> bool {
         (Integer(i), Decimal(d)) | (Decimal(d), Integer(i)) => whole(*i, d.get()),
         (Boolean(x), Boolean(y)) => x == y,
         (Array(x), Array(y)) => {
-            let (x, y): (Vec<_>, Vec<_>) = (x.iter().collect(), y.iter().collect());
-            x.len() == y.len() && x.iter().zip(&y).all(|(x, y)| equal(x, y))
+            x.len() == y.len() && x.iter().zip(y.iter()).all(|(x, y)| equal(x, y))
         }
         (Tagged(x), Tagged(y)) if x.tag() == "duration" && y.tag() == "duration" => {
             span_of(x.content()).is_some_and(|a| Some(a) == span_of(y.content()))

@@ -671,3 +671,37 @@ fn empty_anonymous_ends() {
         "(a {})\n(a)-[:T]->()-[:U]->(a)\n"
     );
 }
+
+#[test]
+fn a_location_record_stays_one_line_with_one_tab() {
+    let d = Dir::new("escape", &[("t.gram", "(`a\\tb\\nc`:A)\n")]);
+    assert_eq!(
+        d.ok(&["match", "-n", "(:A)", "t.gram"]),
+        "t.gram:1:1\ta\\tb\\nc\n"
+    );
+}
+
+#[test]
+fn an_unterminated_comment_is_refused() {
+    let d = Dir::new("unterminated", &[("g.gram", "(:A)\n")]);
+    for (pattern, place) in [
+        ("() /** unclosed", "pattern:1:4"),
+        ("/** unclosed", "pattern:1:1"),
+        ("(a /** unclosed", "pattern:1:"),
+    ] {
+        let (status, out, err) = d.run(&["match", pattern, "g.gram"]);
+        assert_eq!((status, out.as_str()), (2, ""), "{pattern}: {err}");
+        assert!(err.contains(place), "{pattern}: {err}");
+    }
+}
+
+#[test]
+fn the_library_refuses_too_many_patterns_and_returns_no_part_of_them() {
+    let max = relate_gram::matching::MAX_PATTERNS;
+    let parse = |n: usize| relate_gram::matching::parse_patterns(&"()\n".repeat(n));
+    assert_eq!(parse(max).map(|p| p.len()).ok(), Some(max));
+    for n in [max + 1, max + 2] {
+        let errors = parse(n).expect_err("over the limit");
+        assert_eq!(errors[0].code, "match.pattern");
+    }
+}

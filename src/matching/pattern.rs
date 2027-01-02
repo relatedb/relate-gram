@@ -50,7 +50,7 @@ fn node_pattern(n: &PlannedNode) -> NodePattern {
     }
 }
 
-/// Move past blanks and comments.
+/// Move past blanks and comments. A comment that is not closed is not passed.
 fn skip_trivia(text: &str, mut at: usize) -> usize {
     loop {
         let rest = &text[at..];
@@ -59,7 +59,10 @@ fn skip_trivia(text: &str, mut at: usize) -> usize {
         if trimmed.starts_with("//") {
             at += trimmed.find('\n').map_or(trimmed.len(), |n| n + 1);
         } else if let Some(comment) = trimmed.strip_prefix("/**") {
-            at += comment.find("*/").map_or(trimmed.len(), |n| n + 5);
+            let Some(n) = comment.find("*/") else {
+                return at;
+            };
+            at += n + 5;
         } else {
             return at;
         }
@@ -94,7 +97,8 @@ fn statement_end(text: &str, at: usize) -> usize {
                 continue;
             }
             b'/' if text[i..].starts_with("//") || text[i..].starts_with("/**") => {
-                i = skip_trivia(text, i);
+                let next = skip_trivia(text, i);
+                i = if next == i { text.len() } else { next };
                 continue;
             }
             b'(' | b'[' | b'{' => depth += 1,
@@ -128,6 +132,7 @@ pub fn parse_patterns(text: &str) -> Result<Vec<Pattern>, Vec<Diagnostic>> {
         let first = text[at..].chars().next().unwrap_or(' ');
         if first != '(' {
             let what = match first {
+                '/' if text[at..].starts_with("/**") => "a comment is not closed",
                 '{' => "a header record is not a pattern",
                 '[' => "a bracket pattern is not supported in a pattern",
                 '@' => "an annotation is not supported in a pattern",
@@ -136,10 +141,11 @@ pub fn parse_patterns(text: &str) -> Result<Vec<Pattern>, Vec<Diagnostic>> {
             return Err(vec![pattern_error(&index, at..at + first.len_utf8(), what)]);
         }
         let end = statement_end(text, at);
-        found.push(read(text, at..end, &index)?);
-        if found.len() > MAX_PATTERNS {
-            break;
+        if found.len() == MAX_PATTERNS {
+            let what = format!("more than {MAX_PATTERNS} patterns");
+            return Err(vec![pattern_error(&index, at..at + 1, &what)]);
         }
+        found.push(read(text, at..end, &index)?);
         at = skip_trivia(text, end);
     }
     Ok(found)

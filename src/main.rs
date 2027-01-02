@@ -1486,7 +1486,7 @@ fn run_match(o: &Options) -> Result<ExitCode, String> {
             .map(|l| {
                 let id =
                     l.id.as_ref()
-                        .map(|id| format!("\t{id}"))
+                        .map(|id| format!("\t{}", identify::escape_mapping_field(id)))
                         .unwrap_or_default();
                 format!("{}:{}:{}{id}\n", name(l.input), l.line, l.column)
             })

@@ -406,7 +406,8 @@ equals one with a text tag; a string is never equal to a number or a typed value
 by its identifier; `-e` and `-f` give several patterns, whose results are united.
 
 Relationships are printed with both ends; `--empty-ends` prints a node that is only an end as `(ada {})`.
-`-n` prints `file:line:column` and the identifier, `-c` the number of elements, `-l` the files, `-q` nothing.
+`-n` prints `file:line:column` and the identifier (a tab, newline, carriage return or backslash in it
+written `\t`, `\n`, `\r`, `\\`), `-c` the number of elements, `-l` the files, `-q` nothing.
 
 A file with duplicated or undefined elements is searched, and the problem reported. A file with any other
 error is reported and not searched. A longer path, a header record, a bracket pattern, an annotation and a
