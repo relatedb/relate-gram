@@ -168,6 +168,18 @@ relate-gram part graph.gram -o graph-dir       # a layout directory, with no dat
 `part` accepts any identifiers, but `check` and `load` take the directory only when they have the form of
 section 8. See [supported gram](supported-gram.md#combining-and-dividing-graphs-sum-merge-part).
 
+## 11. Find elements with `match`
+
+```bash
+relate-gram match '(:Person {city: "London"})' people.gram   # these nodes, as gram
+relate-gram match '()-[:KNOWS]->()' graph-dir                # relationships with both ends
+relate-gram match -n --id ada *.gram                         # where `ada` is written
+```
+
+A pattern is one node, or one relationship with its two ends, matched as Cypher's `MATCH` would. No database
+is used. Exit status is 0 for a match, 1 for none and 2 for a refused pattern or input. See
+[supported gram](supported-gram.md#finding-elements-match).
+
 ## Where next
 
 - [What is supported, and why](supported-gram.md): every construct that is rejected, its error code,

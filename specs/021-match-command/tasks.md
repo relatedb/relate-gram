@@ -48,10 +48,10 @@
 ## Phase 8: Polish
 
 - [X] T015 Comparison with Relate in `tests/matching_relate.rs` (ADR-026 2.3, SC-003)
-- [ ] T016 [P] Add the `match` half to `demos/16-match-without-tools/` (`run.sh`, `expected.txt`, `README.md`) and
+- [X] T016 [P] Add the `match` half to `demos/16-match-without-tools/` (`run.sh`, `expected.txt`, `README.md`) and
       `demos/README.md`
-- [ ] T017 [P] Document in `docs/supported-gram.md`, `docs/quickstart.md`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`
-- [ ] T018 Performance check against `check --join` (SC-006) in `tests/perf.rs`
+- [X] T017 [P] Document in `docs/supported-gram.md`, `docs/quickstart.md`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`
+- [X] T018 Performance check against `check --join` (SC-006) in `tests/perf.rs`
 - [ ] T019 `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo test --release`, `demos/run.sh`,
       `scripts/check-public-api.sh`; walk `specs/021-match-command/quickstart.md`
 

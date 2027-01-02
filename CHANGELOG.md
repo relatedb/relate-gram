@@ -7,6 +7,12 @@ command line or the library interface.
 
 ## [Unreleased]
 
+### Added: `match` (ADR-026)
+
+- `relate-gram match PATTERN INPUT...` finds nodes and relationships in gram files and directories, without a database, and prints them as gram. A pattern is gram: one node, or one relationship with its two ends, matched as Cypher's `MATCH` would.
+- `-e`, `-f` and `--id` select more; `--empty-ends` writes end nodes with no content; `-n`, `-c`, `-l` and `-q` answer where, how many, which files, or only with the exit status.
+- A file with a duplicated or undefined element is searched and the problem reported. The command is in the Rust crate only.
+
 ### Upgrading: exit status (ADR-009)
 
 A script that tests for exit status 1 from these commands has to test for 2.

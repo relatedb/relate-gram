@@ -22,7 +22,7 @@ what the library does.
 | [13-views-with-line-tools](13-views-with-line-tools/) | **Problem demo: line tools on the multiline form and on the stream.** `grep`, `sort` and `split -l` on one property per line, then on one element per line, with `normalize` to move between the views. |
 | [14-split-without-tools](14-split-without-tools/) | **Problem demo: cutting a graph into pieces with `awk`.** Pieces that refer to elements they do not hold, and a file name taken from an identifier that leaves the output directory. Then `part` on the same files. |
 | [15-gram-profiles](15-gram-profiles/) | **One string in several spellings, and what a tag means.** `grep`, `sed` and `tr` on the spellings, then `check`, `normalize` and `fix` on the same files, and a misspelled type name that is an error while `md` is data. |
-| [16-match-without-tools](16-match-without-tools/) | **Problem demo: finding elements with `grep`.** Whole elements on the one-per-line form, and what line tools cannot do: identifiers against strings, one property per line, end nodes, conditions across a relationship, a copied line. |
+| [16-match-without-tools](16-match-without-tools/) | **Finding elements.** What `grep` can and cannot do (identifiers against strings, one property per line, end nodes, conditions across a relationship, a copied line), and `match` answering the same questions in gram or as locations. |
 
 ## Running them
 

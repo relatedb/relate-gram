@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "The match command, implementing accepted ADR-026 (design/adr/ADR-026-match-command.md), parent RFC-010. Rust crate only."
 

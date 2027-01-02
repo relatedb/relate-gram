@@ -10,7 +10,7 @@ use crate::settings::LoadSettings;
 use crate::strict::{self, Input, SetDiagnostic, SetOptions};
 use crate::typed::Tag;
 use gram_value::Value;
-use graph::{Graph, Key, Rel, RelDef};
+use graph::{Graph, Key, NodeDef, RelDef};
 use pattern::NodePattern;
 pub use pattern::{parse_patterns, Pattern, MAX_PATTERNS, MAX_PATTERN_BYTES};
 use std::collections::{BTreeMap, BTreeSet};
@@ -107,30 +107,33 @@ fn holds(wanted: &[(String, Value)], held: &[(String, Value)]) -> bool {
         .all(|(k, v)| held.iter().any(|(key, value)| key == k && equal(v, value)))
 }
 
-impl Graph {
-    /// Whether one definition of the node `key` satisfies the whole of `p`. A node that nothing
-    /// defines satisfies only a pattern that asks nothing.
-    fn node_matches(&self, p: &NodePattern, key: &Key) -> bool {
-        let defs = self.nodes.get(key).map(Vec::as_slice).unwrap_or_default();
-        if defs.is_empty() {
-            return p.labels.is_empty() && p.props.is_empty();
-        }
-        defs.iter()
-            .any(|d| p.labels.iter().all(|l| d.labels.contains(l)) && holds(&p.props, &d.props))
+/// Whether one definition of a node satisfies the whole of `p`. A node that nothing defines
+/// satisfies only a pattern that asks nothing.
+fn node_matches(p: &NodePattern, defs: &[NodeDef]) -> bool {
+    if defs.is_empty() {
+        return p.labels.is_empty() && p.props.is_empty();
     }
+    defs.iter()
+        .any(|d| p.labels.iter().all(|l| d.labels.contains(l)) && holds(&p.props, &d.props))
+}
 
-    fn rel_matches(&self, p: &Pattern, rel: &Rel) -> bool {
-        let Some(want) = &p.rel else { return false };
-        let ends = |d: &RelDef, start: &Key, end: &Key| {
-            (want.start != want.end || d.start == d.end)
-                && self.node_matches(&p.nodes[want.start], start)
-                && self.node_matches(&p.nodes[want.end], end)
-        };
-        rel.written().any(|d| {
-            want.ty.as_ref().is_none_or(|t| d.ty.as_ref() == Some(t))
-                && holds(&want.props, &d.props)
-                && (ends(d, &d.start, &d.end) || (!want.directed && ends(d, &d.end, &d.start)))
-        })
+/// Whether the definition `d`, whose end nodes are defined by `start` and `end`, satisfies the
+/// relationship pattern `p`.
+fn rel_matches(p: &Pattern, d: &RelDef, start: &[NodeDef], end: &[NodeDef]) -> bool {
+    let Some(want) = &p.rel else { return false };
+    let ends = |a: &[NodeDef], b: &[NodeDef]| {
+        (want.start != want.end || d.start == d.end)
+            && node_matches(&p.nodes[want.start], a)
+            && node_matches(&p.nodes[want.end], b)
+    };
+    want.ty.as_ref().is_none_or(|t| d.ty.as_ref() == Some(t))
+        && holds(&want.props, &d.props)
+        && (ends(start, end) || (!want.directed && ends(end, start)))
+}
+
+impl Graph {
+    fn definitions(&self, key: &Key) -> &[NodeDef] {
+        self.nodes.get(key).map(Vec::as_slice).unwrap_or_default()
     }
 
     /// The matched nodes, each with whether it is selected in its own right and not only as an
@@ -138,19 +141,22 @@ impl Graph {
     fn select(&self, query: &Query) -> (BTreeMap<Key, bool>, BTreeSet<Key>) {
         let mut nodes: BTreeMap<Key, bool> = BTreeMap::new();
         let mut rels: BTreeSet<Key> = BTreeSet::new();
-        for p in &query.patterns {
-            if p.rel.is_none() {
-                for key in self.nodes.keys() {
-                    if self.node_matches(&p.nodes[0], key) {
-                        nodes.insert(key.clone(), true);
-                    }
-                }
-            } else {
-                for (key, rel) in &self.rels {
-                    if self.rel_matches(p, rel) {
-                        rels.insert(key.clone());
-                    }
-                }
+        // Each element is looked at once, until one pattern takes it.
+        let (alone, joined): (Vec<&Pattern>, Vec<&Pattern>) =
+            query.patterns.iter().partition(|p| p.rel.is_none());
+        for (key, defs) in &self.nodes {
+            if alone.iter().any(|p| node_matches(&p.nodes[0], defs)) {
+                nodes.insert(key.clone(), true);
+            }
+        }
+        for (key, rel) in &self.rels {
+            let matched = !joined.is_empty()
+                && rel.written().any(|d| {
+                    let (start, end) = (self.definitions(&d.start), self.definitions(&d.end));
+                    joined.iter().any(|p| rel_matches(p, d, start, end))
+                });
+            if matched {
+                rels.insert(key.clone());
             }
         }
         for id in &query.ids {
@@ -198,7 +204,7 @@ impl Graph {
             if matches!(key, Key::Anon(..)) && ends.contains(key) {
                 continue;
             }
-            let defs = self.nodes.get(key).map(Vec::as_slice).unwrap_or_default();
+            let defs = self.definitions(key);
             match defs.first() {
                 Some(first) if emptied(key) => {
                     statements.push((first.at, Unit::Node(empty(&first.written, true))))
@@ -275,7 +281,7 @@ impl Graph {
 
     fn locations(&self, nodes: &BTreeMap<Key, bool>, rels: &BTreeSet<Key>) -> Vec<Location> {
         let node_places = nodes.keys().flat_map(|k| {
-            let defs = self.nodes.get(k).map(Vec::as_slice).unwrap_or_default();
+            let defs = self.definitions(k);
             defs.iter().map(move |d| (d.at, k))
         });
         let rel_places = rels
