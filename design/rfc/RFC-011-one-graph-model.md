@@ -1,0 +1,200 @@
+---
+id: RFC-011
+title: One In-Memory Graph Model
+status: draft
+created: 2027-01-02
+adrs: []
+---
+
+# RFC-011: One In-Memory Graph Model
+
+## 1. Summary
+
+A program that works with graphs holds more than a database stores. A property graph database keeps nodes and relationships with stored property values. A Cypher query also returns paths, lists, maps and rows. A text file adds comments, repeated mentions and sometimes two definitions of one thing. A tool that reads, combines, searches or forwards graphs needs a place for all of it.
+
+The organizing claim is that one structure can hold these: an **element** with an optional identifier, labels, properties and an ordered sequence of member elements. This is the *pattern* of the gram notation. A node is an element with no members, and a relationship is an element with two nodes as members. Interchange is what the model can hold. Storage is what a particular target accepts, reached from the model by stated rules.
+
+relate-gram, a tool that moves graphs between gram text and the Relate database, holds a graph in a different structure for almost every operation. This RFC states why one model should replace them, what it has to hold, including the rows of a query as they pass through a pipeline, and what it leaves open. The work on graphs kept in git (RFC-009) builds on this model.
+
+## 2. Problem / Motivation
+
+**One graph, many structures.** relate-gram holds a graph in these forms, each built for one job:
+
+| Job | What the structure holds | What it lacks |
+| --- | --- | --- |
+| loading and checking | typed values, relationships pointing at nodes | comments, the written form |
+| writing text | statements, values as text, comments | typed values |
+| combining and dividing graphs | elements keyed by identifier | typed values |
+| searching text | every definition of every element | (joins two of the above) |
+| giving identifiers | a flat list with places for new identifiers | typed values |
+| exporting a database | the database's rows and values | anything the database lacks |
+
+The Python and TypeScript packages port several of these again.
+
+**The joins between them cost something.** Searching needs typed values to compare and written text to return, so it builds two structures from one file and matches them up by position in the source. The shared gram reader drops a second definition of an identifier, and with it the relationships written on that element. To keep them, the search blanks the identifier out of the text and reads the file again.
+
+**Runtime graphs have nowhere to go.** A path, a list of nodes or a row of a query result is ordinary Cypher output. None of the structures above holds one. Loading rejects the gram that would write one, since a database cannot store it.
+
+**Extra information has one special case.** An annotation attaches data to another element without changing it. The opt-in support for annotations attaches them to a node or a relationship only, and refuses one on a path or on another annotation. An annotation is stored as a relationship between its target's end nodes, and a path has no such pair.
+
+**The shared classification is close, but not enough.** `gram-frame`, the library that reads gram for relate-gram, already classifies elements by their members: node, annotation, relationship, path, and "sub-graph" for the rest. Version 0.1.11 calls a sequence of relationships a path when each shares a node with the one before. Three relationships leaving one node pass that test, and no traversal follows them. It also has no way to say that an element with two node members is a list rather than a relationship.
+
+## 3. Goals
+
+3.1. **One model.** One in-memory representation serves reading, checking, writing, combining, dividing, searching, identifying, loading and exporting.
+
+3.2. **Holds what is met.** Any graph that gram text, a Cypher result or a pipeline step produces can be held, whether or not it can be stored.
+
+3.3. **Interchange apart from storage.** What the model holds and what a target keeps are separate statements. A target's limits never narrow the model.
+
+3.4. **Anything can be annotated.** Information can be attached to any element, including an annotation, so that the graph can be used much as an entity-component system is.
+
+3.5. **Rows are elements.** A query result passes through a pipeline one row at a time, each row an element of the model.
+
+3.6. **Nothing is lost on the way through.** A tool that reads text and writes it again keeps comments, written order and every definition.
+
+3.7. **The same meaning in every language.** The model is defined independently of files, directories, commands and any one programming language.
+
+3.8. **Existing behaviour is unchanged.** Moving an operation onto the model changes none of its output or diagnostics.
+
+## 4. Non-Goals
+
+4.1. New gram syntax. Gram's bracket form writes elements with any members, including paths and annotations of annotations.
+
+4.2. A query language or graph algorithms over the model.
+
+4.3. Changing Relate's storage or its result types.
+
+4.4. Changing which files `load` and `check` accept today.
+
+4.5. Named graphs and graph membership (RFC-003).
+
+4.6. Choosing whether the languages share one implementation or keep their own.
+
+## 5. Proposed Approach (high-level)
+
+### 5.1 One kind of thing
+
+Every part of a graph is an element:
+
+- an identifier, or none;
+- labels;
+- properties, whose values may be any value met at run time, including maps and null;
+- members, an ordered sequence of elements.
+
+A member is another element, not a copy: one node can be a member of many relationships, paths and rows. The order of members is meaningful. A relationship's direction is the order of its two nodes.
+
+### 5.2 Classes from shape, kinds where shape is not enough
+
+The members of an element usually say what it is:
+
+| Class | Members |
+| --- | --- |
+| node | none |
+| annotation | exactly one, of any class |
+| relationship | two nodes |
+| path | two or more relationships that form one continuous walk |
+| other | anything else |
+
+Shape alone cannot tell several runtime values apart from these:
+
+| Value | Its shape says |
+| --- | --- |
+| a path with no relationships, held as its one node | annotation |
+| a path with one relationship | annotation |
+| an empty list | node |
+| a list of two nodes | relationship |
+
+The direction is that an element may **declare its kind**, and the declaration then wins over the shape. Graph elements read from gram need none. Paths, lists and rows declare theirs. How a kind is declared is open (7.1).
+
+A walk also has a start. Two relationships between the same two nodes can be walked from either node, so a path records where it begins.
+
+### 5.3 Identity and definitions
+
+An identifier names one element, and an anonymous element is itself alone. Two anonymous elements with equal contents stay two elements.
+
+Text can define one identifier twice, and combining files can meet definitions that differ. The model holds every definition until an operation decides what to do with them: report them, unite them or rename them. A model that kept only the first would leave searching and combining to build their own again.
+
+### 5.4 Written form travels beside the graph
+
+Comments, source positions, the order of statements and the spelling of values describe a text, not the graph. The direction is to keep them beside the model, attached to its elements, so that two graphs with equal contents compare equal however they were written. An element built in memory has none.
+
+### 5.5 Rows in a pipeline
+
+A row of a query result is an element. Columns holding nodes, relationships, paths or other elements become its members, in column order. The remaining columns become its properties, named after the columns. For
+
+```
+MATCH (a:Person)-[k:KNOWS]->(b:Person)
+RETURN a, k, b, k.since AS since
+```
+
+a row is an element with members `a`, `k` and `b` and the property `since`.
+
+- A row declares its kind. A row returning two nodes is not a relationship, and a row returning one is not an annotation.
+- The same node in many rows is one element referred to many times.
+- Two equal rows are two rows.
+- A row can be built and passed on before the next one is read. The model does not require the whole result, or a whole graph, to be present.
+
+A later step can annotate a row or any of its members without altering them, and a step that wants only the graph takes the nodes and relationships the rows refer to.
+
+### 5.6 Profiles and mappings
+
+A **profile** says which elements and values a target accepts. A **mapping** says how an accepted graph is written there. The strict property graph that a database stores is one profile of the model:
+
+| Element | Mapping to a property graph store |
+| --- | --- |
+| node, relationship | itself |
+| annotation on a node or a relationship | a relationship beside its target, as annotations are stored today |
+| anything else | either refused, or **reified**: stored as a node whose ordered relationships point to its members |
+
+Reification can hold any element, and it adds nodes and relationships that queries see. A store therefore uses it only when asked, and keeps reified elements apart from data.
+
+Gram files follow the same shape. The data profile accepts what can be stored. A wider profile would accept every element, and would need a file kind of its own (7.6).
+
+### 5.7 Operations over the model
+
+Text is read into the model and written from it. Combining, dividing, searching, identifying, loading and exporting are then defined on the model, and files and commands sit at the edges. This gives the language packages something to share other than directory layouts and command lines.
+
+The draft model for Relate result graphs (RFC-006) is the strict property graph. It becomes a profile of this model.
+
+## 6. Alternatives Considered
+
+6.1. **Keep the specialized structures and convert between them.** Rejected: each conversion loses something (typed values one way, comments the other), and each new operation picks a structure that almost fits or adds one.
+
+6.2. **Use the strict property graph as the model.** Rejected: it cannot hold a path, a list, a row, a second definition, or an annotation of anything but a node or a relationship.
+
+6.3. **Use the shared reader's table of elements unchanged.** Rejected: it keeps one definition of an identifier and drops the rest, and it has no declared kinds. Whether the model extends that table or is built from it is open (7.7).
+
+6.4. **Use an in-memory Relate database as the model.** Rejected: results have to be mapped back to source positions, and input that does not load cannot be held.
+
+6.5. **Give each runtime value its own type.** Rejected: nodes, paths, lists and rows would each need their own traversal, annotation and text form.
+
+6.6. **Decide every class by shape, with no declared kinds.** Rejected: the four values of the second table in 5.2 would be read as something else.
+
+## 7. Open Questions
+
+7.1. How does an element declare its kind, and how is that written in gram: a reserved label, a reserved property, or something beside the element? Which kinds exist?
+
+7.2. What does a row do with a column name when the column is a member? Members are ordered but unnamed, and a pipeline step may want `b` by name.
+
+7.3. What does a null or missing element column become? Leaving it out shifts the members after it.
+
+7.4. May a property value refer to an element, as a Cypher map holding a node does? If not, how is such a column held?
+
+7.5. How is a path's start recorded, and can it be derived where the walk is unambiguous?
+
+7.6. Is there a gram file kind for the whole model, and what is it called? Which commands accept it?
+
+7.7. Is the model the shared reader's table, an extension of it, or a separate structure built from it? What would have to change in `gram-frame`, including its test for a path?
+
+7.8. Which identifiers must survive a pipeline? Annotating an element from elsewhere needs one.
+
+7.9. Where are reified elements kept in a database before named graphs exist?
+
+7.10. What does holding every definition and the written form cost at about 100,000 elements, and can a tool that needs neither avoid paying for them?
+
+7.11. Does an annotation belong to its target when graphs are combined or divided, so that it follows the target into a part?
+
+## 8. ADRs
+
+_(populated automatically as `/adr-create` links ADRs to this RFC)_

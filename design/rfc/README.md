@@ -74,3 +74,4 @@ Use `/rfc-review` before moving a draft to `review`/`accepted`.
 | [RFC-008](RFC-008-extended-gram-profile.md) | Extended Gram Constructs as Opt-in Extensions | draft | ADR-019 |
 | [RFC-009](RFC-009-graphs-in-git.md) | Graphs in Git | accepted | ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025 |
 | [RFC-010](RFC-010-match-elements.md) | Finding Elements in Gram | review | ADR-025, ADR-026 |
+| [RFC-011](RFC-011-one-graph-model.md) | One In-Memory Graph Model | draft | |

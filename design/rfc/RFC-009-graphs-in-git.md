@@ -8,6 +8,8 @@ adrs: [ADR-020, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025]
 
 # RFC-009: Graphs in Git
 
+> Builds on [RFC-011](RFC-011-one-graph-model.md): the graph that the files hold, and that `sum`, `merge`, `partition` and the check work on, is a profile of RFC-011's in-memory model.
+>
 > Amended 2026-12-29 (sections 3.2, 3.3, 5.1, 5.5, 5.8, 6.12, 7): combining and dividing graphs are stated as three operations, `sum`, `merge` and `partition`.
 >
 > Amended 2026-12-29 (sections 3.2, 7.19 to 7.22): `merge` combines differing definitions of one element instead of reporting them, and ADR-024 answers the open questions on the three operations.
